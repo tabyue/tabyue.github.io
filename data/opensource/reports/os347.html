@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>lingbot-navi：带跨任务空间记忆的导航模型与 511 个场景数据集 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">lingbot-navi：带跨任务空间记忆的导航模型与 511 个场景数据集 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="lingbot-navi-511">lingbot-navi：带跨任务空间记忆的导航模型与 511 个场景数据集</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Robbyant/lingbot-navi">https://github.com/Robbyant/lingbot-navi</a>  </p>
+<p><strong>Stars</strong>: 106 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-11-29  </p>
+<p><strong>组织</strong>: 蚂蚁灵波 Robbyant  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-11-29</p>
+</blockquote>
+<hr />
+<p><strong>Robbyant/lingbot-navi</strong> 是蚂蚁灵波 11 月 27 日双模型发布中的开源导航模型，Apache-2.0、Python，2026-11-26 建仓并首次推送，约 106 star（2026-11-29 核验）。它依托 LingBot-Map 2.0 的流式三维重建，把首次探索见过的物体与位置沉淀成一份可跨任务复用、持续刷新的三维空间记忆：第二次接到新任务时可直接从记忆检索目标并规划路线，不必从零探索；支持自然语言描述目标、端侧本地运行，场地图像与指令都留在本地。同步开源 511 个真实采集场景的连续作业数据集与配套评测用例。与 p442 M²AdaptVLA 对照很有意思：两者都在解决「模型内部记忆怎么被修正」，但 LingBot-Navi 处理米级、小时级的空间尺度，M²AdaptVLA 处理毫秒级的接触尺度。</p>
+<hr />
+<p>按官方技术报告可归纳为四块（结构性归纳，具体以仓库文档为准）： 1. <strong>重建底座</strong>：LingBot-Map 2.0 从单目 RGB 连续画面实时估计位姿与深度，并用几何上下文重塑在模型内部修正累积漂移，而不是靠外接位姿图后端只修输出轨迹。 2. <strong>空间记忆</strong>：把见过的物体、位置与拓扑关系组织成可跨任务复用的三维记忆，任务结束不清空。 3. <strong>目标检索与规划</strong>：按自然语言指令在记忆中检索目标；多个相似物体可用补充描述消歧，记忆不足时利用已有空间线索继续探索。 4. <strong>执行与部署</strong>：模型自主完成路径规划并驱动移动，权重与数据可在端侧本地运行，兼顾实时响应与隐私。 官方还给出「模型选目标、模拟器负责移动」与「端到端完整导航」两套评测口径，两者差距本身就说明目标预测与闭环执行不能混为一谈。</p>
+<hr />
+<ul>
+<li><strong><a href="https://github.com/Robbyant/lingbot-navi">lingbot-navi 仓库</a></strong> — Apache-2.0，带跨任务空间记忆的导航模型。 - <strong><a href="https://technology.robbyant.com/lingbot-navi">LingBot-Navi 项目主页</a></strong> — 技术报告、权重与评测说明。 - <strong><a href="https://github.com/Robbyant/lingbot-map-v2">lingbot-map-v2 仓库</a></strong> — 流式三维重建底座与 GCR 纠偏实现。 - <strong><a href="https://huggingface.co/datasets/robbyant/LingBot-Navi">LingBot-Navi 数据集</a></strong> — 511 个真实场景的连续作业数据。</li>
+</ul>
+<hr />
+<h3 id="git-clone-httpsgithubcomrobbyantlingbot-navigit-cd-lingbot-navi-readme-goat-bench-1-spl-2-3-4-map-10-20-415-235-5-learnmobile-robot-navigation-slam-log-odds">最小上手路径 <code>git clone https://github.com/Robbyant/lingbot-navi.git cd lingbot-navi # 按 README 配置依赖并下载权重，先跑 GOAT-Bench 子集的一个场景</code> 1. 先固定场景与随机种子，分别跑目标预测与端到端导航两套口径，记录成功率与 SPL。 2. 在同一场地连续下发多个任务，量第二次任务相对第一次的探索步数下降，验证记忆确实被复用。 3. 人为移动或移除一个已记忆物体，观察模型能否发现记忆与现实不一致并重新探索。 4. 只替换重建底座（Map 1.0 与 2.0）、保持导航权重不变，复现官方报告的 4.15 与 2.35 个百分点提升。 5. 结合 /learn/mobile-robot-navigation 的 SLAM 建图章，把 log-odds 更新、回环一致性与位姿误差传播对照到实际轨迹误差上。</h3>
+<hr />
+<p>| 维度 | 情况 | | --- | --- | | Star | 约 106（2026-11-29 核验） | | 主语言 / 许可 | Python / Apache-2.0 | | 建仓 / 最后更新 | 2026-11-26 / 2026-11-26 | | GOAT-Bench 目标预测 | 成功率 68.60%（官方口径） | | 端到端完整导航 | GOAT-Bench 56.09%、自建子集 32.36% | | SPL | 38.04% 与 26.35% | | 配套数据 | 511 个真实采集场景的连续作业数据集 | | 适用边界 | 权重许可与数据集使用范围以仓库说明为准；Map 2.0 基础权重另有非商用限制 |</p>
+<hr />
+<p>| 对照对象 | 差异 | | --- | --- | | 本轮 p442 M²AdaptVLA | 后者用 TTT 快速权重与力觉门控记接触状态，本仓库记跨任务的空间位置与物体 | | 本轮 n872 LingBot-Map 2.0 | Map 是重建底座，Navi 是消费空间记忆的导航模型；换底座不重训即可获益 | | 本轮 p446 RehearsalWorld | 后者预测交互后的物理状态，本仓库维护长时程的场地级空间记忆 | | os345 embodied-agent-arena | 后者评测 VLM 的维度级能力，本仓库提供带真实场景数据的闭环导航评测 |</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pear：在仿真中训练推理模型，让它原生使用真机器人 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">pear：在仿真中训练推理模型，让它原生使用真机器人 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="pear">pear：在仿真中训练推理模型，让它原生使用真机器人</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/mit-han-lab/pear">https://github.com/mit-han-lab/pear</a>  </p>
+<p><strong>Stars</strong>: 934 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-11-29  </p>
+<p><strong>组织</strong>: MIT HAN Lab  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-11-29</p>
+</blockquote>
+<hr />
+<p><strong>mit-han-lab/pear</strong> 是 MIT HAN Lab 的开源项目，Apache-2.0、Python，2026-11-13 建仓、11-28 最后更新，约 934 star（2026-11-29 核验）。仓库标题 Training Reasoning Models in Simulation to Natively Use Real Robots 把主张写得很直白：推理能力要在仿真训练阶段就与机器人动作共同优化，而不是在部署时给一个冻结的大模型外挂工具接口。这与 n871 RLE 的结果形成有意思的张力——9 款前沿模型装进双臂机器人后全员 0 分，说明「通用推理直接当大脑」这条路走不通；pear 代表另一种答案，让「会推理」与「会动手」在同一轮训练里长在一起。项目很新，接口与文档仍在快速变化，适合跟踪与做课程实验，暂不建议当稳定生产依赖。</p>
+<hr />
+<p>按仓库定位可归纳为四层（结构性归纳，具体以仓库文档为准）： 1. <strong>仿真任务层</strong>：提供可并行的机器人操作环境与任务定义，负责观测、动作执行与终止判定，是推理模型获得具身经验的场所。 2. <strong>推理模型层</strong>：以可产生中间推理步骤的模型为策略主体，训练目标不只是最终动作，还包括推理过程与动作的一致性。 3. <strong>迁移层</strong>：把仿真中学到的「用机器人」能力迁移到真机，处理观测分布与执行器动力学差异。 4. <strong>评测层</strong>：在同一组任务上对照冻结大模型外挂工具与原生训练两种路线，量化关节约束下的长程任务表现。 这四层与 p444 SealedLoop 的封存裁判思路可以拼接：迁移层的改进必须在仿真之外的条件上验收，否则很容易把仿真里的策略打磨误当成能力提升。</p>
+<hr />
+<ul>
+<li><strong><a href="https://github.com/mit-han-lab/pear">pear 仓库</a></strong> — Apache-2.0，仿真中训练推理模型原生使用真机器人。 - <strong><a href="https://github.com/mit-han-lab/pear">仓库 README</a></strong> — 环境配置、训练命令与任务定义入口。 - <strong><a href="https://robots-last-exam.com/">RLE 项目网站</a></strong> — 真实岗位工作流评测，理解为什么「直接当大脑」不够。 - <strong><a href="https://tlf-tlf.github.io/M2AdaptVLAPage/">M²AdaptVLA 项目页</a></strong> — 测试时适应路线的对照参照（p442）。</li>
+</ul>
+<hr />
+<h3 id="git-clone-httpsgithubcommit-han-labpeargit-cd-pear-readme-1-2-3-4-5-learnvla-models-learnembodied-agent">最小上手路径 <code>git clone https://github.com/mit-han-lab/pear.git cd pear # 按 README 配置仿真环境与依赖，先跑通单个任务的推理—动作闭环</code> 1. 先固定一个任务与一个随机种子，打印一次完整回合的观测、推理链与动作序列，确认接口理解无误。 2. 对照跑一遍「冻结大模型 + 工具接口」基线，记录同样的任务成功率与推理开销。 3. 在同一任务上做小步长训练，记录成功率随训练量的变化，并检查推理链是否越来越贴合实际执行的动作。 4. 换一个未见物体或未见摆放，测迁移落差；这一步要独立于训练集统计，避免把记忆当成泛化。 5. 结合站内 /learn/vla-models 与 /learn/embodied-agent 章节，把「推理预算花在哪里」做成可度量的对照实验。</h3>
+<hr />
+<p>| 维度 | 情况 | | --- | --- | | Star | 约 934（2026-11-29 核验） | | 主语言 / 许可 | Python / Apache-2.0 | | 建仓 / 最后更新 | 2026-11-13 / 2026-11-28 | | 定位 | 仿真中训练推理模型原生使用真机器人 | | 适用边界 | 仓库未给出统一的真机成功率基准，性能依赖任务、仿真保真度与迁移设置 |</p>
+<hr />
+<p>| 对照对象 | 差异 | | --- | --- | | 本轮 n871 RLE | RLE 说明冻结通用模型接机械臂会全员 0 分，pear 走的是推理与动作联合训练的另一端 | | 本轮 p442 M²AdaptVLA | 后者在部署时做低秩在线适应，pear 在训练阶段就把具身经验写进模型 | | os345 embodied-agent-arena | 后者给可追溯的评测用例，可作为 pear 迁移结果的封存验收集 | | 站内 /learn/embodied-agent Harness 章节 | Harness 不更新权重地组织冻结模型，pear 则明确要更新模型本体 |</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
