@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorldLeague：60 个交互任务上的 Physical Agency Profile，把进度分与完成率分开报 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">WorldLeague：60 个交互任务上的 Physical Agency Profile，把进度分与完成率分开报 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="worldleague60-physical-agency-profile">WorldLeague：60 个交互任务上的 Physical Agency Profile，把进度分与完成率分开报</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/xyangzhou/WorldLeague">https://github.com/xyangzhou/WorldLeague</a>  </p>
+<p><strong>Stars</strong>: 23 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-11-30  </p>
+<p><strong>组织</strong>: NUS xML Lab  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-11-30</p>
+</blockquote>
+<hr />
+<p><strong>xyangzhou/WorldLeague</strong> 来自新加坡国立大学 xML Lab，MIT、Python，2026-11-23 建仓，约 23 star（2026-11-30 核验），配套论文 arXiv 2611.30989、项目主页与 HuggingFace 数据集（11-24 放出）。它的核心提问不是「哪个模型分数高」，而是「今天的具身 AI 系统自主能达成多大范围的物理目标」。为此把 60 个交互 household 任务按物理挑战分成 WorldSeek、WorldShape、WorldShift 三条赛道：找目标、稳定堆叠或重排物体、以及应对交付后重新出现的障碍。项目强调两个分数必须分开看：Interactive Score 给每个目标条目记进度分，physical success rate 要求整个目标及全部约束同时成立——例如机器人可以叠好两个箱子，却因为没满足释放要求而仍算失败。</p>
+<hr />
+<p>按 README 与论文信息可归纳为四块： 1. <strong>任务集</strong>：60 个仿真 household 任务，覆盖六个能力维度，按 WorldSeek / WorldShape / WorldShift 分组，任务目标带显式约束（不只是物体位姿）。 2. <strong>WorldHarness</strong>：VLM 从机器人相机视图中选目标或动作，每条指令执行后看到环境变化并收到反馈（例如关节到达限位），可回看历史视图再决定下一步；这套接口让不输出连续动作的模型也能被评测。 3. <strong>原生接口</strong>：VLA 与世界动作模型不走 harness，直接通过各自原生机器人接口发连续指令，避免把接口本身当成能力差异。 4. <strong>评分与数据集</strong>：轨迹级计算 Interactive Score 与物理成功率，合成 Physical Agency Profile；数据与场景配置在 HuggingFace 开放，项目页提供排行榜。</p>
+<hr />
+<p>配套论文 arXiv 2611.30989（WorldLeague: Benchmarking Physical Agency）。与本轮 n871 Robots' Last Exam、n882 智源 REAL 物理 AI 评测体系连读，可以看到 2026 年末评测设计的共同转向：从固定指令成功率，转向带约束的目标达成、进度分、成本与安全的多维验收。方法上也可对照 /learn/embodied-data-engineering 深入二里的一致性系数与深入五的标注预算：评测集的题目同样需要可判定的验收条件与边界案例库。</p>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code>git clone https://github.com/xyangzhou/WorldLeague.git
+cd WorldLeague
+# 参考 README 的 Installation 与 Quick Start，先下载 HuggingFace 数据集
+# 用 WorldHarness 跑一个 WorldSeek 任务，确认反馈回路可用
+</code></pre>
+<ol>
+<li>先固定随机种子与任务子集，分别记录 Interactive Score 与物理成功率，不要只看排行榜总分。</li>
+<li>跑一个「目标全答对但无进度」的样本，检查轨迹里动作是否真的改变了物体状态。</li>
+<li>若接入自己的 VLA/WAM，走原生接口而非 WorldHarness，保证与论文口径一致。</li>
+<li>用 Trajectory Visualization 复核评分：进度分是否给在了正确的目标条目上，约束失败是否被正确判为未完成。</li>
+</ol>
+<hr />
+<p>论文口径：13 个受评系统中，Claude Fable 5.2 完成 60 个目标中的 13 个，平均 Interactive Score 28.58/100 为最高；在 347 个终局问题全部答对的 VLM episode 中，249 个（71.8%）Interactive Score 为 0。这两个数字放在一起，说明语言层面的正确与物理层面的推进几乎脱钩。仓库本身没有给出运行耗时或硬件配置基准，复现时应补报每 episode 步数、 wall-clock 与失败类型分布，否则跨系统对比会被推理成本差异污染。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>评测单位</th>
+<th>差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LIBERO 类操作基准</td>
+<td>固定指令下的任务成功率</td>
+<td>不评目标探索与执行中环境变化</td>
+</tr>
+<tr>
+<td>RLE（n871）</td>
+<td>真实岗位完整工作流</td>
+<td>真机、长程、交付物倒推验收，WorldLeague 是仿真且可逐项记进度</td>
+</tr>
+<tr>
+<td>REAL（n882）</td>
+<td>158 项能力指标</td>
+<td>覆盖成本与安全，WorldLeague 只聚焦物理目标达成</td>
+</tr>
+<tr>
+<td>传统 VQA / 终局问答</td>
+<td>语言答案正确率</td>
+<td>71.8% 的零进度样本说明两者不能互代</td>
+</tr>
+<tr>
+<td>WorldLeague 的差异化在于把「部分完成」量化出来，让失败不再是二元 0/1，便于定位策略卡在探索、重排还是适应变化哪一段。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

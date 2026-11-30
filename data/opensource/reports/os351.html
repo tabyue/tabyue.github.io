@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuckBuddy：把运动、语音、视觉与生命层全部跑在本体上的开源具身小鸭 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">DuckBuddy：把运动、语音、视觉与生命层全部跑在本体上的开源具身小鸭 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="duckbuddy">DuckBuddy：把运动、语音、视觉与生命层全部跑在本体上的开源具身小鸭</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Animan-AI/DuckBuddy">https://github.com/Animan-AI/DuckBuddy</a>  </p>
+<p><strong>Stars</strong>: 104 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-11-30  </p>
+<p><strong>组织</strong>: Animan-AI 社区  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-11-30</p>
+</blockquote>
+<hr />
+<p><strong>Animan-AI/DuckBuddy</strong> 是 2026-10-18 建仓的社区项目，Apache-2.0、Rust，约 104 star（2026-11-30 核验），项目主页提供 BOM、组装说明、新手教程与系统镜像。README 开头就把边界写清楚：它基于 Pollen Robotics 的 Microduck，是独立社区项目，不隶属于也不获其背书，详见 NOTICE。目标不是再做一只机器鸭，而是把运动、环境感知、语音交互和生命层整合成一个可复刻、可改进、且全部跑在机器人自己身上的开源系统——不依赖手机，也不依赖云端。硬件上把原版 Radxa Zero 3W 换成 Orange Pi Zero 3W（全志 A733，2×A76 + 6×A55，4 GB，3 TOPS NPU），把 Dynamixel XL330 换成 15 个飞特 HL-2915 舵机，强化学习策略据此重新训练。</p>
+<hr />
+<p>按 README 的架构图可归纳为五块： 1. <strong>感知</strong>：voiced（Python，降噪 / VAD / SenseVoice 离线识别，双麦听声辨向）、visiond（Python + duckcam，YuNet 看脸、运动检测、扫码连 WiFi）、tofd（Rust，8×8 测距）。 2. <strong>生命层 lifed</strong>：Python 状态机，管需求与情绪、注意力、任务层、离线小脑、头部动作与人声提示；人设（名字、性格、声音）写在一份 JSON 里，换一份就是另一只鸭子。 3. <strong>执行 robotd</strong>：Rust，50 Hz，唯一直接驱动舵机的服务，跑 ONNX 策略（走、站起、坐下、滚翻），并对摔倒、过热、低电量、失联做自动保护；手柄 padd 的优先级高于 lifed。 4. <strong>可选大脑</strong>：联网时 lifed 经 frp 隧道向 duckbrain（GPU 服务器上的多模态大模型）提问，离线时由自带小脑回答。 5. <strong>进程通信</strong>：所有服务在 Orange Pi 上独立运行，通过本机 Unix socket 交换 JSON 消息，duckweb 在 :8088 提供手机网页控制。 这种分层把「谁决定做什么」与「谁真正动舵机」隔离开，是小型具身系统里很干净的安全边界。</p>
+<hr />
+<p>项目未附论文，方法上借鉴 Pollen Robotics Microduck 的开源硬件与 mjlab / BAM 执行器辨识训练流程。可对照 /learn/robot-dynamics 的接触与执行器章节、/learn/embodied-agent 的生命层/状态机设计阅读。与本轮 n888（Microduck 深圳量产启动）及 n887（家庭机器人路线之争）连读，能看出 2026 年末消费级具身的两条路径：一条先把千台硬件交到用户手里，一条先把可复刻的软件栈交到开发者手里。</p>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code>git clone https://github.com/Animan-AI/DuckBuddy.git
+# 按项目页 BOM 备料，参考 assembly.html 组装
+# 烧录 r14 系统镜像，按 docs/robot/GETTING-STARTED-CN.md 完成开机与充电
+</code></pre>
+<ol>
+<li>先不装外壳，用 duckweb 单独验证 robotd 的 50 Hz 控制与安全保护（摔倒、低电量、失联各触发一次）。</li>
+<li>再依次接 voiced、visiond、tofd，确认事件能通过 Unix socket 到达 lifed；每层单独测比一次全开更容易定位。</li>
+<li>断开网络跑一遍，确认离线小脑与本地语音可用，再接 frp 测多模态问答。</li>
+<li>改人设 JSON 观察行为变化，验证「生命层」确实是可配置而非硬编码；不要先改策略权重。</li>
+</ol>
+<hr />
+<p>README 给出的可核验事实：50 Hz 控制、15 个舵机、8×8 测距、离线 SenseVoice 识别、双麦声源定位、r14/r8 两个系统镜像，以及 2026-10-17 的实机语音串指令录像（连续完成多个动作）。强化学习策略会走、摔倒后站起、坐下/站起，前滚翻明确标注为「仿真已训好」而非实机完成；视觉中的看脸与「看看这是什么」标注为实机验证中或联网时可用。项目未给出连续运行时间、跌倒恢复成功率或舵机温度曲线，因此这里不填造量化指标。评估时应补测逐班故障次数与舵机温升，这正是 /learn/mechanical-design 深入一精度预算与深入四过程能力所覆盖的工程口径。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>定位</th>
+<th>差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pollen-robotics/microduck</td>
+<td>上游开源硬件</td>
+<td>DuckBuddy 换主控与舵机、重训策略，且加了完整软件栈与生命层</td>
+</tr>
+<tr>
+<td>n888 Microduck 量产</td>
+<td>商业交付</td>
+<td>给产线、首批 1000 台与到仓口径；DuckBuddy 给社区可复现镜像</td>
+</tr>
+<tr>
+<td>通用桌面机器人 SDK</td>
+<td>运行时框架</td>
+<td>多数把决策放手机或云端，DuckBuddy 全部服务跑在本体</td>
+</tr>
+<tr>
+<td>ROS 2 移动操作平台</td>
+<td>工业/科研</td>
+<td>面向导航与机械臂，DuckBuddy 面向低成本陪伴与开发者生态</td>
+</tr>
+<tr>
+<td>收进 hardware 是因为交付物包含 BOM、装配与系统镜像；但它同时是一份很好的小型具身系统软件架构教材。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

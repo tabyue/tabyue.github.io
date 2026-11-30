@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-11-29T08:33",
+ "lastUpdated": "2026-11-30T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,118 @@
   }
  ],
  "projects": [
+  {
+   "id": "os348",
+   "name": "open-robotics-plugin：把 19 个机器人技能一次装进 10 种编码 Agent",
+   "github": "https://github.com/eust-w/open-robotics-plugin",
+   "organization": "eust-w 社区项目",
+   "org": "eust-w",
+   "category": "ai-agent-framework",
+   "description": "Apache-2.0、Python，2026-11-25 建仓、11-29 最后更新，约 155 star（2026-11-30 核验）。仓库把 Google DeepMind 为 Antigravity 发布的机器人技能包（MuJoCo 仿真、感知、运动规划、sim2real 检查与机器人 bring-up，Apache-2.0）做成适配层：技能本体是纯 SKILL.md 目录加 Python，因此不绑定任何工具，同一份源可以装进 Claude Code、Codex、Gemini CLI、Cursor、Windsurf、Cline、Copilot、读取 AGENTS.md 的工具、Antigravity 自身以及一个 ChatGPT bundle 共 10 类目标。README 明确三条设计原则——一份源十个目标、真机安全规则随每次安装一起落地且卸载只删自己加过的文件、技能在仿真里端到端跑过并把失败根因回送上游；并声明这是社区项目，与 Google 及 Google DeepMind 无隶属关系。它适合作为 /learn/embodied-agent 与 /learn/platform-engineering 里「Agent 能力如何以技能文件沉淀并跨工具复用」的可运行参照，也与本轮 p450 RegHarness 讨论的「跨 run 保留什么」构成工程上的一体两面：前者解决技能怎么分发，后者解决技能怎么演化。仓库自带 CI、中文 README 与 MuJoCo 仿真展示（明确标注未在真机运行）。",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 155,
+   "features": [
+    "19 个机器人技能：MuJoCo / 感知 / 规划 / sim2real / bring-up",
+    "一份源适配 10 类编码 Agent",
+    "真机安全规则随安装下发",
+    "卸载只移除自身写入的文件",
+    "Apache-2.0 可商用，含中文文档与 CI"
+   ],
+   "tags": [
+    "open-robotics-plugin",
+    "Agent 技能",
+    "MuJoCo",
+    "sim2real",
+    "Skill.md",
+    "Apache-2.0"
+   ],
+   "addedDate": "2026-11-30"
+  },
+  {
+   "id": "os349",
+   "name": "WorldLeague：60 个交互任务上的 Physical Agency Profile，把进度分与完成率分开报",
+   "github": "https://github.com/xyangzhou/WorldLeague",
+   "organization": "NUS xML Lab",
+   "org": "xyangzhou",
+   "category": "data-tools",
+   "description": "MIT、Python，2026-11-23 建仓、11-29 最后更新，约 23 star（2026-11-30 核验），配套 arXiv 2611.30989、HuggingFace 数据集与项目主页。它追问的是「今天的具身系统究竟能自主达成多大范围的物理目标」：在 60 个仿真 household 任务上，按 WorldSeek（找目标）、WorldShape（重排物体）、WorldShift（适应交付后又回来的变化）三类物理挑战分组，覆盖六个能力维度；三类系统分别接入——VLM 通过 WorldHarness 从相机视图选目标或动作、VLA 与世界动作模型走各自原生机器人接口发连续指令。评分给出两个量：Interactive Score 按目标条目逐项给进度分，physical success rate 要求整个目标及其约束同时成立，两者合成 Physical Agency Profile。论文在 13 个系统上评测，Claude Fable 5.2 完成 60 个目标中的 13 个、平均 Interactive Score 28.58/100 为最高；347 个终局问题全部答对的 VLM episode 里，249 个（71.8%）Interactive Score 为零。这与本轮 n871 RLE 真实工作流全员 0 分、n882 REAL 把成本与安全写进 158 项指标指向同一件事：答对问题不等于推动了物理世界。适合作为 /learn/vla-models 与 /learn/embodied-agent 的评测参照。",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 23,
+   "features": [
+    "60 个交互 household 任务 / 六个能力维度",
+    "WorldSeek / WorldShape / WorldShift 三类物理挑战",
+    "VLM、VLA、WAM 三类系统统一可比",
+    "Interactive Score 与物理成功率双指标",
+    "WorldHarness 接口 + HuggingFace 数据集"
+   ],
+   "tags": [
+    "WorldLeague",
+    "Physical Agency",
+    "WorldHarness",
+    "交互评分",
+    " embodied benchmark",
+    "MIT"
+   ],
+   "addedDate": "2026-11-30"
+  },
+  {
+   "id": "os350",
+   "name": "MacMimic：在一台 MacBook 上用 MLX + MuJoCo 跑通世界模型 RL 与灵巧手策略",
+   "github": "https://github.com/air23zj/macmimic",
+   "organization": "air23zj 个人项目",
+   "org": "air23zj",
+   "category": "simulation",
+   "description": "MIT、Python，2026-11-15 建仓、11-28 最后更新，约 26 star（2026-11-30 核验）。它把世界模型 RL 完整搬到 Apple silicon：MuJoCo 在 CPU 上并行 4096 个机器人，MLX 在 GPU 上训练可微世界模型与策略，不用 CUDA、不用 PyTorch、不用云。在 M4 Pro / 48 GB 的 MacBook Pro 上，Unitree G1 仿真本体学 40 段人类动作平均 21.6 分钟达到目标（平均评估回报 ≥0.82、40 段全不失败、连续三个 checkpoint 保持），同机移植的 BlinkMimic 需 44 分钟、XMimic 57 分钟未达标。灵巧手部分在同一台 Mac 上复现 Dex-Supermimic 的三项手内任务：Wuji Hand 2 转方块到任意目标朝向 25 分钟、Hand 1 用 45 分钟、Hand 2 转笔 2.1 小时，且平均掉落次数低于 NVIDIA GPU 上训练 8000 iteration 的已发布策略。README 明确写出基线是同机 MLX 移植而非原版 CUDA 代码、所有内容均为仿真、策略未在真机运行，并附 hillclimb 文档记录哪些做法有效哪些无效。适合作为 /learn/reinforcement-learning 与 /learn/physics-simulation 的低门槛可复现实验参照。",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 26,
+   "features": [
+    "MuJoCo CPU 并行 4096 环境 + MLX GPU 训练",
+    "40 段全身动作跟踪 21.6 分钟达标",
+    "三项 Dex-Supermimic 手内操作任务",
+    "不依赖 CUDA / PyTorch / 云",
+    "含正负结果的 hillclimb 文档与 RESULTS.md"
+   ],
+   "tags": [
+    "MacMimic",
+    "MLX",
+    "MuJoCo",
+    "世界模型RL",
+    "灵巧手",
+    "Apple Silicon"
+   ],
+   "addedDate": "2026-11-30"
+  },
+  {
+   "id": "os351",
+   "name": "DuckBuddy：把运动、语音、视觉与生命层全部跑在本体上的开源具身小鸭",
+   "github": "https://github.com/Animan-AI/DuckBuddy",
+   "organization": "Animan-AI 社区",
+   "org": "Animan-AI",
+   "category": "hardware",
+   "description": "Apache-2.0、Rust，2026-10-18 建仓、11-29 最后更新，约 104 star（2026-11-30 核验）。基于 Pollen Robotics 的 Microduck（非官方、未获背书），把主控换成 Orange Pi Zero 3W（全志 A733，4 GB，3 TOPS NPU）、舵机换成 15 个飞特 HL-2915，并给出 BOM、组装说明、新手教程与 r14/r8 系统镜像。软件架构分四层：voiced（离线 SenseVoice 识别、双麦听声辨向）、visiond（YuNet 看脸、运动检测、扫码连网）、tofd（8×8 测距）把事件交给 lifed 生命层（状态机、需求与情绪、注意力、任务层、离线小脑），再由唯一直接驱动舵机的 robotd（Rust，50 Hz ONNX 策略）执行；手柄优先级高于生命层，联网时 lifed 经 frp 隧道问多模态大模型，离线时用自带小脑作答，全部服务通过本机 Unix socket 交换 JSON。强化学习策略按飞特舵机重新训练，会走、摔倒站起、坐下站起，仿真已训好前滚翻；摔倒、过热、低电量、失联都会自动保护。与本轮 n888 Microduck 深圳产线启动量产可对照阅读：一个给硬件与量产口径，一个给社区软件栈与可复现镜像。",
+   "language": "Rust",
+   "license": "Apache-2.0",
+   "stars": 104,
+   "features": [
+    "Orange Pi Zero 3W + 15 个飞特 HL-2915 舵机",
+    "robotd 50 Hz ONNX 策略与安全保护",
+    "离线语音识别与双麦声源定位",
+    "生命层状态机：需求、情绪、注意力与任务拆解",
+    "BOM / 组装 / 教程 / r14 系统镜像完整可复现"
+   ],
+   "tags": [
+    "DuckBuddy",
+    "Microduck",
+    "开源硬件",
+    "Orange Pi",
+    "本体智能",
+    "Apache-2.0"
+   ],
+   "addedDate": "2026-11-30"
+  },
   {
    "id": "os344",
    "name": "pear：在仿真中训练推理模型，让它原生使用真机器人",
@@ -8913,5 +9025,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 334
+ "totalItems": 338
 }
