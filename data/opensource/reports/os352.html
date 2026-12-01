@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mundo：把少量场景照片变成可编辑、可执行的世界模型，再渲染成视频 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Mundo：把少量场景照片变成可编辑、可执行的世界模型，再渲染成视频 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="mundo">Mundo：把少量场景照片变成可编辑、可执行的世界模型，再渲染成视频</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Luo-Yihang/Mundo">https://github.com/Luo-Yihang/Mundo</a>  </p>
+<p><strong>Stars</strong>: 343 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-01  </p>
+<p><strong>组织</strong>: 大晓机器人 / Luo-Yihang 研究团队  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-01</p>
+</blockquote>
+<hr />
+<p><strong>Luo-Yihang/Mundo</strong> 是 2026-10-23 建仓、11-30 放出推理代码与权重的研究项目，Apache-2.0、Python，约 343 star（2026-12-01 核验），论文为 arXiv 2611.37932。README 用一句话概括定位：把场景的上下文视角转成可编辑、可执行的代理世界，并把世界里发生的事渲染成视频。它回应的痛点是「视觉真实不等于物理可信」——视频生成模型能画出椅子被推动的画面，却未必预测不同摩擦力下的轨迹，因为隐式场景表示让物体的几何、物理属性与动态状态都无法直接控制；传统 Real-to-Sim 又依赖扫描、重建与仿真资产配置，难以高效适配大量真实环境。Mundo 的答案是把几何、物理、外观三件事拆开，各自交给最合适的模块。</p>
+<hr />
+<p>按 README 与代码结构可归纳为六块： 1. <strong>reconstruct</strong>：三维基础模型恢复相机位姿与深度，视觉语言智能体列出物体类别，检测器据此生成三维包围盒候选，再经自动视觉核验与数值拟合精修。 2. <strong>program</strong>：场景程序描述盒子、包围面与物理属性，是可编辑的显式状态。 3. <strong>simulate</strong>：在 MuJoCo 里按动作、力与物理设置执行，计算运动与接触。 4. <strong>trajectory</strong>：在代理世界里定义相机轨迹，也支持外部 cameras.npz。 5. <strong>proxy</strong>：把程序状态光栅化成代理帧，形成指导视频的 proxy.mp4。 6. <strong>render</strong>：代理条件下的视频渲染，上下文影像提供外观参考，输出 video.mp4。 输出目录里 world/scene.json 是场景程序、views.npz 是相机与深度、viewer.html 可直接在浏览器查看三维代理。这种分层让「改物理参数」与「改外观」互不干扰，是可控世界模型相对纯视频预测的核心差别。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2611.37932">MUNDO: Towards Customizable World Models</a></strong> — 方法论文，说明场景程序、代理重建与代理条件渲染三段设计。</li>
+<li><strong><a href="https://mundo-world-model.github.io/">项目主页</a></strong> 与 <strong><a href="https://huggingface.co/blog/Luo-Yihang/mundo-world-model">Hugging Face 技术博客</a></strong> — 可视化结果与作者自述。</li>
+<li>依赖组件的许可与方法见 <a href="https://github.com/yyfz/Pi3">Pi3X</a>、<a href="https://huggingface.co/facebook/sam3">SAM 3</a>、<a href="https://github.com/facebookresearch/boxer">Boxer</a>，各自独立授权，商用前需逐一核对。</li>
+<li>配套学习资源：/learn/physics-simulation 的接触动力学与场景构建、/learn/world-models-llm 的世界模型概念两章。</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/Luo-Yihang/Mundo.git
+cd Mundo
+conda create -n mundo python=3.11 -y &amp;&amp; conda activate mundo
+conda install -c conda-forge &quot;mesalib&gt;=26&quot; ffmpeg -y
+pip install -r requirements.txt
+bash scripts/download_weights.sh
+python -m mundo.render.weights --base weights/MiniMax-H3/diffusion_models/minimax_h3_ref2va_bf16.safetensors --lora weights/mundo_lora.safetensors --out weights/mundo --gpus N
+python -m mundo render --world examples/assets/office/world --trajectory examples/assets/office/trajectory.json --contexts examples/assets/office/contexts.json --out output/office
+</code></pre>
+<ol>
+<li>先只跑 <code>render</code> 的官方 office 示例，确认代理视频与渲染视频都能出图，再动自己的数据。</li>
+<li>用 <code>explore --images</code> 从一组照片重建代理世界，打开 <code>world/viewer.html</code> 逐项检查包围盒与布局是否合理——重建错了后面全错。</li>
+<li>把流程拆成 <code>reconstruct → preview → render</code> 三段单独跑，代理视频先在预览阶段看物理是否合理，避免把渲染质量当物理正确性。</li>
+<li>试 <code>examples.interact</code> 的文本指令物理交互与 <code>examples.navigate</code> 的 G1 导航，验证同一份场景程序能承载不同仿真。</li>
+<li>改 <code>docs/customize.md</code> 里的物理属性前先备份 scene.json；<code>--gpus N</code> 与 <code>configs/mundo.json</code> 的 renderer.gpus 必须一致。</li>
+</ol>
+<hr />
+<p>README 给出的可核验事实：11-30 放出推理代码与权重、支持单图/图片文件夹/视频作为输入、<code>--chunks 2</code> 可生成更长视频（一块 124 帧，每多一块多 90 帧）、可传入自定义相机位姿与深度、可用自然语言提示要求重建智能体给每个椅子配自己的盒子。作者报告在 3D 代理重建与相机可控视频生成上优于既有方法，但这是作者选定评测下的结果，README 未给逐项分数与消融表。工程侧明确写出的门槛：渲染器默认 8 GPU、需合并 LoRA 并按 GPU 数切片、重建智能体依赖 Codex CLI 或 Claude Code 并需登录。这里不填造量化指标；评估时应补测重建包围盒的 IoU、物理轨迹与真值的位置误差、以及单场景端到端耗时与显存峰值。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>定位</th>
+<th>差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>纯视频生成世界模型</td>
+<td>隐式场景表示</td>
+<td>Mundo 的物体几何与物理属性可显式编辑，视频模型只负责外观</td>
+</tr>
+<tr>
+<td>传统 Real-to-Sim 重建</td>
+<td>完整几何与资产</td>
+<td>Mundo 用粗三维代理支撑交互，不做高精度网格重建，换取适配速度</td>
+</tr>
+<tr>
+<td>os352 对应的 n893 报道</td>
+<td>中文技术解读</td>
+<td>仓库给可运行代码与场景程序，报道给架构动机与产业定位</td>
+</tr>
+<tr>
+<td>通用视频扩散渲染</td>
+<td>只出画面</td>
+<td>Mundo 先由物理引擎算状态再渲染，动作与力是输入而非事后解释</td>
+</tr>
+<tr>
+<td>收进 ai-model 是因为核心交付物是可执行的世界模型与渲染权重；它同时是一份很好的「几何—物理—外观解耦」架构教材。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

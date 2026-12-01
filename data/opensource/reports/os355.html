@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robotics-Bench：把机器人评测做成封存录像回放，参考解得 1 分、造假得 0 分 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Robotics-Bench：把机器人评测做成封存录像回放，参考解得 1 分、造假得 0 分 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="robotics-bench-1-0">Robotics-Bench：把机器人评测做成封存录像回放，参考解得 1 分、造假得 0 分</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/ZIWU-AI/robotics-bench">https://github.com/ZIWU-AI/robotics-bench</a>  </p>
+<p><strong>Stars</strong>: 14 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-01  </p>
+<p><strong>组织</strong>: ZIWU-AI 社区项目  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-01</p>
+</blockquote>
+<hr />
+<p><strong>ZIWU-AI/robotics-bench</strong> 是 2026-11-15 建仓的评测基础设施项目，Apache-2.0、Python，约 14 star（2026-12-01 核验），基于 Harbor 框架，部分评审与验证自动化改编自 Terminal-Bench-Science（Apache-2.0，见 NOTICE）。它不提供新模型、也不刷榜，而是把「一次机器人评测凭什么可信」写成可执行的契约：Agent 只能通过 case 自带的接口观察与行动，结果不采信 Agent 自己的汇报，而是从一条封存的指令录像里在全新世界中重放后重新推导。这与本轮 n894 WorldLeague 把进度分与完成率分开、p453 EmbodiedMonitor 把自评对齐环境真值、n898 修评测协议是同一条主线——判分器必须独立于被评对象。</p>
+<hr />
+<p>四个固定约束构成骨架： 1. <strong>Isolation</strong>：Agent 只看得到 case 的接口与文档，看不到仿真器、场景定义、判分器与参考解。 2. <strong>Recording</strong>：每条指令与其后续状态写入哈希链封存的录像，事后不可悄悄改写。 3. <strong>Replay</strong>：独立判分器断网在全新世界里重放录像，把作者写的成功检查应用到重放后的状态上。 4. <strong>Calibration</strong>：参考解经同一接口得 1 分，什么都不做与任何伪造录像得 0 分——这是校验 case 本身是否成立的三点标定，很多评测集恰恰缺这一步。 仓库结构：tasks/ 放 case、tools/case-kit/ 是机器人无关的 case 工具与 CPU gate、tools/isaac-remote/ 管 GPU 池与场景检查、ci_checks/ 跑 PR 静态检查、.github/ 是评审与验证自动化。每个 case 从 CPU tier 开始，GPU tier 是可选增强而不是必需依赖。</p>
+<hr />
+<ul>
+<li><strong><a href="https://github.com/harbor-framework/harbor">Harbor 框架</a></strong> — Robotics-Bench 运行其上的执行与重放底座。</li>
+<li><strong><a href="https://github.com/harbor-framework/terminal-bench-science">Terminal-Bench-Science</a></strong> — 评审与验证自动化的改编来源，Apache-2.0，见仓库 NOTICE。</li>
+<li><strong><a href="https://github.com/ZIWU-AI/robotics-bench/blob/main/GUIDANCE.md">GUIDANCE.md</a></strong> 与 <strong><a href="https://github.com/ZIWU-AI/robotics-bench/blob/main/docs/CASE.md">docs/CASE.md</a></strong> — case 契约与出题规范。</li>
+<li>配套阅读：本轮 p453 EmbodiedMonitor、p456 跨基准元分析，以及 /learn/platform-engineering 的 CI/CD 与自动化测试章节。</li>
+</ul>
+<hr />
+<h3 id="_2">出题与本地校验</h3>
+<pre><code class="language-bash">git clone https://github.com/ZIWU-AI/robotics-bench.git
+cd robotics-bench
+# 先读 GUIDANCE.md 与 docs/CASE.md 的 case 契约
+python tools/case-kit/gate.py tools/case-kit/example/gantry-push
+</code></pre>
+<ol>
+<li>从 <code>tools/case-kit/example/gantry-push</code> 起步：MuJoCo 里三轴龙门推冰球，500 行以内，是最小完整题目。</li>
+<li>用 <code>python tools/case-kit/gate.py &lt;task&gt;</code> 在本地跑通 CPU tier，确认参考解得 1 分、空操作与伪造录像得 0 分——三点标定不过就不要提交 PR。</li>
+<li>在 Discussions → Task Proposals 提案，再从 fork 提交带 CPU tier 的 PR；<code>.github/scripts/</code> 里的静态检查会自动核对 case 契约与安全性。</li>
+<li>判分器写成只依赖重放状态的纯函数，不读网络、不读墙钟时间、不引用 Agent 的自述。</li>
+<li>若后续开 GPU tier，先把 CPU tier 作为独立完整题目保留，不要让 GPU 依赖变成题目可运行的前提。</li>
+</ol>
+<hr />
+<p>README 给出的可核验事实：每个 case 自带仿真世界、机器人、接口、目标与成功检查；录像为哈希链封存；判分器断网重放；参考解 1 分、空操作 0 分、伪造录像 0 分；CPU tier 在普通 Docker 容器中即为完整题目；示例 gantry-push 在 500 行以内；GPU tier 后续开放。仓库未给 case 总数、参评模型分数或运行基准，README 也明确不规定机器人、仿真器与动作空间，因此这里不填造量化指标。评估这套设施时应补测三项：重放与在线执行的结果一致率、伪造录像的检出率、以及单个 case 的判分耗时与资源占用。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>定位</th>
+<th>差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>常规机器人榜单</td>
+<td>在线跑一次记一次分</td>
+<td>Robotics-Bench 从封存录像离线重放，结果可独立复算</td>
+</tr>
+<tr>
+<td>os332 RoboUniverse-10K</td>
+<td>万级训练环境</td>
+<td>提供环境与验证器；Robotics-Bench 提供 case 契约与判分审计</td>
+</tr>
+<tr>
+<td>p453 EmbodiedMonitor</td>
+<td>评模型自评能力</td>
+<td>评的是自评校准；Robotics-Bench 评的是解题，且完全不信自评</td>
+</tr>
+<tr>
+<td>n898 评测协议修复</td>
+<td>工程侧正确性</td>
+<td>修的是聚合与切分；Robotics-Bench 把判分隔离写成基础设施</td>
+</tr>
+<tr>
+<td>收进 framework 是因为核心交付物是 case 契约、gate 与判分自动化；它同时可直接用于团队内部的回归测试与防作弊验收。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

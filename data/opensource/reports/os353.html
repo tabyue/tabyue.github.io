@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmolWAM：0.88B 潜世界动作模型，单步去噪把 16 步动作块延迟压到 57 毫秒 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">SmolWAM：0.88B 潜世界动作模型，单步去噪把 16 步动作块延迟压到 57 毫秒 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="smolwam088b-16-57">SmolWAM：0.88B 潜世界动作模型，单步去噪把 16 步动作块延迟压到 57 毫秒</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/iitimii/SmolWAM">https://github.com/iitimii/SmolWAM</a>  </p>
+<p><strong>Stars</strong>: 18 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-01  </p>
+<p><strong>组织</strong>: ML Collective（Timi Owolabi 等）  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-01</p>
+</blockquote>
+<hr />
+<p><strong>iitimii/SmolWAM</strong> 由 ML Collective 的 Timi Owolabi 等人开发，Apache-2.0、Python，2026-10 放出代码、权重与论文，约 18 star（2026-12-01 核验），发表在 NeurIPS 2026 Workshop on Robot Learning with World Models。它要回答的问题是：视频扩散主干做机器人策略时，推理接口到底浪费了多少算力。Cosmos Policy 把动作、未来观测与价值都当作同一条去噪序列里的潜帧，思路漂亮，但推理栈仍是视频生成那套——4.8B 的 T5-XXL 文本编码器、每次查询编码 33 帧 clip、对 1764 个 token 做五次去噪。SmolWAM 保留主干权重、token 位置与 rectified-flow 读出，只改推理接口，把 2B 压到 0.88B 并做到单步去噪。仓库含 CITATION.cff、NOTICE、CI、paper 源码与 experiments 全流程脚本，工程完整度在小型研究项目里明显高于平均。</p>
+<hr />
+<p>README 的 Method 一节列出五项关键改动，每项都先用诊断确认会破坏主干、再用蒸馏恢复： 1. <strong>单帧潜变量</strong>：每张相机图用 Wan2.1 VAE 编码一次，0.5M 参数适配器把它映射进主干期望的 clip-mode 潜空间，取代 33 帧 clip 编码。 2. <strong>文本缓存</strong>：LIBERO 指令预先编码进 text_cache.safetensors，缓存外的指令才用 BERT 现编，去掉 T5-XXL。 3. <strong>单步去噪</strong>：从五次 rectified-flow 迭代压到一次。 4. <strong>动作与未来预测共享主干</strong>：一次前向同时给 16 步末端位移加夹爪、以及两个相机视角 16 步之后的预测潜变量。 5. <strong>世界模型解码可选</strong>：<code>predict_action(..., return_future=True)</code> 返回未来潜变量，<code>decode_future</code> 再转成图像；正常控制路径不承担这部分开销。 设备优先级 CUDA → MPS → CPU，CUDA 用 bf16、其余 fp32；<code>policy.last_timing</code> 给出每次查询的耗时分解。</p>
+<hr />
+<ul>
+<li><strong><a href="https://github.com/iitimii/SmolWAM/blob/main/paper/smolwam.pdf">SmolWAM 论文 PDF</a></strong> — 方法、消融与帕累托曲线，仓库内附 LaTeX 源码。</li>
+<li><strong><a href="https://smolwam.vercel.app">项目主页</a></strong> 与 <strong><a href="https://huggingface.co/timiiowolabi/SmolWAM">Hugging Face 权重</a></strong> — 实时对比视频与模型卡。</li>
+<li><strong><a href="https://github.com/NVlabs/cosmos-policy">Cosmos Policy</a></strong> — 教师方法与被替换的推理栈；<strong><a href="https://huggingface.co/datasets/nvidia/LIBERO-Cosmos-Policy">LIBERO-Cosmos-Policy 数据集</a></strong> 为蒸馏数据来源。</li>
+<li>可对照阅读本轮 p454 Parvulus 与本轮深化的 /learn/training-inference-optimization 端侧推理部署章节。</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/iitimii/SmolWAM.git &amp;&amp; cd SmolWAM
+python -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -e .
+python examples/quickstart.py
+</code></pre>
+<ol>
+<li>先跑 <code>examples/quickstart.py</code>：它下载权重（约 4 GB，含 Wan2.1 VAE）并对仓库自带的 LIBERO 观测预测一个动作块，同时打印耗时分解。这一步能一次性验证权重、设备与依赖都通。</li>
+<li>直接调用 <code>SmolWAM.from_pretrained('timiiowolabi/SmolWAM')</code>，构造 <code>primary_image</code>、<code>wrist_image</code>、<code>proprio</code> 三键观测，检查返回的动作形状是 (16, 7)。</li>
+<li>再跑 <code>examples/world_model.py</code> 解码未来视角，确认世界模型分支是可选而非每次必经。</li>
+<li>评测从 <code>--protocol smoke</code>（12 episode）到 <code>--protocol screen</code>（60 episode）再到 <code>--protocol full</code>（400 episode），固定 seed 195 与 LIBERO 固定初态，别跳级。</li>
+<li>用 <code>python -m smolwam.bench</code> 量本机参数量、FLOPs、延迟与峰值显存，与 README 的 A100 数字按硬件分开记。</li>
+</ol>
+<hr />
+<p>README 给出的 A100-40GB、batch 1、bf16、文本特征已缓存的对照：LIBERO 400 episode 成功率 95.5%，教师 Cosmos Policy 2B 为 98.2%（保留 97%，教师官方报 98.5%，来自更早的评测管线）；主干参数 0.88B 对 1.96B；每 16 步动作块 2.30 TFLOP 对 42.6；延迟 57ms 对 624ms；峰值显存 2.36 GiB 对 7.55；去噪步数 1 对 5。筛选集 60 episode 报 93.3%，训练 3.6 GPU 小时、5000 步。这些是作者自测口径且教师分数来自不同评测管线，比较时要注明；README 未给逐任务成功率、多 seed 方差与真机结果。与本轮 p454 的 Parvulus（9.9M、LIBERO 90% 至 92%）放一起读可以看出，参数效率这条线上不同工作报的是不同口径的参数量（推理期 vs 训练期），不能直接比大小。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>定位</th>
+<th>差别</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NVlabs/cosmos-policy 2B</td>
+<td>教师与上游</td>
+<td>五次去噪、33 帧 clip、T5-XXL；SmolWAM 保留主干但重建接口</td>
+</tr>
+<tr>
+<td>p454 Parvulus</td>
+<td>极小策略</td>
+<td>9.9M 参数、训练期辅助解码器推理剥离；SmolWAM 是 0.88B 蒸馏路线</td>
+</tr>
+<tr>
+<td>通用 VLA 策略</td>
+<td>只出动作</td>
+<td>SmolWAM 同次前向还预测两个视角的未来画面</td>
+</tr>
+<tr>
+<td>端侧量化方案</td>
+<td>部署优化</td>
+<td>SmolWAM 的收益来自接口与去噪步数，不是 INT8 量化</td>
+</tr>
+<tr>
+<td>收进 ai-model 是因为交付物是完整权重与推理库；它的 experiments/ 目录同时也是一份可复现实验的写法参考。</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
