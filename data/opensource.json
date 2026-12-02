@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-01T08:40",
+ "lastUpdated": "2026-12-02T08:30",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os356",
+   "name": "uni-robot-agent：把机器人使用智能体的运行时、工具接口与观测口径统一进一个 harness",
+   "github": "https://github.com/Open-RUA/uni-robot-agent",
+   "organization": "Open-RUA",
+   "org": "Open-RUA",
+   "category": "ai-agent-framework",
+   "description": "Open-RUA/uni-robot-agent 是 2026-11-02 建仓、MIT 许可、Python 实现的机器人使用智能体（robot-use agent）harness，2026-12-02 核验约 573 star，已发布到 PyPI（v0.2.0）。它用一套包同时提供内置智能体、供自有 Python 策略调用的机器人工具、以及实时或回放的 episode 检查面板，运行时支持 Codex 与 Claude Code，并以实验性适配器接入 OpenCode、Gemini CLI 与 Antigravity SDK。Direct 模式直接调用机器人工具；Hybrid 模式在此基础上叠加 Pi0.5 一类动作模型。四条设计原则写得很明确：跨环境统一工具接口与反馈、把智能体推理与工具执行重叠但为共享机器人资源的操作保序、支持论文的 RGB-only 观测设置（不给模拟器深度与任务验证器反馈）、以及可替换运行时/模型/工具/环境的模块化。v0.2.0 起提供只含 move / hold / capture_scene / finish 四工具的 Clean mode、Code-as-Policy 交互模式，Hybrid 覆盖人形、轮式与四足并内置 R1Pro、G1、Go2 与 Piper-X 双臂集成。",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 573,
+   "features": [
+    "Direct 与 Hybrid 两种执行模式，后者可叠加 Pi0.5 类动作模型",
+    "Clean mode 四工具基线，便于把智能体能力与工具数量解耦评测",
+    "支持 RGB-only 观测与相机标定，不向智能体泄漏仿真深度与任务验证器",
+    "Piper-X 双臂 CAN 控制与 RealSense RGB-D，附 readonly 观测档",
+    "内置 dashboard 与 episode 回放，提示词、技能与文档随包发布"
+   ],
+   "tags": [
+    "robot-use agent",
+    "harness",
+    "Code-as-Policy",
+    "RoboDojo",
+    "MIT"
+   ],
+   "addedDate": "2026-12-02"
+  },
+  {
+   "id": "os357",
+   "name": "Real2Worlds2Real：把真实场景观测、可编辑资产、策略工位与真机交付包串成一条自改进流水线",
+   "github": "https://github.com/real2worlds2real/real2worlds2real",
+   "organization": "UC Berkeley / NVIDIA / UIUC / CMU",
+   "org": "real2worlds2real",
+   "category": "simulation",
+   "description": "real2worlds2real/real2worlds2real 是 arXiv 2611.31098 的官方代码仓库（2026-11-26 建仓、MIT、Python，2026-12-02 核验约 170 star），由 UC Berkeley、NVIDIA、UIUC、CMU 团队合作。主线是从真实场景的照片与绕行视频出发，由 ASTRA 智能体按分层技能与工具自选流程完成标定重建、逐物体处理、原生物理检查与场景装配，再交给策略工位在任务预算内开发、冻结与评测，最后产出真机交付包；智能体会检查每一步产生的证据并修订自己的结果。仓库把四个公开接口拆成独立 Python 包与命令：real2sim_harness（可编辑资产）、calibrated_scene_reconstruction（度量级场景重建）、astra_station（策略开发）、astra_e2e（端到端交接），并附拧盖、齿轮啮合、插入、套杯与推压等可交互 USDZ 示例场景。README 明确一条重要口径：仿真成功只是中间证据，真机验证由人执行并单独报告。",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 170,
+   "features": [
+    "四个独立包与 CLI 覆盖重建、资产、策略、交接全链路",
+    "ASTRA 智能体按证据自检并修订重建结果",
+    "校准相机与位姿、逐物体 worker、原生物理检查",
+    "示例含可交互 USDZ 场景与 Titanic 复现流程",
+    "README 明确区分仿真中间证据与真机验证结论"
+   ],
+   "tags": [
+    "Real2Sim2Real",
+    "ASTRA",
+    "场景重建",
+    "USDZ",
+    "策略工位"
+   ],
+   "addedDate": "2026-12-02"
+  },
+  {
+   "id": "os358",
+   "name": "$1.5 Joint Module：把 FOC 驱动板塞进 1503 云台电机，配全 3D 打印 10:1 减速箱的超低本钱关节",
+   "github": "https://github.com/yzytz17/1.5-joint-module",
+   "organization": "yzytz17（个人开源硬件项目）",
+   "org": "yzytz17",
+   "category": "hardware",
+   "description": "yzytz17/1.5-joint-module 是 2026-11-02 建仓、CERN-OHL-W-2.0 许可的开源机器人关节模组（2026-12-02 核验约 213 star，C++ 固件为主）。核心是三件便宜东西：1503 无刷云台电机、可塞进电机钟罩内的四层 FOC 驱动板（样片约 1.5 美元 / 约 10 元）、以及单级 10:1 的全 3D 打印精密减速齿轮箱（塑料成本约 2 元）。仓库开放 PCB Gerber 与制板压缩包、ESP32-C3 + SimpleFOC 开环固件（中英双份）、SolidWorks 零件与装配、去重并实测过的可打印 STL，以及硬件/固件指南、BOM 与装配文档；另附三段作者实测视频的封面与网盘链接。README 有两处必须一起读的声明：项目状态为 work in progress，所有缺口以 TODO(author) 标注并汇总在 docs/MISSING.md，占位数值不可当作已验证参数；中文原文为权威版本，英文是翻译。",
+   "language": "C++",
+   "license": "CERN-OHL-W-2.0",
+   "stars": 213,
+   "features": [
+    "四层 FOC 驱动板可内置于 1503 云台电机钟罩",
+    "单级 10:1 全 3D 打印减速箱，塑料成本约 2 元",
+    "PCB Gerber、固件、SolidWorks 与打印 STL 全部开放",
+    "ESP32-C3 + SimpleFOC 开环驱动，中英双份固件与文档",
+    "docs/MISSING.md 明确列出未验证项与占位值"
+   ],
+   "tags": [
+    "开源硬件",
+    "FOC",
+    "3D 打印减速箱",
+    "SimpleFOC",
+    "CERN-OHL"
+   ],
+   "addedDate": "2026-12-02"
+  },
+  {
+   "id": "os359",
+   "name": "ODE Policy：让策略学动作的变化率而非动作本身，用神经 ODE 把动作块接成连续轨迹",
+   "github": "https://github.com/NTUMARS/ODE-POLICY",
+   "organization": "NTU MARS Lab",
+   "org": "NTUMARS",
+   "category": "ai-model",
+   "description": "NTUMARS/ODE-POLICY 是南洋理工大学 MARS Lab 的 ODE Policy 官方实现（arXiv 2611.01729，2026-10-28 放码、Apache-2.0、Python，2026-12-02 核验约 198 star）。思路是只替换动作头：直接动作策略逐块独立预测动作，块与块交界处会跳变；ODE policy 让一个神经 ODE 沿机器人物理时间学动作的向量场，每个动作都从上一个动作积分得到，因此连续性与可即时下发同时成立。仓库 main 分支提供 ODE 策略、十个基线，以及 LIBERO、LIBERO-plus、ManiSkill3、robomimic 与 2D 导航的训练评测；real-g1 / real-r1lite / vla-pi05 / rl-supermimic / wam-imagewam 等分支分别覆盖 Unitree G1 真机、Galaxea R1 Lite、π0.5 的 ODE 动作头、SuperMimic RL actor 与 ImageWAM。README 记录了几项值得核对的工程变更：11-09 起 Euler 成为默认求解器（LIBERO 每动作块 5.7 ms），用 policy_config.solver=rk4 才复现论文设置；11-13 起夹爪改为带斜坡的 ODE 状态，LIBERO-plus 零样本从 34.3% 升至 51.3%；11-21 新增 ManiSkill3 与 robomimic，称比 FM-DiT 收敛更快、推理快 5—10 倍。作者也明说这是早期工作，场结构、小数据正则、离散夹爪与求解器都未定论。",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 198,
+   "features": [
+    "只替换动作头：学动作向量场并积分，天然消除块间跳变",
+    "轻量多样性头在块起始处随机化场方向，保持多模态",
+    "main 含十个基线与五类仿真基准，分支覆盖真机/VLA/RL/WAM",
+    "默认 Euler 求解器每块 5.7 ms，rk4 可复现论文配置",
+    "夹爪作为斜坡 ODE 状态后 LIBERO-plus 零样本 34.3% → 51.3%"
+   ],
+   "tags": [
+    "neural ODE",
+    "动作头",
+    "连续动作",
+    "LIBERO",
+    "模仿学习"
+   ],
+   "addedDate": "2026-12-02"
+  },
   {
    "id": "os352",
    "name": "Mundo：把少量场景照片变成可编辑、可执行的世界模型，再渲染成视频",
@@ -9137,5 +9245,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 342
+ "totalItems": 346
 }

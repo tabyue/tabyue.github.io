@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$1.5 Joint Module：把 FOC 驱动板塞进 1503 云台电机，配全 3D 打印 10:1 减速箱的超低本钱关节 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">$1.5 Joint Module：把 FOC 驱动板塞进 1503 云台电机，配全 3D 打印 10:1 减速箱的超低本钱关节 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="15-joint-module-foc-1503-3d-101">$1.5 Joint Module：把 FOC 驱动板塞进 1503 云台电机，配全 3D 打印 10:1 减速箱的超低本钱关节</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/yzytz17/1.5-joint-module">https://github.com/yzytz17/1.5-joint-module</a>  </p>
+<p><strong>Stars</strong>: 213 · <strong>License</strong>: CERN-OHL-W-2.0 · <strong>收录日期</strong>: 2026-12-02  </p>
+<p><strong>组织</strong>: yzytz17（个人开源硬件项目）  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-02</p>
+</blockquote>
+<hr />
+<p><strong>yzytz17/1.5-joint-module</strong> 是一个把成本压到极致的开源机器人关节模组，2026-11-02 建仓、CERN-OHL-W-2.0 许可、以 C++ 固件为主，2026-12-02 核验约 213 star。核心是三件便宜东西：1503 无刷云台电机、可塞进电机钟罩内的四层 FOC 驱动板（样片约 1.5 美元、约 10 元）、以及单级 10:1 的全 3D 打印精密减速齿轮箱（打印塑料约 2 元）。项目想证明的是成本下限，而不是性能指标：六自由度机械臂、四足、云台都可以用这套关节搭，前提是接受它仍在完善中。</p>
+<hr />
+<p>按 README 的「盒子里有什么」表可分五层：1. <strong>电气</strong>：四层驱动 PCB 的 Gerber 与制板压缩包（<code>hardware/pcb/</code>）；2. <strong>固件</strong>：ESP32-C3 + SimpleFOC 开环驱动，英文与中文原版各一份（<code>firmware/</code>、<code>firmware/openloop-zh/</code>）；3. <strong>机械</strong>：SolidWorks 零件与装配（<code>mechanical/cad-solidworks/</code>）；4. <strong>可打印件</strong>：去重并实测过的 STL（<code>mechanical/stl/</code>）；5. <strong>文档</strong>：固件指南、硬件指南、BOM 与装配（<code>docs/</code>）。README 设有两处必须一起读的声明：中文原文为权威版本，英文是翻译，涉及承重的措辞以中文为准；项目状态为 work in progress，所有缺口以 <code>TODO(author)</code> 标注并汇总于 <code>docs/MISSING.md</code>，占位数值不可当已验证参数。演示视频托管在百度网盘（约 100 MB），仓库只保留封面图。</p>
+<hr />
+<p>README 未列论文清单，技术底座是 SimpleFOC 的磁场定向控制与开源硬件许可 CERN-OHL-W-2.0。相关工程阅读可接本轮 n904 的阿尔卑斯阿尔派与安川五合一电容触觉传感器：当关节成本降到十元量级，触觉与力反馈反而成为系统里更贵的部分，这也解释了为什么年末资本在往触觉感知等上游环节集中。配合 /learn/sensors-hardware 的电桥线性化与 ADC 量化噪声两节，可以自行推导低成本驱动板的电流采样分辨率上限。</p>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-text">1. 读 docs/ 的硬件指南与 BOM，确认 1503 电机规格与驱动板层数
+2. 用 hardware/pcb/ 的 Gerber 打样四层板（注意样片价与实际批量价的差别）
+3. 按 mechanical/stl/ 打印单级 10:1 齿轮箱，实测关键配合尺寸
+4. 烧录 firmware/ 的 ESP32-C3 + SimpleFOC 开环固件，先空载转起来
+5. 参照装配文档装成整关节，再依次验证低速抖动、力矩波动与回程间隙
+</code></pre>
+<ol>
+<li>先看 <code>docs/MISSING.md</code>，把占位值标出来，别照着未验证参数下单。</li>
+<li>开环固件只是起点：低速抖动与力矩波动需要状态观测器、摩擦补偿与扰动抑制（可对照 j493 的电机控制岗要求）。</li>
+<li>3D 打印齿轮的回程间隙与磨损是主要精度瓶颈，评估时测重复定位而不是单次到位。</li>
+<li>若要做力控闭环，需自行补电流环采样与触觉/力反馈，仓库未承诺这部分已验证。</li>
+</ol>
+<hr />
+<p>README 没有给出扭矩、效率、回程间隙、寿命曲线等可核查的量化指标；可确认的是成本量级（驱动板约 1.5 美元、减速箱塑料约 2 元）与单级 10:1 减速比。作者用三段视频展示台架驱动、CAD 中的 10 倍减速结构与手持成品关节，但视频托管在网盘且仓库只留封面，无法据仓库内容复核运动表现。因此这个项目的正确定位是<strong>可复现的成本下限原型</strong>，而不是可直接用于抓握或行走的成熟执行器。要补齐的数据至少包括：堵转扭矩、额定转速、连续工作温升、齿轮磨损后的回程间隙变化，以及同批次之间的一致性。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>$1.5 Joint Module</th>
+<th>商用一体化关节模组</th>
+<th>常见舵机方案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成本</td>
+<td>驱动板约 1.5 美元 + 打印件约 2 元</td>
+<td>高一个数量级以上</td>
+<td>低</td>
+</tr>
+<tr>
+<td>驱动</td>
+<td>ESP32-C3 + SimpleFOC 开环起步</td>
+<td>完整三环与力矩闭环</td>
+<td>位置环内置</td>
+</tr>
+<tr>
+<td>减速</td>
+<td>全 3D 打印单级 10:1</td>
+<td>金属谐波 / 行星</td>
+<td>塑料齿轮组</td>
+</tr>
+<tr>
+<td>可核查指标</td>
+<td>项目自述仍在完善</td>
+<td>有规格书与寿命曲线</td>
+<td>有规格书</td>
+</tr>
+<tr>
+<td>适用场景</td>
+<td>教学、原型、成本验证</td>
+<td>真机作业</td>
+<td>入门桌面臂</td>
+</tr>
+</tbody>
+</table>
+<p>与 /learn/mechanical-design 的公差与装配、/learn/desktop-arm-project 的硬件选型两节连起来看，这个仓库最适合用来讨论「成本下降之后，精度预算被谁吃掉」：3D 打印齿轮的回程间隙、开环驱动的力矩波动，都会直接进到位姿误差里。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

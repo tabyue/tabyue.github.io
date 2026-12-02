@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ODE Policy：让策略学动作的变化率而非动作本身，用神经 ODE 把动作块接成连续轨迹 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">ODE Policy：让策略学动作的变化率而非动作本身，用神经 ODE 把动作块接成连续轨迹 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="ode-policy-ode">ODE Policy：让策略学动作的变化率而非动作本身，用神经 ODE 把动作块接成连续轨迹</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/NTUMARS/ODE-POLICY">https://github.com/NTUMARS/ODE-POLICY</a>  </p>
+<p><strong>Stars</strong>: 198 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-02  </p>
+<p><strong>组织</strong>: NTU MARS Lab  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-02</p>
+</blockquote>
+<hr />
+<p><strong>NTUMARS/ODE-POLICY</strong> 是南洋理工大学 MARS Lab 的 ODE Policy 官方实现（arXiv 2611.01729），2026-10-28 放码、Apache-2.0、Python，2026-12-02 核验约 198 star。它只替换动作头：直接动作策略逐块独立预测动作，块与块交界会出现跳变；ODE policy 让一个神经 ODE 沿机器人物理时间学动作的<strong>向量场</strong>，每个动作都从上一个动作积分得到，因此连续性与「积分出一个就下发一个」同时成立。作者在 README 里直说这是早期工作，场结构、小数据正则、离散夹爪与求解器都远未定论，欢迎修与补。</p>
+<hr />
+<p>README 的分支表把能力按场景切开：<code>main</code> 放 ODE 策略、十个基线，以及 LIBERO、LIBERO-plus、ManiSkill3、robomimic 与 2D 导航的训练评测；<code>wam-imagewam</code> 放 ImageWAM ODE 在标准 LIBERO 与 LIBERO Plus 上的完整训练评测；<code>real-g1</code> 放 GR00T ODE 训练与 Unitree G1 部署（含 SONIC 全身控制与灵巧手直控）；<code>real-r1lite</code> 放 Galaxea R1 Lite 单双臂关节空间的数据转换、多 GPU 训练与部署服务；<code>vla-pi05</code> 把 π0.5 的 flow-matching 动作专家换成 ODE 动作头；<code>rl-supermimic</code> 把 ODE 策略当作 SuperMimic 的 RL actor，附 PPO 基线。方法侧还有一条轻量多样性头，在块起始处随机化向量场方向以保持多模态。</p>
+<hr />
+<p>主论文：arXiv 2611.01729，<em>ODE Policy: Robot Learning via Action Dynamics, Not Actions</em>（NTU MARS Lab）。README 明确列出十个基线以及 LIBERO、LIBERO-plus、ManiSkill3、robomimic 等评测环境，并在分支里对接 GR00T、π0.5（openpi）、SuperMimic 与 ImageWAM。延伸阅读可接本轮 p458 的 Art2Sim：两者都在强调「轨迹在时间上要连续、要能被物理执行」，只是 ODE Policy 从动作生成器的构造入手，Art2Sim 从视频重建后的物理精修入手。配合 /learn/imitation-learning 的动作块与轨迹表示一节，可以把块间跳变当作一个可测量的具体缺陷。</p>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/NTUMARS/ODE-POLICY.git
+cd ODE-POLICY
+# 按 main 分支 README 装好依赖后，先在 LIBERO 小任务上跑通默认配置
+python train.py policy_config.solver=euler
+
+# 复现论文设置需要显式切回 RK4
+python train.py policy_config.solver=rk4
+</code></pre>
+<ol>
+<li>先确认默认求解器：11-09 起 Euler 为默认（LIBERO 每动作块约 5.7 ms），用 <code>policy_config.solver=rk4</code> 才复现论文配置，不写这一项成绩就不可比。</li>
+<li>跑十个基线里的至少一个直接动作策略，对照块间跳变与推理耗时。</li>
+<li>检查夹爪配置：11-13 起夹爪改为带斜坡的 ODE 状态，别拿旧配置比 LIBERO-plus 零样本。</li>
+<li>需要真机或 VLA 时切到对应分支，各分支有独立 setup 与 usage guide，不要混用 main 的依赖。</li>
+<li>记录每个 seed 的训练曲线与动作块边界处的速度不连续量，这是 ODE 路线最该报的指标。</li>
+</ol>
+<hr />
+<p>README 的 News 段给出几项可核查的工程变更：11-09 起 Euler 为默认求解器，LIBERO 每动作块 5.7 ms；11-13 起夹爪改为带斜坡的 ODE 状态，LIBERO-plus 零样本成功率从 34.3% 升至 51.3%；11-21 新增 ManiSkill3（8 任务）与 robomimic（4 任务），称比 FM-DiT 早期学习更快、第 50 个 epoch 追平、推理快 5—10 倍。仓库还挂了 LIBERO-Spatial / Object / Goal 的 Papers with Code SOTA 徽章。需要注意：这些都是 README 自述与单项设置下的数字，未给方差、硬件与统一基线；把 34.3% → 51.3% 解释为「方法本身提升」也不准确，它同时包含夹爪离散动作处理方式的变更。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>ODE Policy</th>
+<th>Diffusion / Flow Matching 动作头</th>
+<th>直接回归动作块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生成对象</td>
+<td>动作的向量场</td>
+<td>动作分布或流</td>
+<td>动作块本身</td>
+</tr>
+<tr>
+<td>块间连续性</td>
+<td>由积分构造保证</td>
+<td>依赖采样与拼接</td>
+<td>常出现跳变</td>
+</tr>
+<tr>
+<td>下发时机</td>
+<td>积分出一个即可下发</td>
+<td>需等整块去噪完成</td>
+<td>整块预测完</td>
+</tr>
+<tr>
+<td>求解器</td>
+<td>Euler / RK4，影响速度与成绩</td>
+<td>去噪步数</td>
+<td>无</td>
+</tr>
+<tr>
+<td>多模态</td>
+<td>轻量多样性头随机化场方向</td>
+<td>采样天然多模态</td>
+<td>需额外设计</td>
+</tr>
+</tbody>
+</table>
+<p>代价也清楚：ODE 路线把求解器引入了训练与推理的口径，离散夹爪动作要专门处理，切换求解器就可能改变成绩。做对比实验时必须把求解器、步数、夹爪配置一起写进实验记录，否则 5.7 ms 这类数字没有可比性。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

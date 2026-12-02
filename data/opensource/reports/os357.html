@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real2Worlds2Real：把真实场景观测、可编辑资产、策略工位与真机交付包串成一条自改进流水线 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Real2Worlds2Real：把真实场景观测、可编辑资产、策略工位与真机交付包串成一条自改进流水线 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="real2worlds2real">Real2Worlds2Real：把真实场景观测、可编辑资产、策略工位与真机交付包串成一条自改进流水线</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/real2worlds2real/real2worlds2real">https://github.com/real2worlds2real/real2worlds2real</a>  </p>
+<p><strong>Stars</strong>: 170 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-02  </p>
+<p><strong>组织</strong>: UC Berkeley / NVIDIA / UIUC / CMU  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-02</p>
+</blockquote>
+<hr />
+<p><strong>real2worlds2real/real2worlds2real</strong> 是 arXiv 2611.31098（对应站内 p424）的官方代码仓库，2026-11-26 建仓、MIT 许可、Python，2026-12-02 核验约 170 star，作者来自 UC Berkeley、NVIDIA、UIUC 与 CMU。一句话概括：从真实场景的观测出发，产出为真实机器人准备好的策略与交接包。README 特别强调一条容易被忽略的口径——仿真成功只是<strong>中间证据</strong>，真机验证由人执行并单独报告，不把仿真成绩包装成真机结论。</p>
+<hr />
+<p>四个公开接口各自成包、各有 CLI：1. <strong>real2sim_harness</strong>（<code>real2sim-harness</code>）在任务工作区里构建与审阅可编辑资产；2. <strong>calibrated_scene_reconstruction</strong>（<code>calibrated-scene-reconstruction</code>）从标定相机与位姿重建度量级场景、放置机器人、执行物理检查与交付检查；3. <strong>astra_station</strong>（<code>astra-station</code>）在任务预算内开发、冻结与评测策略；4. <strong>astra_e2e</strong>（<code>astra-e2e</code>）把通过验收的场景绑定到工位任务并准备交接。贯穿其中的 ASTRA 智能体按分层技能与工具自选流程，检查每一步产生的证据并修订自己的结果；一次 <code>astra-e2e</code> 运行可以调用标定相机与位姿、逐物体 worker、原生物理检查和场景装配，以物体、场景或策略交接为目标。仓库附拧盖、齿轮啮合、插入、套杯与推压等可交互 USDZ 示例场景，以及 Titanic 复现流程（PhysX 动力学录制 + Blender Cycles 渲染）。</p>
+<hr />
+<p>主论文：arXiv 2611.31098，<em>Real2Worlds2Real: Scaling Self-Improving Agentic Real2Sim2Real for Robot Manipulation</em>（站内 p424，2026-11-26 前后收录）。延伸阅读可接 p459 的 RoboRecast（意图保持的示教增强）与 p457 的 Terrain-Grounded Imagination：三者都在把「已知几何」从学得模型里剥出来，只是分别作用在物体布局、示教约束与地形高度场上。配合 /learn/sim-to-real 的 Real2Sim 工程化一节，可把「仿真成功只是中间证据」作为评测契约的范例。</p>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-text">real-world observations        real2sim/                  policy_development/        real robot
+照片、绕行视频、标定相机  ──&gt;  twin · cousins · physics  ──&gt;  station：选方法、跑预算  ──&gt;  交接包 + 人工真机验证
+</code></pre>
+<ol>
+<li>先读 <code>configs/README.md</code> 的配置模板，再按 <code>end_to_end/docs/reconstruction.md</code> 起一次重建。</li>
+<li>只跑 <code>real2sim-harness</code>，检查资产是否可编辑、物理检查是否通过，别急着接策略。</li>
+<li>用 <code>examples/</code> 里现成的交互式 USDZ 场景（拧盖、插入、套杯）验证查看与回放链路。</li>
+<li>跑 <code>astra-station</code> 时把任务预算写死，记录方法与评测证据，再决定是否冻结策略。</li>
+<li>最后用 <code>astra-e2e</code> 生成交接包；真机验证单独出报告，不并入仿真成绩。</li>
+</ol>
+<hr />
+<p>仓库没有在 README 首页给出统一的性能榜单，量化结果需回论文与项目页核对。工程上值得关注的是它把「证据」做成流程的一等公民：每个阶段产出可检查的中间产物（资产、标定场景、物理检查结果、策略评测记录、交接包），智能体依据这些证据修订自身结果，而不是靠一次生成定生死。这对复现的意义大于分数本身——当某个任务失败时，可以定位到是重建、物理检查还是策略预算的问题。评估时建议另行记录：重建耗时、人工修订次数、每个阶段的失败率、以及仿真成功到真机成功的转化率。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Real2Worlds2Real</th>
+<th>纯 Real2Sim 重建工具</th>
+<th>只做策略训练的仓库</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>真实照片与绕行视频 + 标定</td>
+<td>常需扫描或深度设备</td>
+<td>已有数据集</td>
+</tr>
+<tr>
+<td>中间产物</td>
+<td>可编辑资产 + 物理检查证据</td>
+<td>网格或 USD 场景</td>
+<td>检查点与日志</td>
+</tr>
+<tr>
+<td>策略环节</td>
+<td>有任务预算的工位</td>
+<td>无</td>
+<td>有，但与场景解耦</td>
+</tr>
+<tr>
+<td>真机口径</td>
+<td>明确由人单独验证并报告</td>
+<td>常不覆盖</td>
+<td>常不覆盖</td>
+</tr>
+<tr>
+<td>失败定位</td>
+<td>按阶段证据回溯</td>
+<td>依赖自建日志</td>
+<td>依赖训练曲线</td>
+</tr>
+</tbody>
+</table>
+<p>与 p459 的 RoboRecast 对照读很有意思：两者都在改动仿真场景以让交互可执行，但 RoboRecast 固定的是「源示教的意图约束」，而这里固定的是「真实场景的度量级重建」。前者偏数据扩增，后者偏场景到策略的交付流水线。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
