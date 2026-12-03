@@ -1,6 +1,136 @@
 {
- "lastUpdated": "2026-12-02T08:30",
+ "lastUpdated": "2026-12-03T08:40",
  "papers": [
+  {
+   "id": "p462",
+   "title": "RoMA: VLM as Universal Robot Policy via Environment Scaling",
+   "authors": "Siyuan Hu, Haiwen Diao, Kairui Hu, Weichen Fan, Ziwei Liu",
+   "venue": "arXiv 2026（cs.RO / cs.CV）",
+   "date": "2026-11-30",
+   "arxiv": "https://arxiv.org/abs/2611.41797",
+   "github": "https://vlm-as-policy.github.io/RoMA",
+   "tags": [
+    "VLM 即策略",
+    "环境扩展",
+    "智能体世界模型",
+    "零真机数据",
+    "LIBERO-Pro"
+   ],
+   "category": "VLA / 世界-动作模型",
+   "difficulty": "高级",
+   "tldr": "把 VLM 同时当作「生成仿真环境的智能体」与「端到端机器人策略」：由 VLM 编码智能体合成 5000 个带自动校验成功判据的可执行仿真环境，RoMA-27B 在这些环境里后训练 Qwen3.8-27B，全程零外部机器人数据与人类示范；环境池从 100 扩到 5000 时 LIBERO-Pro 成功率由 11.07% 升至 56.07%，Spatial 达 70.8% 并超过直接在 LIBERO 上做 RL 的策略；RoboLab-120 上取得最高总体成功率 39.3% 与 53.0 Score，真机 30 次高精度任务试验成功 76.7%。",
+   "keyInsights": [
+    "环境的「数量」本身被当成可扩展的训练资源：5000 个环境全部由 VLM 编码智能体合成，每个都带自动验证的成功判据，因此无需人工标注轨迹或真机示范。",
+    "策略不外接感知工具，而是复用 VLM 原生的 2D grounding、对相机与机器人数值输入的校准数学能力、以及迭代反馈来规划原子动作，并在七个基准上保持多模态与数学推理能力不退化。",
+    "零样本迁移同时覆盖未见仿真器、硬件配置与真实世界，但论文给出的 76.7% 只有 30 次真机试验，且集中在小间隙插入、直立堆叠与多阶段操作三类高精度任务。"
+   ],
+   "impact": "它把「数据不够」的瓶颈换成了「环境生成与验证够不够可靠」，为没有真机数据积累的团队给出一条可复现路线。真正的风险在于合成环境的分布偏差与成功判据本身的可玩性：环境池扩到 5000 带来的 +45 个百分点可能部分来自对 LIBERO-Pro 判据的覆盖，而非通用物理推理；论文也未给跨随机种子方差与环境生成成本。",
+   "addedDate": "2026-12-03"
+  },
+  {
+   "id": "p463",
+   "title": "Mem-TTT: Plug-in Memory for Pretrained VLAs via Recall-Supervised Test-Time Training",
+   "authors": "Mingzhe Ye, Xiao Xia, Congsheng Xu, Zhongxi Chen, Jianbo Zhou, Wenchao Yue, Xinjun Sheng, Zhijie Deng",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-11-26",
+   "arxiv": "https://arxiv.org/abs/2611.35793",
+   "github": "https://mem-ttt.github.io/",
+   "tags": [
+    "VLA 记忆",
+    "测试时训练",
+    "分层合并树",
+    "时间戳回忆",
+    "双臂灵巧操作"
+   ],
+   "category": "VLA / 记忆机制",
+   "difficulty": "高级",
+   "tldr": "针对传统 TTT 用单一扁平状态端到端随动作损失更新、会覆盖早期线索且保留无监督、优化串行慢的问题，Mem-TTT 为预训练 VLA 加一个插件式自监督多模态记忆库：并行的视觉与动作流把冻结 VLM token 与已执行动作块写进有界短窗快速权重编码器，再把完成的窗口递归折成对数深度的分层合并树；用带时间戳的回忆任务（重建过去的视觉特征与动作）单独监督记忆学习，使其与策略控制解耦，从而支持精确离线因果缓存，并借近零初始化门控适配器把策略优化步提速 7.1 倍。GR00T N1.7 在 RMBench 由 23.4% 升至 79.9%，π0.5 在 RoboMME 近乎翻倍并超过基准的端到端 TTT 基线 12.7 个百分点，真机双臂灵巧操作四项平均成功率由 33.5% 升至 77.8%。",
+   "keyInsights": [
+    "记忆学习与策略控制解耦是关键设计：记忆由「回忆过去」的自监督目标训练，不再被动作损失牵着走，因此早期线索不会被后期梯度覆盖。",
+    "有界短窗加对数深度合并树把在线更新从串行长链压成树形折叠，同时给出精确离线因果缓存，这是 7.1 倍提速的来源。",
+    "RMBench 23.4% → 79.9% 与真机 33.5% → 77.8% 是跨不同骨干的结果，但论文未给各骨干的方差、记忆容量上限与长时程任务的衰减曲线。"
+   ],
+   "impact": "把「让 VLA 记住刚才发生过什么」从改模型结构变成可插拔模块，对已有权重零侵入，工程价值明显。需要警惕的是 79.9% 这类数字高度依赖 RMBench 的回忆式评测口径，未必等价于长时程任务的自主成功率；记忆库本身也带来额外显存与推理时延，边缘部署前要补齐容量—时延权衡。",
+   "addedDate": "2026-12-03"
+  },
+  {
+   "id": "p464",
+   "title": "LeanWAM: Lean Imagination for Efficient World Action Model Training",
+   "authors": "Ruonan Yu, Junyi Hu, Zigeng Chen, Zhenxiong Tan, Heshuai Li, Weihao Yu, Songhua Liu, Xinchao Wang",
+   "venue": "arXiv 2026（cs.CV / cs.RO）",
+   "date": "2026-12-01",
+   "arxiv": "https://arxiv.org/abs/2612.02077",
+   "github": "https://github.com/Lexie-YU/LeanWAM",
+   "tags": [
+    "世界动作模型",
+    "稀疏深度路由",
+    "训练成本",
+    "视频生成骨干",
+    "LIBERO"
+   ],
+   "category": "VLA / 世界-动作模型",
+   "difficulty": "高级",
+   "tldr": "世界动作模型通常继承预训练视频生成骨干的「未来 token 每层都过一遍」设定，训练成本高。作者指出场景演化本来是从当前观测推断的，而观测流在骨干里已被逐层精化以支持动作预测，因此未来 token 只要通过注意力读取这些渐进精化的表示即可，不必每层更新。LeanWAM 用边界锚定的稀疏深度路由在同一骨干内实现非对称计算，保留原有视频预测目标与监督，在联合预测、逆动力学建模与纯表示三种动作—未来耦合方案上，LIBERO、RoboTwin 2.0 与真机操作任务的训练计算成本最多降低 2.04 倍且任务成功率同时提升。",
+   "keyInsights": [
+    "计算非对称是结构性的而非剪枝：未来 token 只在边界层更新，中间层靠注意力读取观测流的表示，因此不改动视频预测目标与监督信号。",
+    "结论跨三类耦合方案成立，说明省下的成本来自「想象」这一路的冗余，而不是某个特定的动作—未来接口设计。",
+    "论文标注为进行中工作，2.04 倍是最好情况下的上限，未给各任务、各骨干的逐项倍数与方差，也未给推理侧的收益。"
+   ],
+   "impact": "对算力受限的团队，这是少见的「既省训练又涨点」的结构改动，且不换骨干、不换目标函数。落地前要核对两点：稀疏路由是否依赖特定视频骨干的层间表示性质，以及省下的是训练 FLOPs 还是墙钟时间——若实现里边界层仍有同步开销，2.04 倍未必能兑现成机时。",
+   "addedDate": "2026-12-03"
+  },
+  {
+   "id": "p465",
+   "title": "Contact-WAM: Unifying Geometry and Touch in World Action Models",
+   "authors": "Arman Akbari, Fan Zhang, Christopher Hazard, Haoming Li, Mahimana Bhatt, Cheng Fei, Yu Ding, Jian Zheng",
+   "venue": "arXiv 2026（cs.RO / cs.CV）",
+   "date": "2026-12-01",
+   "arxiv": "https://arxiv.org/abs/2612.01086",
+   "github": "https://roboforce-ai.github.io/contact-wam/",
+   "tags": [
+    "视触觉",
+    "世界动作模型",
+    "Mixture of Transformers",
+    "ODE 解码器",
+    "插接任务"
+   ],
+   "category": "VLA / 世界-动作模型",
+   "difficulty": "高级",
+   "tldr": "多数世界动作模型只预测未来相机图像，而接触丰富的操作还依赖零件对齐所需的 3D 几何与只有触觉才能揭示的接触状态。Contact-WAM 是 105 亿参数的统一模型，联合预测未来外观、3D 几何、语义特征、触觉与动作；触觉专家通过 Mixture of Transformers 接到共享 transformer，且触觉保持可选输入。训练先用过滤管线从开源数据整理视触觉示范，在 1354 小时多本体数据上中期训练，再在多种触觉传感器的接触丰富数据上继续训练。动作生成改用单前向 ODE 解码器，比少步流解码快 4.3 倍；单一检查点在 UniVTAC 达 90.3%、OpenViTac 达 77.1%，ODE 解码器把 UniVTAC 同模型成功率从 82.2% 提到 90.3%，真机 USB 与以太网插接分别成功 90% 与 80%（π0.5 为 23% 与 13%），去掉触觉则降到 30% 与 27%。",
+   "keyInsights": [
+    "把触觉当独立模态容量（MoE 式触觉专家）而非简单拼接通道，且保持可选输入，因此缺触觉传感器的本体也能复用同一检查点。",
+    "消融给出了触觉的因果证据：USB 插接 90% → 30%、以太网 80% → 27%，这是全文最有说服力的一组数字。",
+    "ODE 解码器同时带来速度与成功率收益（4.3 倍、82.2% → 90.3%），说明少步流解码的动作块质量本身也是瓶颈；但论文未给试验次数与置信区间。"
+   ],
+   "impact": "「几何 + 触觉 + 动作」的统一预测把世界模型从看图推进到看接触，对插接、装配这类以接触为成败判据的任务很关键。代价也很具体：105 亿参数、1354 小时多本体中期训练、多种触觉传感器的数据对齐，不是普通实验室能复现的规模；触觉传感器型号与标定差异是否会破坏跨本体迁移，仍需独立验证。",
+   "addedDate": "2026-12-03"
+  },
+  {
+   "id": "p466",
+   "title": "PoolBot: A Humanoid Robot for Playing Complete Racks of Pool",
+   "authors": "Haotian Meng, Ting Huang, Mingju Gao, Hao Tang",
+   "venue": "arXiv 2026（cs.RO / cs.CV）",
+   "date": "2026-12-01",
+   "arxiv": "https://arxiv.org/abs/2612.01696",
+   "github": "https://github.com/Alice-in-oven/PoolBot",
+   "tags": [
+    "人形机器人",
+    "工具使用",
+    "执行感知规划",
+    "蒙特卡洛排序",
+    "Unitree G1"
+   ],
+   "category": "人形机器人 / 全身控制",
+   "difficulty": "高级",
+   "tldr": "把「走动 + 精确用工具」放进同一个任务：击球方向的微小误差会让目标球错失袋口，而每次击球前机器人还得走到一个球杆不碰台边与其他球的站位。PoolBot 用分层框架把执行感知击球规划器与强化学习行走、击球策略结合：规划器给出母球出射方向、速度与站位，只保留通过运动学可行性检查的候选，再用比击球策略实际误差更大的扰动做蒙特卡洛模拟排序；目标条件行走策略把机器人带到站位，击球策略作为脚本击球之上的 RL 残差执行出射指令。仿真宇树 G1 上击球策略方向中位误差 0.10 度、速度中位误差 5 mm/s，完整系统在 512 个留出随机布局中有 405 个（79.1%）清完全部八颗目标球。",
+   "keyInsights": [
+    "规划器把「机器人能不能站到那个位置挥杆」作为硬约束先行过滤，而不是先选最优击球再让控制器去够——这是执行感知（execution-aware）与纯几何规划的根本差别。",
+    "排序时故意用大于策略实际误差的扰动做蒙特卡洛，等价于给方案留鲁棒裕度，避免挑中那些只在理想执行下才成立的脆解。",
+    "79.1% 是仿真宇树 G1 上的完整清台率，不是真机结果；论文未报告真机迁移、球桌摩擦参数扰动与长时间连续对局的衰减。"
+   ],
+   "impact": "台球是个少见的「位置精度要求高、且每一杆都要重新走位」的整局任务，比单次抓取更适合检验长时程闭环。方法上可迁移的是「可行性过滤 + 保守扰动排序」这一层，适合任何需要先移动再精细操作的工位；但完整的 RL 行走与击球残差训练成本不低，且仿真到真机的球杆—台面接触建模仍是主要风险。",
+   "addedDate": "2026-12-03"
+  },
   {
    "id": "p457",
    "title": "Terrain-Grounded Imagination: A Recipe for Training Perceptive Legged Locomotion through a World Model",
@@ -12441,5 +12571,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 435
+ "totalItems": 440
 }

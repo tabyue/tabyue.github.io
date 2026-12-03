@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-02T08:30",
+ "lastUpdated": "2026-12-03T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os360",
+   "name": "WorldEvals：把 physical-AI / VLA 基准做成可锁版本、可安装、带裁判的目录",
+   "github": "https://github.com/robodeltas/worldevals",
+   "organization": "Robodeltas / Robocurve",
+   "org": "Robodeltas / Robocurve",
+   "category": "data-tools",
+   "description": "机器人版 Inspect Evals，但刻意不做 monorepo：每个基准住在自己的仓库里，独立维护发布节奏、依赖、硬件说明与排行榜，WorldEvals 只做版本化索引（有哪些基准、多少任务、怎么安装），执行交给 Inspect Robots。README 用 inspect-robots list 与 worldevals list 区分「本机装了什么」与「世界上有什么」；已收录 StationeryBench、RoboDojo-RC Tier 1、RoboHarm、DataCenterBench Tier 1 共 26 个任务，其中 RoboDojo-RC 与 RoboHarm 把发布分数所用的 rubric 与裁判一并公开。基准通过 entry-points 注册任务，本体与策略由独立 backend adapter 提供，因此同一基准可换本体重跑；另有 WorldPolicies 检查点注册表与 model-card 标准，要求公开分数背后的权重可追溯。2026-12-03 核验约 39 star，MIT，Python，创建于 2026-11-26，状态为 alpha 且明确提醒 API 会变、依赖前须锁版本。",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 39,
+   "features": [
+    "版本化基准目录与标签筛选",
+    "rubric 与裁判随基准公开",
+    "backend adapter 实现跨本体复现",
+    "检查点 model-card 与 WorldPolicies 注册表",
+    "CI 校验条目合法性与文档覆盖"
+   ],
+   "tags": [
+    "benchmark catalog",
+    "VLA evaluation",
+    "Inspect Robots",
+    "model cards",
+    "reproducibility"
+   ],
+   "addedDate": "2026-12-03"
+  },
+  {
+   "id": "os361",
+   "name": "Force2Act：力感知视动策略，用全局力规划 + 接触律专家做柔顺操作",
+   "github": "https://github.com/MAGICLAB-NUS/Force2Act",
+   "organization": "NUS MAGIC Lab",
+   "org": "NUS MAGIC Lab",
+   "category": "ai-model",
+   "description": "面向接触丰富操作的混合力—位置策略（arXiv 2611.29208）：全局力策略用 flow matching 一次性规划位姿与 wrench 动作块，并把力表示成相对近期幅值的量，使规划力随负载缩放；Mixture of Force Experts 在每个控制步从七条习得接触律（推动、两种粘滞、三级滑动、插入）里按接触几何选一条设定法向力，最后由混合运动—力控制器执行。README 报告 Force2Act-Bench 93.8%（最强基线 77.0%）、真机四任务 94.2%（基线最高 27.5%），并放出模型与数据集。2026-12-03 核验约 15 star，MIT，Python。",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 15,
+   "features": [
+    "全局力策略与 MoFE 双层结构",
+    "flow matching 规划位姿与 wrench",
+    "七条习得接触律按几何路由",
+    "混合运动—力控制器",
+    "公开模型与 Force2Act-Bench 数据"
+   ],
+   "tags": [
+    "force-aware policy",
+    "visuomotor",
+    "MoFE",
+    "contact-rich",
+    "flow matching"
+   ],
+   "addedDate": "2026-12-03"
+  },
+  {
+   "id": "os362",
+   "name": "SWEEP-Bench：80 项传送带操作任务 × 13 档带速，专门测速度变化下的策略退化",
+   "github": "https://github.com/Damin3927/SWEEP-Bench",
+   "organization": "Damin3927",
+   "org": "Damin3927",
+   "category": "simulation",
+   "description": "基于 ManiSkill 3 的移动目标操作基准：Franka Panda 臂旁配一条传送带，80 个任务覆盖 16 类技能，每个任务在 0.10 至 0.40 m/s 的 13 档带速上评测，并配一个带速为零的静态对照；每档随机化的场景因子保持一致，因此不同带速的结果是配对的。每个任务带语言指令、由仿真器状态计算的成功条件与脚本专家（在 0.10/0.20/0.30/0.40 m/s 上成功率至少 80%），训练策略经 websocket 提供。附 Hugging Face 数据集与项目页（arXiv 2611.30637）。2026-12-03 核验约 4 star，MIT，Python。",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 4,
+   "features": [
+    "80 任务 / 16 技能类别",
+    "13 档带速与静态配对对照",
+    "配对随机因子保证可比",
+    "仿真器状态判分 + 脚本专家",
+    "websocket 策略服务接口"
+   ],
+   "tags": [
+    "benchmark",
+    "moving conveyor",
+    "ManiSkill 3",
+    "paired evaluation",
+    "manipulation"
+   ],
+   "addedDate": "2026-12-03"
+  },
+  {
+   "id": "os363",
+   "name": "GraspKit：从抓取合成、轨迹规划到策略训练与真机部署的端到端工具链",
+   "github": "https://github.com/openrobokit/graspkit",
+   "organization": "OpenRoboKit",
+   "org": "OpenRoboKit",
+   "category": "framework",
+   "description": "覆盖夹爪与灵巧手多种本体的操作工具链：合成抓取位姿、规划轨迹、训练策略，并在仿真或真机上部署，底层构建在 RoboKit 之上。README 列出 CoRL 2026 的人形全身抓取项目 HuG 作为研究案例，并给出文档、快速上手、安装与开发指引，配有 CI 与 Python 3.10+ 标注。2026-12-03 核验约 52 star，MIT，Python，仓库创建于 2026-10-30。适合需要把抓取从几何层一路接到策略层的团队；跨本体适配与真机标定仍需自行补齐。",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 52,
+   "features": [
+    "抓取位姿合成",
+    "轨迹规划",
+    "策略训练与仿真/真机部署",
+    "夹爪与灵巧手多本体",
+    "HuG 全身抓取研究案例"
+   ],
+   "tags": [
+    "grasp planning",
+    "dexterous manipulation",
+    "sim-to-real",
+    "trajectory planning",
+    "RoboKit"
+   ],
+   "addedDate": "2026-12-03"
+  },
   {
    "id": "os356",
    "name": "uni-robot-agent：把机器人使用智能体的运行时、工具接口与观测口径统一进一个 harness",
@@ -9245,5 +9353,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 346
+ "totalItems": 350
 }

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GraspKit：从抓取合成、轨迹规划到策略训练与真机部署的端到端工具链 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">GraspKit：从抓取合成、轨迹规划到策略训练与真机部署的端到端工具链 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="graspkit">GraspKit：从抓取合成、轨迹规划到策略训练与真机部署的端到端工具链</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/openrobokit/graspkit">https://github.com/openrobokit/graspkit</a>  </p>
+<p><strong>Stars</strong>: 52 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-03  </p>
+<p><strong>组织</strong>: OpenRoboKit  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-03</p>
+</blockquote>
+<hr />
+<p><strong>openrobokit/graspkit</strong> 是一套覆盖夹爪与灵巧手多种本体的端到端操作工具链，底层构建在 OpenRoboKit 的 RoboKit 之上，2026-12-03 核验约 52 star，MIT，Python 3.10+，仓库创建于 2026-10-30。它把抓取位姿合成、轨迹规划、策略训练、仿真与真机部署串在同一套接口里，README 配 CI 徽章、文档站与真机抓取实拍。</p>
+<hr />
+<p>README 把能力按链路组织：先从物体几何/点云合成候选抓取位姿（覆盖平行夹爪与多指灵巧手），再做轨迹规划与碰撞检查，随后训练或接入操作策略，最后在仿真或真机上部署。仓库把 CoRL 2026 的人形全身抓取项目 HuG 作为研究案例单列目录，并附论文与项目页。文档分为 Overview、Quickstart、Installation、Development 几块，说明它偏向可安装的工程库而非单纯论文复现代码；<code>projects/</code> 目录用于承载依赖该工具链的研究项目，主库与项目代码分层。</p>
+<hr />
+<p>仓库列出的研究案例是 CoRL 2026 的 HuG（人形全身抓取，arXiv 2611.01659，项目页 xuanbinpeng.com/hug）。可对照 p465 的 Contact-WAM 与 os361 的 Force2Act：前者把触觉与几何统一进世界模型，后者用接触律实时设定法向力，而 GraspKit 提供的是「接触之前」的位姿与轨迹层；再接 n913 的 TeleHand Pro P21 硬件参数，可以理解 21 自由度灵巧手为什么会让候选抓取位姿的搜索空间与碰撞检查复杂度显著上升。</p>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/openrobokit/graspkit.git
+cd graspkit
+# 按 docs/guide/installation.md 安装（Python 3.10+）
+python -m graspkit.demo --robot &lt;你的本体配置&gt; --object &lt;示例物体网格&gt;
+</code></pre>
+<ol>
+<li>先用仓库自带示例物体跑通「合成抓取 → 规划轨迹 → 仿真执行」三步，别一上来接真机。</li>
+<li>核对本体描述文件与真实 URDF 的坐标约定、关节限位和夹爪开合量纲，这三项错一项就会让抓取位姿整体偏移。</li>
+<li>分别对平行夹爪与灵巧手跑同一组物体，比较候选位姿数量、规划成功率与执行成功率。</li>
+<li>把成功的抓取位姿连同物体网格版本、相机外参与摩擦系数一起存档，否则跨次实验不可比。</li>
+<li>真机部署前做一次慢速空跑与力限设置；HuG 这类全身抓取案例还涉及基座移动，应先固定基座验证再放开。</li>
+</ol>
+<hr />
+<p>README 展示的是能力清单与研究案例，没有给出一张统一的跨本体成功率表，也未给候选抓取数、规划耗时与真机试验次数。可核查的是 MIT 许可、Python 3.10+、GitHub Actions CI、文档站与 HuG（CoRL 2026）案例链接。因此它更适合作为「把抓取链路搭起来」的骨架，性能结论需要使用者在自己的本体、物体集与传感器条件下补齐；把 README 的真机配图当作成功率证据是不成立的。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>GraspKit</th>
+<th>单一抓取位姿检测器</th>
+<th>端到端 VLA 策略</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输出</td>
+<td>位姿 + 轨迹 + 部署链路</td>
+<td>位姿</td>
+<td>动作块</td>
+</tr>
+<tr>
+<td>本体覆盖</td>
+<td>夹爪与灵巧手多本体</td>
+<td>通常单本体</td>
+<td>训练时绑定本体</td>
+</tr>
+<tr>
+<td>需要示范数据</td>
+<td>可用几何生成，非必需</td>
+<td>不需要</td>
+<td>需要大量</td>
+</tr>
+<tr>
+<td>泛化来源</td>
+<td>几何与规划</td>
+<td>学习到的抓取先验</td>
+<td>数据分布</td>
+</tr>
+<tr>
+<td>长时程任务</td>
+<td>需上层编排</td>
+<td>不支持</td>
+<td>原生支持</td>
+</tr>
+</tbody>
+</table>
+<p>三者不是替代关系：几何抓取链在结构化工位上可解释、可复核，VLA 在语义与长时程任务上更强，工程上常见做法是用前者做安全兜底与数据采集、用后者做任务决策。站内可接 /learn/robot-kinematics 的齐次变换与手眼标定章节（抓取位姿到末端位姿的误差传播），以及 /learn/computer-vision 的点云预处理章节（候选位姿依赖点云质量）。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

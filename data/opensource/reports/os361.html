@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Force2Act：力感知视动策略，用全局力规划 + 接触律专家做柔顺操作 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Force2Act：力感知视动策略，用全局力规划 + 接触律专家做柔顺操作 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="force2act">Force2Act：力感知视动策略，用全局力规划 + 接触律专家做柔顺操作</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/MAGICLAB-NUS/Force2Act">https://github.com/MAGICLAB-NUS/Force2Act</a>  </p>
+<p><strong>Stars</strong>: 15 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-03  </p>
+<p><strong>组织</strong>: NUS MAGIC Lab  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-03</p>
+</blockquote>
+<hr />
+<p><strong>MAGICLAB-NUS/Force2Act</strong> 是新加坡国立大学 MAGIC Lab 与浙江大学合作的力感知视动策略实现（arXiv 2611.29208），2026-12-03 核验约 15 star，MIT，Python，仓库创建于 2026-11-19。它针对一个具体问题：从示范里学力的策略只能复现训练时见过的力级，一旦物体更重、支撑更陡，需要的力超出示范范围就会失败。解法是把力拆成「规划」与「按接触律实时设定」两层。</p>
+<hr />
+<p>README 把结构写成两个互补机制加一个执行器：<strong>全局力策略</strong>用 flow matching 一次性规划位姿与 wrench 动作块，并把预测力表示成相对近期幅值的量，使计划力随负载缩放；<strong>Mixture of Force Experts（MoFE）</strong> 在每个控制步从七条习得接触律（推动、两种粘滞、三级滑动、插入）中按当前接触几何允许的集合路由，设定法向力；最后交给混合运动—力控制器执行。仓库同时给出论文、项目页、Hugging Face 模型（Force2Act-Sim）与数据集（Force2Act-Bench-Data）链接，便于从权重与数据两侧复现。</p>
+<hr />
+<p>主论文 arXiv 2611.29208 <em>Force2Act: A Force-Aware Visuomotor Policy for Generalizable Compliant Robot Manipulation</em>。延伸可对照 p465 的 Contact-WAM：两者都把触觉/力当作独立模态容量而非拼接通道，但 Force2Act 走轻量策略路线、Contact-WAM 走 105 亿参数统一世界模型路线；再配合 p465 报告里「去掉触觉 USB 插接从 90% 掉到 30%」的消融，可以判断自己的任务是否真的需要力感知这一层。</p>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/MAGICLAB-NUS/Force2Act.git
+cd Force2Act
+# 按 README 装好依赖，先下载 Force2Act-Bench-Data 与 Force2Act-Sim 权重
+python eval_force2act.py --task push --checkpoint &lt;权重路径&gt;
+</code></pre>
+<ol>
+<li>先在仿真基准上跑通一个接触任务，确认力/位指令的量纲与控制器接口一致。</li>
+<li>做负载外推测试：把物体质量与支撑倾角调到示范范围之外，这是全文最关键的对照。</li>
+<li>分别关掉全局力策略的相对力表示与 MoFE 路由，看各自对失败率的贡献。</li>
+<li>记录每个控制步的法向力曲线与接触状态切换，检查路由是否在粘滞—滑动边界抖动。</li>
+<li>真机复现前先做传感器标定与接触几何阈值复核，力控策略对标定偏差比纯位置策略敏感得多。</li>
+</ol>
+<hr />
+<p>README 报告 Force2Act-Bench 上 93.8%（最强基线 77.0%）与真机四任务 94.2%（基线最高 27.5%），差距主要出现在需要超出示范力级的场景。需要注意：这些数字来自项目 README，未给试验次数、方差、物体质量分布与基线调参预算；93.8% 与 94.2% 分属仿真与真机，不能直接相减比较；「generalizable compliant manipulation」的泛化结论限于所测任务集与所用传感器，换末端执行器或力传感器型号后需重新标定。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Force2Act</th>
+<th>纯位置/视动策略</th>
+<th>固定阻抗控制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>力从哪来</td>
+<td>flow matching 规划 + 七条接触律</td>
+<td>隐含在动作里</td>
+<td>人工设定增益</td>
+</tr>
+<tr>
+<td>超出示范力级</td>
+<td>相对力表示随负载缩放</td>
+<td>常失败</td>
+<td>与学习无关，但需手调</td>
+</tr>
+<tr>
+<td>控制粒度</td>
+<td>动作块规划 + 每步重设法向力</td>
+<td>动作块</td>
+<td>连续</td>
+</tr>
+<tr>
+<td>依赖</td>
+<td>力/力矩测量与接触几何</td>
+<td>视觉与本体感知</td>
+<td>力传感器</td>
+</tr>
+<tr>
+<td>迁移代价</td>
+<td>换传感器需重标定</td>
+<td>较低</td>
+<td>每任务调参</td>
+</tr>
+</tbody>
+</table>
+<p>与 n913 的 TeleHand Pro P21 三维力指尖触觉恰好构成上下游：硬件给出三维力，策略侧才可能做按接触律的路由。站内可接 /learn/robot-dynamics 的接触力学章节，理解摩擦锥、最大耗散与力闭合；也可接 /learn/imitation-learning 的动作块表示，比较「位置块」与「位姿 + wrench 块」在监督目标上的差异。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorldEvals：把 physical-AI / VLA 基准做成可锁版本、可安装、带裁判的目录 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">WorldEvals：把 physical-AI / VLA 基准做成可锁版本、可安装、带裁判的目录 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="worldevals-physical-ai-vla">WorldEvals：把 physical-AI / VLA 基准做成可锁版本、可安装、带裁判的目录</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/robodeltas/worldevals">https://github.com/robodeltas/worldevals</a>  </p>
+<p><strong>Stars</strong>: 39 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-03  </p>
+<p><strong>组织</strong>: Robodeltas / Robocurve  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-03</p>
+</blockquote>
+<hr />
+<p><strong>robodeltas/worldevals（WorldEvals）</strong> 是一个 physical-AI / VLA 基准的<strong>版本化目录</strong>，不是又一个跑分框架：每个基准住在自己的仓库里，独立维护发布节奏、依赖、硬件说明与排行榜，WorldEvals 只负责把这些基准「有什么任务、怎么安装」索引起来，并通过 Inspect Robots 在真机或仿真上执行。README 把它类比为机器人版的 Inspect Evals，但刻意不做 monorepo。2026-12-03 核验约 39 star，Python，MIT，仓库创建于 2026-11-26，状态标注为 alpha 并明确提醒 API 会变、依赖前要锁版本。</p>
+<hr />
+<p>README 用两行命令把分工讲清楚：<code>inspect-robots list</code> 列出本机已安装的评测，<code>worldevals list</code> 列出世界上有哪些基准以及如何获取。目录里每个 <code>Benchmark(...)</code> 条目记录仓库地址、安装命令、任务键与标签，并有测试校验名称唯一、仓库 URL 合法、至少含一个任务键。基准通过 pyproject 里 <code>[project.entry-points]</code> 下的 <code>inspect_robots.tasks</code> 段注册任务，本体与策略则由独立 backend adapter 仓库提供（如 <code>inspect-robots-yam</code> 接 MolmoAct2 与 I2RT YAM 双臂、<code>inspect-robots-so101</code> 接 LeRobot 的 ACT/SmolVLA/π0 与 SO-100/101 机械臂），因此同一基准可换本体重跑。已收录的四组基准为 StationeryBench（5 个双臂桌面文具任务）、RoboDojo-RC Tier 1（6 个真机任务附带已发布分数所用的 rubric 与裁判）、RoboHarm（5 个含有害指令的固定场景任务与标签 rubric）、DataCenterBench Tier 1（10 个数据中心维护步骤与双裁判评分）。项目另有 WorldPolicies 检查点注册表与 model-card 标准，要求每个公开分数背后的权重必须可追溯。</p>
+<hr />
+<p>项目自述对标 UK AI Safety Institute 的 Inspect Evals（inspect.aisi.org.uk/evals），执行层依赖同组织的 Inspect Robots（本库已收录 os341 的 robodeltas/inspect-robots）。延伸可对照 p456 关于跨基准可比性的 Elo / test linking 分析、n894 的 WorldLeague 进度分与完成率分离、以及 r057 资源条目整理的「指标口径、判分器、环境版本、优化器状态」四栏记录法：WorldEvals 提供的正是其中的基准版本与判分器这两栏。</p>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">pip install worldevals            # 会一并拉取 inspect-robots
+worldevals list                    # 查看全部基准
+worldevals list --tag bimanual     # 按标签筛选
+worldevals info stationerybench    # 查看仓库、安装命令与任务键
+pip install &quot;stationerybench @ git+https://github.com/robocurve/stationerybench&quot;
+inspect-robots run --task stationerybench/uncap_marker --policy stationery_scripted --embodiment stationery
+</code></pre>
+<ol>
+<li>先 <code>worldevals list</code> 与 <code>inspect-robots list</code> 各跑一次，分清「有哪些基准」与「本机装了哪些」。</li>
+<li>按 README 明确锁版本（alpha 阶段 API 会变），把 <code>worldevals</code> 与所选基准的 commit 写进实验记录。</li>
+<li>换本体时只切 backend adapter，任务与裁判保持不变，这样分数差异才可归因到本体与策略。</li>
+<li>报分数时同时记录 rubric 版本、裁判模型/版本、检查点 model card 与试验次数；RoboDojo-RC 与 RoboHarm 已把 rubric 与裁判随基准公开，可以直接引用。</li>
+<li>新增自有基准时按 <code>Benchmark(...)</code> 条目规范提交 PR，CI 会校验 URL 与任务键。</li>
+</ol>
+<hr />
+<p>README 可核查的数字是目录规模：4 组基准、共 26 个任务（5 + 6 + 5 + 10），全部标注 alpha；另有 CI 徽章、覆盖率 100%、公开 docstring 100% 与 MIT 许可。它<strong>不产出</strong>任何策略成功率排行榜，价值在于把「基准版本、任务键、rubric、裁判、检查点」这些通常散落在附录里的元数据变成可安装、可锁版本的对象。边界也明显：alpha 状态、API 不稳定、基准数量少且集中在双臂桌面与数据中心维护类任务；<code>worldevals.org</code> 目录与 <code>robodeltas/</code> 仓库命名存在迁移痕迹，引用时应以实际 GitHub 仓库为准。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>WorldEvals 目录</th>
+<th>单一基准仓库</th>
+<th>一体化评测框架</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>职责</td>
+<td>索引、版本化、安装指引</td>
+<td>任务与判分器</td>
+<td>执行 + 调度 + 记分</td>
+</tr>
+<tr>
+<td>基准耦合</td>
+<td>每个基准独立仓库</td>
+<td>强</td>
+<td>通常 monorepo</td>
+</tr>
+<tr>
+<td>跨本体</td>
+<td>靠 backend adapter 切换</td>
+<td>需各自适配</td>
+<td>框架内统一</td>
+</tr>
+<tr>
+<td>可复现元数据</td>
+<td>rubric、裁判、检查点显式登记</td>
+<td>视仓库而定</td>
+<td>常隐含在配置里</td>
+</tr>
+<tr>
+<td>风险</td>
+<td>alpha、API 会变</td>
+<td>版本碎片</td>
+<td>升级牵一发动全身</td>
+</tr>
+</tbody>
+</table>
+<p>它和本轮收录的 os362 SWEEP-Bench 正好互补：后者把「带速」做成可控自变量的评测协议，前者解决「这么多基准怎么被找到、锁版本、并连同裁判一起复现」。站内可接 /learn/embodied-data-engineering 的标注一致性与评测契约章节，以及 r059 资源条目里「认证范围、消融结果与试验次数写成证据卡」的做法。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
