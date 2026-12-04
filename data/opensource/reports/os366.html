@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuoRT：把 System 1 + System 2 策略服务压到 39 毫秒，8 台并发成功率提升 3.25 倍 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">DuoRT：把 System 1 + System 2 策略服务压到 39 毫秒，8 台并发成功率提升 3.25 倍 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="duort-system-1-system-2-39-8-325">DuoRT：把 System 1 + System 2 策略服务压到 39 毫秒，8 台并发成功率提升 3.25 倍</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/duort-project/duort">https://github.com/duort-project/duort</a>  </p>
+<p><strong>Stars</strong>: 22 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-04  </p>
+<p><strong>组织</strong>: DuoRT Project  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-04</p>
+</blockquote>
+<hr />
+<p><strong>duort-project/duort（DuoRT）</strong> 是双系统机器人策略的推理服务引擎：System 2（慢、语义）与 System 1（快、动作）在同一张卡上以不同频率运行，中间靠分页缓存与动作块拼接衔接。开箱支持 <code>pi05</code>、<code>GR00T</code>、<code>LingBot-VLA2</code>、<code>SmolVLA</code>，并把接口抽象成 <code>SlowBackbone</code> 与 <code>FastHead</code> 两个标准 PyTorch 模块，方便接自定义策略。2026-12-04 核验约 22 star，Apache-2.0，Python，创建于 2026-11-28。仓库同时提供 PyPI 包、Hugging Face 检查点、兼容 OpenPI 的 WebSocket 服务端 <code>duort serve</code> 与压测 CLI <code>duort bench</code>。运行环境是 Linux、Python 3.10 至 3.12、NVIDIA SM80 以上、PyTorch 2.11 + CUDA 12.8。</p>
+<hr />
+<p>性能来自几组相互配合的系统手段，而不是单点 kernel 优化：</p>
+<ol>
+<li><strong>无锁分页 KV 与潜状态缓存</strong>：Slow 流与 Fast 流共享分页状态，避免两边各存一份并加锁同步。</li>
+<li><strong>分页 Split-K 交叉注意力与 3D 相对时间 RoPE</strong>：让不同时间尺度的 token 在同一注意力框架里对齐。</li>
+<li><strong>C++ deadline batching 与最新帧传感器合并</strong>：按截止时间组批，过期传感器帧直接丢弃，不让慢请求拖住控制回路。</li>
+<li><strong>分段 CUDA Graph 切片（不超过 2 毫秒）+ torch.compile + FP8</strong>：把长图切成可调度的小片，保证抢占延迟有上界。</li>
+<li><strong>Real-Time Chunking（RTC）</strong>：动作块刷新时冻结已执行前缀、缝合新块，并对超时做混合过渡，避免块边界抖动。</li>
+</ol>
+<p>部署形态支持同卡并置、Slow/Fast 分离到不同 GPU、以及流水并行的多卡边云拆分。库侧用法是 <code>Engine</code> 对象：<code>push_slow</code> 按相机帧率送观测、<code>push_fast</code> 按块刷新率取新动作、<code>sample_actions</code> 在控制循环里取单步动作，示例给出 500 Hz 轮询、2 Hz Slow、20 Hz Fast 的配置。</p>
+<hr />
+<p>主要资料在仓库 <code>docs/architecture.md</code>（四节分别讲分页状态缓存、亚 2 毫秒切片与 deadline batching、RTC 与 horizon ring、Slow/Fast 分离与边云拆分）以及 <code>docs/</code> 下的基准说明。外部可对照的公开资料包括 LIBERO-Dynamic 基准仓库、OpenPI 与 pi05 检查点、NVIDIA GR00T 与 LeRobot SmolVLA 模型卡。引用性能数字时必须同时写明检查点、GPU 型号、并发台数、Slow/Fast 频率与仿真速度，README 的表格正是按这些条件给的。</p>
+<hr />
+<h3 id="_2">安装与服务</h3>
+<pre><code class="language-bash">pip install torch==2.11.* --index-url https://download.pytorch.org/whl/cu128
+pip install duort[all]
+duort serve --model lerobot/smolvla_base --embodiment-tag so100 --streams 8 --port 8000
+duort bench --model lerobot/smolvla_base --streams 1,4,8
+</code></pre>
+<p>也可以在已有 PyTorch 2.5 以上环境里用 <code>pip install duort[all] --no-binary duort --no-build-isolation</code> 现场编译（约 10 秒）。</p>
+<h3 id="_3">嵌入自己的控制循环</h3>
+<pre><code class="language-python">import torch
+from duort import Engine
+
+engine = Engine('lerobot/smolvla_base')
+engine.set_prompt('pick up the cup')
+cams = torch.randint(0, 256, engine.slow_obs_shape, dtype=torch.uint8)
+engine.push_slow(cams)
+engine.wait_ready()
+for step in range(500):
+    if step % 250 == 0:
+        engine.push_slow(cams)
+    if step % 25 == 0:
+        engine.push_fast()
+    actions, *_ = engine.sample_actions(cpu=True)
+</code></pre>
+<ol>
+<li>先用 <code>duort bench --streams 1,4,8</code> 在自己的卡上测 P50 / P99，再决定并发台数。</li>
+<li>把 Slow 帧率、Fast 块刷新率与控制周期写进实验记录，三者改变会直接改变成功率。</li>
+<li>跨版本对比时固定检查点、仿真速度与硬件，否则 39 毫秒这类数字没有可比性。</li>
+</ol>
+<hr />
+<p>README 在 LIBERO-Dynamic 上给出两组对照。单张 RTX 5090 服务 OpenPI 的 <code>pi05_libero</code>（不重训）：LeRobot PyTorch 同步 / 异步 43.1% / 48.4% 且 147 毫秒；VLASH（做过延迟感知微调）55.4% 与 104 毫秒；OpenPI JAX Async 57.8% 与 60 毫秒；<strong>DuoRT 60.9% 与 39 毫秒</strong>。在 <code>pi05/mixed_ft3000</code> 检查点、8 台机器人共用一张 RTX 4090 时：OpenPI JAX Async 16.1% 与 280 毫秒，<strong>DuoRT 52.3%（3.25 倍）与 27 毫秒</strong>。支持模型表的 P50 延迟：pi05 22.5 毫秒对 147.0 毫秒、GR00T-N1.7 12.8 毫秒对 31.6 毫秒、GR00T-N1.5 8.8 毫秒对 24.8 毫秒，并给出各模型的最大无欠跑并发台数与峰值显存。口径提示：全部为仓库自测，仿真速度与硬件固定；并发收益高度依赖 GPU 型号，换卡必须重测。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>DuoRT</th>
+<th>原生 PyTorch 同步推理</th>
+<th>OpenPI JAX Async</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slow / Fast 状态</td>
+<td>共享无锁分页缓存</td>
+<td>各自持有</td>
+<td>异步但无分页共享</td>
+</tr>
+<tr>
+<td>动作块边界</td>
+<td>RTC 冻结前缀缝合</td>
+<td>整块替换</td>
+<td>异步队列</td>
+</tr>
+<tr>
+<td>单卡 8 台并发</td>
+<td>52.3% / 27 毫秒</td>
+<td>未报告</td>
+<td>16.1% / 280 毫秒</td>
+</tr>
+<tr>
+<td>是否需重训</td>
+<td>否</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td>硬件绑定</td>
+<td>强（CUDA Graph / FP8）</td>
+<td>弱</td>
+<td>中</td>
+</tr>
+</tbody>
+</table>
+<p>与 p470（AnyH）的关系特别值得注意：AnyH 从策略侧把执行时域做成运行时参数，DuoRT 从系统侧把推理延迟压到 39 毫秒；前者扩大可选时域范围，后者降低可行区间的下界，两者叠加才能在高带速、高延迟场景里既不空窗也不陈旧。与本期 os365（X-Harness）互补：一个管权重外面的编排代码，一个管权重本身的服务延迟。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

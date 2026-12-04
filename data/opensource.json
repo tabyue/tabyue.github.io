@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-03T08:40",
+ "lastUpdated": "2026-12-04T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os364",
+   "name": "RoboWild：341 个任务、38 个场景、4 种本体，把前沿模型放进真实野外条件测机器人使用能力",
+   "github": "https://github.com/xlang-ai/RoboWild",
+   "organization": "XLang NLP Lab",
+   "org": "XLang NLP Lab",
+   "category": "simulation",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 118,
+   "description": "评测视觉语言模型在多样化仿真环境里「直接用机器人」的能力，而不只是回答机器人相关问题。仓库提供 Isaac Lab 仿真、机器人本体、场景机制与可信的任务判定，Agent 执行、运动规划、调度与结果归档交给独立的 RoboWild-Harness。默认评测用 ReAct 循环、react_move 工具配置、冻结仿真与纯 RGB 相机观测。2026-12-04 核验约 118 star，Apache-2.0，Python，创建于 2026-11-14；完整安装需要 Linux、NVIDIA GPU、Isaac Sim 6.0.1 与 Isaac Lab 3.0.0-beta2。",
+   "features": [
+    "341 个任务与 38 个场景，239 个独立任务指令",
+    "4 种本体含 Dexmate Vega-1、Mobile ALOHA、Franka Mobile、Unitree G1 + Dex3",
+    "34 组共享任务用于跨本体对照，冻结仿真与纯 RGB 观测",
+    "任务定义、遥操作、运行时控制、编码 Agent 评测均有独立文档",
+    "安装脚本锁版本并下载 Hugging Face 基准资产后校验场景路径"
+   ],
+   "tags": [
+    "机器人使用智能体",
+    "跨本体评测",
+    "Isaac Lab",
+    "野外泛化",
+    "ReAct 循环"
+   ],
+   "addedDate": "2026-12-04"
+  },
+  {
+   "id": "os365",
+   "name": "X-Harness：47 万次 rollout 研究 harness 设计，冻结策略代码最高带来 42.8 个百分点",
+   "github": "https://github.com/google-research/x-as-policies",
+   "organization": "Google Research",
+   "org": "Google Research",
+   "category": "ai-agent-framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 40,
+   "description": "技术报告《Toward Agentic Robotics: A Large-Scale Study of Harness Design for Robot-Use Agents》的官方代码库。X-Harness 让 VLM 写出紧凑、可审计的策略代码，在闭环里编排机器人基座策略（VLA / WAM）、感知工具与 3D 运动原语，权重不更新也能把冻结基座策略最多提升 42.8 个百分点。研究规模为 47 万余次 rollout、4000 余种设置、8 个仿真基准、267 个任务、6 个云端 VLM 与 2 个本地 VLM、15 个 VLA / WAM 检查点。核心仅依赖 NumPy，附带 CPU mock 评测套件与安全门控的 Real YAM 客户端；不含模型权重、外部仿真器与完整 rollout 日志。2026-12-04 核验约 40 star，Apache-2.0，创建于 2026-11-08。",
+   "features": [
+    "三方法程序契约：set_task / get_action / update_step",
+    "离线冻结、半在线救援、全在线三档运行时",
+    "4 至 8 轮训练种子上的预测试演化与四段回归门禁",
+    "程序错误计失败、基础设施错误直接中止的严格计分纪律",
+    "仅依赖 NumPy 的 CPU 快速上手与浏览器回放"
+   ],
+   "tags": [
+    "Harness 设计",
+    "策略代码",
+    "闭环编排",
+    "误差分治",
+    "大规模消融"
+   ],
+   "addedDate": "2026-12-04"
+  },
+  {
+   "id": "os366",
+   "name": "DuoRT：把 System 1 + System 2 策略服务压到 39 毫秒，8 台并发成功率提升 3.25 倍",
+   "github": "https://github.com/duort-project/duort",
+   "organization": "DuoRT Project",
+   "org": "DuoRT Project",
+   "category": "framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 22,
+   "description": "面向双系统机器人策略的高速推理引擎，开箱支持 pi05、GR00T、LingBot-VLA2、SmolVLA，并为未来靠潜状态或 KV cache 神经耦合的 System 1 / System 2 架构预留接口。核心手段包括无锁分页 KV 与潜状态缓存、分页 Split-K 交叉注意力、3D 相对时间 RoPE、C++ deadline batching 与最新帧传感器合并、低于 2 毫秒的分段 CUDA Graph 切片、实时动作块拼接 RTC 与冻结前缀缝合。在 LIBERO-Dynamic 上用单张 RTX 5090 服务 pi05_libero，不做重训即达 60.9% 成功率、39 毫秒平均延迟；单张 RTX 4090 上 8 台并发时把成功率从 16.1% 提到 52.3%、延迟 27 毫秒。2026-12-04 核验约 22 star，Apache-2.0，创建于 2026-11-28。",
+   "features": [
+    "无锁分页 KV / 潜状态缓存打通 Slow 与 Fast 两路流",
+    "分段 CUDA Graph 切片不超过 2 毫秒加 FP8 量化",
+    "Real-Time Chunking 冻结前缀缝合与超时混合",
+    "兼容 OpenPI 的 WebSocket 服务与 GPU 压测 CLI",
+    "支持同卡并置、Slow/Fast 分离与多卡流水并行"
+   ],
+   "tags": [
+    "双系统策略",
+    "推理服务",
+    "低延迟",
+    "动作块拼接",
+    "并发多机"
+   ],
+   "addedDate": "2026-12-04"
+  },
+  {
+   "id": "os367",
+   "name": "QR-SimBench：把移动机器人一次运行写成可复现的 PASS/WARN/FAIL 证据包",
+   "github": "https://github.com/quanroboticsofficial/qr-simbench",
+   "organization": "QR / Quan Robotics",
+   "org": "QR / Quan Robotics",
+   "category": "data-tools",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 6,
+   "description": "面向移动机器人的场景到证据验证工具：用 YAML 描述一次测试，一条命令在 Gazebo + Nav2 里跑起来，注入测试条件，录下 MCAP 数据，算指标，给出 PASS / WARN / FAIL 工程判定，并产出可独立打开的 HTML 证据报告，且支持对比与重跑。链路为 YAML 场景 → Gazebo + Nav2 → 注入事件 → MCAP 录制 → 指标 → 判定 → HTML 报告 → 对比 → 复现。仓库编排标准 ROS 2 Jazzy、Gazebo Harmonic、Nav2、rosbag2 与 MCAP 且不修改上游，自有贡献是场景契约、事件注入、provenance、指标、判定、报告、压力测试与世界构建。每次运行写出 manifest.json、场景原文与解析后配置、事件、指标、MCAP、报告、图表、日志与 reproduce.sh。2026-12-04 核验约 6 star，Apache-2.0，创建于 2026-11-24。",
+   "features": [
+    "YAML 场景契约与可注入事件（如中途出现托盘）",
+    "每次运行完整 provenance：哈希、版本、硬件、命令、结果",
+    "PASS / WARN / FAIL 工程判定与轨迹、速度、间隙、事件、门禁图表",
+    "对比、重复统计 sweep、随机变体 stress 与一键复现",
+    "MCAP 数据可导出为 LeRobot 数据集布局"
+   ],
+   "tags": [
+    "场景到证据",
+    "Nav2 验证",
+    "provenance",
+    "MCAP",
+    "可复现评测"
+   ],
+   "addedDate": "2026-12-04"
+  },
   {
    "id": "os360",
    "name": "WorldEvals：把 physical-AI / VLA 基准做成可锁版本、可安装、带裁判的目录",
@@ -9353,5 +9461,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 350
+ "totalItems": 354
 }

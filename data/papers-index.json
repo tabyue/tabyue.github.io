@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-03T08:40",
+ "lastUpdated": "2026-12-04T08:40",
  "papers": [
+  {
+   "id": "p467",
+   "title": "EmbodiVerse: Benchmarking General Physical Intelligence for Open-World Embodiments",
+   "authors": "Chengyang Li, Bai Xu, Chi Su, Anqi Li, Haowen Sun, Kui Wu, Li Lin, Yiming Shi, Jinshan Ren, Fengrui Tian, Chenhao Li, Maximilian Schmitz, Zhiyang Dou, Zhen Wu, Zihan Wang, Shuangyu Xie, Kaiyuan Chen, Yuxin Chen, Thomas Tian, Boris Ivanovic, Yi Ru Wang, Kolento Hou, Yuxuan Kuang, Xiangtong Yao, Yi Xie, Jiahui Lei, Wentao Zhu, Yizhou Wang, Yueqi Duan, Mingsheng Long, Mingyu Ding, Alois Knoll, Jan Peters, Danica Kragic, Aude Billard, Robert Katzschmann, Dhruv Shah, Wojciech Matusik, Marco Pavone, Abhishek Gupta, Dieter Fox, Masayoshi Tomizuka, Ken Goldberg, Jitendra Malik, Zhaoshuo Li, C. Karen Liu, Jiajun Wu, Jianfei Yang, Shuran Song, Linxi Fan, Ming-Yu Liu, Pieter Abbeel, Jialong Wu, Fangfu Liu, Jiangran Lyu",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-02",
+   "arxiv": "https://arxiv.org/abs/2612.04362",
+   "github": "https://github.com/MirroS-Lab/EmbodiVerse",
+   "tags": [
+    "开放世界本体",
+    "跨形态评测",
+    "Real-to-Sim",
+    "故障注入",
+    "物理智能基准"
+   ],
+   "category": "评测基准 / 跨本体泛化",
+   "difficulty": "高级",
+   "tldr": "首个面向开放世界本体与任务场景的大规模物理智能基准：用完整的 real-to-sim 流水线从真实场景构造 1000 个任务、覆盖 143 种本体，并主动注入部署中才会出现的扰动——配置信息缺失、传感器故障、执行器故障。实验发现前沿基础模型在跨形态操作与运动中出现初步的本体意识与在线辨识能力，但把这种理解转成可靠、安全的动作仍然困难，尤其在精密接触控制与连续动态稳定上。",
+   "keyInsights": [
+    "评测对象从「单一本体上的任务成功率」换成「未见本体上的适应能力」：143 种本体与 1000 个任务来自真实场景并经 real-to-sim 流水线构造，重点是分布外形态而不是同构机器人上的调参。",
+    "把部署扰动写进基准的一等公民：缺配置信息、传感器故障、执行器故障三类扰动要求策略在运行中辨识本体与传感器状态，而不是默认拿到完整准确的观测。",
+    "论文明确区分「理解」与「可靠行动」：前沿模型表现出新兴的本体意识与在线辨识，但精密接触控制与连续动态稳定仍不可靠，说明语言层的形态推理不等于控制层的可用性。",
+    "开源整套基准而非只放榜单，使跨形态评测可以被第三方复核；但也带来 real-to-sim 保真度问题——仿真资产与真实场景的偏差会系统性影响所有模型的绝对分数。"
+   ],
+   "impact": "它把「泛化」这一含糊说辞拆成可测的三件事：未见本体、未见任务、以及带故障的运行条件。对工程团队的直接价值是评测契约：以后报告跨本体能力时，需要同时给出本体数量、任务来源、故障注入类型与恢复判据；只报一个平均成功率不再有说服力。风险在于 real-to-sim 的构造偏差会变成新的隐藏先验，且论文没有给出各形态的分项结果与置信区间。",
+   "addedDate": "2026-12-04"
+  },
+  {
+   "id": "p468",
+   "title": "Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning",
+   "authors": "Kehan Li, Kun Xiang, Zesen Cheng, Pengchong Qiao, Minghao Zhu, Bohan Hou, Xin Li, Minghua Zeng, Siteng Huang, Yaxi Zhao, Xu Wang, Siheng Li, Chengju Liu, Jianfei Yang, Deli Zhao, Mingxiu Chen",
+   "venue": "arXiv 2026（cs.RO，技术报告）",
+   "date": "2026-12-01",
+   "arxiv": "https://arxiv.org/abs/2612.02557",
+   "github": "https://github.com/molinx-ai/Neso",
+   "tags": [
+    "Robot-Use Agent",
+    "可验证任务进度",
+    "课程树",
+    "蒸馏到 4B",
+    "零示范 RL"
+   ],
+   "category": "具身 Agent / 强化学习后训练",
+   "difficulty": "高级",
+   "tldr": "把通用 LLM 直接训成闭环机器人操作智能体：Neso-4B / 27B 从任务指令、视觉观测与机器人状态直接输出末端指令，27B 在 LIBERO-Spatial 上做纯仿真交互强化学习，不用专家示范也不外接动作策略。Neso-RL 用树状课程加速整任务探索、可验证任务进度缓解稀疏奖励、分阶段上下文退火压低长 rollout 成本，成功率从 0.2% 提到 70.6%；把成功轨迹蒸馏到 4B 再微调后达 71.6%，并在 RoboDojo 双臂仿真 general-pickup 上零样本 60.0%、四项未见真机任务 12/40 成功。",
+   "keyInsights": [
+    "起点极低但可爬：Neso-27B 在 LIBERO-Spatial 上由 0.2% 升到 70.6%，说明通用 LLM 的机器人使用能力主要靠后训练激活，而不是靠预训练里自带的动作先验。",
+    "三个工程件缺一不可：树状课程解决长程探索、可验证任务进度把稀疏终局奖励换成密集进度信号、分阶段上下文退火控制长 rollout 的算力账单。",
+    "蒸馏不是单纯压缩：把 27B 的成功 RL rollout 蒸到 4B 再做 RL，4B 反而以 71.6% 略高于 27B，使本体端本地部署成为可行选项。",
+    "跨域证据有限但真实：只在单臂 Franka 仿真训练，双臂 ARX-X5 仿真 general-pickup 零样本 60.0%，真机 OpenARM 四项未见任务 12/40；真机样本只有 40 次，按 Wilson 口径区间仍很宽。"
+   ],
+   "impact": "这条路线绕开了「先采大量真机示范再训 VLA」的主流成本结构，把闭环操作能力看成 LLM 的可用工具能力，靠仿真 RL 与可验证进度来激活。对端侧部署的意义更大：4B 模型能在本体工控机上跑，云—边链路预算随之改变。但论文只在 LIBERO-Spatial 上训练，跨域结果样本小，且没有报训练算力与 wall-clock，成本是否真的低于遥操作采集仍未量化。",
+   "addedDate": "2026-12-04"
+  },
+  {
+   "id": "p469",
+   "title": "WAMderer: Spatially Grounded World-Action Model for Coherent Traversals",
+   "authors": "Siyoon Jin, Dahyun Chung, Deokhwa Kim, Kwonyoung Kim, Seungryong Kim, Somi Jeong",
+   "venue": "arXiv 2026（cs.CV）",
+   "date": "2026-12-02",
+   "arxiv": "https://arxiv.org/abs/2612.04359",
+   "github": "https://github.com/cvlab-kaist/WAMderer",
+   "tags": [
+    "世界-动作模型",
+    "相机射线 token",
+    "几何一致性",
+    "目标相对监督",
+    "CARLA 遍历"
+   ],
+   "category": "世界模型 / 空间接地生成",
+   "difficulty": "高级",
+   "tldr": "从稀疏第一人称观测与目标图像想象一段行进过程，难在「预测的相机轨迹」和「生成视频里的视角变化」互相打架。WAMderer 用图像对齐的 camera-ray token 与共享时空位置编码联合建模相机运动和视觉观测，加一路从共享特征预测深度的辅助分支捕捉 3D 结构，再用目标相对监督与几何引导的残差一致性损失推动跨视角视觉预测连贯。作者在 CARLA 上构造带 RGB、深度与相机位姿对齐的遍历数据集，用「预测轨迹与从生成视频反推的运动是否一致」来量化 video-action coherence。",
+   "keyInsights": [
+    "把不一致当成可测的量：不只看视频画质，而是把生成视频里恢复出来的运动与模型输出的相机轨迹做比对，直接检验 world-action 的自洽性。",
+    "camera-ray token 与共享时空位置编码让「动作」与「观测」处在同一几何坐标系里，而不是两个各自解码再事后对齐的头。",
+    "辅助深度分支不是额外产品，而是给共享特征注入 3D 结构约束；目标相对监督则把生成方向绑定到目标图像，避免只生成好看但跑偏的片段。",
+    "论文明确写 code will be publicly released，当前还没有可复核的第三方复现；CARLA 合成数据与真实域之间的差距也未量化。"
+   ],
+   "impact": "对导航与具身世界模型的工程意义在于评测口径：一个能生成连贯视频的模型，如果其隐含相机运动与下达的动作不一致，就不能拿来做规划。把轨迹—视频一致性写成指标，比 FVD / LPIPS 这类纯感知指标更接近控制需求。局限是评测主要在合成与未见真实基准的「多数指标」上占优，缺少逐指标分项与真实闭环导航成功率。",
+   "addedDate": "2026-12-04"
+  },
+  {
+   "id": "p470",
+   "title": "AnyH: One Action-Chunking Policy for Any Execution Horizon",
+   "authors": "Guian Fang, Hai Ci, Mike Zheng Shou",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-02",
+   "arxiv": "https://arxiv.org/abs/2612.04360",
+   "github": "https://github.com/Enderfga/AnyH",
+   "tags": [
+    "动作块",
+    "执行时域",
+    "运行时条件化",
+    "流映射单步生成",
+    "推理延迟"
+   ],
+   "category": "VLA / 动作表示与推理延迟",
+   "difficulty": "高级",
+   "tldr": "动作块策略在部署时有个根本权衡：执行时域太短，推理一延迟动作队列就耗尽；太长则抱着过时观测不放。既有做法训练时把时域写死，一个模型无法随延迟与场景速度在线变化。AnyH 把执行时域做成显式运行时命令，覆盖 $[2, H_{\\max}]$ 的所有整数长度，包括训练菜单里没出现过的档位；用稀疏时域菜单上的条件化前缀学习加单步 flow-map 生成保持任意长度的一步推理，并给出把「时域执行」与「外部时域选择」分离的可行时域部署接口。在 A2A、Consistency Policy、π0.5 三个骨干的仿真与真机 Franka 上达到或超过逐时域专门模型，单步生成器比十步流采样快 11 至 12 倍，在变化的传送带速度与注入延迟下消除零成功区间，注入延迟的真机 60 次试验完成 59 次。",
+   "keyInsights": [
+    "把执行时域从训练超参数提升为运行时控制量：同一个权重可以在线响应推理延迟与场景速度，而不需要为每个时域各训一个策略。",
+    "稀疏菜单 + 单步 flow-map 的组合解决了条件化的两个难点：训练成本不随时域数量线性增长，推理延迟也不随请求长度变化。",
+    "把「执行」与「选择」解耦是工程上最有用的一点：上层可以用简单的队列监控挑时域，策略只负责忠实执行，避免把调度逻辑塞进权重里。",
+    "真机 59/60 是在注入推理延迟的条件下取得，说明测的是延迟鲁棒性而非理想工况；但论文没有报不同延迟档位的分项结果与失败案例细节。"
+   ],
+   "impact": "对任何把动作块策略部署到真机的团队，这篇工作给出了一个可直接照搬的部署接口：监控动作队列剩余长度与最近一次推理耗时，在线决定执行时域，而不是在上线前拍一个固定值。它还把「延迟」从工程问题变成了策略评测的一等变量，与双系统推理引擎、并发服务一起构成运行期质量的三件套。局限是可行时域选择规则由外部提供，论文未证明该规则在开放场景中最优。",
+   "addedDate": "2026-12-04"
+  },
+  {
+   "id": "p471",
+   "title": "DexUnison: A Benchmark and Automated Data Engine for Dexterous Manipulation",
+   "authors": "Zhongjin Luo, Haiyang Sun, Naiyu Fang, Zhenwei Wu, Shuhan Fang, Zhoujian Li, Siyuan Huang, Jianbo Liu, Hongsheng Li",
+   "venue": "arXiv 2026（cs.RO / cs.AI / cs.CV）",
+   "date": "2026-12-02",
+   "arxiv": "https://arxiv.org/abs/2612.03165",
+   "github": "https://dexunison.github.io/",
+   "tags": [
+    "灵巧手基准",
+    "自动化数据引擎",
+    "Code-as-Policy",
+    "参考引导 RL",
+    "递归自改进"
+   ],
+   "category": "灵巧操作 / 基准与数据生成",
+   "difficulty": "高级",
+   "tldr": "夹爪式操作靠大规模示范数据集与标准基准推进，灵巧手却缺少能刻画细粒度手—物交互又嵌在功能任务里的资源：脚本生成器要按任务手写工程，遥操作又要大量操作员机时。DexUnison 给出 100 个仿真桌面任务的基准，覆盖持续手内操作与功能活动中的独立手指驱动，每个任务同时配可学习示范、可执行环境、可配置初始状态与任务专属评测器；配套的 DexFactory 数据引擎用 Code-as-Policy 从语言提示生成任务对象与控制程序，用参考引导强化学习把视频与 3D 数据重定向的人类交互转成机器人策略，再把学到的策略同时当作示范源与可调用技能，并以递归自改进机制在任务内调试、跨任务复用已验证代码与过程知识。代表性策略评测显示该基准仍极具挑战。",
+   "keyInsights": [
+    "基准与数据引擎是一体的：每个任务自带示范、环境、初始状态配置与专属评测器，因此「加一个新任务」不需要重新设计整套评测管线。",
+    "把 Code-as-Policy 的几何推理与参考引导 RL 的接触控制接起来：前者负责生成物体与任务序列，后者负责把人类交互重定向成可执行的精细手指动作，两者互相提供示范与技能。",
+    "递归自改进（RSI）把验证过的代码与过程知识跨任务复用，使基准扩展具备增量性，而不是每个新任务从零写脚本。",
+    "论文明确写「代表性策略评测显示仍高度困难」，即当前贡献是基础设施与难度基线，不是新的 SOTA；自动生成的示范质量分布也未见第三方审计。"
+   ],
+   "impact": "灵巧手领域最缺的从来不是又一个策略，而是可复现、可扩展、带任务专属判据的任务集与示范来源。DexUnison 把「自动生成任务 + 自动生成示范 + 自动判定」串成闭环，直接对准 n921 里 RoboPSer 暴露的成本问题：如果自动示范能替代一部分真机机时，高动态手内操作的迭代门槛才会下降。局限是全部在仿真里，生成的示范是否覆盖真实摩擦、接触与执行器延迟仍待验证。",
+   "addedDate": "2026-12-04"
+  },
   {
    "id": "p462",
    "title": "RoMA: VLM as Universal Robot Policy via Environment Scaling",
@@ -12571,5 +12706,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 440
+ "totalItems": 445
 }
