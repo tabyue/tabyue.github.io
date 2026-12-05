@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hy-Embodied-Apexio-1.0：常驻感知行动层 + 按需快慢思考，把认知成本降约 74% 的分层具身架构 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Hy-Embodied-Apexio-1.0：常驻感知行动层 + 按需快慢思考，把认知成本降约 74% 的分层具身架构 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="hy-embodied-apexio-10-74">Hy-Embodied-Apexio-1.0：常驻感知行动层 + 按需快慢思考，把认知成本降约 74% 的分层具身架构</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0">https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0</a>  </p>
+<p><strong>Stars</strong>: 14 · <strong>License</strong>: Apache-2.0（README 声明，GitHub API 未识别标准标识） · <strong>收录日期</strong>: 2026-12-05  </p>
+<p><strong>组织</strong>: 腾讯 Robotics X / 福田实验室 / 腾讯混元团队  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-05</p>
+</blockquote>
+<hr />
+<p><strong>Tencent-Hunyuan/Hy-Embodied-Apexio-1.0（Apexio）</strong> 问的是：一个要在开放环境里持续自主运行的具身 Agent，怎么同时兼顾持续感知、认知能力、响应速度与算力成本。腾讯 Robotics X、福田实验室与腾讯混元团队给出的答案是分层具身架构（Stratified Embodied AI Architecture）：常驻的感知行动层 PerAction 持续感知外部环境与机器人内部状态、执行动作并预测后果；按需介入的认知层分 Sys1 快思考与 Sys2 慢思考；反射式执行层承担高频肢体控制与物理反馈。系统把预测误差与任务进度结合，动态分配各层能力，形成持续运行的分层协作回路。2026-12-03 发布代码与预训练 checkpoint，项目主页在腾讯 Tairos，技术报告 PDF 放在仓库 docs 下。2026-12-05 核验约 14 star，Python，创建于 2026-11-27。</p>
+<hr />
+<p>认知层是按需的：<strong>Router（TaskRouter）</strong> 把常规请求送 Cognition-Sys1、复杂请求送 Cognition-Sys2；Sys2（<code>apexio cognition-sys2</code>）负责推理与规划子目标，Sys1（<code>cognition_sys1</code>）把每个子目标与当前视图编码成 32 个缓存 goal token。Sys1 在控制回路之外，这一点决定了高层理解不会阻塞低层执行。</p>
+<p><strong>PerAction（always-on，≥ 15 Hz，<code>PerActionCore</code>）</strong> 是常驻核心，持续感知、执行并预测后果；预测误差与任务进度正是从这里回给 Router 作为按需调用认知层的信号。<strong>反射式执行层</strong>处理高频肢体控制与物理反馈。</p>
+<p>任何 OpenAI 兼容的 VLM 或 agent harness 都能通过 Cognition-Sys2 gateway（<code>docs/protocols/cognition_sys2_gateway.md</code>）接入，仓库附 DeepSeek Harness 集成示例（<code>integrations/dsh/README.md</code>）。这种把认知层做成可替换接口的设计，让分层对比实验可以用同一个慢思考模型做受控对照。</p>
+<hr />
+<ul>
+<li><strong>技术报告</strong>：仓库内 <code>docs/Hy-Embodied-Apexio-1.0.pdf</code>，README 标注 arXiv 与项目页徽章待发布，因此目前没有可引用的 arXiv ID。</li>
+<li><strong>相关阅读</strong>：本站 <a href="/learn/vla-models/1">p476 SageVLA-A2</a> 一类统一自回归推理工作（同样用轻量解码器做连续控制）；<a href="/learn/training-inference-optimization/1">p473 SpecWAM</a> 一类把教师调用次数作为一等指标的推理效率工作；<a href="/learn/ai-infra/4">os369 anvil-rt</a> 一类端侧运行时（把 3.3B 策略压进 8GB Jetson）。</li>
+<li><strong>分层对照口径</strong>：README 的 Results 段落给出成本与成功率的对照实验设置，做复现实验时应先照抄其轮询周期与记忆清空规则。</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0.git
+cd Hy-Embodied-Apexio-1.0
+# 技术报告在 docs/Hy-Embodied-Apexio-1.0.pdf，中文说明在 README_zh.md
+# 预训练 PerAction 权重：nano / s / m 三档，见 Hugging Face collection
+# https://huggingface.co/collections/tencent/hy-embodied-apexio-10
+</code></pre>
+<h3 id="sys2">配置 Sys2 网关</h3>
+<p>按 <code>docs/protocols/cognition_sys2_gateway.md</code> 填入 OpenAI 兼容端点与模型名，再按 <code>integrations/dsh/README.md</code> 接 DeepSeek Harness 或自己的 agent harness。仓库为 Cursor、Claude Code、Codex 提供分步 Coding Agent guides，可按指南让编码 Agent 辅助完成环境配置。</p>
+<h3 id="_3">口径提醒</h3>
+<p>README 里 95% 长程成功率与约 74% 的 Cognition-Sys2 成本下降，对照物是<strong>每 5 秒轮询的定时驱动系统</strong>且接入同一慢思考模型；RoboTwin 2.0 的 79.4% 来自 clean-only 协议，与 95% 不是同一评测协议，不能直接相减比较。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>长程成功率</td>
+<td>95%</td>
+<td>接入同一慢思考模型的真机分层对比，与定时驱动系统持平</td>
+</tr>
+<tr>
+<td>Cognition-Sys2 成本</td>
+<td>降约 74%</td>
+<td>每分钟 Sys2 输入 token，对照每 5 秒轮询</td>
+</tr>
+<tr>
+<td>RoboTwin 2.0</td>
+<td>79.4%</td>
+<td>clean-only 协议下的平均成功率</td>
+</tr>
+<tr>
+<td>PerAction 三档</td>
+<td>0.47B / 1.46B / 3.26B</td>
+<td>nano / s / m</td>
+</tr>
+<tr>
+<td>单动作延迟</td>
+<td>7.8 / 17.5 / 28.1 ms</td>
+<td>对应三档，官方给出</td>
+</tr>
+<tr>
+<td>长程记忆实验</td>
+<td>3 次中的 3 次</td>
+<td>每次 30 分钟、连续 12 轮且不清空记忆；对照 Harness VLA 为 3 次中的 1 次</td>
+</tr>
+</tbody>
+</table>
+<p>把三档延迟与 15 Hz 的常驻频率对照：最重的 m 档 28.1 ms 仍明显低于 66.7 ms 的周期预算，说明 PerAction 家族是按控制回路约束设计的，而不是单纯把视觉语言模型缩小。</p>
+<hr />
+<p>与「每 5 秒轮询一次慢思考模型」的定时驱动系统相比，Apexio 把认知调用从固定频率换成由预测误差与任务进度触发，因此在相同成功率下省掉大部分 Sys2 token；与纯端到端 VLA 相比，它保留了常驻感知行动层的确定性执行，把高延迟推理放到回路之外；与近期一批双系统策略（如把 System 1 / System 2 做成服务化推理栈的项目）相比，Apexio 更强调「常驻层本身就是模型」——PerAction 要预测动作后果，而不是只做低层控制器。</p>
+<p>局限也要写清：14 star 说明社区验证还很早期；权重与代码刚发布，第三方复现报告尚未出现；74% 的成本下降依赖特定对照基线，换成自适应轮询或其他 harness 后幅度会变；README 明确 Sys1 在控制回路之外，因此这套架构不解决 Sys2 出错时的语义级安全问题。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

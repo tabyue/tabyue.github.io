@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROAM-Bench：250 项任务、11 类任务、27 个室内环境，用证据核验给主动空间智能打分 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">ROAM-Bench：250 项任务、11 类任务、27 个室内环境，用证据核验给主动空间智能打分 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="roam-bench250-11-27">ROAM-Bench：250 项任务、11 类任务、27 个室内环境，用证据核验给主动空间智能打分</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/rxjfighting/ROAM-Bench">https://github.com/rxjfighting/ROAM-Bench</a>  </p>
+<p><strong>Stars</strong>: 22 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-05  </p>
+<p><strong>组织</strong>: 香港大学 / 电子科技大学 / 上海创智学院 / 京东  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-05</p>
+</blockquote>
+<hr />
+<p><strong>rxjfighting/ROAM-Bench</strong> 评测智能体如何探索、推理空间并行动完成任务：250 项经校验的任务、11 类任务、5 个能力组、27 个室内环境，附 388 张参考图。任务覆盖物体与房间接地、计数、度量测量、方向判断与物体搬移，智能体必须自己决定往哪走、看哪里、与什么交互。它最特别的地方是把<strong>证据核验</strong>写进判据：独立检查结果正确性、任务要求的观测与交互是否真的发生、以及是否有更强的佐证，因此能区分「答案碰巧对」与「按要求完成探索」。2026-12-05 核验约 22 star，MIT，Python，创建于 2026-11-24，论文 arXiv:2611.33143。</p>
+<hr />
+<p><code>main</code> 分支放评测代码、任务集、文档与媒体；大型场景资产按每个场景一个 <code>.tar.gz</code> 单独放在 Hugging Face（数据集 <code>xjran/ROAM-Bench-scenes</code>），项目网站源码在 <code>gh-pages</code> 分支。目录结构：</p>
+<ul>
+<li><code>code/</code>：评测 harness、Isaac Sim 后端、资产构建器与测试，<code>code/docs/environment.md</code> 说明环境构建。</li>
+<li><code>dataset/</code>：250 个任务定义与 388 张参考图，另有 <code>dataset/README.md</code> 描述任务集。</li>
+<li><code>media/</code>：论文 teaser 与脚本化探索 demo。</li>
+</ul>
+<p>仓库明确声明不含模型凭据、模拟器二进制、官方机器人资产与实验历史，因此第三方复现需要自行准备 Isaac Sim 与场景资产，但任务定义与评测代码是完整可查的。整段 episode 评测支持细粒度失败归因，而不是只报最终准确率。</p>
+<hr />
+<ul>
+<li><strong>ROAM-Bench 论文</strong>：arXiv:2611.33143，项目网站 https://rxjfighting.github.io/ROAM-Bench/。</li>
+<li><strong>相关阅读</strong>：本站 <a href="/learn/multimodal-perception/1">p475 Rethinking Active Perception with Passive VLMs</a>（用冻结 VLM 做证据引导的主动感知，与本基准的「观测与交互是否发生」判据直接呼应）、<a href="/learn/world-models-llm/1">p467 EmbodiVerse</a>（把故障与部署扰动写进基准）、<a href="/learn/embodied-agent/1">os364 RoboWild</a>（把 Agent 执行与评测职责拆成两个仓库）。</li>
+<li><strong>工程参考</strong>：<code>dataset/README.md</code> 的任务集组织与「独立检查三项」的判据设计，可借用到自家验收清单。</li>
+</ul>
+<hr />
+<h3 id="_2">环境构建</h3>
+<pre><code class="language-bash">git clone https://github.com/rxjfighting/ROAM-Bench.git
+cd ROAM-Bench
+# 按 code/docs/environment.md 配置 Isaac Sim 后端与依赖（Python 3.11）
+</code></pre>
+<h3 id="_3">场景资产</h3>
+<pre><code class="language-bash"># 数据集 ID: xjran/ROAM-Bench-scenes，每个场景一个 tar.gz
+# 先只下一个场景验证链路，确认后再 --all 拉全 27 个
+</code></pre>
+<p>按 README 从仓库根目录运行下载脚本（Python 3.11），随后用 <code>code/</code> 下的评测 harness 跑指定任务；<code>dataset/README.md</code> 给出任务集组织方式。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>数量</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>校验任务</td>
+<td>250</td>
+<td>经人工或流程校验</td>
+</tr>
+<tr>
+<td>任务类型</td>
+<td>11</td>
+<td>含接地、计数、度量测量、方向判断、物体搬移</td>
+</tr>
+<tr>
+<td>能力组</td>
+<td>5</td>
+<td>按能力维度分组</td>
+</tr>
+<tr>
+<td>室内环境</td>
+<td>27</td>
+<td>场景资产单独分发</td>
+</tr>
+<tr>
+<td>参考图</td>
+<td>388</td>
+<td>随任务定义一起放在 dataset/</td>
+</tr>
+<tr>
+<td>独立判据</td>
+<td>3 项</td>
+<td>结果正确性、任务要求的观测与交互、更强佐证</td>
+</tr>
+</tbody>
+</table>
+<p>README 没有直接给出各前沿模型的榜单分数，因此这里记录的是基准规模与判据结构，而不是能力排名；做模型对比时应按三项判据分别报，不要把它们合并成一个总分。</p>
+<hr />
+<p>与只看最终答案的具身问答基准相比，ROAM-Bench 的独立核验能挡住「未按要求探索却蒙对答案」；与纯导航成功率基准相比，它把计数、度量测量、方向判断等空间推理任务纳入同一套契约；与依赖大规模真机采集的评测相比，它用 Isaac Sim 后端与分场景资产分发降低复现门槛。</p>
+<p>局限：22 star 与较新的创建时间说明社区采用度低；场景资产与模拟器需要自行准备，复现链路不算轻量；三项判据的具体打分规则、佐证定义与容错阈值要看 <code>code/</code> 实现才能确认；室内环境与 Isaac Sim 后端决定了结论主要适用于仿真内的主动空间智能，真机迁移证据尚未给出。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

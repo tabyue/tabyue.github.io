@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-04T08:40",
+ "lastUpdated": "2026-12-05T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os368",
+   "name": "Hy-Embodied-Apexio-1.0：常驻感知行动层 + 按需快慢思考，把认知成本降约 74% 的分层具身架构",
+   "github": "https://github.com/Tencent-Hunyuan/Hy-Embodied-Apexio-1.0",
+   "organization": "腾讯 Robotics X / 福田实验室 / 腾讯混元团队",
+   "org": "腾讯 Robotics X / 福田实验室 / 腾讯混元团队",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0（README 声明，GitHub API 未识别标准标识）",
+   "stars": 14,
+   "description": "Apexio 是一套 Stratified Embodied AI Architecture：常驻的 PerAction 层持续感知外部环境与机器人内部状态、执行动作并预测后果；按需介入的 Cognition 层由 Router（TaskRouter）把常规请求送 Sys1、复杂请求送 Sys2；反射式执行层承担高频肢体控制与物理反馈。系统按预测误差与任务进度动态分配各层能力，形成持续运行的分层协作回路。2026-12-03 发布代码与预训练 checkpoint：PerAction 有 nano / s / m 三档（0.47B / 1.46B / 3.26B，单动作延迟 7.8 / 17.5 / 28.1 ms），Cognition-Sys2 通过 gateway 接任意 OpenAI 兼容的 VLM 或 agent harness。2026-12-05 核验约 14 star，仓库创建于 2026-11-27，Python，含技术报告 PDF 与中英文 README。",
+   "features": [
+    "分层架构：On-Demand Cognition（Sys1 / Sys2）、Always-On PerAction（≥15 Hz）、Reflexive Execution",
+    "官方给出 95% 长程成功率且 Cognition-Sys2 成本降低约 74%，RoboTwin 2.0 平均成功率 79.4%",
+    "PerAction 家族 0.47B—3.26B 三档，单动作延迟 7.8—28.1 ms，Sys1 在控制回路之外",
+    "Cognition-Sys2 gateway 支持 OpenAI 兼容接口，附带 DeepSeek Harness 集成示例",
+    "面向 Cursor、Claude Code、Codex 的分步 Coding Agent 上手指南与技术报告 PDF"
+   ],
+   "tags": [
+    "分层具身架构",
+    "PerAction",
+    "Sys1/Sys2",
+    "认知成本",
+    "开源权重"
+   ],
+   "addedDate": "2026-12-05"
+  },
+  {
+   "id": "os369",
+   "name": "anvil-rt：323.4 ms 跑通 3.3B pi0.5，把 VLA 策略压进 8GB Jetson Orin Nano 的 Rust + CUDA 运行时",
+   "github": "https://github.com/Aryan95614/anvil-rt",
+   "organization": "Aryan95614",
+   "org": "Aryan95614",
+   "category": "framework",
+   "language": "Rust",
+   "license": "MIT",
+   "stars": 151,
+   "description": "Anvil-1 是一套不依赖 Python 运行时的 VLA 推理栈：用纯 Rust（candle）加自写 Ampere / Ada / Orin CUDA 内核，在 8GB Jetson Orin Nano、GeForce RTX 或 Mac 上以不到 4.8 GB 显存跑 Physical Intelligence 的 3.3B pi0.5 策略，单次 323.4 ms。仓库分四块：brain/rt 是 Rust 运行时与 w8a8 int8 GEMM 内核；sdk/python 与 C99/C++ ABI 提供零 Python 开销的 ctypes SDK 和 LeRobot 可替换策略类；AnvilBench 是 2000 episode 的回归与等价性门禁；cuda-oxide-orin 是用 NVIDIA cuda-oxide 编译到 sm_87 PTX 的独立 no_std Rust GPU 内核。2026-12-05 核验约 151 star，MIT，Rust，创建于 2026-12-01。",
+   "features": [
+    "w8a8 mma.sync GEMM v4：单层 13.59 ms 优于 cuBLAS int8 的 14.50 ms",
+    "融合 128 点 Sylvester Hadamard 激活量化、token-major 单 KV 头注意力、CUDA-graph 流去噪",
+    "AnvilBench：1000 公开 Dev + 1000 封存测试 episode 覆盖 7 个机器人基准，400 个 LIBERO 用例按 SHA-256 预先钉死",
+    "零 Python 开销 ctypes SDK、C99/C++ extern C ABI、LeRobot 可替换 AnvilPi05Policy",
+    "cuda-oxide no_std 内核在 JetPack 6 上匹配 nvcc 1% 以内，ld.global.nc 自动开启带来 21.6 ms 对 66.0 ms"
+   ],
+   "tags": [
+    "端侧推理",
+    "Rust",
+    "W8A8 量化",
+    "Jetson Orin",
+    "AnvilBench"
+   ],
+   "addedDate": "2026-12-05"
+  },
+  {
+   "id": "os370",
+   "name": "ROAM-Bench：250 项任务、11 类任务、27 个室内环境，用证据核验给主动空间智能打分",
+   "github": "https://github.com/rxjfighting/ROAM-Bench",
+   "organization": "香港大学 / 电子科技大学 / 上海创智学院 / 京东",
+   "org": "香港大学 / 京东",
+   "category": "simulation",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 22,
+   "description": "ROAM-Bench 评测智能体如何探索、推理空间并行动完成任务，含 250 项经校验的任务、11 类任务、5 个能力组与 27 个室内环境。任务覆盖物体与房间接地、计数、度量测量、方向判断与物体搬移，智能体必须自己决定往哪走、看哪里、与什么交互。评测不只看最终答案，还独立检查任务要求的观测与交互是否真的发生、以及是否有更强的佐证，因此能区分「答案碰巧对」与「按要求完成探索」。仓库 main 分支放评测代码、任务集、文档与媒体；大型场景资产按每个场景一个 tar.gz 单独放在 Hugging Face，网页源码在 gh-pages 分支。2026-12-05 核验约 22 star，MIT，Python，创建于 2026-11-24。",
+   "features": [
+    "250 项已校验任务、11 类任务、5 个能力组、27 个室内环境，附 388 张参考图",
+    "独立检查三项：结果正确性、任务要求的观测与交互、更强佐证（corroboration）",
+    "整段 episode 评测支持细粒度失败归因，而不是只报一个最终准确率",
+    "code/ 含评测 harness、Isaac Sim 后端、资产构建器与测试；dataset/ 含任务定义",
+    "场景资产分场景下载，支持 --all 拉全 27 个，仓库不含模拟器二进制与实验历史"
+   ],
+   "tags": [
+    "主动空间智能",
+    "证据核验",
+    "评测基准",
+    "Isaac Sim",
+    "室内探索"
+   ],
+   "addedDate": "2026-12-05"
+  },
+  {
+   "id": "os371",
+   "name": "StereoViT：单次前向把立体像对变成公制深度，玻璃与亮金属上仍稳，特征让策略泛化到未见场景",
+   "github": "https://github.com/cvg/stereovit",
+   "organization": "ETH Zurich / Max Planck Institute for Informatics / Microsoft",
+   "org": "ETH Zurich / MPI-Inf / Microsoft",
+   "category": "perception",
+   "language": "Python",
+   "license": "见仓库 LICENSE",
+   "stars": 60,
+   "description": "StereoViT 是论文 Stereo Vision Transformer for Robust Robot Manipulation 的官方实现，把立体像对在单次快速前向里转成准确的公制深度，在玻璃与亮金属这类传统立体匹配易失效的表面上保持鲁棒，其特征还能让机器人策略泛化到未见场景。仓库提供 pip 直装、三档 Hugging Face 权重（stereovit-m 176M 面向机器人快速推理、stereovit-l 474M 面向最佳零样本视差与公制点云、stereovit-l-bench 在 Middlebury / KITTI 等真实数据上微调）、demo.py 命令行与 Python 接口。输入可以是相机 SDK 输出的已校正左右图，也可以是手机平移 5—10 cm 拍的两张照片（自动对齐）。2026-12-05 核验约 60 star，Python，创建于 2026-11-26，要求 Python ≥ 3.10、PyTorch ≥ 2.4、支持 bfloat16 的 CUDA GPU。",
+   "features": [
+    "单次前向出公制深度，面向机器人操作的实时性设计",
+    "三档权重：176M 快速版、474M 高质量版、474M 榜单微调版，首次使用自动从 Hugging Face 下载",
+    "demo.py 支持 --fx / --baseline / --doffs 输出视差图、npy 与公制点云 ply",
+    "支持已校正立体相机对与手机双照片两类输入，后者自动做对齐",
+    "附 Hugging Face Demo Space、项目页与 assets/examples 示例像对及内参"
+   ],
+   "tags": [
+    "立体视觉",
+    "公制深度",
+    "玻璃与反光",
+    "策略泛化",
+    "Stereo Transformer"
+   ],
+   "addedDate": "2026-12-05"
+  },
   {
    "id": "os364",
    "name": "RoboWild：341 个任务、38 个场景、4 种本体，把前沿模型放进真实野外条件测机器人使用能力",
@@ -9461,5 +9569,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 354
+ "totalItems": 358
 }

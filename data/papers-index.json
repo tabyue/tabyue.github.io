@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-04T08:40",
+ "lastUpdated": "2026-12-05T08:40",
  "papers": [
+  {
+   "id": "p472",
+   "title": "ABot-World-0.5: Reliable Physical Intelligence via Scaling",
+   "authors": "Fan Jiang, Zhaoxu Sun, Mengchao Wang, Ziyu Zhu, Chiyu Wang, Yunpeng Zhang, Xue Zheng, Wenlin Liu, Yun Wang, Junfeng Ni, Mingju Gao, Hongyu Pan, Yilun Chen, Zhongxu Sun, Yandan Yang, Fei Yu, Zengye Ge, Mingchao Sun, Yu Liu, Yongchang Zhang, Zhicheng Liu, Zhe Gao, Tingbing Xu, Jiacheng Sui, Junnan Lai, Nianfei Fan, Shufeng Liu, Yuan Liu, Fei Lu, Mu Xu, Ning Guo",
+   "venue": "arXiv 2026（cs.CV / cs.AI，技术报告）",
+   "date": "2026-12-03",
+   "arxiv": "https://arxiv.org/abs/2612.05986",
+   "github": "https://amap-cvlab.github.io/ABot-World",
+   "tags": [
+    "交互世界模型",
+    "因果链",
+    "规模定律",
+    "视听生成",
+    "实时流式解码"
+   ],
+   "category": "世界模型 / 规模定律",
+   "difficulty": "高级",
+   "tldr": "把交互世界模型的下一道门槛定义为「物理后果是否可信」而不是视觉真实感：要求每个动作都改变场景状态并影响后续，形成不中断的因果链。论文用 Iris-5B 做动作条件视频、Halo-30B 做原生视听生成，从 15 万扩到 120 万样本，两者的物理可靠性都翻倍以上，重力这类原本近乎失效的动力学变得一致；局部接触在 120 万样本时靠数据就能拉齐两个模型，而多智能体反应与长期记忆在 5B 处平台化、需要 30B 才解锁，Halo-30B 用少 37.5% 的数据超过 Iris-5B 的 120 万样本成绩。支撑这套缩放的是闭环栈：PhysTracer 标注时序因果事件、EventAlign 把局部提示绑定到共享上下文的视听潜变量、物理引导的递归自改进把 rollout 失败转成定向训练数据；推理侧用少步因果蒸馏与 FantasyDecoder 以 720p/24 FPS 流式输出带同步音频的 Halo。",
+   "keyInsights": [
+    "把「可靠物理智能」写成可测目标：因果链要求动作改变状态且状态影响后续，评测重心从帧质量转向动作后果的一致性，重力、局部接触、多智能体反应、长期记忆被拆成不同能力项。",
+    "数据规模与模型容量不是可互换的：15 万到 120 万样本让两模型可靠性翻倍并使局部接触趋同，但多智能体反应与长期记忆在 5B 平台化，只有 30B 解锁，且 30B 用少 37.5% 数据超过 5B 的最优成绩。",
+    "缩放依赖数据—训练—在线交互的闭环：PhysTracer 做时序因果事件标注、EventAlign 对齐局部提示与视听潜变量、递归自改进把 rollout 失败变成定向数据，说明单纯堆视频时长不足以维持曲线。",
+    "把实时性作为一等指标：少步因果蒸馏加 FantasyDecoder 做到 720p/24 FPS 且音频同步，FantasyEvo 用离线提示 harness 的进化支持单遍实时操控，交互世界模型由此从离线生成走向可交互系统。"
+   ],
+   "impact": "它给世界模型领域提供了一条比视觉质量更硬的缩放曲线，并把「哪些能力靠数据、哪些靠容量」分开报，对做具身数据配比与算力预算的团队有直接参考价值。风险在于可靠性判据与 PhysTrace 标注的一致性依赖自建评测体系，第三方复现成本高；120 万样本与 30B 模型的门槛也把多数团队挡在曲线之外。",
+   "addedDate": "2026-12-05"
+  },
+  {
+   "id": "p473",
+   "title": "SpecWAM: Unlocking Real-Time World Action Models in One GPU-Hour with Draft-and-Correct Decoding",
+   "authors": "Yuye Li, Liulei Li, Ruoyu Qi, Guanghui Ren, Wei-Shi Zheng, Wenguan Wang",
+   "venue": "arXiv 2026（cs.LG）",
+   "date": "2026-12-03",
+   "arxiv": "https://arxiv.org/abs/2612.05210",
+   "github": "",
+   "tags": [
+    "世界动作模型",
+    "推测解码",
+    "去噪步压缩",
+    "LoRA",
+    "实时推理"
+   ],
+   "category": "世界动作模型 / 推理效率",
+   "difficulty": "高级",
+   "tldr": "带缓存视频特征的世界动作模型里，动作专家仍要十步顺序去噪生成每个动作块，这部分主导推理时间。推测解码让廉价草稿提出动作块、原模型作为教师验证，但把草稿与教师当成二选一：接受了的草稿其实还能改进，被拒的草稿仍带信息。SpecWAM 改成 draft-and-correct，草稿与冻结教师共同产出每个执行块：缓存感知的草稿学生读教师缓存、单遍草拟整块；批内 check-and-redraw 把草稿分别加噪到低噪与高噪两个水平，一次批量教师调用各走一步，低噪副本修正被接受的草稿、高噪副本重画被拒的草稿。只训练 330 万 LoRA 参数、不到一个 GPU 小时，比已报道的一步学生训练成本少 180 倍以上。同一草稿下比推测解码在 RoboTwin 2.0 高 18.84%，且教师调用从 2.70 次降到 1 次；在两个带缓存视频的 WAM 上与十步教师在 RoboTwin 2.0、LIBERO 持平，在 LIBERO-Plus 上零样本迁移，配合位不变执行引擎最快比官方教师快 23.7 倍。",
+   "keyInsights": [
+    "指出推测解码的二分假设是浪费：接受与拒绝之外的连续信息被丢弃，draft-and-correct 用双噪声副本在一次批量调用里同时完成修正与重画，把教师调用数压到 1。",
+    "训练成本是主要卖点：330 万 LoRA 参数、不到 1 GPU 小时、比一步学生少 180 倍以上，说明这类加速更适合作为已有 WAM 的轻量后训练插件，而不是重新训练基座。",
+    "把「与十步教师持平」和「23.7 倍加速」分开归因：前者来自 draft-and-correct 的算法设计，后者还依赖位不变执行引擎，不能把全部收益算到解码头上。",
+    "在 LIBERO-Plus 上零样本迁移、且基于两个不同缓存视频 WAM 都成立，说明方法对特征缓存结构有一定通用性；但冻结教师意味着教师本身的误差上界没有被改变。"
+   ],
+   "impact": "对需要在边缘侧跑世界动作模型的团队，这篇给了一个成本极低、可插拔的实时化路径，并把教师调用次数与执行引擎实现一起纳入加速口径，值得直接对照自己的推理预算表。局限是结论集中在 RoboTwin 2.0 与 LIBERO 系仿真，缺少真机接触丰富任务的延迟与成功率分解；18.84% 的对比对象是同一草稿下的推测解码，不是全部加速方案。",
+   "addedDate": "2026-12-05"
+  },
+  {
+   "id": "p474",
+   "title": "USDCraft v2: Self-Improving Physics-Typed Programmatic Modeling of Everyday Objects for Simulation",
+   "authors": "Chuanrui Zhang, Duomin Wang, Zaijia Yang, Lu Shi, Daquan Zhou, Ruihua Zhang, Ziwei Wang",
+   "venue": "arXiv 2026（cs.RO / cs.CV）",
+   "date": "2026-12-02",
+   "arxiv": "https://arxiv.org/abs/2612.03411",
+   "github": "https://nvlabs.github.io/USDCraft/v2/",
+   "tags": [
+    "仿真资产",
+    "物理类型化",
+    "编码智能体",
+    "自改进闭环",
+    "DailyAct"
+   ],
+   "category": "仿真资产 / Real2Sim",
+   "difficulty": "高级",
+   "tldr": "机器人仿真学习需要能稳定模拟的日常物体，而这类物体由物理性质不同的部件组成。已有生成器做不到给每个部件各自的物理模型，且资产常常仿真不稳，过去靠逐物体单独修，一个物体上找到的修法帮不到下一个。USDCraft v2 把日常物体生成写成带编码智能体的自改进物理类型化程序建模：把每次仿真失败的修复留在 harness 系统里，让它改善后续所有物体的生成；闭环改进三个模块——按材料与几何为每个部件设定求解器参数的稳定性规则、静态检查每次编辑物理合法性的无仿真验证、以及在一组日常动作库下对开发资产运行的在仿真验证。物体表示为可执行的部件程序，每个部件类型化为刚体、杆、壳或体，部件之间用耦合连接。论文还给出 DailyAct 基准，测生成资产在日常动作下的稳定性与功能性；实验表明生成的物体比先前生成器更稳定可用，用生成的可变形物体在仿真里训练的策略可迁移到真机，自改进循环在可变形物体与液体上的改进还能迁移到未见物体。",
+   "keyInsights": [
+    "把修复经验从「单资产」提升到「harness 系统」：每次仿真失败的修法被持久化，成为后续所有物体生成的共享先验，这是相对逐物体修补最本质的变化。",
+    "物理类型化是关键表示：部件被标为刚体、杆、壳或体并由耦合连接，求解器参数按材料与几何设定，使得同一个物体里不同物理性质的部分能被分别建模。",
+    "三层验证把代价错开：无仿真静态验证挡住明显非法编辑，在仿真验证只对开发资产与日常动作库运行，避免每个候选资产都做昂贵仿真。",
+    "自改进的效果迁移到未见物体、且仿真生成的变形体训练出的策略能上真机，说明改进落在生成规则而非对具体资产的记忆；但 DailyAct 的动作库覆盖面决定了「功能性」的外推范围。"
+   ],
+   "impact": "对做 Real2Sim 与仿真数据工厂的团队，这篇把资产生成的瓶颈从「生成得更像」推到「生成得能算、修法能复用」，并给出了可复用的 harness 结构。局限是闭环依赖编码智能体与大型模型，运行成本与失败归因不透明；DailyAct 是自建基准，与主流操作策略基准的对应关系没有给出。",
+   "addedDate": "2026-12-05"
+  },
+  {
+   "id": "p475",
+   "title": "Rethinking Active Perception with Passive VLMs",
+   "authors": "Sangoh Lee, Sangwoo Mo, Wook-Shin Han",
+   "venue": "arXiv 2026（cs.CV / cs.AI / cs.RO）",
+   "date": "2026-12-02",
+   "arxiv": "https://arxiv.org/abs/2612.03306",
+   "github": "https://leesangoh.github.io/rethinking-active-perception/",
+   "tags": [
+    "主动感知",
+    "冻结VLM",
+    "证据引导",
+    "ESI-Bench",
+    "移动操作真机"
+   ],
+   "category": "主动感知 / 具身问答",
+   "difficulty": "高级",
+   "tldr": "视觉语言模型擅长解释所见，但回答问题所需证据常常不在视野里，比如关着的容器内部或遮挡物背后。主动感知要获取这些证据，而选择有信息量的动作需要预见尚未看到的视图，这一选择通常来自与解释观测的模型分开开发的探索策略。论文表明预训练 VLM 已经知道怎么探索，并给出这种能力接近 oracle 视图准确率的条件：一个冻结 VLM 自己选相机与交互命令、决定何时作答，无需额外主动感知训练或外部探索策略； elicitation 的方式是让模型陈述所需证据、预测动作会揭示什么、并在选下一个动作前复核得到的观测。在 17 项任务、2420 个 ESI-Bench 问题上，Qwen3.8-27B 与 Muse Glimmer-30B 平均任务准确率 72.8% 与 68.3%，距离各自 oracle 视图准确率只差 0.7 与 2.5 个百分点；在留出场景上 Qwen 用更少动作超过五个探索基线中最强者 11.2 个百分点。 elicitation 需要模型真的在其上推理：有推理时比基准原始设置高 5.9 个百分点，无推理只高 0.5 个百分点；剩余错误主要来自证据充足却答错或过早停止，而不是动作预算耗尽。在物理移动操作臂上，Qwen 在八项任务 160 个问题上答对 66.9%，初始视图为 24.4%、人工采集的 oracle 视图为 71.9%。",
+   "keyInsights": [
+    "把主动感知从「另训一个探索策略」改成「elicitation 已有能力」：陈述所需证据、预测动作揭示什么、复核观测三步都靠同一个冻结 VLM 的推理完成。",
+    "给出接近上界的量化证据：与 oracle 视图只差 0.7 与 2.5 个百分点，且留出场景上用更少动作超过五种探索基线 11.2 个百分点，说明瓶颈在 elicit 方式而非模型容量。",
+    "推理本身是必要条件：有推理比原始设置高 5.9 个百分点、无推理只高 0.5 个百分点，这一消融把收益归因到结构化推理而不是提示词模板。",
+    "错误结构反直觉：多数剩余错误是证据够了却答错或过早停，而非动作次数耗尽；真机 66.9% 对初始视图 24.4%、oracle 71.9% 的梯度，把「该不该再看一眼」变成可测问题。"
+   ],
+   "impact": "对具身 Agent 的观测策略设计，这篇说明可以把探索预算花在让冻结模型显式推理证据上，省掉单独训练探索模块的工程与数据成本；真机 160 问的对照也给了可复现的下界与上界。局限是任务形式是具身问答而非连续操作，动作空间是相机与交互命令的离散集合，结论能否迁到高自由度操作与毫秒级控制回路仍需验证。",
+   "addedDate": "2026-12-05"
+  },
+  {
+   "id": "p476",
+   "title": "SageVLA-A2: Zero-Shot Instruction Following with Unified Autoregressive Reasoning",
+   "authors": "Haoxiang Ma, Jiahao Jiang, Liqun He, Xiaoxu Xu, Yuxiang Zhou, Ziyan He, Jiafei Cao, Jiaqi Peng, Hangxu Liu, Guosheng Li, Zhaxizhuoma, Hongtao Zhang, Yili Tang, Yunsong Zhou, Yang Tian, Junhao Cai, Yangkun Zhu, Yuan Gao, Xing Gao, Dongzhan Zhou, Ming Zhou, Chunhua Shen, Yao Mu, Weinan Zhang",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-03",
+   "arxiv": "https://arxiv.org/abs/2612.06090",
+   "github": "https://sage-physicalai.github.io/sagevla-a2",
+   "tags": [
+    "统一自回归",
+    "any-to-any",
+    "流匹配解码",
+    "零样本指令",
+    "视觉历史"
+   ],
+   "category": "Unified Embodied / VLA",
+   "difficulty": "高级",
+   "tldr": "论文从「训练数据怎么组织决定模型学到什么」出发，提出以统一 any-to-any 自回归推理为中心的具身基座 SageVLA-A2：在同一个自回归视觉语言骨干里，把长视觉历史、多模态具身推理与离散动作放进共享 token 空间，再配一个轻量流匹配解码器做低延迟连续控制。以历史帧为条件，骨干生成关于已完成步骤、场景状态与即时子任务的结构化文本推理，同时以正序和逆序建模未来图像与动作，把物理动力学与目标导向规划压进同一套预测目标。用约 18000 小时机器人示范与 300 万组多模态问答训练后，单个 checkpoint 在预训练本体 ARX-ACONE 与 ARX-LIFT2 上零样本执行全新操作任务，覆盖多数未见物体与随机摆放且不做任务专属后训练，并能借视觉历史从失败抓取中恢复；通过微调适配灵巧本体与视频示范，在 X2Real、RoboDojo 与 WET-OP Bench 上表现良好，预训练模型与代码已开源。",
+   "keyInsights": [
+    "把数据组织而非架构规模当作主要变量：长视觉历史、结构化文本推理、离散动作与未来图像共享一个 token 空间，正序与逆序双向建模被用来内部化物理动力学。",
+    "把高层推理与低层控制解耦为「自回归骨干 + 轻量流匹配解码器」，前者承担慢思考与历史建模，后者负责低延迟连续控制，与近期分层具身架构的方向一致。",
+    "零样本口径给得较具体：单个 checkpoint、在预训练本体上、多数未见物体与随机摆放、无任务专属后训练，并单列借视觉历史从失败抓取恢复这一能力。",
+    "兼收视频示范与灵巧本体微调，说明统一 token 空间试图覆盖异构监督来源；但摘要未给出各基准的绝对成功率、推理延迟与失败类型的分解。"
+   ],
+   "impact": "对正在选具身基座训练范式的团队，这篇把「要不要把推理、未来预测与动作统一进一个自回归目标」摆成一个有零样本证据的选项，并开源权重与代码便于复核。局限是 18000 小时示范与 300 万问答的数据门槛高，零样本结论限定在两台预训练本体，跨本体泛化仍靠微调，摘要层面无法判断延迟与吞吐是否满足真机控制周期。",
+   "addedDate": "2026-12-05"
+  },
   {
    "id": "p467",
    "title": "EmbodiVerse: Benchmarking General Physical Intelligence for Open-World Embodiments",
@@ -12706,5 +12841,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 445
+ "totalItems": 450
 }
