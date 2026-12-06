@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESpaDa：从互联网第一视角视频抽取空间标注并迁移到 VLA 的数据流水线 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">ESpaDa：从互联网第一视角视频抽取空间标注并迁移到 VLA 的数据流水线 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="espada-vla">ESpaDa：从互联网第一视角视频抽取空间标注并迁移到 VLA 的数据流水线</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/frontier-ai-next/ESpaDa">https://github.com/frontier-ai-next/ESpaDa</a>  </p>
+<p><strong>Stars</strong>: 38 · <strong>License</strong>: Apache-2.0（仅团队原创代码；第三方模型与数据集各循其许可） · <strong>收录日期</strong>: 2026-12-06  </p>
+<p><strong>组织</strong>: Frontier AI Next  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-06</p>
+</blockquote>
+<hr />
+<p><strong>frontier-ai-next/ESpaDa（Extracting Spatial Data from Internet Videos）</strong> 是一条把单张 RGB 帧转成结构化空间标注、再把标注接到 VLA 迁移实验的开源数据流水线，配套论文《Which Egocentric Annotations Transfer to Robot Control under Test-Time Perturbations?》。它回答的问题很实用：从互联网第一视角视频里抽出来的框、点、描述与问答，究竟哪一类在测试时扰动下对机器人控制有用。2026-12-06 核验约 38 star，创建于 2026-12-04，Python，Apache-2.0（仅原创代码）。</p>
+<hr />
+<p><strong>双 VLM 服务</strong>：容器需要两个支持多模态 Chat Completions 且能关闭推理的端点——<code>ESPADA_VLM_</code> 前缀负责生成标注（研究中用 Qwen3.8-27B），<code>ESPADA_JUDGE_VLM_</code> 前缀负责评审标注（Qwen3.5-35B-A3B），客户端在 base URL 后追加 <code>/chat/completions</code>。配置走权限 600 的 <code>environments/docker.env</code>。</p>
+<p><strong>产出结构</strong>：每个被接受的帧在 <code>ESpaDa-Ego-Dataset/shard_*/image_*/</code> 下有自己的目录，含原图与元数据，以及 <code>bboxing.json</code>、<code>pointing.json</code>、<code>general_captioning.json</code> 和四类视觉问题（通用 VQA、机器人、空间推理、基于点的空间推理），JSON 记录带 <code>images</code>、<code>question</code>、<code>answer</code> 字段。README 的示例帧给出 6 个框、6 个点、4 组 QA，坐标以原始 1024 × 1024 图像像素计。</p>
+<p><strong>迁移侧</strong>：<code>transfer/</code> 的 notebooks 用 LoRA 适配 SmolVLM2、训练 SmolVLA 动作专家，并在匹配的 LIBERO 任务上比较策略，把「标注产出」直接变成「控制实验」。CI 覆盖配置、状态恢复、数据转换与 notebook 检查；<code>data/state/logs/</code> 记录失败请求，同目录重跑命令即可续跑。</p>
+<hr />
+<ul>
+<li><strong>配套论文</strong>：《Which Egocentric Annotations Transfer to Robot Control under Test-Time Perturbations?》，README 以 companion code 标注；仓库内产出目录为 <code>ESpaDa-Ego-Dataset/</code>，<code>transfer/README.md</code> 与 <code>docker/README.md</code> 给出迁移与容器说明。</li>
+<li><strong>相关阅读</strong>：本站 <a href="/learn/embodied-agent/1">p479 EviPilot</a> 讨论证据获取能力的可学习性，<a href="/learn/mobile-robot-navigation/1">p481 Lost on Campus</a> 的空间推理六项诊断，可与四类 VQA 的设计互为参照。</li>
+<li><strong>复现起点</strong>：先用少量自有授权帧跑通 <code>verify-annotation</code> 与 <code>annotate</code>，确认 <code>discovered_samples</code> 与产出目录一致，再按 <code>transfer/README.md</code> 在匹配 LIBERO 任务上做扰动对照；记得把两个端点的模型版本写进实验记录。</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash"># 需要 x86-64 Linux + NVIDIA GPU + Docker Buildx + NVIDIA Container Toolkit
+mkdir -p images                      # 放入 JPG / JPEG / PNG 帧
+test -e environments/docker.env || install -m 600 environments/docker.env.example environments/docker.env
+# 编辑 environments/docker.env，填两个端点各自的 BASE_URL / API_KEY / MODEL_NAME_1
+bash docker/run.sh verify-annotation  # 首次构建会编译 CUDA 算子；核对 GPU 与 discovered_samples
+bash docker/run.sh annotate           # 结果落在 ESpaDa-Ego-Dataset/，失败可同目录重跑续跑
+</code></pre>
+<h3 id="_3">口径提醒</h3>
+<p>许可边界比一般项目复杂：Apache-2.0 只覆盖团队原创的标注流水线、脚本与 VLM-to-VLA notebook 代码；YOLO-World 为 GPLv3、Depth Anything 3 默认权重为 CC BY-NC 4.0、PerspectiveFields 为 Adobe Research License 且禁止再分发包含它的镜像。用 Docker 镜像做分发前必须逐项核对。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>单张 RGB 帧（JPG / JPEG / PNG），视频需先抽帧</td>
+</tr>
+<tr>
+<td>生成 / 评审模型</td>
+<td>Qwen3.8-27B / Qwen3.5-35B-A3B（研究中用，可换兼容端点）</td>
+</tr>
+<tr>
+<td>每帧产出</td>
+<td>目标框、指向点、场景描述、四类 VQA（通用、机器人、空间推理、基于点的空间推理）</td>
+</tr>
+<tr>
+<td>示例帧</td>
+<td>6 框、6 点、4 组 QA，坐标为原始 1024 × 1024 像素</td>
+</tr>
+<tr>
+<td>下游实验</td>
+<td>SmolVLM2 + LoRA、SmolVLA 动作专家、匹配 LIBERO 任务对比</td>
+</tr>
+<tr>
+<td>可靠性</td>
+<td>断点续跑、状态日志、CI 覆盖配置/恢复/转换/notebook</td>
+</tr>
+</tbody>
+</table>
+<p>README 没有给出 ESpaDa-Ego 数据集规模、标注接受率、单帧耗时或 LIBERO 上的绝对成功率，因此本表只列可核查的结构与流程；要把「哪类标注能迁移」变成结论，仍需按 <code>transfer/README.md</code> 自己跑受控扰动实验。</p>
+<hr />
+<p>与只发布静态标注数据集的仓库相比，ESpaDa 把生成—评审—导出—迁移四步做成可复跑的流水线，因此能主动改标注策略再做对照；与单纯的第一视角数据采集工具相比，它输出的是带接地的空间问答而非原始轨迹，更接近 VLM/VLA 的训练输入；与本站 [os374 LingBot-Map 2.0] 的几何重建相比，一个产几何、一个产语义标注，两者可互补但不可互替。</p>
+<p>局限：38 star、创建仅两天，社区验证几乎没有；强依赖两个自建多模态端点与 NVIDIA GPU Docker 环境，冷启动成本高；第三方模型权重许可混杂，产出数据集的再分发边界需要法务判断；配套论文的扰动结论未在 README 摘要里给数值，复现前不宜直接引用。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HALO：从仿真合成数据到真机闭环的感知型人形运动全栈（Apple） — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">HALO：从仿真合成数据到真机闭环的感知型人形运动全栈（Apple） — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="haloapple">HALO：从仿真合成数据到真机闭环的感知型人形运动全栈（Apple）</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/apple-aiml-research/ml-halo">https://github.com/apple-aiml-research/ml-halo</a>  </p>
+<p><strong>Stars</strong>: 549 · <strong>License</strong>: 自定义（仓库 LICENSE，GitHub API 未识别标准标识；第三方资产保留原许可） · <strong>收录日期</strong>: 2026-12-06  </p>
+<p><strong>组织</strong>: Apple AIML Research  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-06</p>
+</blockquote>
+<hr />
+<p><strong>apple-aiml-research/ml-halo（HALO）</strong> 对应论文《Perceptive Humanoid Motion from Simulation》（arXiv 2611.06908）。它问的不是单一控制器，而是一条可复现的完整链路：给定一句语言请求和一张自我中心图像，Unitree G1 如何在真实家居环境里完成爬到桌下、坐上沙发、穿过房间、推动箱子这类带感知的全身动作。仓库把答案拆成 datagen、generator、tracker、orchestrator、system 五段，并同时给出 MuJoCo 闭环仿真（run_sim.py）与真机（run_real.py）启动器。2026-12-06 核验约 549 star，创建于 2026-11-05，Python，LICENSE 为自定义许可且第三方资产（例如 Unitree G1 机器人描述）保留各自原许可。</p>
+<hr />
+<p><strong>datagen</strong> 是合成数据流水线：Infinigen 生成场景、Kimodo 生成动作、Isaac / MuJoCo 渲染，分别为生成器产出渲染 episode、为跟踪器产出运动片段。<strong>generator</strong> 负责动作生成的训练与开环评测，支持单节点与多节点训练。<strong>tracker</strong> 是 G1 的运动跟踪策略，训练分三阶段：先在 PreRL 任务上训练特权专家，再做多教师蒸馏，最后在 PostRL 任务上做多评论家微调；部署侧同时给 Python（MuJoCo sim-to-sim 与真机）和实时 C++ 两条路径。</p>
+<p><strong>orchestrator</strong>（<code>halo_orchestrator</code>）把语言请求与自我中心图像变成子任务计划，跑在由生成器 <code>halo_serve</code> 引擎共服务的本地模型上。<strong>system</strong> 把这些节点接成闭环：<code>run_sim.py</code> / <code>run_real.py</code> 启动器、生成器/跟踪器/编排器节点、实时 web viewer，外加 <code>system/comm</code>（<code>halo_comm</code> 消息）与 <code>system/serve</code>（<code>halo_serve</code> 端侧模型调度）。</p>
+<p>一个重要边界写在 README 注释里：仓库<strong>不随附 tracker 权重</strong>， proprio 与 depth 两个跟踪器 student 需要用 <code>tracker/training</code> 自行训练；因此「开源」在这里指完整训练与部署代码 + 机器人/场景资产，而不是开箱即用的整机策略。</p>
+<hr />
+<ul>
+<li><strong>主论文</strong>：arXiv 2611.06908《Perceptive Humanoid Motion from Simulation》，项目页 https://apple-aiml-research.github.io/ml-halo/ 。</li>
+<li><strong>相关阅读</strong>：本站 <a href="/learn/world-models-llm/1">p480 WBench-Long</a> 一类把长时空间一致性写成指标的评测工作；<a href="/learn/multimodal-perception/1">os374 LingBot-Map 2.0</a> 的流式 3D 重建，可与自我中心感知层对照；<a href="/learn/mobile-robot-navigation/1">p481 Lost on Campus</a> 的具身空间推理诊断。</li>
+<li><strong>复现起点</strong>：优先照 <code>tracker/training/README.md</code> 的三阶段顺序跑通特权专家到蒸馏，再用 <code>system/README.md</code> 的 run_sim 做闭环；先固定场景与动作集，避免把数据生成差异混进控制器对比。</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/apple-aiml-research/ml-halo.git
+cd ml-halo
+# 1) 数据：datagen/README.md（Infinigen 场景 + Kimodo 动作 + Isaac / MuJoCo 渲染）
+# 2) 训练：generator/README.md；tracker/training/README.md（Isaac Lab 三阶段）
+# 3) 部署：tracker/deploy/README.md（Python）、tracker/deploy_cpp/README.md（实时 C++）
+# 4) 闭环：system/README.md 的 run_sim.py 与 run_real.py
+# 5) 编排器模型：orchestrator/README.md 的 model 段落（本地模型经 halo_serve 共服务）
+</code></pre>
+<h3 id="_3">口径提醒</h3>
+<p>先读 <code>assets/robots/README.md</code> 与 <code>assets/objects/README.md</code> 确认 Unitree G1 的 MJCF / URDF / USD 与场景物件的许可归属；README 明确第三方资产保留原许可，做二次分发时不能把仓库的自定义 LICENSE 套到这些资产上。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>覆盖任务</td>
+<td>语言 + 自我中心图像 → 子任务计划 → 全身动作</td>
+<td>teaser 展示爬桌下、坐沙发、穿房间、推箱子</td>
+</tr>
+<tr>
+<td>本体</td>
+<td>Unitree G1</td>
+<td>assets 提供 MJCF / URDF / USD</td>
+</tr>
+<tr>
+<td>跟踪器训练</td>
+<td>3 阶段</td>
+<td>特权专家（PreRL）→ 多教师蒸馏 → 多评论家微调（PostRL）</td>
+</tr>
+<tr>
+<td>部署路径</td>
+<td>2 条</td>
+<td>Python（sim-to-sim / 真机）与实时 C++</td>
+</tr>
+<tr>
+<td>闭环入口</td>
+<td>2 个</td>
+<td>MuJoCo run_sim.py 与真机 run_real.py</td>
+</tr>
+<tr>
+<td>权重</td>
+<td>不含 tracker 权重</td>
+<td>需用 tracker/training 自训两个 student</td>
+</tr>
+</tbody>
+</table>
+<p>README 没有给可比的成功率、rollout 次数或延迟数字，因此本表只记录可核查的结构与流程，不把 teaser 画面当作性能指标；要评估效果需自行复现并给出统一任务集与判据。</p>
+<hr />
+<p>与只开放一个推理权重或单个控制器的仓库相比，HALO 的价值在于把数据生成、生成器、跟踪器、编排器与闭环系统放在同一版本里，从而让「感知型全身动作」的每一层都能被替换与消融；与纯遥操作/示范数据集相比，它主打 Infinigen + Kimodo 的合成数据管线；与近期一批人形运动跟踪仓库（只做 Isaac Lab 里的 tracker）相比，它多了语言编排器与真机闭环系统层。</p>
+<p>局限也要写清：README 里仍有若干 TODO(release) 注释（作者列表、发布范围确认、许可），说明仓库处于首轮放出状态；不附 tracker 权重意味着复现需要 Isaac Lab 与多阶段训练的完整算力；549 star 反映关注度高但第三方复现报告尚未积累；teaser 是真实家居环境的展示片段，不是统计评测。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

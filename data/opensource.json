@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-05T08:40",
+ "lastUpdated": "2026-12-06T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os372",
+   "name": "HALO：从仿真合成数据到真机闭环的感知型人形运动全栈（Apple）",
+   "github": "https://github.com/apple-aiml-research/ml-halo",
+   "organization": "Apple AIML Research",
+   "org": "Apple AIML Research",
+   "category": "locomotion",
+   "language": "Python",
+   "license": "自定义（仓库 LICENSE，GitHub API 未识别标准标识；第三方资产保留原许可）",
+   "stars": 549,
+   "description": "HALO（Perceptive Humanoid Motion from Simulation，arXiv 2611.06908）把「从语言请求与第一视角图像到 G1 全身动作」拆成可复现的五段流水线：datagen 用 Infinigen 场景、Kimodo 动作与 Isaac/MuJoCo 渲染生成生成器与跟踪器的训练数据；generator 做动作生成训练与开环评测；tracker 训练 G1 运动跟踪策略并提供 Python 与实时 C++ 部署；orchestrator 用本地模型把语言请求加自我中心图像变成子任务计划，与生成器共serving；system 提供 run_sim.py / run_real.py 闭环启动器、halo_comm 消息与 halo_serve 端侧模型调度以及实时 web viewer。跟踪器训练分三阶段：特权专家（PreRL 任务）→ 多教师蒸馏 → 多评论家微调（PostRL 任务）。仓库明示不随附 tracker 权重，proprio 与 depth 两个跟踪器 student 需用 tracker/training 自行训练；assets 含 Unitree G1 的 MJCF / URDF / USD 描述与场景物件。2026-12-06 核验约 549 star，创建于 2026-11-05。",
+   "features": [
+    "五段式全栈：datagen / generator / tracker / orchestrator / system，闭环 sim 与 real 均有启动器",
+    "跟踪器三阶段训练：特权专家 → 多教师蒸馏 → 多评论家微调，支持 Isaac Lab 与实时 C++ 部署",
+    "orchestrator 在本地模型上把语言请求与第一视角图像编译成子任务计划，由 halo_serve 与生成器共服务",
+    "halo_comm 消息层、halo_serve 端侧模型调度与实时 web viewer 一并开源",
+    "assets 提供 Unitree G1 的 MJCF / URDF / USD 与场景物件，便于复现实验"
+   ],
+   "tags": [
+    "人形运动",
+    "感知型控制",
+    "合成数据",
+    "运动跟踪",
+    "Unitree G1"
+   ],
+   "addedDate": "2026-12-06"
+  },
+  {
+   "id": "os373",
+   "name": "CleanRUA：单文件、可复现的 Robot-Use Agent 参考实现（Direct / CaP / Delegate / Monitor）",
+   "github": "https://github.com/Agentic-Intelligence-Lab/CleanRUA",
+   "organization": "Agentic Intelligence Lab",
+   "org": "Agentic Intelligence Lab",
+   "category": "ai-agent-framework",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 94,
+   "description": "CleanRUA 沿用 CleanRL 的设计哲学，为 robot-use agents 提供单文件、高质量、可复现的参考实现：每个代码文件就包含一个完整 Agent，含提示词、工具与交互循环，环境统一是普通 Gymnasium 环境（仿真或真机）。实现的四类范式分别是 Direct（MLLM 用运动工具直接给目标位姿走 IK）、CaP（MLLM 写 Python 程序通过机器人 API 驱动机械臂）、Delegate（MLLM 把子任务指令交给 VLA π0.5，也可自己动手）与 Monitor（VLA 执行、MLLM 在旁观察并在失败时用运动工具纠正）；每类都有对应 RoboDojo / RoboTwin / DexJoCo 的变体文件，Direct 还覆盖真机 Franka。环境侧支持 RoboDojo（两台 ARX X5）、DexJoCo（Panda + Allegro 手）、RoboTwin（原生双臂本体）与 Franka 真机（自带驱动）。仓库 topics 明确标注 harness-engineering 与 recursive-self-improvement，文档、News、Examples 齐备。2026-12-06 核验约 94 star，创建于 2026-11-16、最近推送 2026-12-04，MIT，Python。README 的论文链接仍是占位符，注明待 arXiv ID 出来后再补。",
+   "features": [
+    "单文件实现：每个 Agent 文件自带 prompt、工具与交互循环，环境统一为 Gymnasium",
+    "四类范式：Direct / CaP（Code as Policy）/ Delegate（交给 π0.5）/ Monitor（MLLM 监督纠错）",
+    "多环境多本体：RoboDojo（ARX X5 双臂）、DexJoCo（Panda + Allegro）、RoboTwin、真机 Franka",
+    "两条命令上手：配 CLEANRUA_MODEL_NAME / BASE_URL / API_KEY，再 python -m cleanrua.direct_robodojo",
+    "MIT 许可，附 Cite us BibTeX、文档站、News 与 Examples，便于做受控的 harness 对照实验"
+   ],
+   "tags": [
+    "Robot-Use Agent",
+    "Harness 工程",
+    "单文件实现",
+    "Code as Policy",
+    "Gymnasium"
+   ],
+   "addedDate": "2026-12-06"
+  },
+  {
+   "id": "os374",
+   "name": "LingBot-Map 2.0：可再固化的流式 3D 重建（几何流式基座模型）",
+   "github": "https://github.com/Robbyant/lingbot-map-v2",
+   "organization": "Robbyant Team（蚂蚁灵波）",
+   "org": "Robbyant Team（蚂蚁灵波）",
+   "category": "perception",
+   "language": "Python",
+   "license": "CC BY-NC 4.0（README 徽章）",
+   "stars": 688,
+   "description": "LingBot-Map 2.0 从输入的 RGB 序列预测相机位姿、内参、深度与置信度，仓库提供技术报告里的几何流式基座模型（不含 GCR），按因果在线流式推理训练；可命令行跑重建，也可把逐帧推理与关键帧选择集成进自己的应用。相比 V1，它在多公里级长轨迹基准上明显降低因果在线流式的漂移：Sim(3) 对齐 ATE 在 KITTI 从 24.07 m 降到 17.56 m、VBR 从 31.12 m 降到 17.01 m、Oxford Spires 从 8.25 m 降到 6.17 m；离线对照 VGGT-Ω 分别为 122.19 / 65.65 / 10.11 m。时间线：2026-11-21 发布因果流式推理代码、11-23 发布评测基准、11-30 上线 Hugging Face Spaces 交互 demo，模型权重、示例序列、评测与交互 demo 均已齐备，另有 ModelScope 与 Hugging Face collection。2026-12-06 核验约 688 star，创建于 2026-11-26，最近推送 2026-12-03。",
+   "features": [
+    "因果在线流式重建：逐帧预测位姿、内参、深度与置信度",
+    "可再固化（reconsolidatable）设计，支持关键帧选择与逐帧推理集成",
+    "长轨迹漂移：KITTI 24.07→17.56 m、VBR 31.12→17.01 m、Oxford Spires 8.25→6.17 m（Sim(3) ATE）",
+    "权重、推理代码、交互 demo、评测基准与示例序列全部公开",
+    "提供 Hugging Face Spaces 在线 demo、ModelScope 模型与技术报告 PDF"
+   ],
+   "tags": [
+    "流式三维重建",
+    "几何基座模型",
+    "长轨迹漂移",
+    "关键帧选择",
+    "Sim(3) ATE"
+   ],
+   "addedDate": "2026-12-06"
+  },
+  {
+   "id": "os375",
+   "name": "ESpaDa：从互联网第一视角视频抽取空间标注并迁移到 VLA 的数据流水线",
+   "github": "https://github.com/frontier-ai-next/ESpaDa",
+   "organization": "Frontier AI Next",
+   "org": "Frontier AI Next",
+   "category": "data-tools",
+   "language": "Python",
+   "license": "Apache-2.0（仅团队原创代码；第三方模型与数据集各循其许可）",
+   "stars": 38,
+   "description": "ESpaDa（Extracting Spatial Data from Internet Videos）把单张 RGB 帧转成目标框、指向点、场景描述与带接地的视觉问答对，配套论文研究「哪些第一视角标注在测试时扰动下能迁移到机器人控制」。流水线需 x86-64 Linux + NVIDIA GPU 的 Docker 容器，配两个多模态 Chat Completions 端点：生成标注用 Qwen3.8-27B，评审标注用 Qwen3.5-35B-A3B；每帧产出 bboxing.json、pointing.json、general_captioning.json 与四类视觉问题（通用 VQA、机器人、空间推理、基于点的空间推理），接受的场景落在 ESpaDa-Ego-Dataset/shard_*/image_*/ 并提供断点续跑。transfer 目录给出用 LoRA 适配 SmolVLM2、训练 SmolVLA 动作专家并在匹配 LIBERO 任务上对比策略的 notebooks，把标注产出直接接到 VLA 迁移实验。README 明确许可边界：Apache-2.0 只覆盖原创代码，YOLO-World 为 GPLv3、Depth Anything 3 默认权重为 CC BY-NC 4.0、PerspectiveFields 为 Adobe Research License 且禁止再分发含其的镜像。2026-12-06 核验约 38 star，创建于 2026-12-04。",
+   "features": [
+    "单帧多产出：目标框、指向点、场景描述、四类带接地 VQA",
+    "双 VLM 服务架构：生成标注 + 评审标注，均走多模态 Chat Completions 且可关闭推理",
+    "四步上手：加帧、填配置、构建容器验 GPU、生成标注，支持失败后续跑",
+    "transfer notebooks 覆盖 SmolVLM2 + LoRA、SmolVLA 动作专家与匹配 LIBERO 任务对比",
+    "CI 覆盖配置、状态恢复、数据转换与 notebook 检查，许可边界与第三方权重逐项标注"
+   ],
+   "tags": [
+    "第一视角标注",
+    "空间推理数据",
+    "VLA 迁移",
+    "数据流水线",
+    "测试时扰动"
+   ],
+   "addedDate": "2026-12-06"
+  },
   {
    "id": "os368",
    "name": "Hy-Embodied-Apexio-1.0：常驻感知行动层 + 按需快慢思考，把认知成本降约 74% 的分层具身架构",
@@ -9569,5 +9677,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 358
+ "totalItems": 362
 }

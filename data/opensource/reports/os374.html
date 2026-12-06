@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LingBot-Map 2.0：可再固化的流式 3D 重建（几何流式基座模型） — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">LingBot-Map 2.0：可再固化的流式 3D 重建（几何流式基座模型） — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="lingbot-map-20-3d">LingBot-Map 2.0：可再固化的流式 3D 重建（几何流式基座模型）</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Robbyant/lingbot-map-v2">https://github.com/Robbyant/lingbot-map-v2</a>  </p>
+<p><strong>Stars</strong>: 688 · <strong>License</strong>: CC BY-NC 4.0（README 徽章） · <strong>收录日期</strong>: 2026-12-06  </p>
+<p><strong>组织</strong>: Robbyant Team（蚂蚁灵波）  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-06</p>
+</blockquote>
+<hr />
+<p><strong>Robbyant/lingbot-map-v2（LingBot-Map 2.0）</strong> 对应技术报告《Reconsolidatable Streaming 3D Reconstruction》，仓库放出其中的<strong>几何流式基座模型（不含 GCR）</strong>，按因果在线流式推理训练。输入是陆续到达的 RGB 帧，模型逐帧预测相机位姿、内参、深度与置信度，可命令行跑完整重建，也可把逐帧推理与关键帧选择集成进自己的应用。2026-12-06 核验约 688 star，创建于 2026-11-26，最近推送 2026-12-03，Python，README 徽章标注 CC BY-NC 4.0。</p>
+<hr />
+<p><strong>流式重建</strong>：以因果方式处理 RGB 序列，不做离线全局优化，因此可直接用于机器人在线建图；每帧同时输出位姿、内参、深度与置信度，置信度供下游关键帧选择与融合使用。</p>
+<p><strong>可再固化（reconsolidatable）</strong> 是报告标题里的核心概念，仓库提供的是不含 GCR 的基座模型版本，说明再固化机制与基座可以分层评估；README 明确当前仓库范围，避免把完整系统能力误记到基座上。</p>
+<p><strong>接口分层</strong>：<code>infer.py</code> 做流式推理，<code>demo.py</code> 提供交互 demo，另有 evaluation benchmark 目录（含数据集准备与评测指令）。权重在 Hugging Face collection 与 ModelScope，在线 demo 在 Hugging Face Spaces，技术报告 PDF 在仓库 docs 内。</p>
+<hr />
+<ul>
+<li><strong>技术报告</strong>：仓库 <code>docs/lingbot-map-v2_paper.pdf</code>，arXiv 版本 2611.36099，项目页 https://technology.robbyant.com/lingbot-map-v2 。</li>
+<li><strong>相关阅读</strong>：本站 <a href="/learn/world-models-llm/1">p480 WBench-Long</a> 论长时空间一致性，<a href="/learn/mobile-robot-navigation/1">p481 Lost on Campus</a> 用 3DGS 重建环境做空间推理评测，可与流式重建的几何结果对照；<a href="/learn/multimodal-perception/1">n872 发布报道</a> 记录了 LingBot-Map 2.0 与 LingBot-Navi 的发布口径。</li>
+<li><strong>复现起点</strong>：按 <code>benchmark/README.md</code> 先复现 Table 2 的 Sim(3) 对齐 ATE，再换自己的序列；务必记录轨迹长度与关键帧策略，否则漂移数字不可比。</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/Robbyant/lingbot-map-v2.git
+cd lingbot-map-v2
+# 1) 按 Installation 建 conda 环境并安装依赖
+# 2) 模型权重：Hugging Face collection（robbyant/lingbot-map-v2）或 ModelScope
+# 3) 流式推理：infer.py（因果在线）；交互体验：demo.py
+# 4) 评测：benchmark/README.md 的数据集准备与评测指令
+# 5) 在线 demo：huggingface.co/spaces/robbyant/lingbot-v2-space
+</code></pre>
+<h3 id="_3">口径提醒</h3>
+<p>本仓库是<strong>不含 GCR 的几何流式基座模型</strong>，技术报告中的完整系统还包含再固化机制；引用报告结论时要写明用的是哪个变体。许可为 CC BY-NC 4.0，商用前需单独确认授权。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>设置</th>
+<th>KITTI ATE (m) ↓</th>
+<th>VBR (m) ↓</th>
+<th>Oxford Spires (m) ↓</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VGGT-Ω</td>
+<td>离线</td>
+<td>122.19</td>
+<td>65.65</td>
+<td>10.11</td>
+</tr>
+<tr>
+<td>LingBot-Map (V1)</td>
+<td>流式</td>
+<td>24.07</td>
+<td>31.12</td>
+<td>8.25</td>
+</tr>
+<tr>
+<td><strong>LingBot-Map 2.0（Online Streaming）</strong></td>
+<td>流式</td>
+<td><strong>17.56</strong></td>
+<td><strong>17.01</strong></td>
+<td><strong>6.17</strong></td>
+</tr>
+</tbody>
+</table>
+<p>口径来自技术报告 Table 2：序列平均的 Sim(3) 对齐 ATE，覆盖 11 条 KITTI、7 条 VBR、10 条 Oxford Spires 全时间线轨迹；VGGT-Ω 在 Uniform480 关键帧上评测并插值，LingBot-Map 2.0 对应报告中的 Ours (Online) 因果在线推理。三点要留意：一是离线与流式设置不同，122.19 不能当成同条件基线；二是 ATE 是米级长轨迹误差，不等于逐帧深度质量；三是 Sim(3) 对齐会吸收全局尺度与相似变换，跨数据集的绝对值不可直接相加。</p>
+<hr />
+<p>与 VGGT-Ω 这类离线/关键帧方法相比，2.0 主打因果在线推理与长轨迹漂移控制，适合流式接入；与 V1 相比，KITTI 24.07→17.56 m、VBR 31.12→17.01 m 的降幅说明长程一致性是主要改进方向，Oxford Spires 8.25→6.17 m 则显示已有较好基线上仍有增益；与本站 os366 DuoRT 一类推理引擎相比，一个优化几何模型精度，一个优化多模型服务的延迟，处在系统栈的不同层。</p>
+<p>局限：688 star 与 2026-11-30 的在线 demo 说明社区关注度高，但第三方复现少；CC BY-NC 4.0 限制商用；不含 GCR 的基座不能代表报告完整系统；ATE 指标对轨迹长度与对齐方式敏感，部署到自己场景仍需按同样口径重测。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
