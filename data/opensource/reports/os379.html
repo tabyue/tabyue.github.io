@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>os379 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">os379 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="os379">os379</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href=""></a>  </p>
+<p><strong>Stars</strong>:  · <strong>License</strong>:  · <strong>收录日期</strong>:   </p>
+<p><strong>组织</strong>:   </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-07</p>
+</blockquote>
+<hr />
+<p><strong>xiyuanyang45/FlashRobo</strong> 是一套配方加服务栈，让经 RL 后训练的 27B 开放权重 VLM 在保留完整思维链的前提下接近实时地当机器人策略。起点是一个明确的工程事实：现有开源 VLM 策略在 LIBERO、LIBERO-Pro、RoboDojo、RoboLab 上能工作，但每次动作前要想 3200+ token，即使 GB300 上单步也超过 4 秒。FlashRobo 把思考时间从 18.2 秒压到 1.3 秒（相对无加速 PEAR 快 14 倍），策略频率达 1.0—1.8 决策/秒。2026-12-07 核验约 43 star，Apache-2.0，Python，创建于 2026-12-03，12 月 4 日放技术报告与代码。</p>
+<hr />
+<p><strong>① 高效推理后训练</strong>（<code>1_post_training/</code>）：用 PEAR 的 veRL 式 RL 栈在 Qwen3.8-27B-PEAR 上做 LoRA，加长度感知奖励，训练数据为 LIBERO 与 RoboDojo；结果是 0.66× token、平均 +4.4 个百分点成功率。</p>
+<p><strong>② 多 token 预测</strong>（<code>2_multi_token_prediction/</code>）：用策略自身决策轮次的 rollout 训练 DFlash2 drafter（block size 8），提高投机解码的接受长度到 4.06 token/步（现成 drafter 为 3.2），解码快 3.5 倍。</p>
+<p><strong>③ 部署优化</strong>（<code>3_deployment/</code>）：用 NVIDIA ModelOpt 做 NVFP4 量化，并把 PEAR 的 decode megakernel 扩到 TP2；2× B300 上单请求 1000+ TPS（prompt ≤16k，不含 prefill），平均比 SGLang 快 1.7 倍，每步 draft+verify 4.6 ms、每步接受 3.88 token。</p>
+<p><strong>④ 统一评测</strong>（<code>evaluation/</code>）：四个基准同一协议，放出 BF16 策略权重、NVFP4 部署权重与 DFlash2 drafter 三个模型；速度数据来自在 2× B300 上回放录制的 episode，成功率来自 BF16 检查点。</p>
+<hr />
+<ul>
+<li>FlashRobo 技术报告（2026-12-04）：https://xiyuanyang45.github.io/FlashRobo/paper/FlashRobo.pdf</li>
+<li>项目页与完整结果：https://xiyuanyang45.github.io/FlashRobo/#post</li>
+<li>PEAR / veRL 式 RL 后训练栈与 DFlash2 / ModelOpt NVFP4（见各分段 README 引用）</li>
+<li>模型集合：https://huggingface.co/collections/DCTR/flashrobo-6b1224b4b49760f678db3fc1</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径（推理）</h3>
+<pre><code class="language-bash">git clone https://github.com/xiyuanyang45/FlashRobo &amp;&amp; cd FlashRobo
+pip install 'sglang[all]==0.5.23'
+hf download DCTR/FlashRobo-27B-NVFP4   --local-dir models/FlashRobo-27B-NVFP4
+hf download DCTR/FlashRobo-27B-DFlash2 --local-dir models/FlashRobo-27B-DFlash2
+# 按 3_deployment/README.md 用两块 GPU、tensor parallel 2 起服务，OpenAI 兼容 API 在 30000 端口
+# evaluation/ 下按同一协议跑 LIBERO / LIBERO-Pro / RoboDojo / RoboLab-120
+</code></pre>
+<p>三段各自有 README，可单独替换：只想要权重可用 BF16 直接评测；只想提速可只接 drafter 与 NVFP4；想复现训练则进 1_post_training/ 与 2_multi_token_prediction/。</p>
+<h3 id="_3">口径提醒</h3>
+<p>所有结果都在<strong>仿真</strong>里：成功率来自 BF16 检查点在 64k/128k/256k token 预算下的评测，速度来自 2× B300 的录制回放，二者不是同一次运行。1.0—1.8 Hz 是「推理 + 执行动作」的整体频率，不是纯解码速度；把它直接换算成真机 10—50 Hz 控制回路是不成立的。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>策略频率</td>
+<td>1.0—1.8 decisions/s（含执行动作）</td>
+</tr>
+<tr>
+<td>中位决策</td>
+<td>LIBERO 0.73 s、RoboDojo 1.3 s（首 token + 思考）</td>
+</tr>
+<tr>
+<td>解码速度</td>
+<td>单请求 1012—1160 tokens/s（prompt ≤16k）、整段 episode 803—880 tokens/s</td>
+</tr>
+<tr>
+<td>每步</td>
+<td>draft+verify 4.6 ms，接受 3.88—4.06 token</td>
+</tr>
+<tr>
+<td>LIBERO</td>
+<td>74.3%（128k）、73.1%（64k），4000 episodes</td>
+</tr>
+<tr>
+<td>LIBERO-Pro</td>
+<td>63.6%（128k）、62.8%（64k），3200 episodes，未见任务</td>
+</tr>
+<tr>
+<td>RoboDojo</td>
+<td>69.5%（128k）、66.2%（64k），328 episodes</td>
+</tr>
+<tr>
+<td>RoboLab-120</td>
+<td>33.3%（128k）、27.9%（64k），240 episodes，未见机械臂零样本</td>
+</tr>
+<tr>
+<td>三段收益</td>
+<td>0.66× token / +4.4 pp；接受 4.06 token / 3.5× 解码；1000+ TPS / 1.7× SGLang</td>
+</tr>
+</tbody>
+</table>
+<p>思考时间 18.2 s → 1.3 s 的对照是 Qwen3.8-27B（PEAR）无加速；对已发表 PEAR（DFlash2 + megakernel on GB300）则是 4.3 s → 1.3 s，即 3.4×。Teaser 给出的 10.2×/43.0×/9.1× 是单个 LIBERO 任务上的推理加速对比，不是跨基准平均。</p>
+<hr />
+<p>与只发后训练权重的 VLA/VLM-as-policy 工作相比，FlashRobo 把「怎么让思维链跑进控制节拍」拆成后训练、投机解码、部署三段并各自给代码与消融；与本站 os376 PAN 2 的动作前视频模拟相比，它走的是「语言推理 + 极致解码加速」而非生成式预演，两条实时性路线对硬件的要求也完全不同（2× B300 vs H200 训练集群）。与 n943 X-Harness 的六层外骨骼、p486 的测试时过程搜索一起看，本轮的共同主题是把推理预算显式当作一等变量。</p>
+<p>局限：43 star、发布仅数日，社区复现空白；结果全在仿真，真机延迟、失败恢复与安全接管未被评估；速度数字绑定 2× B300 与 NVFP4 megakernel，换卡的可用性未知；128k token 预算下的 RoboLab-120 零样本 33.3% 说明未见本体泛化仍是短板，1.0—1.8 Hz 也不满足高频底层控制。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

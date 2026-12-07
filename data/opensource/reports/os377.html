@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>os377 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">os377 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="os377">os377</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href=""></a>  </p>
+<p><strong>Stars</strong>:  · <strong>License</strong>:  · <strong>收录日期</strong>:   </p>
+<p><strong>组织</strong>:   </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-07</p>
+</blockquote>
+<hr />
+<p><strong>video-db/RoboPeek</strong> 解决一个很具体却高频的痛点：机器人数据集大而格式面向训练，想看一条示范里到底有什么，通常得下整批 shard、装 TensorFlow 或 ROS、再写脚本。RoboPeek 让数据集文件（或链接）直接在浏览器里打开，同步播放每个 episode 的相机视角、动作、机器人状态、语言指令与元数据；无服务端、无需转换，文件允许时按 HTTP Range 只取正在看的部分。2026-12-07 核验约 14 star，MIT，TypeScript，创建于 2026-10-07，由 VideoDB 维护，datasets.bot 是首个嵌入方。</p>
+<hr />
+<p><strong>三层分离</strong>：无 UI 的 reader 把文件变成纯数据（RLDS 的 Episode、MCAP 的 Recording）；<code>@videodb/robopeek-react</code> 的 root entry 是与格式无关的播放器，只认一个 <strong><code>Timeline</code></strong> 形状——按 step 或秒轴组织的 track 样本；<code>/rlds</code> 与 <code>/mcap</code> 两个子入口是胶水层，各提供 adapter、viewers、hooks 与格式专属零件（RLDS step flags、MCAP topic 列表）。</p>
+<p><strong>格式与包</strong>：<code>@videodb/robopeek-rlds</code> 读 RLDS/TFDS 的 TFRecord shard（Open X-Embodiment、DROID、Bridge、RT-1 及多数 TFDS 机器人数据集），可流式读整 shard 或用 HTTP Range 按 episode 号单开一集，无依赖；<code>@videodb/robopeek-mcap</code> 读 ROS 1/2 bag、protobuf、JSON 与 H.264 视频、16 位深度，转成时间对齐的相机/信号/文本 track，按内存预算 Range 重新抓取，依赖 @mcap/core、zstd/lz4 与 ROS/protobuf 解码器。</p>
+<p><strong>边界治理</strong>：两个 reader 是 React 包的<strong>可选 peer 依赖</strong>，安装 React 包不会带任何 reader；root entry 不 import reader，<code>/rlds</code> 只引 RLDS、<code>/mcap</code> 只引 MCAP。CI 的 <code>check:boundaries</code> 在构建产物上检查边界（含 type-only import）。越界时给出可操作报错：缺包时提示是否安装、把 RLDS Episode 直接传给播放器时提示先用 useEpisodeTimeline 转换、把 RLDS 零件放进 MCAP 播放器时指出格式不匹配。</p>
+<hr />
+<ul>
+<li>RLDS / TFDS 与 Open X-Embodiment 数据格式（reader 设计依据）</li>
+<li>MCAP 文件格式与 ROS 1/2 bag 生态（https://mcap.dev/）</li>
+<li>首个嵌入方 datasets.bot：https://datasets.bot</li>
+<li>三包文档：packages/rlds、packages/mcap、packages/react 各自的 README</li>
+</ul>
+<hr />
+<h3 id="rlds">最小上手路径（RLDS）</h3>
+<pre><code class="language-bash">npm install @videodb/robopeek-react @videodb/robopeek-rlds
+</code></pre>
+<pre><code class="language-tsx">import { ShardViewer } from '@videodb/robopeek-react/rlds'
+import '@videodb/robopeek-react/styles.css'
+
+export function App() {
+  return (
+    &lt;div style={{ height: 640 }}&gt;
+      &lt;ShardViewer source='https://huggingface.co/datasets/&lt;org&gt;/&lt;dataset&gt;/resolve/main/&lt;split&gt;.tfrecord-00000-of-00128' /&gt;
+    &lt;/div&gt;
+  )
+}
+</code></pre>
+<p>MCAP 换成 <code>npm install @videodb/robopeek-react @videodb/robopeek-mcap</code> 与 <code>McapViewer</code> from <code>@videodb/robopeek-react/mcap</code>；只要播放器不要 UI 格式胶水时单独装 <code>@videodb/robopeek-react</code>。所有包 ESM only 且自带类型，reader 支持现代浏览器与 Node 20+，React 包需 React 19。</p>
+<h3 id="_2">口径提醒</h3>
+<p>各包独立发版，React 包对 reader 的 peer 区间为 <code>@videodb/robopeek-rlds &gt;=0.2.0 &lt;1.0.0</code> 与 <code>@videodb/robopeek-mcap &gt;=0.1.0 &lt;1.0.0</code>；版本过旧会报出所需版本。HTTP Range 按需读取依赖源站支持字节范围请求，不支持时会退化为更大范围的下载。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>格式</td>
+<td>RLDS/TFDS（TFRecord shard）、MCAP（ROS 1/2、protobuf、JSON、H.264、16 位深度）</td>
+</tr>
+<tr>
+<td>读取</td>
+<td>HTTP Range 按 episode 或按需片段，MCAP 按内存预算重新抓取</td>
+</tr>
+<tr>
+<td>包</td>
+<td>3 个 ESM npm 包：rlds reader / mcap reader / react 播放器与胶水</td>
+</tr>
+<tr>
+<td>依赖</td>
+<td>reader 为可选 peer；React 19、Node 20+；rlds reader 无依赖</td>
+</tr>
+<tr>
+<td>UI 输出</td>
+<td>episode 列表、多相机同步播放、动作与状态 track 图表、step flags / topic 列表、元数据</td>
+</tr>
+<tr>
+<td>边界检查</td>
+<td>CI check:boundaries（含 type-only import）+ 三类可操作报错</td>
+</tr>
+</tbody>
+</table>
+<p>README 没有给可打开的最大 shard 体积、首屏延迟、Range 请求次数或 H.264 解码帧率，因此「浏览器里看大数据集」目前是可核查的功能口径而非性能基准；在自己的数据集上评估时应记录首帧时间与下载字节数。</p>
+<hr />
+<p>与需要装 TensorFlow/ROS 再写脚本的本地查看方式相比，RoboPeek 把读取层做成无服务端的前端库，按 Range 取片段并给出可嵌入的播放器；与 Foxglove 一类通用 MCAP/ROS 可视化工具相比，它同时覆盖 RLDS/TFDS 这条机器人学习数据主线，并把 viewer 做成可拆零件而不是完整桌面应用。与本轮 os378 Zero-HLM-Bench 的 LeRobot v2.1 数据集正好配套：一个负责训练和评测，一个负责在浏览器里核对示范内容；与本站 os371 一类数据质量工具互补，一个查内容、一个查质量。</p>
+<p>局限：14 star、社区验证有限；只有 RLDS 与 MCAP 两种格式，LeRobot v2.1 的 parquet 需先转换；HTTP Range 与浏览器解码能力受源站和机型约束；README 未给性能基准、无障碍支持与大规模 shard 的边界行为，生产嵌入前应做首屏与内存实测。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

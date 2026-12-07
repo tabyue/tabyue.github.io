@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-06T08:40",
+ "lastUpdated": "2026-12-07T08:40",
  "papers": [
+  {
+   "id": "p482",
+   "title": "EponaX: Recipes for Training and Deploying World-Action Models in the Real World",
+   "authors": "Mingxiao Li, Zhijian Shu, Wei Yin, Jiawei Xu, Mingkai Jia, Alan Liang, Zhizhou Zhong, Shiyao Li, Dongyue Lu, Liang Yue, Zeyuan Xu, Kaicheng Zhang, Xiao-Xiao Long, Lingdong Kong, Qian Zhang",
+   "venue": "arXiv 2026（cs.CV，技术报告，31 页 / 15 图 / 12 表）",
+   "date": "2026-11-25",
+   "arxiv": "https://arxiv.org/abs/2611.35081",
+   "github": "https://garlicba.github.io/EponaX",
+   "tags": [
+    "世界动作模型",
+    "多相机压缩",
+    "轨迹潜变量",
+    "GRPO",
+    "车端 10 Hz"
+   ],
+   "category": "世界模型 / 自动驾驶",
+   "difficulty": "高级",
+   "tldr": "世界动作模型要真正装上车，必须同时解决三件事：多相机上下文怎么塞进车载算力预算、长时程动力学怎么学进共享骨干、以及轨迹假设在迭代过程中怎么拿到对的证据。EponaX 保留细粒度视觉证据，把标定后的环视观测压成紧凑多视图表示，并与语义对齐的结构化导航信息联合建模；训练期让骨干同时预测未来外观、几何与语义，迫使它编码长时程场景动力学，部署期只保留轨迹通路。动作生成侧把紧凑轨迹潜变量接到骨干的完整层级上，用 TrajLoop 随着轨迹假设演化去更新块局部条件。约 3.5 万小时真实驾驶数据训练后，NAVSIM v1 上 GRPO 前 91.9 PDMS、后 92.5 PDMS，NAVSIM v2 navtest 上 GRPO 后 91.8 EPDMS、navhard 合计 48.3 EPDMS；四条城市路线约 240 公里实车以 10 Hz 规划，平均每 100 公里 3—5 次安全相关人工干预。",
+   "keyInsights": [
+    "把「预测未来外观/几何/语义」只当训练期辅助目标、部署期移除分支，是 World-Action Model 落地的关键工程取舍：既让骨干学到动力学，又不把生成式开销带进车端控制回路。",
+    "轨迹潜变量 + TrajLoop 的设计承认轨迹假设是逐步演化的：静态一次性条件无法支撑迭代细化，需要随假设更新块局部条件再去检索证据。",
+    "论文少见地同时给了基准分数与车端运行口径：10 Hz、约 240 公里、每 100 公里 3—5 次安全干预。后者是把基准成绩换成真实可用性的必要分母，不能只看 PDMS。",
+    "NAVSIM v1 的 PDMS 与 v2 的 EPDMS 不是同一指标，navtest 与 navhard 难度也不同，91.8 与 48.3 之间的落差更多反映评测集难度而非模型退化，跨表比较需先统一口径。"
+   ],
+   "impact": "它把本站 p477 InSync、os376 PAN2 所指的「世界模型怎么变成可执行策略」推进到有车端时延约束的场景，与 n954 的 6G 基站侧算力卸载形成互补的两种部署思路：一个把计算挪进训练期、一个把计算挪到网络边缘。对本轮学习模块 ai-infra 分布式训练章节也有直接参考：多视图压缩与训练/部署分支分离，本质是显存、带宽与推理时延的联合预算问题。局限：3.5 万小时数据、GRPO 后训练与 2× B300 级硬件门槛未做开源复现说明；干预频次是公司/作者口径，未给随机种子、路线复杂度与驾驶员判据细节，第三方在相同路线上复跑前不宜把它当作行业基线。",
+   "addedDate": "2026-12-07"
+  },
+  {
+   "id": "p483",
+   "title": "WISER-RL: A Wake-Sleep Learning Mechanism for Robot Reinforcement Learning from One Demonstration",
+   "authors": "Kwunhang Wong, Yang Bai, Qingyang Bao, Liudi Yang, Chenzhi Liu, Jiehong Lin, Wei Huang, Lin Li, Ziyuan Liu, Yujie Yang, Gitta Kutyniok, Zhongrui Wang, Xiaojuan Qi",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-11-25",
+   "arxiv": "https://arxiv.org/abs/2611.34043",
+   "github": "",
+   "tags": [
+    "单示范学习",
+    "扩散策略",
+    "DAgger",
+    "冲突感知重加权",
+    "离线优势引导 RL"
+   ],
+   "category": "机器人强化学习",
+   "difficulty": "高级",
+   "tldr": "只给一条人类示范时，机器人自己几乎不可能成功，强化学习因此拿不到奖励信号。WISER-RL 把「有人陪练」逐步转成「自主控制」：wake 阶段用 GPTDAgger 监测扩散策略多次采样动作之间的分歧，分歧越过阈值就由冻结的 GPT 控制器检索既有经验接管、把该回合续完；sleep 阶段用 CAER（Conflict-Aware Experience Reweighting）比较视觉匹配的成功轨迹，对距离成功还剩更多步的动作窗口降权，因为这些片段更可能包含互相冲突的决策；策略随后模仿重加权后的成功轨迹，并用离线优势引导 RL 同时从成功与失败中学，再进入下一轮采集，最后做在线 PPO 精修。最终自主策略在六个 LIBERO 任务的评测里各达 100% 成功，两个真机任务各 100% 试验成功。",
+   "keyInsights": [
+    "用扩散策略采样动作的分歧度当「何时求助」的触发器，等于把不确定性量化变成可执行的干预门限，避免全过程依赖人或 GPT 控制器。",
+    "CAER 的降权依据是「距成功还剩的步数」而非轨迹奖励：视觉匹配后仍冲突的动作窗口，更可能是同一状态下被不同成功轨迹记录的互斥决策，直接模仿会把策略拉向平均动作。",
+    "成功与失败都进离线优势引导 RL，再用在线 PPO 收尾，构成 wake 采集—sleep 重训—在线精修的三段式，比单纯 BC 或单纯在线 RL 更适合奖励极稀疏的单示范设定。",
+    "六个仿真任务与两个真机任务均报 100%，需要连同样本量、随机种子与初始位姿分布一起看；小样本下的满分不等于分布外泛化，摘要未给这些分母。"
+   ],
+   "impact": "给「示教数据贵、在线奖励稀」这一具身老问题提供了一条可拆开的工程链路，与本站 p484 LEAP 的「先定义可行集再选动作」、p486 Agentic Geometric Perception 的「测试时搜索推理过程」共同指向同一个转向：把推理/干预预算花在训练与数据筛选上，而不是堆模型规模。对 learning 模块的模仿学习与强化学习章节是很好的对照案例。局限：冻结 GPT 控制器与检索经验库本身是较强的先验，换任务时是否需要重新构造经验库未说明；100% 成功率的评测规模与失败定义、以及真机试验的复位方式都未在摘要中给出，复现前需要读全文的实验协议。",
+   "addedDate": "2026-12-07"
+  },
+  {
+   "id": "p484",
+   "title": "LEAP: Lean as Policy for Verifiable Robot Control",
+   "authors": "Weichen Fan, Kairui Hu, Haiwen Diao, Siyuan Hu, Ziyi Wang, Ziqi Huang, Ziwei Liu",
+   "venue": "arXiv 2026（cs.RO / cs.CV）",
+   "date": "2026-11-26",
+   "arxiv": "https://arxiv.org/abs/2611.36564",
+   "github": "https://lean-as-policy.github.io/",
+   "tags": [
+    "形式化验证",
+    "Lean 4",
+    "可行动作集",
+    "区间算术",
+    "先规范后执行"
+   ],
+   "category": "具身 Agent / 可验证控制",
+   "difficulty": "高级",
+   "tldr": "抓起一个杯子有很多合法动作：可以抓把手也可以抓杯沿，抬起路径更是无数条；但 VLA、Code-as-Policies 与人类遥操作每次只生成一个动作，合法性只能靠在机器人上跑一遍才发现。LEAP 把顺序倒过来：先定义所有合法动作，再从中选一个。语言模型 agent 用共享的物理定律库把任务的可行集写成 Lean 4 动作族，把目标约束、物理约束、本体约束与用户偏好分开表述；目标函数从集合中选出一个成员，在机器人动作之前用精确区间算术（可选再用 Lean 内核）对照同一份规范检查，检查范围严格限于动作族所陈述的内容。Lean 因此既是动作的统一表示也是可机器检查的契约。作者在 LEAP-Harness 里从观测与指令写出 Lean 可行动作、再采样已验证的关节指令，并在 RoboDojo、RoboCasa365 与 LIBERO-Pro 上验证。",
+   "keyInsights": [
+    "把控制问题从「生成单个动作再事后检验」改成「先写可行集再从中取点」，让验证从失败检测变成生成约束，这是与常规 safety shield 最本质的区别。",
+    "用 Lean 4 把物理定律库、动作族与检查器放在同一形式化表示里，语言模型只负责写规范，实际合法性由区间算术和可选的内核证明给出，可审计性不依赖语言模型的自我声明。",
+    "论文明确承认「检查只覆盖动作族所陈述的内容」：形式化验证的完备性以规范覆盖度为上限，未被写进规范的碰撞、摩擦或传感误差不会凭空得到保证。",
+    "这类方法把成本从推理期算力挪到规范生成与求解期，与 n954 边缘大脑、p482 训练期分支移除一起构成本轮「计算该放在哪一层」的三个答案。"
+   ],
+   "impact": "对本站 n919 的人形机器人强制性国标立项、n944 WorldLeague 的完成判据讨论是方法层面的补位：法规与基准要求「谁判定动作合法」，LEAP 给出了机器可检查的一种实现。局限：Lean 规范由语言模型生成，规范本身写错或写漏时区间算术会忠实地验证一个错误的集合；摘要未给三个基准上的绝对成功率、动作族生成耗时、检查延迟与真机实验，因此目前能确认的是框架与验证边界，而不是它比 VLA 基线更强的经验结论。",
+   "addedDate": "2026-12-07"
+  },
+  {
+   "id": "p485",
+   "title": "Dynamics-Claw: Harnessing Streaming Video in the Physical 4D World",
+   "authors": "Runyu Chen, Peiwei Lin, Gaohui Liang, Li Luo, Liang Fan, Rongxin Gao, Xiaotong Tu, Yue Huang, Yuzhi Huang, Xinghao Ding, Kairun Wen",
+   "venue": "arXiv 2026（cs.CV / cs.AI，29 页含 19 页补充材料）",
+   "date": "2026-11-30",
+   "arxiv": "https://arxiv.org/abs/2611.41695",
+   "github": "https://dynamics-claw.pages.dev/",
+   "tags": [
+    "流式第一视角",
+    "4D 状态图",
+    "事件与对象",
+    "双循环 Harness",
+    "图算子读出"
+   ],
+   "category": "具身记忆 / 流式视频理解",
+   "difficulty": "高级",
+   "tldr": "从流式第一视角视频理解物理场景，难点不在记录而在「时点」：物体被搬动、被改变关系，观察者自己也在移动，相关物体可能早已离开视野；过去的观测仍是准确记录，却不再描述提问那一刻的场景。Dynamics-Claw 用事件与对象感知的 4D 状态图做结构化上下文：持久对象身份把带时间范围的空间状态、交互事件与支撑证据串起来；harness 围绕一个冻结的 VLM 协调两个循环，观察循环把交互事件绑定到被跟踪对象并随流更新状态，查询循环让 agent 调用图算子去检索、计算并核实回答所需的状态。在 UCS-Bench、OVO-S-Bench 与 Beyond3D 上对比流式、空间与检索式记忆，三个基准均取得最佳总体准确率；消融显示状态图访问、事件处理与图算子读出各自都有贡献。",
+   "keyInsights": [
+    "把「记忆」定义成带时间范围的状态图而非把历史帧塞进上下文：对象身份是主键、时间范围是有效期，因此系统能区分「曾经为真」与「现在为真」。",
+    "观察循环与查询循环分离，让昂贵的写侧状态更新随流持续进行、读侧按问题按需调用图算子，冻结 VLM 无需微调即可接上结构化外存。",
+    "消融把三项贡献分开验证（图访问、事件处理、图算子读出），比只报总体准确率更能说明增益来自结构而不是更大的模型或更多 token。",
+    "摘要未给准确率绝对值、视频时长分布、对象跟踪失败率与图规模增长后的检索成本，而这三点是判断能否搬上真机长时程任务的关键。"
+   ],
+   "impact": "给本站 p480 WBench-Long 揭示的「长时程重访退化」和 n950 Workspace Models 的潜向量记忆提供第三条路线：显式可查询的状态图。与 n943 X-Harness 的六层外骨骼一样，都属于不动权重、把智能放到结构化外存与调度里的做法。局限：状态图质量依赖上游对象跟踪与事件绑定，遮挡、快速运动与重复物体会造成身份漂移；基准是离线问答而非闭环机器人控制，图算子调用延迟对 1—25 Hz 控制回路的影响未被评估。",
+   "addedDate": "2026-12-07"
+  },
+  {
+   "id": "p486",
+   "title": "Agentic Geometric Perception",
+   "authors": "Seokju Cho, Chan Hee Song, Abhishek Badki, Hang Su, Bowen Wen, Ryo Hachiuma, Byung-Kwan Lee, Siyi Chen, Valts Blukis, Chiao-An Yang, Sifei Liu, Stan Birchfield, Jan Kautz, Seungryong Kim, Yu-Chiang Frank Wang, Min-Hung Chen",
+   "venue": "arXiv 2026（cs.CV / cs.AI）",
+   "date": "2026-12-03",
+   "arxiv": "https://arxiv.org/abs/2612.06322",
+   "github": "https://agentic-geometric-perception.github.io",
+   "tags": [
+    "测试时计算",
+    "推理过程搜索",
+    "几何感知",
+    "编码 agent",
+    "工具组合"
+   ],
+   "category": "三维视觉 / 具身 Agent",
+   "difficulty": "高级",
+   "tldr": "几何感知是从视觉观测恢复三维结构与运动，野外图像与视频需要的证据来源和推理策略往往因样本而异；现有前馈式、优化式或二者混合的方法都把推理流程预先设计好，遇到意外输入或中间结果出错很难改。论文提出 Agentic Geometric Perception：让 agent 用测试时计算去搜索「推理过程本身」。最小实例化是一个现成编码 agent，给定图像或视频、自然语言任务描述与一组已有方法作为工具，为每一样本写并执行一段定制程序，无需任务特定训练。在覆盖相机与物体位姿估计、点跟踪、视图合成的 12 项任务、16 个基准设置中，这一极简实例化在 15 个设置上超过最强已有方法，准确率提升最高达 5.8 倍；agent 写出的程序还揭示出有用信息组合与几何推理路径，为后续方法设计提供线索。",
+   "keyInsights": [
+    "把测试时计算从「在同一推理流程里多采样/多迭代」升级为「搜索推理流程本身」，工具组合与执行顺序成为可优化变量，这是与常规 test-time scaling 的分界线。",
+    "无需任务特定训练、只用现成编码 agent 加已有方法工具箱就覆盖 12 项任务，说明增益主要来自组合与验错能力，而非新的几何网络结构。",
+    "15/16 个设置胜出与最高 5.8 倍提升是「上限」口径，不能读成平均提升；摘要未给逐任务分数、失败设置是哪一项以及程序生成的耗时分布。",
+    "为每样本生成并执行代码意味着测试时成本随样本显著波动，对有硬实时约束的机器人感知管线，需要先把最坏情况延迟与失败回退路径写清楚。"
+   ],
+   "impact": "与 p484 LEAP 的「先写规范再执行」构成一组有趣对照：两者都让语言模型写可执行的中间产物，一个产出可验证的动作族，一个产出可执行的几何推理程序；共同点是冻结基础模型、把智能放到程序化外存与检查器里。对本站 n943 X-Harness 的 Harness 工程法则也是直接的方法论补充。局限：工具箱里已有方法的许可、版本与失败行为决定了搜索空间的天花板；编码 agent 生成的程序是否会在新数据集上过拟合到工具 quirks、以及 5.8 倍提升对应的绝对精度水平，摘要都未交代。",
+   "addedDate": "2026-12-07"
+  },
   {
    "id": "p477",
    "title": "InSync: Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning",
@@ -12976,5 +13111,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 455
+ "totalItems": 460
 }

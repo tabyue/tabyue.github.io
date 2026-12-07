@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-06T08:40",
+ "lastUpdated": "2026-12-07T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os376",
+   "name": "PAN 2：把概念推理与潜扩散拆开的通用世界模型训练代码（IFM / MBZUAI）",
+   "github": "https://github.com/ifm-ai/PAN2",
+   "organization": "Institute of Foundation Models, MBZUAI",
+   "org": "IFM / MBZUAI",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 131,
+   "description": "PAN 2 是 IFM（MBZUAI）的通用世界模型：给定当前观测（可选图像加文本）与文字描述的行动，模拟最多 20 秒的结果视频，支持智能体在候选动作间做「模拟式推理」。架构遵循 GLP（Generative Latent Prediction），把概念推理与感知推理解耦：语言模型作为概念推理器写出结构化、带时间基准的下一世界状态描述（事件、绑定到主体的定时动作、相机运动），29B 参数 MMDiT 作为感知推理骨干预测视频潜变量，再由 Wan 2.2 VAE 解码成下一观测。本仓库放的是感知骨干的训练代码与推理代码、概念推理器提示与 agent skill：token-budget packed dataloader 读离线预计算潜变量、FSDP2 混合分片、可选上下文并行、Muon 优化器，训练期不做像素解码也不跑 VAE 前向。已接入 Diffusers 与 vLLM，环境要求 PyTorch 2.12 / CUDA 13.2 / FlashAttention 4，另给 H200 专项配置。2026-12-07 核验约 131 star，创建于 2026-11-05。",
+   "features": [
+    "概念推理器写时间基准状态描述 + 29B MMDiT 生成视频潜变量，Wan 2.2 VAE 解码",
+    "训练只读离线潜变量：token-budget packed dataloader、FSDP2 混合分片、上下文并行、Muon",
+    "推理侧给出 launcher、sampler 控制、prompt JSON 与改写流程，附 Codex/Claude Code 用的 prompt rewriter skill",
+    "配置全部落在 YAML（pretrain_29B_720p / sft_29B_720p），从 output_dir 最新 checkpoint 自动恢复",
+    "Diffusers pipeline 与 vLLM recipe 双通道接入，另有 model card 记录安全护栏与局限"
+   ],
+   "tags": [
+    "世界模型",
+    "潜扩散",
+    "FSDP2",
+    "模拟式推理",
+    "MBZUAI"
+   ],
+   "addedDate": "2026-12-07"
+  },
+  {
+   "id": "os377",
+   "name": "RoboPeek：浏览器里直接看 RLDS 与 MCAP 机器人数据的免后端阅读器",
+   "github": "https://github.com/video-db/RoboPeek",
+   "organization": "VideoDB",
+   "org": "VideoDB",
+   "category": "data-tools",
+   "language": "TypeScript",
+   "license": "MIT",
+   "stars": 14,
+   "description": "机器人数据集动辄数百 GB，格式又是为训练而不是为「看」设计的：想核对一条示范里到底有什么，通常要下整批 shard、装 TensorFlow 或 ROS、再写脚本。RoboPeek 把这些搬进浏览器：指向一个数据集文件或链接，就在网页里同步播放每一 episode 的相机视角、动作、机器人状态、语言指令与元数据，无服务端、无需转换，文件支持时按 HTTP Range 只下载正在看的部分。仓库按「读者—播放器—格式胶水」三层拆成三个 ESM npm 包：@videodb/robopeek-rlds 读 RLDS/TFDS 的 TFRecord shard（Open X-Embodiment、DROID、Bridge、RT-1 等），@videodb/robopeek-mcap 读 ROS 1/2 bag、Foxglove、FiftyOne 导出的 MCAP（含 H.264 视频与 16 位深度），@videodb/robopeek-react 提供与格式无关的 Timeline 播放器、可拆零件、hooks 与主题 CSS。两个 reader 是 React 包的可选 peer 依赖，root entry 不 import 任何 reader，CI 的 check:boundaries 会在构建产物上检查边界（含 type-only import）。2026-12-07 核验约 14 star，MIT，创建于 2026-10-07。",
+   "features": [
+    "浏览器内直接读 RLDS/TFRecord 与 MCAP，HTTP Range 按需取片段，无服务端无转换",
+    "三包分层：无 UI 的 reader、格式无关的 Timeline 播放器、/rlds 与 /mcap 两个胶水入口",
+    "MCAP reader 支持 ROS 1/2、protobuf、JSON、H.264 与 16 位深度，按内存预算 Range 重新抓取",
+    "reader 为可选 peer 依赖并做版本区间校验，越界导入给出可操作的报错信息",
+    "ESM only + 自带类型，Node 20+ / React 19，datasets.bot 为首个嵌入方"
+   ],
+   "tags": [
+    "RLDS",
+    "MCAP",
+    "数据可视化",
+    "HTTP Range",
+    "前端阅读器"
+   ],
+   "addedDate": "2026-12-07"
+  },
+  {
+   "id": "os378",
+   "name": "Zero-HLM-Bench：不用真机数据的人形全身移动操作仿真基准与 GR00T 检查点",
+   "github": "https://github.com/BIGAI-General-Vision-Lab/Zero-HLM",
+   "organization": "BIGAI General Vision Lab",
+   "org": "BIGAI General Vision Lab",
+   "category": "locomotion",
+   "language": "Python",
+   "license": "自定义（GitHub API 未识别标准标识，仓库未标注 SPDX）",
+   "stars": 34,
+   "description": "Zero-HLM-Bench 是《Zero-HLM: Generalizable Humanoid Loco-Manipulation without Real Robot Data》（arXiv 2610.35075）配套的高保真仿真基准，在重建场景里评测语言条件的人形全身移动操作：场景碰撞几何 + 高斯渲染观测 + Unitree G1 上的 SONIC 全身控制，用固定初始配置与共享任务级成功判据比较模型。当前发布 3 个任务（移动取放香蕉、低伸手把帽子放到柜顶、用脚关柜并搬运篮子的腿辅助交互），每任务 100 个评测配置、800 条仿真训练示范，共 2400 条 / 2,361,919 帧 / 8.40 GB，LeRobot v2.1 格式、640×480 RGB、34 维状态与 50 Hz 的 66 维动作（64 维 SONIC 潜指令 + 2 个手部指令），并给 GR00T N1.7 检查点（每任务约 6.9 GB）。评测采用 policy server 推理 + simulation client 渲染/控制/打分的分离接口，客户端先校验配置清单完整性再跑，记录每次 rollout 的成功检查、终止原因、渲染观测与配置哈希。2026-12-07 核验约 34 star，创建于 2026-10-31；完整数据生成管线与真机部署代码仍标注为后续发布。",
+   "features": [
+    "3 任务 × 100 固定评测配置 × 800 训练示范，LeRobot v2.1 / 50 Hz / 66 维动作",
+    "碰撞几何 + 3DGS 高斯渲染 + SONIC 全身控制，任务级成功判据与配置哈希可核查",
+    "server/client 分离：换自定义策略只改服务端推理，仿真客户端与任务配置不动",
+    "数据与检查点均按不可变 revision 固定、下载后逐文件 SHA-256 校验",
+    "两回合 smoke test、按 --row-start/--row-count 切片评测、输出终止原因与渲染观测"
+   ],
+   "tags": [
+    "人形全身控制",
+    "Loco-Manipulation",
+    "仿真基准",
+    "GR00T N1.7",
+    "Unitree G1"
+   ],
+   "addedDate": "2026-12-07"
+  },
+  {
+   "id": "os379",
+   "name": "FlashRobo：把 27B VLM  reasoning 后训练 + 投机解码压到 1.0—1.8 Hz 决策的全栈",
+   "github": "https://github.com/xiyuanyang45/FlashRobo",
+   "organization": "UIUC DCTR 等（多校合作）",
+   "org": "UIUC DCTR",
+   "category": "framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 43,
+   "description": "开源 VLM 经 RL 后训练已能直接当机器人策略，但每次动作前要想 3200+ token，即使 GB300 上单步也超过 4 秒。FlashRobo 是一套配方加服务栈，让这类策略在保留完整思维链的前提下接近实时决策：① 长度感知奖励的高效推理后训练（LoRA on Qwen3.8-27B-PEAR，veRL 栈，0.66× token、平均 +4.4 个百分点成功率）；② 在策略自身 rollout 上训练 DFlash2 drafter 做多 token 预测（每步接受 4.06 token、解码快 3.5 倍）；③ NVFP4 量化 + 把 PEAR 的 decode megakernel 扩到 TP2（2× B300 单请求 1000+ TPS，平均比 SGLang 快 1.7 倍）。合起来 LIBERO 单次决策思考时间从 18.2 秒降到 1.3 秒（对无加速 PEAR 快 14 倍），策略频率 1.0—1.8 次/秒。四个基准同一协议评测：LIBERO 74.3%、LIBERO-Pro 63.6%、RoboDojo 69.5%、RoboLab-120 零样本 33.3%（128k token 预算）。仓库按 1_post_training / 2_multi_token_prediction / 3_deployment / evaluation 四段组织，各带 README，并放出 BF16、NVFP4 与 DFlash2 三个权重。2026-12-07 核验约 43 star，Apache-2.0，创建于 2026-12-03、12 月 4 日放技术报告与代码。",
+   "features": [
+    "三段可拆：长度感知 RL 后训练 / 自 rollout 训练的 MTP drafter / NVFP4 + TP2 megakernel 部署",
+    "27B 开放权重策略保留完整思维链，1.0—1.8 决策/秒、单请求 1000+ TPS",
+    "四基准同协议：LIBERO、LIBERO-Pro、RoboDojo、RoboLab-120 零样本，给 64k/128k/256k 预算分档",
+    "SGLang OpenAI 兼容 API 起服务，附完整回放式速度基准与统一 evaluation 目录",
+    "放出 BF16 / NVFP4 / DFlash2 三种权重与 2026-12-04 技术报告"
+   ],
+   "tags": [
+    "实时推理",
+    "投机解码",
+    "长度感知奖励",
+    "NVFP4",
+    "VLM 即策略"
+   ],
+   "addedDate": "2026-12-07"
+  },
   {
    "id": "os372",
    "name": "HALO：从仿真合成数据到真机闭环的感知型人形运动全栈（Apple）",
@@ -9677,5 +9785,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 362
+ "totalItems": 366
 }

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>os378 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">os378 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="os378">os378</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href=""></a>  </p>
+<p><strong>Stars</strong>:  · <strong>License</strong>:  · <strong>收录日期</strong>:   </p>
+<p><strong>组织</strong>:   </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-07</p>
+</blockquote>
+<hr />
+<p><strong>BIGAI-General-Vision-Lab/Zero-HLM</strong> 是《Zero-HLM: Generalizable Humanoid Loco-Manipulation without Real Robot Data》（arXiv 2610.35075）配套仓库，当前发布的是 <strong>Zero-HLM-Bench</strong>：一个在重建场景里评测语言条件人形全身移动操作的高保真仿真基准。它把场景碰撞几何、高斯渲染观测与 Unitree G1 上的 SONIC 全身控制组合起来，用固定初始配置与共享的任务级成功判据比较模型。2026-12-07 核验约 34 star，Python，创建于 2026-10-31；仓库未标注 SPDX 标准许可。</p>
+<hr />
+<p><strong>三个任务</strong>：① 移动取放——走到桌边拿起香蕉放进篮子，考核行走、抓取与放置；② 低伸手帽子放置——拿起帽子搬到柜子并放到柜顶，考核低伸手、搬运与高位放置；③ 腿辅助篮子搬运——端着篮子、用脚关柜门、再把篮子放到凳上，考核双臂搬运、腿辅助交互与放置。每任务有固定的 100 配置 manifest，客户端评测前先校验完整性，并记录每次 rollout 的结果。</p>
+<p><strong>数据与动作</strong>：三份数据集共 2400 条示范 / 2,361,919 帧 / 8.40 GB（Task 1 800 条 648,370 帧 2.79 GB；Task 2 800 条 750,245 帧 3.02 GB；Task 3 800 条 963,304 帧 2.59 GB），LeRobot v2.1 格式、640×480 RGB、34 维机器人状态、50 Hz 的 66 维动作（64 维 SONIC 潜指令 + 2 个手部指令）。下载按不可变 dataset revision 固定并逐文件 SHA-256 校验，约需 18 GB 存放归档与解压数据。</p>
+<p><strong>评测接口</strong>：server 跑策略推理、client 负责仿真、渲染、控制与打分，两边用独立 Python 环境（client 为 Python 3.10 + Isaac Sim 4.5 + Isaac Lab + CUDA 11.8）。适配器支持 GR00T N1.7，检查点每任务约 6.9 GB（三个共 20.7 GB）。换自定义策略只需在服务端实现推理，仿真客户端与任务配置保持不变。</p>
+<hr />
+<ul>
+<li>Zero-HLM: Generalizable Humanoid Loco-Manipulation without Real Robot Data，arXiv 2610.35075：https://arxiv.org/abs/2610.35075</li>
+<li>项目页：https://young-bit.github.io/zero-hlm/</li>
+<li>GR00T N1.7 适配器与检查点布局：integrations/groot/README.md</li>
+<li>数据：https://huggingface.co/datasets/YDY0427/Zero-HLM-Bench ；模型：https://huggingface.co/YDY0427/Zero-HLM-Bench-GR00T</li>
+</ul>
+<hr />
+<h3 id="task-2">最小上手路径（Task 2）</h3>
+<pre><code class="language-bash">git clone https://github.com/BIGAI-General-Vision-Lab/Zero-HLM.git   # 需先装 Git LFS
+cd Zero-HLM &amp;&amp; git lfs pull
+# 两个独立 Python 环境：仿真环境按 docs/installation.md 装 Isaac Lab / CUDA 11.8
+python scripts/download_external_assets.py &amp;&amp; bash scripts/setup_simulator.sh --check &amp;&amp; bash scripts/setup_simulator.sh
+# 策略环境：python scripts/setup_groot.py --with-dependencies
+python scripts/download_data.py --task all --destination data
+python scripts/download_models.py --task all
+# 终端 1（策略环境）
+python scripts/start_server.py --checkpoint checkpoints/task2 --port 5555
+# 终端 2（仿真环境）
+python scripts/start_client.py --task task2 --port 5555 --output outputs/task2
+</code></pre>
+<p>先用 <code>--row-start 0 --row-count 2</code> 做两回合 smoke test 再跑满 100 配置；<code>--host</code> 可让客户端连另一台机器的服务端，<code>--device</code> 选仿真 GPU。结果含逐 episode 成功检查、终止原因、渲染观测与配置哈希，按 100 个固定配置中的成功数报告。</p>
+<h3 id="_2">口径提醒</h3>
+<p>检查点用的训练数据选择与发布的 800 条示范子集<strong>不同</strong>，不要用公开子集去复现检查点分数。仓库明确标注完整数据生成管线、真机部署代码、源示范与标注配置为「未来数月发布」，当前并非 Zero-HLM 全栈开源。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务 / 配置</td>
+<td>3 个任务 × 每任务 100 个固定评测配置</td>
+</tr>
+<tr>
+<td>训练数据</td>
+<td>2400 条示范 / 2,361,919 帧 / 8.40 GB，LeRobot v2.1</td>
+</tr>
+<tr>
+<td>观测与动作</td>
+<td>640×480 RGB，34 维状态，50 Hz 的 66 维动作（64 维 SONIC 潜 + 2 手指令）</td>
+</tr>
+<tr>
+<td>检查点</td>
+<td>GR00T N1.7，每任务约 6.9 GB，合计 20.7 GB</td>
+</tr>
+<tr>
+<td>环境</td>
+<td>仿真侧 Python 3.10 + Isaac Sim 4.5 + Isaac Lab + CUDA 11.8；server/client 分离</td>
+</tr>
+<tr>
+<td>可核查性</td>
+<td>配置 manifest 完整性校验、配置哈希、逐 episode 成功检查与终止原因、SHA-256 下载校验</td>
+</tr>
+</tbody>
+</table>
+<p>README 未给 GR00T N1.7 在三个任务上的基线成功率、单配置评测耗时与 GPU 型号，因此本表只列可核查的规模与协议口径；「不用真机数据」是论文主张，当前仓库还缺完整数据生成管线，无法在本仓库内独立复现该主张。</p>
+<hr />
+<p>与只发布仿真环境或只发布数据集的仓库相比，Zero-HLM-Bench 把固定配置 manifest、共享成功判据、训练数据、检查点与 server/client 评测协议一次给齐，并用配置哈希与终止原因让不同策略在同一条件下比较；与 LIBERO 一类桌面机械臂基准相比，它考的是人形全身的 Loco-Manipulation（行走、低伸手、腿辅助关门），动作维数与控制层级都不同，分数不可互换。与本轮 os377 RoboPeek 可配套核对 LeRobot v2.1 数据，与 p483 WISER-RL 的单示范 LIBERO 设定则是「仿真全身 vs 桌面操作」的两种难度轴。</p>
+<p>局限：34 star、发布约五周，社区复现有限；Isaac Sim 4.5 + Isaac Lab + 双环境 + 约 39 GB 下载量是实打实的冷启动成本；许可未标注 SPDX，商用前需向作者确认；完整数据生成管线与真机部署代码尚未发布，当前只能评测不能复现方法本身。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

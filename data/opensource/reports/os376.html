@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>os376 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">os376 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="os376">os376</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href=""></a>  </p>
+<p><strong>Stars</strong>:  · <strong>License</strong>:  · <strong>收录日期</strong>:   </p>
+<p><strong>组织</strong>:   </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-07</p>
+</blockquote>
+<hr />
+<p><strong>ifm-ai/PAN2</strong> 是 MBZUAI 基础模型研究所（IFM）的 PAN 2 通用世界模型官方仓库。PAN 2 给定当前观测（可选图像加文本）与文字描述的行动，模拟最多 20 秒的结果视频，让智能体在候选动作间做模拟式推理（simulative reasoning）：把每个候选计划先跑一遍模拟，再执行模拟结果最好的那个。架构遵循 GLP（Generative Latent Prediction），把概念推理与感知推理解耦。2026-12-07 核验约 131 star，Apache-2.0，Python，创建于 2026-11-05。</p>
+<hr />
+<p><strong>两段推理</strong>：语言模型作为概念推理器，把下一世界状态写成结构化、带时间基准的描述——事件、绑定到主体的定时动作、相机运动；29B 参数 MMDiT 作为感知推理骨干预测视频潜变量，由 Wan 2.2 VAE 解码成下一观测。仓库还带概念推理器的 prompt 与 agent skill（Codex / Claude Code 用的 prompt rewriter，含 caption policy、固定 negative 与 token 校验）。</p>
+<p><strong>训练侧</strong>：本仓库放的是感知骨干的训练代码。数据通路是 token-budget packed dataloader 读取离线预计算的潜变量，每个 data-parallel rank 一份 CSV 元数据，可选 image_tar 与 image_sample_prob；训练期不做像素解码、不跑 VAE 前向，loader 只读本地盘。并行用 FSDP2 混合分片，可选上下文并行（cp_size）以在更小显存上放下长序列，优化器用 Muon。</p>
+<p><strong>配置与推理</strong>：一切运行参数在 YAML（config/pretrain_29B_720p.yaml、config/sft_29B_720p.yaml），slurm 脚本只管集群侧，运行总是从自身 output_dir 的最新 checkpoint 恢复。推理用 inference/inference.sh 接 CKPT_PATH、OUTPUT_DIR 与可选 PROMPTS_JSON，架构从 sft YAML 读取，VAE 与文本编码器另载。生态侧已接入 Diffusers 的 pan2 pipeline 与 vLLM recipe。</p>
+<hr />
+<ul>
+<li>Critique of World Models（GLP 架构的形式化），arXiv 2507.05169：https://arxiv.org/abs/2507.05169</li>
+<li>PAN 2: Joint Conceptual and Perceptual Modeling Enables World Simulation and Simulative Reasoning，arXiv 2611.38268</li>
+<li>模型卡与结果：仓库 MODEL_CARD.md（含安全护栏与局限）</li>
+<li>Diffusers pan2 pipeline 文档：https://huggingface.co/docs/diffusers/main/en/api/pipelines/pan2</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">conda create -n pan python=3.14 -y &amp;&amp; conda activate pan
+pip install torch==2.12.1 torchvision==0.27.1 --index-url https://download.pytorch.org/whl/cu132
+pip install --pre 'flash-attn-4[cu13]==4.0.0b29'
+# 按 docs/environment.md 装 quack 等依赖并下载权重；H200 走 docs/environment_h200.md
+# 编辑 config/pretrain_29B_720p.yaml：dataloader_meta_csv_path / image_tar_path / image_sample_prob
+sbatch scripts/pretrain.sh            # SFT 用 scripts/sft.sh，warm-start 自 pretrain checkpoint
+bash inference/inference.sh &lt;CKPT_PATH&gt; &lt;OUTPUT_DIR&gt; [PROMPTS_JSON]
+</code></pre>
+<h3 id="_3">口径提醒</h3>
+<p>这是 29B 模型的<strong>训练代码 + 推理代码</strong>，不是轻量推理 demo：官方环境为 PyTorch 2.12 / CUDA 13.2 / FlashAttention 4，文档以 H200 为主，单机 quickstart 是 debug set 排查通路用的。潜变量必须按 docs/data.md 离线预计算，不能直接用原始视频开训；模型卡另列安全护栏与局限，商用前先读。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输出</td>
+<td>最多 20 秒的结果视频（给定观测 + 文字行动）</td>
+</tr>
+<tr>
+<td>概念推理器</td>
+<td>语言模型写时间基准的结构化状态描述</td>
+</tr>
+<tr>
+<td>感知骨干</td>
+<td>29B MMDiT 预测视频潜变量，Wan 2.2 VAE 解码</td>
+</tr>
+<tr>
+<td>训练并行</td>
+<td>FSDP2 混合分片 + 可选上下文并行 + Muon</td>
+</tr>
+<tr>
+<td>数据通路</td>
+<td>token-budget packed dataloader，只读离线潜变量，训练无 VAE 前向</td>
+</tr>
+<tr>
+<td>环境</td>
+<td>PyTorch 2.12.1 / CUDA 13.2 / FlashAttention 4，H200 专项文档</td>
+</tr>
+<tr>
+<td>生态</td>
+<td>Diffusers pan2 pipeline、vLLM recipe、prompt rewriter skill</td>
+</tr>
+</tbody>
+</table>
+<p>README 的 Results 与 MODEL_CARD 给出结果、护栏和局限，但 GitHub 摘要未给 FVD/成功率等绝对数值、训练 token 总量与硬件小时数；本表只列可核查的结构与环境口径，不对生成质量下结论。</p>
+<hr />
+<p>与把概念推理和像素生成揉进单个端到端模型的世界模型相比，PAN 2 明确把「下一步会发生什么」与「它看起来是什么样」拆成两个可分别替换的模块，概念推理器还能用 coding agent skill 独立调整；与只放推理权重的模型仓库相比，本仓库同时给出 FSDP2 / 上下文并行 / Muon 的可复现训练栈，适合研究长序列视频潜变量训练本身。与本轮 os379 FlashRobo 恰成对照：一个把生成放在动作前的模拟里，一个把推理压进 1.0—1.8 Hz 的实时决策里。</p>
+<p>局限：131 star、发布约一个月，社区复现几乎空白；29B + H200 + CUDA 13.2 的门槛高，单机 quickstart 只是 debug；训练代码依赖离线预计算潜变量，数据准备流程本身就是一套工程；Apache-2.0 覆盖代码，权重与第三方组件（Wan 2.2 VAE 等）的许可需另查模型卡。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
