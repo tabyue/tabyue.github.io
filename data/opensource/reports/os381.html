@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTPolicy：边缘设备 32.9 Hz 的多视角视运动策略（900 视觉 token 压到 12） — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">RTPolicy：边缘设备 32.9 Hz 的多视角视运动策略（900 视觉 token 压到 12） — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="rtpolicy-329-hz-900-token-12">RTPolicy：边缘设备 32.9 Hz 的多视角视运动策略（900 视觉 token 压到 12）</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/D-Robotics-AI-Lab/RTPolicy">https://github.com/D-Robotics-AI-Lab/RTPolicy</a>  </p>
+<p><strong>Stars</strong>: 18 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-08  </p>
+<p><strong>组织</strong>: D-Robotics AI Lab（地瓜机器人）/ 苏州大学 / 同济大学 / 中科院自动化所  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-08</p>
+</blockquote>
+<hr />
+<p><strong>D-Robotics-AI-Lab/RTPolicy</strong> 是「Real-Time (32.9 Hz) Multi-View Visuomotor Policy for Robotic Manipulation on Edge Devices」的官方代码仓库，作者来自 D-Robotics、苏州大学、同济大学上海自主智能无人系统研究院与中科院自动化所多模态人工智能系统全国重点实验室。它把三个 RGB 相机与机器人本体状态送进紧凑的 flow-matching 策略，输出动作块；论文延迟评测在 S600 上以 INT16 达到 32.9 Hz。</p>
+<p>设计主张可以概括成一句：<strong>先在跨视角的密集特征上做推理，再压缩</strong>。这与「每路相机先各自压成少量 token 再融合」的常见做法相反，理由是互补信息在压缩后已经丢失。代码与演示已放出，项目页源码另在 RTPolicy.project 仓库。2026-12-08 核验约 18 star，创建于 2026-10-26，Apache-2.0。</p>
+<hr />
+<p>按 README 的架构图与说明，前向链路分四段：</p>
+<ol>
+<li><strong>冻结骨干</strong>：DINOv3 ConvNeXt 提取各视角的密集视觉特征，骨干不参与训练。</li>
+<li><strong>视角感知特征融合</strong>：在压缩之前跨三路 RGB 相机做融合，保留互补观测。</li>
+<li><strong>视觉压缩</strong>：论文的 480×640（H×W）设定下把 900 个视觉 token 压到 12 个，得到极小的条件表示。</li>
+<li><strong>动作生成</strong>：以机器人状态为条件的 flow-matching DiT，四步生成动作块。</li>
+</ol>
+<p>这一结构把算力主要花在「融合」而不是「解码长上下文」上：12 个条件 token 让 DiT 的注意力开销几乎与相机数解耦，四步 flow matching 又给去噪步数设了固定上限，两者共同支撑边缘实时。仓库按 Introduction / Model overview / Getting started / Training, export and inference 四段组织，覆盖从模型理解到部署的完整路径。</p>
+<hr />
+<ul>
+<li>RTPolicy: Real-Time (32.9 Hz) Multi-View Visuomotor Policy for Robotic Manipulation on Edge Devices（仓库 README 与架构图）</li>
+<li>DINOv3 系列视觉骨干（冻结特征提取）</li>
+<li>Flow Matching / Diffusion Transformer 相关动作生成工作（四步去噪动作头）</li>
+<li>项目页源码：https://github.com/D-Robotics-AI-Lab/RTPolicy.project</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/D-Robotics-AI-Lab/RTPolicy.git
+cd RTPolicy
+# 按仓库 Getting Started 安装依赖，下载 checkpoint 与示例数据
+# 参考「4. Training, export and inference」完成训练 -&gt; 导出 -&gt; 边缘推理
+</code></pre>
+<p>建议的核验顺序：先用仓库给的演示确认多视角输入、本体状态与动作块的张量形状；再复现 900→12 的视觉压缩维度；最后在自己的边缘板上测实际节拍。32.9 Hz 是论文在 S600 + INT16 特定设定下的延迟评测结果，换板卡、换精度或换相机分辨率都会改变这个数，不应直接当作通用承诺。项目页源码在 https://github.com/D-Robotics-AI-Lab/RTPolicy.project 。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>骨干</td>
+<td>冻结 DINOv3 ConvNeXt</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>三路 RGB 相机 + 机器人本体状态</td>
+</tr>
+<tr>
+<td>视觉压缩</td>
+<td>480×640 设定下 900 token → 12 token</td>
+</tr>
+<tr>
+<td>动作头</td>
+<td>以本体状态为条件的 flow-matching DiT，四步生成</td>
+</tr>
+<tr>
+<td>延迟评测</td>
+<td>S600 上 INT16 达 32.9 Hz（论文口径）</td>
+</tr>
+<tr>
+<td>许可 / 核验</td>
+<td>Apache-2.0，2026-12-08 约 18 star，创建于 2026-10-26</td>
+</tr>
+</tbody>
+</table>
+<p>README 与描述未给任务成功率、训练数据规模与功耗数字；32.9 Hz 是单一硬件单一精度下的延迟评测，与闭环任务成功率是两个不同指标，不要互相替代。</p>
+<hr />
+<p>与常见「先逐视角压 token、再拼接」的多相机 VLA 相比，RTPolicy 把融合提前到压缩之前，用一次密集特征融合换取后续极小的动作上下文；代价是融合本身要有足够算力，因此它明确面向边缘加速芯片与 INT16 导出。与库内 os376 PAN 2 的 29B 世界模型训练栈相比，二者处在算力谱系的两端：一个用大模型做模拟式推理，一个用极小的条件表示守住 30 Hz 级控制节拍。</p>
+<p>与本轮 os383 Playground Serve 的对照更直接：一个把推理压进本体，一个把推理搬到按需伸缩的云端；前者换低延迟与离线可用，后者换弹性与集中运维。与 p489 StereoViT 也相关：都关心几何/多视角特征怎样被策略复用，但 StereoViT 强调冻结特征的可迁移性，RTPolicy 强调压缩后的实时性。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DexRetargetBench / h2r-bench：固定演示、机器人与物理的灵巧手重定向闭环评测基准 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">DexRetargetBench / h2r-bench：固定演示、机器人与物理的灵巧手重定向闭环评测基准 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="dexretargetbench-h2r-bench">DexRetargetBench / h2r-bench：固定演示、机器人与物理的灵巧手重定向闭环评测基准</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/DexRetargetBench/h2r-bench">https://github.com/DexRetargetBench/h2r-bench</a>  </p>
+<p><strong>Stars</strong>: 18 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-08  </p>
+<p><strong>组织</strong>: DexRetargetBench  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-08</p>
+</blockquote>
+<hr />
+<p><strong>DexRetargetBench/h2r-bench</strong> 是灵巧手—物体交互的<strong>物理</strong>人到机器人重定向基准。给定一段人手—物体演示，方法要驱动仿真里的机器人手，让物体跟着演示轨迹运动；基准固定演示、机器人与物理，把参赛控制器放进闭环，按仿真里真实发生的事情打分，而不是只比关节角轨迹的拟合误差。</p>
+<p>代码是 Python 包与命令行工具 <code>h2r-bench</code>。分工很清楚：算法、训练与依赖留在各自的仓库，基准只要求一个会说小型 Unix socket 协议的控制器进程；物理服务端用 MuJoCo / MJWarp，通过 socket 交换观测与关节目标，产出 rollout、指标与 dashboard。2026-12-08 核验约 18 star，创建于 2026-12-03，Apache-2.0。</p>
+<hr />
+<h3 id="_2">四层概念</h3>
+<ul>
+<li><strong>Demo</strong>：预处理好的演示，含人手与物体参考、物体网格、物理场景。</li>
+<li><strong>Robot</strong>：打包好的机器人，含灵巧手、承载结构与每个关节的命令方式。</li>
+<li><strong>Task</strong>：一条 demo 与一个 robot 组装成一个物理模型，用 <code>task_id</code> 封印，所有方法拿到的是同一个任务。</li>
+<li><strong>Suite / case</strong>：每个方法收到的有序任务列表，条目是 <code>&lt;dataset&gt;/&lt;sequence&gt;/&lt;robot&gt;</code> 命名的槽位；结果按 case 比较，<code>task_id</code> 用来确认任务未被改动。</li>
+</ul>
+<h3 id="_3">评测链路</h3>
+<pre><code class="language-text">human demo ──&gt; your method (own repo, env, simulator): IK, training, planning ...
+                   │
+                   └─ controller process
+                      ↕ Unix socket: observations &lt;-&gt; joint targets
+        h2r-bench physics server (MuJoCo / MJWarp) ──&gt; rollout ──&gt; metrics ──&gt; dashboard
+</code></pre>
+<p>这种「基准持有评测、方法持有算法」的切分避免了把别人的训练栈塞进基准仓库，也避免了方法自己挑物理参数刷分。</p>
+<hr />
+<ul>
+<li>项目页：https://dexretargetbench.github.io</li>
+<li>仓库 docs：docs/robots.md、docs/README.md（Robot 与指标规范）</li>
+<li>TACO 人手—物体交互数据集（示例演示来源）</li>
+<li>MuJoCo / MJWarp 物理后端文档</li>
+</ul>
+<hr />
+<h3 id="_4">最小上手路径</h3>
+<p>要求 Linux x86_64、Python 3.11 与 uv：</p>
+<pre><code class="language-bash">git clone https://github.com/DexRetargetBench/h2r-bench.git &amp;&amp; cd h2r-bench
+uv sync --locked --extra evaluation --extra preprocess --extra viser
+source .venv/bin/activate
+h2r-bench --help
+</code></pre>
+<p>按 README 的 quickstart 顺序：<code>create-evaluation-batch</code> 建批次 → <code>prepare-robot suite_version=v0.4</code> 准备机器人 → <code>prepare-task</code> 用 <code>examples/demos/taco/seq_20230930_121</code> 组装任务 → <code>prepare-metrics</code> 冻结指标 → <code>declare-evaluation</code> 声明方法与 case（含 backend、modes、seeds）→ <code>evaluate-server</code> 起物理服务端并指定 socket → 运行示例控制器 <code>examples/clients/hold_pose.py</code>。<code>video</code> extra 提供 MP4 导出。把自己的方法接进来时，只需实现同一个 socket 协议的控制器进程。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>评测对象</td>
+<td>物理闭环下物体跟随演示运动的效果</td>
+</tr>
+<tr>
+<td>物理后端</td>
+<td>MuJoCo / MJWarp</td>
+</tr>
+<tr>
+<td>通信</td>
+<td>Unix socket，观测 ↔ 关节目标</td>
+</tr>
+<tr>
+<td>可比性</td>
+<td>Task 用 task_id 封印，结果按 case 比较</td>
+</tr>
+<tr>
+<td>示例</td>
+<td>TACO 演示、suite v0.4 机器人、hold-pose 控制器，支持多 seed</td>
+</tr>
+<tr>
+<td>环境 / 许可</td>
+<td>Linux x86_64 + Python 3.11 + uv；Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<p>仓库 README 未给榜单数值、指标权重上限与任务总数；这些应查项目页 https://dexretargetbench.github.io 与 docs，不能从「固定物理」这一设计推断成功率分布。</p>
+<hr />
+<p>与只做运动学重定向的工作相比，DexRetargetBench 把接触与物体状态纳入评分：关节轨迹拟合得好但物体没跟着走，分数不会高。这正是库内 p491 GigaWorld-Policy-0.6 关心的「人手视频怎样变成可执行机器人技能」所缺的评测侧——一个解决数据侧统一动作表征，一个提供固定物理下的可比裁判。</p>
+<p>与 os380 MABEL 的关系是数据与评测分工：MABEL 给出可采集示范的整机，h2r-bench 给出可复现的评测算例。与常见的策略基准（固定任务直接跑策略）不同，这里参赛者是<strong>重定向方法</strong>，控制器进程与算法环境都留在方法侧，基准只持有任务、物理与指标，工程隔离更干净。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

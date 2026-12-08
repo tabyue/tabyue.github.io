@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playground Serve：把 VLA 与机器人 LLM Agent 部署成可缩到零的 serverless 服务 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Playground Serve：把 VLA 与机器人 LLM Agent 部署成可缩到零的 serverless 服务 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="playground-serve-vla-llm-agent-serverless">Playground Serve：把 VLA 与机器人 LLM Agent 部署成可缩到零的 serverless 服务</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/playground-systems/playground-serve">https://github.com/playground-systems/playground-serve</a>  </p>
+<p><strong>Stars</strong>: 12 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-08  </p>
+<p><strong>组织</strong>: Playground Systems  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-08</p>
+</blockquote>
+<hr />
+<p><strong>playground-systems/playground-serve</strong> 是面向机器人策略与 LLM Agent 的开源服务框架，简称 Playground Serve。目标是把「跑一个 VLA」从本地脚本变成有资源契约的服务：在自己云账号的 serverless GPU 上跑 π0.5、MolmoAct2、GR00T 等模型，通过 WebSocket 把动作推给机器人，空闲时缩到零；也可以在 CPU worker 上通过 OpenRouter 跑 robot-use 语言模型 Agent。</p>
+<p>典型入口是 <code>pgs up pi05_libero</code> 一类命令。仓库带 GitHub Actions 测试 workflow、pyproject.toml 与 LICENSE，服务端与客户端都要求 Python 3.11+，状态标注为 alpha。topics 覆盖 embodied-ai、inference、lerobot、model-serving、openpi、robot-learning、serverless、vision-language-action、vla。2026-12-08 核验约 12 star，创建于 2026-11-14，Apache-2.0。</p>
+<hr />
+<p>按 README 的描述可以拆成两条通路：</p>
+<ul>
+<li><strong>GPU 通路</strong>：<code>pgs up &lt;recipe&gt;</code> 在自有云账号的 serverless GPU 上起一个 VLA 服务，模型经 WebSocket 与机器人侧交换观测与动作，空闲自动缩到零。π0.5、MolmoAct2、GR00T 是明确点名的支持对象，LeRobot 与 openpi 生态出现在 topics 里，说明数据格式与模型接口沿用主流约定。</li>
+<li><strong>CPU 通路</strong>：不跑 VLA 时，可在 CPU worker 上通过 OpenRouter 调用 robot-use 语言模型 Agent，用较低成本做任务编排与工具调用。</li>
+</ul>
+<p>两条通路共享同一套服务管理（启动、伸缩、连接管理），差异只在推理负载。这种设计把「策略部署」里最容易被忽略的三件事——算力归属、空闲成本、连接生命周期——变成框架职责，而不是每次部署重写一遍胶水代码。</p>
+<hr />
+<ul>
+<li>仓库 README 与 pyproject.toml（recipe、服务端/客户端要求）</li>
+<li>π0.5 / MolmoAct2 / GR00T 模型卡与推理要求</li>
+<li>LeRobot 与 openpi 的数据格式及策略接口约定</li>
+<li>OpenRouter 的 robot-use LLM Agent 调用文档</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<pre><code class="language-bash">git clone https://github.com/playground-systems/playground-serve.git
+cd playground-serve
+# 服务端 pgs 3.11+、客户端 3.11+，按 pyproject.toml 安装
+pgs up pi05_libero      # 起一个 vision-language-action 模型（WebSocket 服务）
+</code></pre>
+<p>先在无机器人侧用客户端连一次 WebSocket，确认动作块格式与控制节拍；再核对空闲后的缩容行为与冷启动延迟；最后才接真机。README 标注状态为 alpha，意味着接口与 recipe 名称仍可能变化；<code>pgs up pi05_libero</code> 是示例命令，具体可用的 recipe 列表以当前仓库为准。缩到零省的是空闲费用，代价是冷启动，控制回路必须能承受这段空窗。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型支持</td>
+<td>π0.5、MolmoAct2、GR00T 等 VLA</td>
+</tr>
+<tr>
+<td>通信</td>
+<td>WebSocket</td>
+</tr>
+<tr>
+<td>伸缩</td>
+<td>serverless GPU，空闲缩到零</td>
+</tr>
+<tr>
+<td>无 GPU 路径</td>
+<td>CPU worker + OpenRouter 跑 robot-use LLM Agent</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>服务端与客户端均 3.11+</td>
+</tr>
+<tr>
+<td>状态 / 许可</td>
+<td>alpha；Apache-2.0，2026-12-08 约 12 star，创建于 2026-11-14</td>
+</tr>
+</tbody>
+</table>
+<p>README 未给端到端延迟、冷启动时间、单机器人推理成本与控制频率；这些是服务化方案最关键的预算数字，需要在自己的云账号与网络链路上实测，不能从「serverless」这一架构标签推断。</p>
+<hr />
+<p>与本地脚本式部署（openpi / LeRobot 自带的推理示例）相比，Playground Serve 把算力归属与伸缩策略显式化：同一套模型可以在多个机器人之间按需共享，但引入了网络往返与冷启动。与 os381 RTPolicy 正好构成「云端弹性 vs 边缘实时」的两端，选择依据是控制节拍能否容忍网络抖动：32.9 Hz 这类节拍通常必须留在板上，而任务编排、离线评测与多机调度更适合放在服务端。</p>
+<p>与库内 ai-agent-framework 类项目相比，它不提供 Agent 认知架构，只提供策略与 Agent 的<strong>运行底座</strong>；与 os380 MABEL 这类整机仓库更是不同层：一个给身体，一个给身体的策略服务。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

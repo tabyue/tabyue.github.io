@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-07T08:40",
+ "lastUpdated": "2026-12-08T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os380",
+   "name": "MABEL：56 自由度开源移动双臂机器人整机（硬件、固件、控制、ROS 2、仿真、学习全包）",
+   "github": "https://github.com/robotmabel/open_mabel",
+   "organization": "Robot MABEL community",
+   "org": "robotmabel",
+   "category": "hardware",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 76,
+   "description": "MABEL 是一台可自行搭建的开源移动双臂机器人：三轮模块 swerve 底盘、升降立柱、俯仰躯干、带双目相机的 3 自由度主动头、两条 7 自由度手臂（源自 OpenArm）、两只 17 自由度拟人手（源自 ORCA），合计 56 自由度，用单台 Apple Vision Pro 做全身遥操作且不需要手持控制器。仓库按「仿真 → 遥操作 → 采集数据 → 训练 → 搭建硬件 → 真机 bring-up」的顺序组织，前五步不需要任何硬件，读者可以在任意一步停下；内容覆盖硬件图纸与 BOM、固件、控制、ROS 2、仿真与学习侧代码。2026-12-08 核验约 76 star，创建于 2026-11-04。作为对照，库内桌面臂项目模块聚焦低成本 ALOHA / SO-100 生态，而 MABEL 把移动底盘、躯干与拟人手放进同一套开源清单，适合研究全身协同与移动操作的数据闭环。",
+   "features": [
+    "56 自由度整机：三轮模块 swerve 底盘 + 升降立柱 + 俯仰躯干 + 3 自由度主动头 + 双 7 自由度臂 + 双 17 自由度拟人手",
+    "单台 Apple Vision Pro 全身遥操作，无需手持控制器；主动头带双目相机",
+    "六步上手路径（仿真 / 遥操作 / 采集 / 训练 / 硬件 / 真机），前五步不依赖硬件",
+    "硬件、固件、控制、ROS 2、仿真、学习代码在同一仓库，Apache-2.0",
+    "手臂基于 OpenArm、手基于 ORCA，可复用两个上游生态的零件与工具链"
+   ],
+   "tags": [
+    "移动双臂",
+    "56 自由度",
+    "Apple Vision Pro 遥操作",
+    "开源硬件",
+    "ROS 2"
+   ],
+   "addedDate": "2026-12-08"
+  },
+  {
+   "id": "os381",
+   "name": "RTPolicy：边缘设备 32.9 Hz 的多视角视运动策略（900 视觉 token 压到 12）",
+   "github": "https://github.com/D-Robotics-AI-Lab/RTPolicy",
+   "organization": "D-Robotics AI Lab（地瓜机器人）/ 苏州大学 / 同济大学 / 中科院自动化所",
+   "org": "D-Robotics",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 18,
+   "description": "RTPolicy 是面向边缘设备的实时多视角视运动策略：三个 RGB 相机加机器人本体状态，经紧凑的 flow-matching 策略输出动作块，论文延迟评测在 S600 上以 INT16 达到 32.9 Hz。架构把「跨视角推理」放在压缩之前：冻结的 DINOv3 ConvNeXt 骨干提密集特征，视角感知特征融合先跨相机做互补信息整合，再做视觉压缩——论文 480×640 设定下把 900 个视觉 token 压到 12 个，之后才交给以机器人状态为条件的 flow-matching DiT 做四步动作生成。仓库给出模型概览、上手、训练/导出/推理的完整路径，代码与演示已放出，项目页源码另在 RTPolicy.project 仓库。2026-12-08 核验约 18 star，创建于 2026-10-26。与库内 os376 PAN 2（29B 世界模型训练栈）相比，这是另一端：把视觉上下文压到极小以换取边缘控制节拍。",
+   "features": [
+    "冻结 DINOv3 ConvNeXt 骨干 + 视角感知特征融合，先跨三路 RGB 相机推理再压缩",
+    "480×640 设定下 900 视觉 token 压到 12，给 DiT 极小的条件表示",
+    "以机器人本体状态为条件的 flow-matching DiT，四步生成动作块",
+    "S600 上 INT16 达 32.9 Hz（论文延迟评测口径）",
+    "仓库含模型概览、Getting Started、训练/导出/推理路径与演示，Apache-2.0"
+   ],
+   "tags": [
+    "边缘实时",
+    "32.9 Hz",
+    "多视角融合",
+    "flow matching",
+    "视觉 token 压缩"
+   ],
+   "addedDate": "2026-12-08"
+  },
+  {
+   "id": "os382",
+   "name": "DexRetargetBench / h2r-bench：固定演示、机器人与物理的灵巧手重定向闭环评测基准",
+   "github": "https://github.com/DexRetargetBench/h2r-bench",
+   "organization": "DexRetargetBench",
+   "org": "DexRetargetBench",
+   "category": "simulation",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 18,
+   "description": "DexRetargetBench 评测的是**物理**人到机器人重定向：给定一段人手—物体交互演示，方法要驱动仿真里的机器人手让物体跟随演示轨迹运动。基准固定演示、机器人与物理，把参赛控制器放进闭环，按仿真里真实发生的事情打分，而不是只比关节角轨迹的拟合误差。代码是 Python 包与命令行工具 h2r-bench：算法、训练与依赖留在各自仓库，基准只要求一个会说小型 Unix socket 协议的控制器进程；物理服务端用 MuJoCo / MJWarp，通过 socket 交换观测与关节目标，产出 rollout、指标与 dashboard。概念分层清楚：Demo（手部与物体参考、物体网格、物理场景）、Robot（灵巧手、承载结构与各关节命令方式）、Task（一条 demo 与一个 robot 组装成的物理模型，用 task_id 封印，所有方法一致）、Suite / case（有序任务列表，按 case 比较结果）。2026-12-08 核验约 18 star，创建于 2026-12-03，Apache-2.0，要求 Linux x86_64 + Python 3.11 + uv。",
+   "features": [
+    "闭环物理评测：物体是否跟随演示轨迹，而非关节角轨迹拟合误差",
+    "固定 Demo / Robot / Task 三层并用 task_id 封印，保证跨方法可比",
+    "控制器通过 Unix socket 与 MuJoCo / MJWarp 物理服务端交换观测和关节目标",
+    "评测流水线：create-evaluation-batch / prepare-robot / prepare-task / prepare-metrics / declare-evaluation / evaluate-server",
+    "附 TACO 示例演示、suite v0.4 机器人与 hold-pose 示例控制器，支持多 seed 与 MP4 导出"
+   ],
+   "tags": [
+    "灵巧手重定向",
+    "MuJoCo",
+    "闭环基准",
+    "socket 协议",
+    "task_id 可比性"
+   ],
+   "addedDate": "2026-12-08"
+  },
+  {
+   "id": "os383",
+   "name": "Playground Serve：把 VLA 与机器人 LLM Agent 部署成可缩到零的 serverless 服务",
+   "github": "https://github.com/playground-systems/playground-serve",
+   "organization": "Playground Systems",
+   "org": "playground-systems",
+   "category": "framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 12,
+   "description": "Playground Serve 是面向机器人策略与 LLM Agent 的开源服务框架：在自己云账号的 serverless GPU 上跑 π0.5、MolmoAct2、GR00T 等 VLA，通过 WebSocket 把动作推给机器人，空闲时缩到零；也可以在 CPU worker 上通过 OpenRouter 跑 robot-use 语言模型 Agent。典型入口是 `pgs up pi05_libero` 一类命令，客户端与服务端分别要求 Python 3.11+，仓库带测试 workflow 与 pyproject.toml，状态标注为 alpha。topics 覆盖 embodied-ai / inference / lerobot / model-serving / openpi / robot-learning / serverless / vision-language-action / vla。2026-12-08 核验约 12 star，创建于 2026-11-14。与库内 os381 RTPolicy 恰成两端：一个把推理压进机器人本体的边缘节拍，一个把推理搬到云上换取弹性与集中运维；两者都提示「策略部署」正在从脚本变成有明确资源契约的服务。",
+   "features": [
+    "一行命令起 VLA 服务（如 pgs up pi05_libero），WebSocket 推动作，空闲缩到零",
+    "支持 π0.5 / MolmoAct2 / GR00T 等模型，兼容 LeRobot、openpi 生态",
+    "无 GPU 路径：通过 OpenRouter 在 CPU worker 上跑 robot-use LLM Agent",
+    "服务端与客户端均 Python 3.11+，含 pyproject.toml 与 GitHub Actions 测试 workflow",
+    "Apache-2.0，状态 alpha，适合做部署预算与伸缩策略的实验底座"
+   ],
+   "tags": [
+    "VLA 服务化",
+    "serverless GPU",
+    "WebSocket",
+    "缩到零",
+    "OpenRouter"
+   ],
+   "addedDate": "2026-12-08"
+  },
   {
    "id": "os376",
    "name": "PAN 2：把概念推理与潜扩散拆开的通用世界模型训练代码（IFM / MBZUAI）",
@@ -9785,5 +9893,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 366
+ "totalItems": 370
 }

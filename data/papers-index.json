@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-07T08:40",
+ "lastUpdated": "2026-12-08T08:40",
  "papers": [
+  {
+   "id": "p487",
+   "title": "Robots Should Not Start Over",
+   "authors": "Zeyu Lou, Yanhong Zeng, Shaohan Yu, Yong Wang, Ken Li, Jiazhe Wei, Wende Tan, Yujun Shen, Yukang Cao, Chenyang Si",
+   "venue": "arXiv 2026（cs.RO，17 页 / 10 图，含附录）",
+   "date": "2026-12-03",
+   "arxiv": "https://arxiv.org/abs/2612.05284",
+   "github": "",
+   "tags": [
+    "经验复用",
+    "记忆智能体",
+    "冻结 VLM",
+    "RoboDojo",
+    "条件化案例"
+   ],
+   "category": "Agent / 机器人记忆",
+   "difficulty": "高级",
+   "tldr": "新回合不等于新问题：上一次失败里的教训可能正是这次成功的关键。SnowBall 把历史执行记录交给记忆智能体整理成带适用条件的案例与可复用知识，冻结的 VLM 依据这些条件判断当前场景该借鉴哪条经验，必要时再主动做新测量来适配动作；动作反馈又回流给记忆智能体修订知识，形成经验指导执行、执行修订经验的递归闭环。仿真与真机上，RoboDojo 平均成功率 56.50%，固定经验库在留出设置上把任务平均成功率从 27.3% 抬到 35.5%，后续成功的 Franka 试验所需控制决策更少，并观察到跨任务、跨本体的复用。",
+   "keyInsights": [
+    "把经验从「轨迹缓存」升级成「带适用条件的案例」：记忆智能体不只存动作，还存何时适用与支持证据，冻结 VLM 才有判断依据",
+    "闭环是双向的：执行反馈回流修订记忆，避免固定经验库在分布外场景里越用越错",
+    "评测同时看成功率、控制决策数与跨本体复用，比单看成功率更能区分「记住了」与「会迁移」",
+    "与 n963 的触觉世界模型、os380 的整机开源形成互补：一个补经验层，一个补执行层"
+   ],
+   "impact": "对具身 Agent 的意义在于把「持续学习」从改权重换成改记忆：不动基座模型、不做在线微调，也能让同一套 VLM 在操作任务上随使用次数变强。工程代价是记忆检索与案例修订本身要占控制节拍，且适用条件的写法直接决定迁移边界；论文报告的留出设置提升 8.2 个百分点说明收益真实但幅度有限，不能替代本体能力或底层控制的改进。",
+   "addedDate": "2026-12-08"
+  },
+  {
+   "id": "p488",
+   "title": "What Transfers to Action: Linking VLM Capabilities to VLA Performance",
+   "authors": "Pengyu Yan, Yichen Zhu, Kaixuan Wang, Zecong Tang, Shaojia Xing, Yechi Liu, Haoran Li, Lingyi Meng, Songkai Cheng, Tianjian Gao, Bolin Zhang, Ping Luo, Yu Zhang",
+   "venue": "arXiv 2026（cs.RO / cs.AI）",
+   "date": "2026-12-03",
+   "arxiv": "https://arxiv.org/abs/2612.05699",
+   "github": "",
+   "tags": [
+    "VLM-VLA",
+    "能力迁移",
+    "激活修补",
+    "动作敏感通道",
+    "相关性分析"
+   ],
+   "category": "VLA / 机理分析",
+   "difficulty": "高级",
+   "tldr": "VLA 借 VLM 预训练的世界先验，但更强的 VLM 是否真带来更强的 VLA、VLM 能力是否在动作适配后依然存在，此前缺少系统证据。论文提出 VLM-VLA 研究框架：VLM-VLA-Bench 测与操作相关的 VLM 能力，VLM-VLA-Analysis 结合相关性分析与干预分析；用不同 VLM 作骨干训练 VLA 策略后发现更高的 VLM 分数可对应更高的闭环成功率，激活修补（activation patching）显示反事实骨干特征会把 VLA 动作预测推向反事实对应方向，而从选定能力对应的 VLM 通道位置做一个简单线性映射，能部分预测动作敏感 VLA 通道的位置。",
+   "keyInsights": [
+    "把「VLM 榜单分数能否预测 VLA 表现」变成可检验命题，而不是靠选型直觉",
+    "激活修补提供因果侧证据：替换骨干特征会改变动作预测，说明能力不是只在预训练阶段有用",
+    "VLM 通道到 VLA 动作敏感通道的线性映射提示一种可解释的剪枝/定位思路",
+    "结论限定在操纵相关能力子集，通用语言或推理能力是否同样迁移仍需单独验证"
+   ],
+   "impact": "给 VLA 选型与骨干设计提供了低成本判据：与其把每个候选 VLM 都训一遍 VLA，先用能力基准筛一轮。更长远的价值是通道级对应关系——若能稳定定位动作敏感通道，就有机会做针对性的适配、剪枝与蒸馏。但相关性与线性映射都只是部分预测，论文没有给出可直接落地的架构改动或算力收益数字。",
+   "addedDate": "2026-12-08"
+  },
+  {
+   "id": "p489",
+   "title": "StereoViT: Stereo Vision Transformer for Robust Robot Manipulation",
+   "authors": "Dingxi Zhang, Alexey Gavryushin, Bernt Schiele, Marc Pollefeys, Haofei Xu",
+   "venue": "arXiv 2026（cs.CV）",
+   "date": "2026-12-04",
+   "arxiv": "https://arxiv.org/abs/2612.07985",
+   "github": "https://kristen-z.github.io/projects/stereovit",
+   "tags": [
+    "双目视觉",
+    "视差估计",
+    "ViT 骨干",
+    "域随机化",
+    "RoboTwin 2.0"
+   ],
+   "category": "感知 / 立体视觉",
+   "difficulty": "高级",
+   "tldr": "双目相机用廉价被动传感器就能给出度量几何，已有证据显示立体输入优于单目 RGB 的操作策略，但立体视觉缺少像单目那样被广泛复用的特征骨干：主流立体模型依赖 cost volume、特征扭曲与迭代细化，几何信息要在多步细化中才浮现，中间特征不适合直接拿去给策略用。StereoViT 用深度预训练 ViT 分别编码左右视图，再用 transformer decoder 以注意力关联两视图，单次前馈即预测视差。一个 checkpoint 在 KITTI 2012/2015 全指标、ETH3D BP-0.5、Middlebury BP-4、Spring 全指标上排第一，比多数对比方法快 1.5%—4.8%；其深度在立体方法里抓取成功率最高，冻结的立体特征在干净场景中与最强扩散策略基线持平，在 RoboTwin 2.0 域随机化下成功率明显更高，真机未见场景也确认了增益。",
+   "keyInsights": [
+    "把归纳偏置从 cost volume / warping / 迭代细化里拿掉，用深度预训练 ViT + 注意力解码换取可直接复用的中间特征",
+    "「视差准」与「特征可迁移」是两件事，论文同时报立体榜单与策略闭环结果，避免只证前者",
+    "冻结特征在域随机化下的相对优势，指向几何先验对视觉域偏移的稳健性",
+    "单次前馈带来工程价值：无需把迭代细化链塞进控制回路"
+   ],
+   "impact": "对机器人学习社区而言，StereoViT 补上了立体视觉长期缺位的 backbone 角色，使得「换一个双目编码器」不必重写策略侧。工业上也对应一条现实路线：用被动双目替掉主动深度相机，省成本、避多机干扰。局限是结论绑定在给出的 checkpoint 与 RoboTwin 2.0 设置上，冻结特征在干净场景只是持平而非超越，且未报告边缘算力上的实测节拍。",
+   "addedDate": "2026-12-08"
+  },
+  {
+   "id": "p490",
+   "title": "PAT: A Local Physical Agent That Teaches Its Own VLA",
+   "authors": "Juyi Lin, Siyuan Ma, Yu Qi, Jingwu Luo, Xiaomeng Yang, Chence Yang, Sen Fang, Geng Yuan, Yanzhi Wang",
+   "venue": "arXiv 2026（cs.RO / cs.CL，29 页 / 19 图 / 23 表）",
+   "date": "2026-12-03",
+   "arxiv": "https://arxiv.org/abs/2612.04896",
+   "github": "https://lukelin-web.github.io/pat-website/",
+   "tags": [
+    "分层 Agent",
+    "自举训练",
+    "编排器蒸馏",
+    "本地 VLM",
+    "无云 API"
+   ],
+   "category": "Agent / VLA 训练",
+   "difficulty": "高级",
+   "tldr": "VLA 能跟语言指令跨场景执行，但在模糊或知识密集指令、多步任务与失败恢复上仍弱；用一个视觉语言编排器逐个子目标喂给 VLA 能解决层级问题，可 VLA 原本不是在这种层级下训练的，朴素微调反而拉低整体成功率。PAT 把 VLA 放进层级里训练：执行器自举（executor self-bootstrapping）教 VLA 完成编排器给的子目标，编排器蒸馏（orchestrator distillation）把编排器训成本地 VLM，从而不依赖云 API。三个仿真器、八个基准上 PAT 比单独 VLA 最多高 21.5 个百分点；用同一个蒸馏编排器时，自举让智能体相对冻结 VLA 在新生成任务上提升 8.0—13.1 个百分点，无仿真器成功信号时仍提升 7.8 个百分点。",
+   "keyInsights": [
+    "「编排器 + VLA」不能只做推理期拼装，必须把 VLA 放进同一层级里联合训练",
+    "自举数据来自智能体自己的成功轨迹，不需要新增专家示范",
+    "编排器蒸馏把云端依赖搬到本地，是无网/低延迟部署的前提",
+    "无仿真器成功信号仍有 7.8 个百分点提升，说明信号来源可以比想象中弱"
+   ],
+   "impact": "对具身 Agent 的工程含义很直接：层级化不是免费午餐，但也不必回到人工示范采集；用系统自身成功样本就能把执行层与编排层对齐。与 p487 SnowBall 对照有意思——一个把历史经验写进记忆，一个把成功轨迹写进权重。风险是八项基准都在仿真器内，真机上的子目标判定与恢复行为未验证；21.5 个百分点是「最多」而非平均，跨基准方差需要看原表。",
+   "addedDate": "2026-12-08"
+  },
+  {
+   "id": "p491",
+   "title": "GigaWorld-Policy-0.6: Learning Dexterous Manipulation from Human Videos",
+   "authors": "Angyuan Ma, Boyuan Wang, Bingyao Yu, Chaojun Ni, Fengnian Zhang, Guan Huang, Guo Li, Guosheng Zhao, Hao Huang, Haoyun Li, Jiwen Lu, Jiangnan Shao, Lingfeng Wang, Mingxuan Ma, Peng Li, Qiuping Deng, Songling Liu, Wentao Tan, Xinze Chen, Xiaojie Jin, Xiaoyu Tian, Xiaofeng Wang, Xinyu Zhou, Yifan Chang, Yanping Fu, Yiquan Gao, Yang Wang, Yun Ye, Zongyan Deng, Zihan Guan, Zhanqian Wu, Zhekai Wang, Zheng Zhu",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-11-30",
+   "arxiv": "https://arxiv.org/abs/2611.40739",
+   "github": "",
+   "tags": [
+    "世界动作模型",
+    "灵巧操作",
+    "人机统一动作表征",
+    "时间压缩策略",
+    "第一人称数据"
+   ],
+   "category": "世界动作模型 / 灵巧操作",
+   "difficulty": "高级",
+   "tldr": "灵巧操作在遮挡与复杂手—物交互下仍远不如人手，世界动作模型（WAM）联合学习动作生成与视觉动态是有希望的路径，但机器人示范昂贵且多样性有限；相比夹爪，灵巧手还需更复杂的协调与接触控制，示范速度偏保守，模仿学习策略会把这份慢继承下来。GigaWorld-Policy-0.6 用两个设计应对：统一人机动作表征，把人类手臂运动与重定向后手部运动表达在机器人兼容的动作空间里，让人手视频与机器人示范共同监督动作生成与视觉动态；时间压缩策略学习（temporally compressed policy learning），用同步的帧步长动作与视频目标教出更快、更协调的臂—手运动，同时保持动作—视觉对齐。作者整理大规模第一人称数据集（含臂末端与灵巧手关节轨迹）与真机示范做混合训练，仿真与真机上在 Bench2Dex、HandsOn 排名第一并取得最强真机表现。",
+   "keyInsights": [
+    "统一动作表征是让人手视频真正进入监督的前提，而不是只做预训练或检索",
+    "时间压缩解决的是「示范慢」这一被长期忽视的数据偏差，不是单纯提速推理",
+    "动作与视频目标同步抽帧才能保住对齐，单边压缩会破坏 WAM 的世界预测语义",
+    "与 n963 DexTacWAM 同属「把人类先验迁进执行层」，但一个走数据侧，一个走触觉表征侧"
+   ],
+   "impact": "对灵巧操作路线的价值在于把数据瓶颈从「采多少真机示范」转成「人类视频能不能直接当监督」，并且正面处理了示范速度这一隐性上限。工程上需要留意：统一表征依赖重定向质量，手部关节轨迹的误差会直接进动作标签；「排名第一」限定在 Bench2Dex 与 HandsOn 两个基准，真机最强表现未给跨任务的成功率分布与连续运行时长。",
+   "addedDate": "2026-12-08"
+  },
   {
    "id": "p482",
    "title": "EponaX: Recipes for Training and Deploying World-Action Models in the Real World",
@@ -13111,5 +13246,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 460
+ "totalItems": 465
 }
