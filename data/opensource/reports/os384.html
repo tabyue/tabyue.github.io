@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xiaomi-Robotics-U1：34B 纯自回归统一生成与编辑机器人头/双腕多视角观测 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Xiaomi-Robotics-U1：34B 纯自回归统一生成与编辑机器人头/双腕多视角观测 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="xiaomi-robotics-u134b">Xiaomi-Robotics-U1：34B 纯自回归统一生成与编辑机器人头/双腕多视角观测</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/xiaomirobotics/xiaomi-robotics-u1">https://github.com/xiaomirobotics/xiaomi-robotics-u1</a>  </p>
+<p><strong>Stars</strong>: 31 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-09  </p>
+<p><strong>组织</strong>: Xiaomi Robotics  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-09</p>
+</blockquote>
+<hr />
+<p><strong>xiaomirobotics/xiaomi-robotics-u1</strong> 是 34B 纯自回归多视角生成与编辑模型的官方仓库。它把两件原本分开的事统一进一个模型：按机器人状态生成头相机与左右腕相机的三视角观测，以及按一句自然语言指令对多视角观测做迁移、替换、添加、移除、移动五类编辑。目标图像由视觉 token 的 next-token prediction 直接产出，不做任务特定的扩散去噪，是 Xiaomi-Robotics-U0 的后继。仓库给出论文、项目页、Hugging Face 与 ModelScope 权重集合，Apache-2.0；库内 n920 记录的是发布与真机收益，这里补的是可复现的代码与权重入口。</p>
+<hr />
+<p>状态条件侧：输入末端执行器状态与四字段场景描述（工作空间、物体、光照、背景），产出头、左腕、右腕三个视角；手臂跟随输入状态，每个腕视角与头视角里看到的臂姿态一致，这要求模型内部对同一场景保持几何一致的隐式表征。编辑侧：一个指令引导的编辑器覆盖五类操作，把变化施加到所有能看到该物体的视角，并尽量保持未编辑区域与多视角一致性；训练用强化学习优化指令执行、原内容保持、多视角一致性三项目标。纯自回归框架意味着视觉 token 序列是唯一输出接口，生成与编辑共用同一套 next-token prediction 机制，不需要为编辑任务另接扩散分支。</p>
+<hr />
+<ul>
+<li>论文：arXiv 2612.01730（Controllable Multi-View Generation and Editing for Embodied Intelligence）</li>
+<li>项目页：https://robotics.xiaomi.com/xiaomi-robotics-u1.html</li>
+<li>权重：Hugging Face 与 ModelScope 的 XiaomiRobotics / Xiaomi-Robotics-U1 集合</li>
+<li>前代：Xiaomi-Robotics-U0 仓库，用于对照架构演进</li>
+<li>相关：本轮 n920（发布口径）、p495（闭环示教可靠性与可见性守护）</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<ol>
+<li>打开项目页与论文（arXiv 2612.01730）确认输入输出格式：机器人状态、四字段场景描述、头/双腕三视角观测。</li>
+<li>从 Hugging Face 或 ModelScope 的集合页取权重，按仓库 README 装好 Python 依赖；34B 规模需要先核对显存与推理并行配置。</li>
+<li>先用状态条件生成跑一个场景，检查三个视角里手臂姿态是否一致——这是后续编辑数据可用性的前置条件。</li>
+<li>再跑五类编辑指令，重点看变化是否在每个可见视角同时生效、未编辑区域是否保持。</li>
+<li>把编辑后的观测并入下游 VLA 的训练数据前，先做物理合理性抽检（物体是否悬空、遮挡关系是否自洽），再按库内具身数据工程的合成数据验收口径检查分布。</li>
+</ol>
+<pre><code class="language-bash">git clone https://github.com/xiaomirobotics/xiaomi-robotics-u1.git
+cd xiaomi-robotics-u1
+# 权重与推理依赖以 README / Hugging Face 集合页为准
+</code></pre>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型规模</td>
+<td>34B，纯自回归 next-token prediction</td>
+</tr>
+<tr>
+<td>观测视角</td>
+<td>头相机 + 左腕 + 右腕，共三视角</td>
+</tr>
+<tr>
+<td>编辑类型</td>
+<td>迁移 / 替换 / 添加 / 移除 / 移动</td>
+</tr>
+<tr>
+<td>训练目标</td>
+<td>指令执行、原内容保持、多视角一致性（强化学习优化）</td>
+</tr>
+<tr>
+<td>自建三视角评测</td>
+<td>336 例；对 9 个开闭源通用编辑模型指令遵循 6.75、多视角一致性 6.54、综合 6.56</td>
+</tr>
+<tr>
+<td>下游真机收益</td>
+<td>五项任务每项 1—8 小时示范，加编辑数据后未见环境平均成功率 11.1% 升至 82.2%</td>
+</tr>
+<tr>
+<td>许可 / 核验</td>
+<td>Apache-2.0；2026-12-09 约 31 star，创建于 2026-12-01</td>
+</tr>
+</tbody>
+</table>
+<p>综合均分 6.56 略高于第二名 Nano Banana 2.1 的 6.52，是在厂商自建评测上的口径；82.2% 是五项任务、厂商自设未见环境的平均值，不是跨本体泛化结论，编辑数据是否引入物理不合理场景也未见第三方复核。</p>
+<hr />
+<p>与库内以动作生成为主的 VLA 仓库相比，U1 不产出动作，产出的是<strong>训练用的观测</strong>，因此属于数据侧而非策略侧；与传统的 2D 图像编辑增强相比，它的三视角一致性约束是针对机器人多相机结构专门设计的，也正因为如此，编辑可能破坏 3D 视差与物体可见性——本轮 p495 恰好指出朴素 3D 重渲染会裁掉关键物体让策略失明，两者并读能看清「编辑增强」的收益与风险边界。与 n973 五一视界 AES 7 走实采数据到仿真场景的转换不同，U1 直接在观测空间做生成与编辑，不产出物理资产，因而无法用于接触稳定性或关节活动的验证（对照 p496 RoboSimReady 的就绪检查）。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

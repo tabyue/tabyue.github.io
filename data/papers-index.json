@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-08T08:40",
+ "lastUpdated": "2026-12-09T08:40",
  "papers": [
+  {
+   "id": "p492",
+   "title": "Levels of Embodied Intelligence: A Vision and Roadmap toward Self-Evolving Robots",
+   "authors": "Shiyu Huang, Junjie He, Lianrui Fan, Qize Yu, Zetian Song, Wenxuan Song, Ieng Hou U, Peiyan Li, Yifan Xie, Jinkun Liu, Wen-Tse Chen, Ji Xie, Yue Chen, Yuran Wang, Kaixuan Wang, Hongming Chen, Jiadi You, Yiming Qin, Bowen Ping, Qiao Sun, Weijie Wang, Wenbo Zhang, Feng Chen, Akide Liu, Biao Wu, Haoxiao Wang, Chenyangguang Zhang, Feng Tian, Huichi Zhou, Yuxuan Huang, Lihui Niu, Jiangyou Zhu, Junjia Xu, Shuai Chen, Hanwu Liu, Jiaqi Zhang, Zeyu Zhang, Chang Liu, Zexi Li, Yifei Sun, Zizhe Xu, Jie Hu, Donny Y. Chen, Jiawang Bian, Chenjia Bai, Mengdi Xu, Yan Huang, Bin Fang, Yao Mu, Zhongyu Li, Xinhu Zheng, Haoang Li, Hongsheng Li, Jeff Schneider, Wenbo Ding, Ping Luo, Baoqiu Cui",
+   "venue": "arXiv 2026（cs.RO / cs.AI，47 页 / 8 图 / 15 表）",
+   "date": "2026-12-03",
+   "arxiv": "https://arxiv.org/abs/2612.05701",
+   "github": "https://github.com/Roban-AI/levels-of-embodied-intelligence",
+   "tags": [
+    "能力分级",
+    "自进化机器人",
+    "评测协议",
+    "留存学习",
+    "路线图"
+   ],
+   "category": "具身智能评测 / 自进化",
+   "difficulty": "高级",
+   "tldr": "把「机器人会不会自己变强」拆成可审计的分级与实验协议。LoEI 提出六级框架，从程序化控制一直排到对学习过程本身的改进，并把任务广度与学习自主度并列报告；运行经验可以改变策略、可执行技能或持久记忆，即使底层权重不动，留存的技能也能改善后续行为。评测协议要求在留出实践的任务上看增益，并用「权重/技能/记忆被固定」的匹配对照估计更新本身的效果；报告模板把每次留存更新追溯到来源，并记录实践、复位与审批中的人力投入。作者审查了 24 个系统的公开证据，结论是没有一个满足持续自主改进的完整判据，主要因为物理运行太短或缺少匹配对照。",
+   "keyInsights": [
+    "分级不按「会不会做某任务」而按「运行经验能改什么」：策略、技能、记忆，乃至学习过程本身，权重固定不等于能力不变",
+    "匹配对照是核心方法贡献：把更新后的权重/技能/记忆冻住做对照，才能把「更新带来的增益」从更长运行时间的经验里分离出来",
+    "报告模板把人力成本写进证据链——实践、复位、审批的人力投入不记，就无法区分自主改进与人在回路的调参",
+    "审计 24 个系统后无人达到持续自主改进的完整判据，问题不在算法能力而在证据结构：物理运行过短、缺少对照"
+   ],
+   "impact": "对工程团队的价值是把「自进化」「终身学习」这类宣传词换成可写的验收项：留出任务增益、匹配对照、更新溯源、人力记账、算力与机器人时间。对本轮 p493 ReEmbody、p494 GigaEvo 这类「经验转技能」的工作尤其关键——它们各自报告了技能复用与新任务成绩，但按 LoEI 的口径仍需要说明留存更新发生在哪一层、以及是否存在冻结该层的对照。局限同样明确：这是一份愿景与路线图，给出了应做的实验（在役学习对继续离线训练、自启动学习周期后的旧技能保持、修订后学习流程在新学习者上的效果），没有给出统一基准分数，也不对 24 个系统做排名。",
+   "addedDate": "2026-12-09"
+  },
+  {
+   "id": "p493",
+   "title": "ReEmbody: Cross-Embodiment Robot Learning via Zero-Shot Data Transfer",
+   "authors": "Yichen Liu, Guodong Lv, Yintianrun Zhang, Quanwei Zhang, Shilong Li, Hongyu Zhang, Kewei Zhang, Zhengzhe Chen, Jiaming Liu, Leixing Wang, Feixiang Ruan, Daquan Zhou",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-07",
+   "arxiv": "https://arxiv.org/abs/2612.11007",
+   "github": "",
+   "tags": [
+    "跨本体迁移",
+    "零样本数据迁移",
+    "任务族关系契约",
+    "Real2Sim 渲染",
+    "RoboTwin 2.0"
+   ],
+   "category": "跨本体学习 / 数据迁移",
+   "difficulty": "高级",
+   "tldr": "机器人数据集越积越多，但新本体仍可能没有某个已在他机上示范过的任务的训练数据；机械结构、动作接口与相机观测的差异把「有数据」和「能用于我」隔开。ReEmbody 做零样本跨本体数据迁移：把预定义的任务族关系契约绑定到重建出的源物体上，通过源回放抽取接触与时序证据，用这些线索引导 LLM 智能体开发带目标本体特定抓取与运动的控制器，再依据实测任务与物理反馈修订；被接受的执行在目标工作空间模型里重渲染，产出与目标动作同步的目标相机观测，直接用于策略微调。两台配置不同的真机、三个任务上，只用迁移数据微调的策略达到 78.3%—85.0% 平均成功率且不再做真机训练；16 个 RoboTwin 2.0 任务—本体对上控制器成功率 67.7%、学得策略 51.8%，对照的代码生成基线是 50.9% 与 33.3%。",
+   "keyInsights": [
+    "迁移的不是像素或动作序列，而是任务关系与交互顺序：任务族关系契约 + 接触/时序证据，让新本体上的抓取与运动可被重新生成",
+    "用 LLM 智能体写控制器而非直接回归动作，物理与任务反馈作为修订信号，把本体差异留在控制器层解决",
+    "最后一步的重渲染把执行结果变成目标相机视角的同步观测—动作对，闭环回到策略微调，避免了「有控制器但没训练数据」",
+    "报告同时给控制器成功率与学得策略成功率（67.7% 对 51.8%），明确暴露了控制器到策略的信息损失"
+   ],
+   "impact": "对做数据复用的团队，这条路线把跨本体适配从「对齐动作空间」前移到「重建任务结构」，代价是每一步都可能引入误差：关系契约需人工预定义、源物体重建质量决定关系绑定、重渲染的视角与光照和真机的差距会直接进策略。真机 78.3%—85.0% 是三个任务、两台本体的成绩，没有跨任务族或长程任务的证据；16 个 RoboTwin 2.0 组合上的 51.8% 也说明约一半控制器能力没有转成策略能力。与本轮 p492 的 LoEI 分级并读，ReEmbody 属于「运行经验改变可执行技能」但不是自进化：它迁移的是已有示范，不是从自身运行经验里留存更新。",
+   "addedDate": "2026-12-09"
+  },
+  {
+   "id": "p494",
+   "title": "GigaEvo-Robotics: From Failed Rollouts to Reusable Skills for Long-Horizon Tasks in Simulation and on Real Robots",
+   "authors": "Egor Cherepanov, Nikita Kachaev, Aleksandr Ermakov, Aleksei Staroverov, Anatoly Onishchenko, Damir Shodiev, Artem Pshenitsyn, Andrei Spiridonov, Konstantin Soshin, Alexander Krapukhin, Viktoriia Zinkovich, Victoria Smirnova, Vlad Shakhuro, Dmitry Yudin, Aleksandr I. Panov, Alexey K. Kovalev, Tatiana Zemskova",
+   "venue": "arXiv 2026（cs.RO / cs.AI / cs.LG，63 页 / 38 图 / 21 表）",
+   "date": "2026-12-01",
+   "arxiv": "https://arxiv.org/abs/2612.02290",
+   "github": "",
+   "tags": [
+    "智能体式进化",
+    "质量多样性搜索",
+    "技能库",
+    "长程移动操作",
+    "BEHAVIOR-1K"
+   ],
+   "category": "长程任务 / 控制器进化",
+   "difficulty": "高级",
+   "tldr": "长程操作控制器需要反复调试、按任务适配并复用已有能力。GigaEvo-Robotics 把编码智能体、由 rollout 驱动的程序修订与质量多样性搜索组合起来，进化出基于 RGB 或 RGB-D 观测加本体感知的可执行闭环控制器。关键设计是让每个子代与其父代在**完全相同的任务配置**上评测，得到成对 rollout，从而分辨改进与退化并指导选择；搜索中积累的经验被蒸馏成持久的技能库（可执行技能、文本洞见、完整规划器），后续搜索可以接着用。14 个 BEHAVIOR-1K 任务上演进规划器的平均任务级 Q-score 为 0.689，并能在未适配的 RoboCasa365 厨房里做操作；真到仿再到真跨本体迁移、以及记忆密集的桌面任务上，90 个 MIKASA-Robo-VLA 任务成功率 98.36%、RoboMME Original 99.63%。",
+   "keyInsights": [
+    "成对 rollout 用同一任务配置评父子代，把进化选择从「谁分数高」变成「这次改动带来改进还是退化」，抑制随机种子与环境波动",
+    "失败 rollout 不是废料：QD 搜索的多样性与技能库蒸馏把失败路径里的可执行片段和文本洞见一起留存",
+    "技能库分三种粒度（可执行技能 / 文本洞见 / 完整规划器），让跨任务复用不必退回从零写代码",
+    "评测跨度很大但口径不同：BEHAVIOR-1K 用 Q-score，MIKASA-Robo-VLA 与 RoboMME 用成功率，不能横向相减"
+   ],
+   "impact": "工程上最可迁移的是「相同任务配置上的成对评测」这一条——它对所有用 LLM 写控制器、用 rollout 反馈做迭代的流水线都适用，成本只是多跑一遍父代。技能库与 p492 LoEI 的分级框架恰好互补：LoEI 问留存更新发生在哪一层、有没有匹配对照，GigaEvo 给出一个具体可留存的对象与蒸馏流程；但论文没有按 LoEI 的方式冻住技能库做匹配对照，因此 Q-score 0.689 里有多少来自技能复用、多少来自本轮搜索仍不可分。98% 以上的两个高分来自记忆密集的桌面任务集，与 14 个长程移动操作任务的 0.689 不是同一难度层级，不宜并列当作整体成功率。63 页篇幅里含大量实现细节，复现的主要代价是搜索所需的 rollout 规模与仿真环境配置。",
+   "addedDate": "2026-12-09"
+  },
+  {
+   "id": "p495",
+   "title": "The Illusion of Success: Why Valid Demonstrations Break Visuomotor Policies",
+   "authors": "Hanyun Cui, Lingwei Cao, Kangye Ji, Yuan Meng, Zhi Wang",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-07",
+   "arxiv": "https://arxiv.org/abs/2612.10781",
+   "github": "",
+   "tags": [
+    "示教质量",
+    "闭环可靠性",
+    "冻结陷阱",
+    "视角重渲染",
+    "测试时采样"
+   ],
+   "category": "数据质量 / 视运动策略",
+   "difficulty": "高级",
+   "tldr": "任务成功是筛选机器人示教的标准口径，但成功的示教仍可能让很强的视运动策略原地卡死或换机位后失败。作者的出发点是：任务成功只验证了开环动作是否完成，没有检查闭环视觉观测。时间维度上，一次停顿若达到一个动作块执行窗口，就把静止图像配上零动作；执行零动作又让图像不变，机器人被锁进 Freezing Trap。空间维度上，泛化到大机位偏移需要真实的 3D 透视与物体可见性：2D 编辑没有 3D 视差，朴素 3D 重渲染虽保住物理成功却可能把关键物体裁出画面，让策略视觉失明。提出的无标注框架组合停顿裁剪、可见性守护的视角重渲染与测试时采样，不需要新数据也不重训：离线治理时把停顿压到执行窗口以下、拒绝裁掉关键物体的 3D 视角；部署时从冻结权重采样多个动作块以摆脱残余冻结。LIBERO、LIBERO-Plus、RoboCasa365 与真机 Franka FR3 上，在 π0.5、GR00T N1.7、OpenWAM 三种策略上消除冻结并在严重机位偏移下超过原生基线，真人遥操作与物理操作也有一致增益；代码称将稍后发布。",
+   "keyInsights": [
+    "把示教筛选从「结果有效」推进到「闭环可靠」：开环动作完成不等于观测—动作对在闭环里可用",
+    "冻结陷阱是正反馈不动点：停顿达到动作块窗口 → 静帧配零动作 → 零动作维持静帧，与模型容量无关",
+    "3D 视角增强要看可见性守护：只重渲染不检查关键物体是否被裁出画面，物理成功仍在但策略失去视觉条件",
+    "部署侧的测试时采样从冻结权重抽多个动作块，属于不改权重的推理时补救，与离线治理互补"
+   ],
+   "impact": "对数据采集与治理流水线，这是本轮最具操作性的一条：停顿裁剪与可见性守护可以直接写进数据清洗规则，且不需要重新标注。它与 n972 杭州标注先行先试的动态时序标注精度、n973 五一视界的动作可执行性验证指向同一个缺口——示教「合格」的判据必须从任务结果扩到闭环可执行性；本轮深化的具身数据工程章节关于合成数据最近邻距离差与删除传播，则是治理规则落地后的审计侧。局限要写清：代码尚未发布，复现只能按论文描述自建；「消除冻结」是在三个策略与四个评测环境上的结论，未给出长程任务与接触丰富任务上的证据；测试时采样会增加推理开销，边缘预算（对照 os381 一类压到 30 Hz 量级的部署）下是否仍划算未评估。",
+   "addedDate": "2026-12-09"
+  },
+  {
+   "id": "p496",
+   "title": "RoboSimReady: Can Coding Agents Construct Simulation from Real Observation for Robot Interaction?",
+   "authors": "Bingxuan Li, Siqi Song, Rui Yang, Jiarui Yao, Yizhuo Wu, Hanyang Chen, Chenyu Wan, Ziwen Chen, Mingru Zhu, Chinar Deshpande, Nan Huang, Yifan Shen, Huan Zhang, Tong Zhang",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-01",
+   "arxiv": "https://arxiv.org/abs/2612.00957",
+   "github": "",
+   "tags": [
+    "Real2Sim 基准",
+    "编码智能体",
+    "仿真就绪",
+    "可执行验收",
+    "关节与抓取测试"
+   ],
+   "category": "仿真构建 / 基准",
+   "difficulty": "高级",
+   "tldr": "仿真是机器人学习与评测的试验场，但高保真世界的构建仍靠昂贵人工；编码智能体进步很快，能否把真实观测变成物理有效、机器人真能操作的环境并不清楚。RoboSimReady 提出 Simulation-Ready Real2Sim 基准，覆盖两种仿真引擎上的三条赛道：给定房间视频做 Scene Real2Sim、给定物体参照做 Object Real2Sim、给定一段机器人示范做 Demonstration Real2Sim，智能体产出原生仿真资产，评测其能否加载、接触下是否稳定、机器人能否交互。可复用测试协议把「仿真就绪」写成显式可执行要求：确定性物理检查加上关节活动、抓取、示范回放的机器人测试，重建保真度单独测量；用已知可用资产与刻意破坏的对照资产检验评测器是否接受能用的仿真、识别出具体缺陷。六个编码智能体跑完全部条目后，最高综合分只有 43/100，失败分布在加载、物理、物体清单不一致等就绪检查上，机器人很少能操作智能体造出的房间。",
+   "keyInsights": [
+    "把「像不像」和「能不能用」分开测：重建保真度单独计分，就绪要求是加载、接触稳定、关节、抓取、示范回放的可执行检查",
+    "已知可用资产 + 刻意破坏对照，用来验证评测器本身的判别力，避免基准只奖励渲染相似度",
+    "六个编码智能体最高 43/100，说明当前瓶颈不在生成视频级观感而在物理与清单一致性这类工程细节",
+    "三赛道两引擎的结构把 Real2Sim 从单一场景重建扩到物体与示范，覆盖机器人真正会用到的资产类型"
+   ],
+   "impact": "对做 Real2Sim 与数据工厂的团队，价值在于把验收从主观相似度改成可执行测试清单：资产能加载、接触不炸、物体清单一致、机器人能完成关节/抓取/示范回放，每一项都能自动化。与本轮 p494 的编码智能体写控制器、p493 的重渲染产出目标观测并读，三条路线都在让 LLM 产出可执行工件，但 RoboSimReady 给出的 43/100 是对这条路线当前成熟度的冷静校准；n971 AMD 收购 Robotec.ai 把仿真接进芯片设计链，n973 AES 7 把场景转换压到 1.5 小时，恰好分别对应评测侧与工业侧的补位。局限：基准分数依赖所选两种引擎与资产格式，未覆盖接触丰富的柔性物体与传感器噪声仿真；43 分是六个智能体的横截面，不代表编码智能体的能力上界。",
+   "addedDate": "2026-12-09"
+  },
   {
    "id": "p487",
    "title": "Robots Should Not Start Over",
@@ -13246,5 +13381,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 465
+ "totalItems": 470
 }

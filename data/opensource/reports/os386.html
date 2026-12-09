@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TARSphere：面向演化物理与社会环境的长程具身 Agent 全栈框架 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">TARSphere：面向演化物理与社会环境的长程具身 Agent 全栈框架 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="tarsphere-agent">TARSphere：面向演化物理与社会环境的长程具身 Agent 全栈框架</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/xuyicheng-zju/tarsphere">https://github.com/xuyicheng-zju/tarsphere</a>  </p>
+<p><strong>Stars</strong>: 36 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-09  </p>
+<p><strong>组织</strong>: Zhejiang University  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-09</p>
+</blockquote>
+<hr />
+<p><strong>xuyicheng-zju/tarsphere</strong>（TARSphere）是浙江大学与复旦大学团队给出的 robot-oriented 全栈框架，目标是让长程具身 Agent 在持续演化的物理与社会环境里运行：环境会变、任务会变，与人的交互也会改变任务语义。仓库同时给出论文（arXiv 2610.30043）、项目主页与代码，按「机器人导向」组织各层，而不是把机器人当作 LLM Agent 的一个工具端点。Apache-2.0，Python 主体，2026-12-09 核验约 36 star，创建于 2026-10-21。</p>
+<hr />
+<p>README 用三层限定词界定范围：Robot-Oriented（框架围绕本体组织，感知、记忆、规划与执行是一条链而不是插件）、Long-Horizon（长程任务需要跨阶段保持状态与意图）、Evolving Physical and Social Environments（物理布局与社会语境都会变化，任务语义随时间漂移）。这三层对应工程上三类必须持久化的状态：空间与物体状态、任务进度与技能状态、与人的交互上下文。与本轮 p492 LoEI 的分级框架并读，TARSphere 提供的是「经验改变哪一层」的骨架，LoEI 提供评测这些改变的语言；与 p494 GigaEvo 的技能库相比，二者都处理复用，但一个面向运行期的 Agent 状态，一个面向搜索期的控制器产物。</p>
+<hr />
+<ul>
+<li>论文：arXiv 2610.30043（TARSphere）</li>
+<li>项目主页：https://xuyicheng-zju.github.io/TARSphere/</li>
+<li>仓库 README 与 docs/assets 下的框架示意</li>
+<li>相关：本轮 p492（LoEI 分级与匹配对照）、p494（技能库蒸馏）、os385（运行底座）</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<ol>
+<li>先读论文（arXiv 2610.30043）与项目主页，明确框架对「演化环境」和「长程」的定义与评测设置。</li>
+<li>按仓库 README 装好 Python 依赖，跑通最小示例，确认哪些状态被持久化、以什么粒度保存。</li>
+<li>构造一个环境会中途变化的任务（例如物体被移动、指令被补充），观察框架是靠重新规划还是靠记忆修订来恢复。</li>
+<li>把框架里的记忆与技能层对照 p492 LoEI 的分级自问：运行经验究竟改变了策略、可执行技能还是持久记忆，有没有冻结该层的匹配对照。</li>
+<li>若接入真实本体，先补上本轮 AI Infra 章节强调的制品 digest 与遥测关联，否则长程实验很难复盘是哪一版权重产生了行为差异。</li>
+</ol>
+<pre><code class="language-bash">git clone https://github.com/xuyicheng-zju/tarsphere.git
+# 依赖与示例以仓库 README 和项目主页为准
+</code></pre>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / Apache-2.0</td>
+</tr>
+<tr>
+<td>定位</td>
+<td>长程具身 Agent 全栈框架，robot-oriented</td>
+</tr>
+<tr>
+<td>环境设定</td>
+<td>演化的物理与社会环境</td>
+</tr>
+<tr>
+<td>论文</td>
+<td>arXiv 2610.30043</td>
+</tr>
+<tr>
+<td>单位</td>
+<td>浙江大学、复旦大学</td>
+</tr>
+<tr>
+<td>核验</td>
+<td>2026-12-09 约 36 star，创建于 2026-10-21</td>
+</tr>
+</tbody>
+</table>
+<p>仓库首页不列统一基准分数；评测细节以论文与项目主页为准。对这类框架，比分数更值得核对的是长程任务的中途变化协议、记忆容量增长曲线与失败恢复率。</p>
+<hr />
+<p>与库内 os213 RAI 相比，RAI 解决厂商中立地把大模型 Agent 接到 ROS 2 的接口问题，TARSphere 解决长程与环境演化下的状态与任务连续性，二者可以叠加而非替代。与 os385 Isaac OS 相比，一个管运行底座与控制/推理节拍，一个管任务层状态与语义漂移，层次互补。与本轮 p492 LoEI 相比，框架不自带「是否真的自改进」的评测协议；与 p494 GigaEvo 的技能库相比，TARSphere 的复用对象是运行期的 Agent 状态，而非搜索期蒸馏出的可执行控制器。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

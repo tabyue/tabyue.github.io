@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-08T08:40",
+ "lastUpdated": "2026-12-09T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,113 @@
   }
  ],
  "projects": [
+  {
+   "id": "os384",
+   "name": "Xiaomi-Robotics-U1：34B 纯自回归统一生成与编辑机器人头/双腕多视角观测",
+   "github": "https://github.com/xiaomirobotics/xiaomi-robotics-u1",
+   "organization": "Xiaomi Robotics",
+   "org": "xiaomirobotics",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 31,
+   "description": "Xiaomi-Robotics-U1 把「按机器人状态生成场景」与「按指令编辑多视角观测」统一进一个 34B 纯自回归模型，目标图像由视觉 token 的 next-token prediction 产出，不做任务特定的扩散去噪，是 Xiaomi-Robotics-U0 的后继。状态条件侧用末端执行器状态加四字段场景描述（工作空间、物体、光照、背景）生成头相机与左右腕相机三个视角，手臂跟随输入状态，腕视角与头视角里的臂姿态一致；编辑侧用一个指令引导编辑器覆盖迁移、替换、添加、移除、移动五类操作，在能看到该变化的每个视角里一起生效并保持一致性。仓库给出论文（arXiv 2612.01730）、项目页、Hugging Face 与 ModelScope 权重集合，Apache-2.0；2026-12-09 核验约 31 star，创建于 2026-12-01。库内 n920 记录的是模型发布与真机收益口径，这里收录的是可复现的代码与权重入口，二者视角不同。",
+   "features": [
+    "34B 纯自回归：视觉 token 的 next-token prediction 直接产出目标图像，无扩散去噪",
+    "状态条件场景生成：末端状态 + 工作空间/物体/光照/背景四字段描述，产出头与双腕三视角",
+    "五类多视角编辑（迁移 / 替换 / 添加 / 移除 / 移动），一句指令作用于三个相机观测",
+    "用强化学习优化指令执行、原内容保持与多视角一致性",
+    "论文、项目页、Hugging Face 与 ModelScope 权重集合齐备，Apache-2.0"
+   ],
+   "tags": [
+    "多视角生成",
+    "多视角编辑",
+    "34B",
+    "数据增强",
+    "具身智能"
+   ],
+   "addedDate": "2026-12-09"
+  },
+  {
+   "id": "os385",
+   "name": "Isaac OS：NVIDIA 原生的整机部署栈，确定性实时控制与 ROS 2 互操作",
+   "github": "https://github.com/nvidia-isaac/isaac-os",
+   "organization": "NVIDIA Isaac",
+   "org": "nvidia-isaac",
+   "category": "framework",
+   "language": "C++",
+   "license": "Apache-2.0",
+   "stars": 27,
+   "description": "Isaac OS 是 NVIDIA 面向人形、移动机器人与机械臂部署的原生机器人栈，构建在 Holoscan 之上并由 NVIDIA AI Enterprise 支持，已在 Jetson AGX Thor 验证。README 把主张写成三条：针对 NVIDIA 硬件端到端优化，让确定性实时控制与 AI 推理并置；面向生产机器人的企业级就绪；通过 ROS 2 Bridge 与既有 ROS 2 图互操作，而不是要求团队整体迁移。仓库还显式标注 agentic ready——提供 skills、MCP 与 prompts 的接入面，文档按 how-to / explanation / reference / for-agents 组织，便于编码智能体直接读文档操作系统。2026-12-09 核验约 27 star，创建于 2026-09-21，Apache-2.0。与本轮深化的 AI Infra 章节里 cgroups 实时性预算、机队装箱与制品信任链并读，这类栈解决的是「控制节拍与推理节拍同机共存」的工程契约，而不是新的策略算法。",
+   "features": [
+    "NVIDIA 边缘硬件（AGX / IGX）端到端优化，实时控制与 AI 推理同机部署",
+    "构建于 Holoscan 平台，NVIDIA AI Enterprise 支持，已在 Jetson AGX Thor 验证",
+    "ROS 2 Bridge 连接现有 ROS 2 节点图，文档给 ROS 2 与 Isaac OS 的概念映射",
+    "agentic ready：skills、MCP 与 prompts 入口，含 for-agents 文档通道",
+    "C++ 主体，Apache-2.0，docs.nvidia.com/isaac-os 提供完整文档"
+   ],
+   "tags": [
+    "Isaac OS",
+    "Holoscan",
+    "ROS 2 Bridge",
+    "实时控制",
+    "Jetson Thor"
+   ],
+   "addedDate": "2026-12-09"
+  },
+  {
+   "id": "os386",
+   "name": "TARSphere：面向演化物理与社会环境的长程具身 Agent 全栈框架",
+   "github": "https://github.com/xuyicheng-zju/tarsphere",
+   "organization": "Zhejiang University",
+   "org": "xuyicheng-zju",
+   "category": "ai-agent-framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 36,
+   "description": "TARSphere 是浙江大学与复旦大学团队给出的 robot-oriented 全栈框架，目标不是单个技能而是长程具身 Agent 在持续演化的物理与社会环境中运行：环境会变、任务会变、与人的交互也会改变任务语义。仓库同时给出论文（arXiv 2610.30043）、项目主页与代码，按「机器人导向」组织感知、记忆、规划与执行各层，而不是把机器人当成 LLM Agent 的一个工具端点。2026-12-09 核验约 36 star，创建于 2026-10-21，Apache-2.0。与库内 os213 RAI（厂商中立的 Physical AI agentic 框架，把大模型 Agent 接到 ROS 2）相比，RAI 解决的是接口与厂商中立，TARSphere 解决的是长程与环境演化下的状态与任务连续性；与本轮 p492 LoEI 分级框架并读，前者提供工程骨架，后者提供「经验改变哪一层」的评测语言。",
+   "features": [
+    "robot-oriented 全栈组织：围绕本体把感知、记忆、规划与执行串成一条链",
+    "面向长程任务与演化的物理 / 社会环境，显式处理环境变化带来的任务语义漂移",
+    "论文、项目主页、代码三位一体（arXiv 2610.30043）",
+    "浙江大学与复旦大学联合，Python 主体，Apache-2.0"
+   ],
+   "tags": [
+    "长程具身Agent",
+    "全栈框架",
+    "演化环境",
+    "记忆与规划",
+    "浙江大学"
+   ],
+   "addedDate": "2026-12-09"
+  },
+  {
+   "id": "os387",
+   "name": "Awesome Embodied AI：1888 个机型 / 337 家企业 / 2027 项资源的中英双语目录",
+   "github": "https://github.com/fendouai/awesome-embodied-ai",
+   "organization": "fendouai",
+   "org": "fendouai",
+   "category": "data-tools",
+   "language": "Python",
+   "license": "CC0-1.0",
+   "stars": 203,
+   "description": "一份由本地 BotsTest 数据库生成、带中英双语元数据与透明排序口径的具身智能目录，README 快照日期 2026-12-06：1888 个机器人机型、337 家机器人企业、2027 项网站资源，所有条目直接铺在三个扁平分区里，不做隐藏筛选。口径写得相当克制：机型数不含单个配置项，网站资源包含工具、AI 模型与数据集且不是去重域名数，国别代码沿用上游记录、缺失值保持未指定，截图是本地 BotsTest 页面而非官方产品照，价格与计数只反映抓取当页。CC0-1.0，2026-12-09 核验约 203 star，创建于 2026-10-09。对做机型对标、厂商清单与资源导航的人，价值不在「全」而在可追溯：每条都能回到上游记录核对，避免把聚合稿里的厂商名单当成事实清单；这也正好补上本轮 r065 资源条目里对分层资源索引的核查要求。",
+   "features": [
+    "1888 机型 / 337 企业 / 2027 项资源，按三个扁平分区直接列出，排序口径透明",
+    "中英双语 README 与元数据，官方名称原样保留",
+    "明确写出计数口径：不含单个配置、资源非去重域名、缺失国别保持未指定",
+    "截图来自本地 BotsTest 页面而非官方产品照，价格与计数以抓取当页为准",
+    "CC0-1.0，快照日期 2026-12-06"
+   ],
+   "tags": [
+    "资源目录",
+    "机型数据库",
+    "厂商清单",
+    "双语元数据",
+    "CC0"
+   ],
+   "addedDate": "2026-12-09"
+  },
   {
    "id": "os380",
    "name": "MABEL：56 自由度开源移动双臂机器人整机（硬件、固件、控制、ROS 2、仿真、学习全包）",
@@ -9893,5 +10000,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 370
+ "totalItems": 374
 }
