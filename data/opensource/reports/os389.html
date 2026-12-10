@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VLA-Step-by-Step：面向非 AI 专业者的中文 VLA 动手教程，免费 Colab CPU 实验到 LIBERO 闭环评估 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">VLA-Step-by-Step：面向非 AI 专业者的中文 VLA 动手教程，免费 Colab CPU 实验到 LIBERO 闭环评估 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="vla-step-by-step-ai-vla-colab-cpu-libero">VLA-Step-by-Step：面向非 AI 专业者的中文 VLA 动手教程，免费 Colab CPU 实验到 LIBERO 闭环评估</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Blue0w/VLA-Step-by-Step">https://github.com/Blue0w/VLA-Step-by-Step</a>  </p>
+<p><strong>Stars</strong>: 20 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-10  </p>
+<p><strong>组织</strong>: Blue0w  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-10</p>
+</blockquote>
+<hr />
+<p><strong>Blue0w/VLA-Step-by-Step</strong> 是一套中英双语、面向非 AI 专业者的 VLA 动手教程：图解原理 + 模块化 PyTorch 代码 + 免费 Colab CPU 实验，最终在 LIBERO 仿真里完成「把红杯放到左盘/右盘」的语言条件抓取与闭环评估。它不提供新模型或新基准，价值在于把从环境配置到闭环评测的整条链路写成可跟做的章节，并明确标注硬件门槛——Ch01—Ch07 可在免费 Colab CPU 上做，完整训练目标写的是单张 RTX 4090。2026-12-10 核验 20 star，MIT，创建于 2026-11-16，最近推送 2026-12-04。</p>
+<hr />
+<p>README 给出 Ch00—Ch07 的学习路线与实验入口、章节级 <code>chapters/</code> 目录与 <code>docs/project_structure.md</code> 项目结构文档，并配中英两份 README 与在线章节媒体（含 LIBERO-90 红杯抓取动图）。目标任务的输入输出定义得很清楚：输入相机画面与一句指令，输出机械臂动作，在 LIBERO 里做闭环评估；「左/右盘」这一对指令把语言接地做成最小可验证的对照，避免读者一上来就面对开放式指令泛化。topics 标注 embodied-ai / vla / libero / mujoco / pytorch / tutorial，Python 支持 3.10—3.12。仓库把免费 CPU 实验与需要 GPU 的完整训练分开写，是教程类项目里少见的预算诚实。</p>
+<hr />
+<ul>
+<li>仿真与评测：LIBERO / MuJoCo（README 配 LIBERO-90 红杯抓取动图）</li>
+<li>模型结构参考：VLA 的视觉—语言—动作统一建模谱系</li>
+<li>文档：docs/project_structure.md、README_EN.md</li>
+<li>相关：本轮 os388 microVLA（同用 LIBERO 的可复现账单）、p499 FAR（冻结特征对照）</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<ol>
+<li>先读中文 README 的学习路线与实验入口，确认 Ch00—Ch07 各章对应的 Colab CPU 实验。</li>
+<li>按 <code>pyproject.toml</code> 装 Python 3.10—3.12 环境，从 Ch01 起按章节顺序跟做模块化 PyTorch 代码。</li>
+<li>在免费 Colab CPU 上跑通图解与小规模实验，理解相机观测、语言条件与动作输出的接口。</li>
+<li>需要完整训练时切到 README 标注的单张 RTX 4090 目标，在 LIBERO 里跑红杯抓取。</li>
+<li>用仓库给出的闭环评估检查「左/右」指令是否真的被接地，而不是只看损失曲线。</li>
+</ol>
+<pre><code class="language-bash">git clone https://github.com/Blue0w/VLA-Step-by-Step.git
+cd VLA-Step-by-Step
+# 具体章节命令与 Colab 入口以 README 的「学习路线与实验入口」为准
+</code></pre>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>章节进度</td>
+<td>Ch00—Ch07 已就绪（README 徽章）</td>
+</tr>
+<tr>
+<td>免费实验</td>
+<td>Ch01—Ch07 标注 Free Colab CPU</td>
+</tr>
+<tr>
+<td>完整训练目标</td>
+<td>单张 RTX 4090</td>
+</tr>
+<tr>
+<td>目标任务</td>
+<td>LIBERO 中红杯语言条件抓取（左/右盘），闭环评估</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.10—3.12</td>
+</tr>
+<tr>
+<td>许可 / 核验</td>
+<td>MIT；2026-12-10 核验 20 star，创建于 2026-11-16，最近推送 2026-12-04</td>
+</tr>
+</tbody>
+</table>
+<p>仓库没有给出统一成功率表或与其他 VLA 的量化对比，教程类项目的验收口径是「读者能否在指定硬件上跑通章节并复现红杯抓取」。因此这里不构造性能对比，也不把 LIBERO-90 动图当作成绩证明。</p>
+<hr />
+<p>与本轮 os388 microVLA 相比，两者都用 LIBERO 做抓手，但目标互补：microVLA 给的是可复现的训练/评测账单与 <code>--arms</code> 对照参数，VLA-Step-by-Step 给的是从零理解结构与跟做路径；前者适合验证想法，后者适合入门。与库内 os001 LeRobot 的全流程框架相比，本仓库刻意只覆盖一套最小任务，换来章节级讲解密度。与本轮 p499 FAR 的消融结论并读要小心：教程为了讲清结构会从零搭视觉编码器，而 FAR 指出已见任务上冻结预训练特征就够用——学习路径与工程最优路径不同，教程的价值在可理解性而非延迟最优。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

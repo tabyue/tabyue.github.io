@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-09T08:40",
+ "lastUpdated": "2026-12-10T08:40",
  "papers": [
+  {
+   "id": "p497",
+   "title": "DexWAM: Learning General Dexterous World Action Model from Egocentric Human Data",
+   "authors": "Ruowen Zhao, Rongxu Cui, Jingrui Pang, Zuyan Liu, Jiangfeng Liu, Jiahui Tian, Shuhe Huang, Chengwen Zhang, Chendong Xiang, Kai Ma, Hengkai Tan, Jun Zhu",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-06",
+   "arxiv": "https://arxiv.org/abs/2612.09718",
+   "github": "https://zhaorw02.github.io/DexWAM",
+   "tags": [
+    "灵巧操作",
+    "第一视角人类数据",
+    "世界动作模型",
+    "数据清洗",
+    "后训练"
+   ],
+   "category": "具身基础模型 / 灵巧操作",
+   "difficulty": "高级",
+   "tldr": "把大规模第一视角人类视频变成可用的灵巧操作监督：先做过滤、重定向、对齐与分层语言标注的数据整理流水线，再在统一表征空间上用超过 5 万小时第一视角人类数据预训练 DexWAM，微调到下游灵巧手机器人控制。后训练侧用多视角适配、随机腕部视角丢弃与训练期 RTC 缓解观测错配并实现平滑实时执行；在域内与域外多样任务上超过强基线且能泛化到未见场景。",
+   "keyInsights": [
+    "人类第一视角数据不能直接当示教用：噪声与次优动作需要经过滤、重定向、对齐与分层语言标注四步才成为灵巧操作监督",
+    "预训练规模是 5 万小时以上第一视角人类数据，统一表征空间让人类手部与机器人灵巧手共享动作语义",
+    "后训练的三件事都在处理观测错配与执行节拍：多视角适配、随机腕视角丢弃、训练期实时分块（RTC）",
+    "结论指向「有限机器人监督 + 大规模人类预训练」的路线，而不是继续堆真机示教"
+   ],
+   "impact": "对工程团队的价值是把「人类视频能不能用来训灵巧手」拆成可验收的四步数据流水线与三项后训练策略，尤其随机腕部视角丢弃可以直接迁移到多相机机器人的训练容错设计。与库内 n970 G0.7 压缩后训练示教、n969 Spirit v1.8 的数据效率口径并读，可以看出 2026 年底的主流共识是数据质量与观测对齐比采集小时数更关键。局限是摘要未给具体成功率、任务清单与灵巧手型号，5 万小时是预训练数据规模而非有效动作监督量，人类到机器人的重定向误差与接触力缺失也没有在摘要口径里量化。",
+   "addedDate": "2026-12-10"
+  },
+  {
+   "id": "p498",
+   "title": "LiteVA: A Compact Task-Conditioned Vision-Action Policy for Real-Time Industrial Manipulation",
+   "authors": "Bo Zhan, Junhao Tan, Rouru Ruan, Heshuai Li, Dongxu Zhou, Liang Zhang, Zhijun Yang, Wenhai Hu, Weihao Yu",
+   "venue": "arXiv 2026（cs.RO / cs.AI / cs.CV）",
+   "date": "2026-12-04",
+   "arxiv": "https://arxiv.org/abs/2612.07734",
+   "github": "",
+   "tags": [
+    "紧凑策略",
+    "任务条件",
+    "工业操作",
+    "流匹配",
+    "端侧实时"
+   ],
+   "category": "VLA 轻量化 / 工业部署",
+   "difficulty": "中级",
+   "tldr": "工业工作单元里上游调度器已经指定了任务，开放式语言接地是冗余的，控制器只需要把视觉与本体感觉观测映射成动作。LiteVA 用规范任务 ID 取代自由形式语言，把 9.54M 参数全部花在感知与控制上：ConvNeXt V2 Atto 编码器 + prefix mixture-of-transformers 融合 + 流匹配动作块 + 可学习的本体感觉源先验。在冻结的 500 例 RoboTwin 2.0 套件上成功率 78.5%，比 SmolVLA 的 30.3% 高 48.2 个百分点且参数少 47 倍；四项真机任务 100 次试验成功 67 次（SmolVLA 为 50）；Jetson AGX Orin 上 TensorRT 构建生成 50 步动作块端到端 14.2 ms，比 SmolVLA 的 113.9 ms 快 8 倍，落在 30 Hz 控制器的 33.3 ms 周期内。",
+   "keyInsights": [
+    "把语言接地从策略里删掉是有前提的：上游调度器已给出任务 ID，工业工作单元不需要开放式指令泛化",
+    "9.54M 参数与 47 倍参数差距说明容量应花在感知与控制，而不是语言先验",
+    "流匹配动作块 + 本体感觉源先验让小模型在 500 例冻结套件上达到 78.5% 成功率",
+    "14.2 ms 端到端延迟落在 30 Hz 的 33.3 ms 周期内，是把「端侧可跑」写成可核验节拍预算的范例"
+   ],
+   "impact": "给端侧部署提供了一条与「把大模型压小」不同的路：先确认任务条件是否由系统其他部分给定，再决定要不要保留语言分支。与库内 p494 GigaEvo 的技能复用、n981 Reflection RM-1 兼容存量机械臂并读，可以看到工业侧正把「通用性」换成可核验的节拍与成本。局限也很清楚：任务 ID 是封闭集合，换任务要重新定义 ID 与训练数据；78.5% 是冻结的 500 例 RoboTwin 2.0 仿真成功率，真机只有四项任务共 100 次试验，跨本体与长程任务未验证。",
+   "addedDate": "2026-12-10"
+  },
+  {
+   "id": "p499",
+   "title": "A Simple World Action Model",
+   "authors": "Haodong Li, Shaoteng Liu, Wei Huang, Tianyu Wang, Chongjian Ge, Shuai Yang, Chenzhi Liu, Zanyi Wang, Xi Chen, Xiaojuan Qi, Yukang Chen, Zhe Lin, Manmohan Chandraker",
+   "venue": "arXiv 2026（cs.RO / cs.CV）",
+   "date": "2026-12-04",
+   "arxiv": "https://arxiv.org/abs/2612.07966",
+   "github": "https://haodong2000.github.io/FAR/",
+   "tags": [
+    "世界动作模型",
+    "冻结视觉特征",
+    "L1 回归",
+    "单次前向",
+    "低延迟"
+   ],
+   "category": "世界动作模型 / 消融研究",
+   "difficulty": "高级",
+   "tldr": "在「已见任务上的下一动作块预测」这一设定下，现有世界动作模型常用的下游视觉微调、未来想象与迭代动作去噪是否必要？作者给出的答案是否定的：FAR（feature-to-action regression）只用 L1 损失从冻结的视觉特征直接回归动作，一次前向产出动作块，不做未来想象也不更新视觉骨干。用七种预训练视觉编码器实现并在 LIBERO、RoboTwin 2.0 与真机传送带抓取评测，最佳配置分别达 98.50% 与 93.00%，与领先 WAM 相当；真机传送带抓取在 6.0 cm/s 下成功率 60%，而 FastWAM 与 π0.5 为 0%；硬件加速后最快配置在 H100 上中位延迟 5.70 ms（LIBERO）与 5.72 ms（RoboTwin 2.0，不含 I/O）。",
+   "keyInsights": [
+    "限定在已见任务的下一动作块预测时，好预训练视觉特征就够用，下游视觉微调与未来想象是可省的机制",
+    "FAR 把 WAM 化简成冻结特征 + L1 回归 + 单次前向，用七种视觉编码器做系统性对照而非单点结果",
+    "5.70/5.72 ms 的 H100 中位延迟与 60% 的动态传送带抓取形成「简单且快」的完整证据链",
+    "这是一篇消融式结论：成立依赖已见任务这一前提，不能外推到新任务泛化或长程规划"
+   ],
+   "impact": "对工程选型的直接价值是把世界动作模型的复杂度拆成可逐项消融的清单，团队可以先跑 FAR 作为下界基线，再判断未来想象与迭代去噪值不值那部分延迟与训练成本。与库内 n979 Kairos 3.2 主打端侧实时推理与跨本体控制、p497 DexWAM 主打人类视频预训练并读，可以看出 WAM 路线的复杂度正在被重新审计。局限是结论限定已见任务；5.70 ms 是 H100 且不含 I/O 的中位值，与 p498 LiteVA 的 Jetson 端到端 14.2 ms 不是同一口径，不能直接相减。",
+   "addedDate": "2026-12-10"
+  },
+  {
+   "id": "p500",
+   "title": "ReViSE: From Expert Intervention to Corrective Visual Supervision for Iterative Policy Improvement",
+   "authors": "Xiaoya Lu, Zhichao Wu, Sukai Wang, Zeren Chen, Wenyuan Xie, Feng Han, Runkun Ju, Xiaowei Cai, Chiming Liu, Lu Sheng, Wei Shan, Maoqing Yao, Jing Shao, Guanghui Ren",
+   "venue": "arXiv 2026（cs.CV / cs.RO）",
+   "date": "2026-12-01",
+   "arxiv": "https://arxiv.org/abs/2612.01887",
+   "github": "",
+   "tags": [
+    "策略自改进",
+    "失败 rollout",
+    "纠偏视觉监督",
+    "VQA 共训",
+    "迭代改进"
+   ],
+   "category": "VLA 后训练 / 自改进",
+   "difficulty": "高级",
+   "tldr": "把预训练 VLA 迁到新环境时，自改进方法用策略自己采的 rollout 训练，但成功 rollout 多来自策略本来就会的情形，反复失败的困难样本反而缺少直接监督；直接改动作轨迹又常需要专家介入或反复查询外部模型。ReViSE 把纠错搬到视觉语言层：前沿视觉语言模型离线诊断失败 rollout，指导标注「操作什么、如何接近、如何交互」三类纠偏 VQA，再把纠偏 VQA、成功 rollout 的动作数据与指令重标注后的失败动作数据共训同一骨干。LIBERO-PRO 上在相同 rollout 预算下三轮迭代持续改善，任务扰动下超过最强基线 8.40%；真机零售任务三轮迭代相对拒绝采样微调提升 11.73% 成功率。",
+   "keyInsights": [
+    "失败 rollout 的真正价值不是补动作，而是补「为什么错」的视觉语言监督",
+    "把纠错从动作空间搬到 VQA 空间，可以省掉专家逐条改轨迹与反复调用外部模型的成本",
+    "纠偏 VQA 与动作数据共训同一骨干，改进的是共享表征而不是另接一个纠错分支",
+    "相同 rollout 预算、三轮迭代、任务扰动与真机零售两个口径同时报告，避免了只报最优轮次的偏差"
+   ],
+   "impact": "对有部署数据的团队，这条给出了一条比「挑成功轨迹继续微调」更省人的迭代路径，且与库内 p492 LoEI 的分级框架互补：ReViSE 说明留存更新发生在共享骨干，LoEI 要求给出冻结该更新的匹配对照与人力记账。与 n985 TeamFlowRL 的在线后训练、p494 GigaEvo 的失败 rollout 蒸馏并读，可以看出失败数据正被从噪声改造成三类不同监督。局限是需要一个前沿视觉语言模型做离线诊断，其错诊率与标注成本未量化；8.40% 与 11.73% 分别是仿真扰动与真机零售口径，不能合并成单一增益。",
+   "addedDate": "2026-12-10"
+  },
+  {
+   "id": "p501",
+   "title": "What Memory Do World Models Need?",
+   "authors": "Mingxuan Cui, Shihua Zhang, Haiquan Lu, Xinchao Wang",
+   "venue": "arXiv 2026（cs.CV / cs.AI，21 页 / 11 图）",
+   "date": "2026-12-08",
+   "arxiv": "https://arxiv.org/abs/2612.13504",
+   "github": "",
+   "tags": [
+    "世界模型记忆",
+    "KV 压缩",
+    "注意力头分配",
+    "场景重访",
+    "WBench"
+   ],
+   "category": "世界模型 / 记忆机制",
+   "difficulty": "高级",
+   "tldr": "交互式视频世界模型在重访场景时必须保持外观与空间布局一致，但历史越来越长，保留成本高：学习式记忆压缩把长程上下文压成紧凑状态却丢细节与空间一致性，免训练的历史选择保留细节却可能丢掉未来重访需要的信息。AptMem 给每个注意力头量身配历史形态——长程摘要、原始细节 exemplar 或两者兼用：Summary Codec 学紧凑 KV 摘要，Exemplar Selector 保留代表性原始 KV 条目；再用 Response-based Head Allocation 度量 exemplar-only / summary-only / joint 三种记忆对每个头相对全历史注意力响应的误差，结合 KV 存储开销搜索分配方案，骨干冻结下用整体响应误差与视频质量评估。WBench 上聚合质量高于所评记忆缩减基线、接近全历史 KV，另有更低的延迟与峰值显存。",
+   "keyInsights": [
+    "记忆压缩与历史选择是互补而非互斥：前者给长程摘要，后者给细节观测，均匀叠加反而抬高成本并让同一历史的两套表征争抢注意力",
+    "分配粒度是注意力头：不同头读不同记忆形态，比全模型统一策略更细",
+    "Response-based Head Allocation 用相对全历史的注意力响应误差 + KV 存储开销做组合搜索，且骨干冻结",
+    "评测同时看视频质量与系统指标（延迟、峰值显存），避免只报生成观感"
+   ],
+   "impact": "对把视频世界模型用作机器人训练场或策略预演的团队，重访一致性是长程任务能不能成立的前提；AptMem 把「记多少历史」变成可按头分配的工程预算问题，与库内 n986 RoboEscape 暴露的多房间长程记忆失效、n980 AstraBrain 的世界动作模型体系构成问题与方法两端。局限是 WBench 属于视频世界模型评测，尚未验证到机器人闭环控制；摘要未给具体质量分数、延迟与显存数值，也没有把重访一致性拆成可核验的空间布局指标。",
+   "addedDate": "2026-12-10"
+  },
   {
    "id": "p492",
    "title": "Levels of Embodied Intelligence: A Vision and Roadmap toward Self-Evolving Robots",
@@ -13381,5 +13516,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 470
+ "totalItems": 475
 }

@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-09T08:40",
+ "lastUpdated": "2026-12-10T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os388",
+   "name": "microVLA：4 GB 笔记本显卡上从零训练 10.5M 参数的 pi0.5 式 VLA，并跑通 3B 原版量化推理",
+   "github": "https://github.com/KhushiJ2911/microVLA",
+   "organization": "KhushiJ2911",
+   "org": "KhushiJ2911",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 33,
+   "description": "microVLA 用纯 PyTorch 在 RTX 3050（4 GB）上做两件对照实验：一是约 10.5M 参数的 pi0.5 式小模型在 LIBERO-Spatial 上从零训练（8k 步约 25 分钟），二是把真正的 pi0.5（3B）通过 nf4 量化、裁剪与卸载塞进同一块 4 GB 显卡做推理。小模型沿用 pi0.5 结构——图像块、指令 token 与离散化本体状态组成 prefix，动作专家在同层共享注意力并用流匹配预测动作块；4 层 ViT（宽 192、8 px patch）+ 6 层 prefix transformer（宽 256）+ 6 层动作专家（宽 128），输出 16 步 7-D 动作、执行前 5 步再重规划。因小 ViT 在约 430 条示教上定位小物体能力差，先用冻结 SigLIP-B/16 特征做一段蒸馏，再用 52,970 帧做流匹配训练。仓库给出完整的 uv 安装、EGL 渲染配置、训练/评测命令、toy 2D 任务与 4 GB 推理优化对照表；2026-12-10 核验 33 star，MIT，创建于 2026-11-14。",
+   "features": [
+    "10.5M 参数 pi0.5 式小模型：视觉 1.9M / prefix 5.7M / 动作专家 2.3M，LIBERO-Spatial 8k 步约 25 分钟",
+    "同一块 4 GB RTX 3050 上跑 3B pi0.5：nf4 量化 + 裁剪 + 卸载，用 `--arms nf4+trim:5` 与 `tiny:10` 做对照评测",
+    "训练前用冻结 SigLIP-B/16 的 patch 特征做余弦 + MSE 蒸馏，再进流匹配损失",
+    "双相机（scene + wrist）96/128 px 共享 ViT，状态 8 值各离散成 256 bins，RoPE + 4 查询头 1 KV 头",
+    "提供 `--inits`、`--suite`、`--image-size`、`--cache` 等可复现实参，含 toy 2D pick-and-place 调试任务"
+   ],
+   "tags": [
+    "pi0.5",
+    "轻量 VLA",
+    "流匹配",
+    "4GB 显存",
+    "LIBERO"
+   ],
+   "addedDate": "2026-12-10"
+  },
+  {
+   "id": "os389",
+   "name": "VLA-Step-by-Step：面向非 AI 专业者的中文 VLA 动手教程，免费 Colab CPU 实验到 LIBERO 闭环评估",
+   "github": "https://github.com/Blue0w/VLA-Step-by-Step",
+   "organization": "Blue0w",
+   "org": "Blue0w",
+   "category": "framework",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 20,
+   "description": "VLA-Step-by-Step 是一套中英双语的从零搭建 VLA 教程仓库，定位是让非 AI 专业读者也能把视觉—语言—动作模型跑通：图解原理 + 模块化 PyTorch 代码 + 免费 Colab CPU 实验，最终目标是在 LIBERO 仿真里输入相机画面与一句指令（把红杯放到左盘/右盘），完成语言条件抓取与闭环评估。README 给出 Ch00—Ch07 的学习路线与实验入口、Python 3.10—3.12 支持、章节级目录与项目结构说明，训练目标标注为单张 RTX 4090，Ch01—Ch07 可在免费 Colab CPU 上做；topics 覆盖 embodied-ai / vla / libero / mujoco / pytorch / tutorial。仓库同时提供英文 README 与在线章节媒体（含 LIBERO-90 红杯抓取动图）；2026-12-10 核验 20 star，MIT，创建于 2026-11-16，最近推送 2026-12-04。",
+   "features": [
+    "中英双语、面向非 AI 专业者的图解式 VLA 教程，Ch00—Ch07 已就绪",
+    "模块化 PyTorch 代码 + 免费 Colab CPU 实验，最终在 LIBERO 做红杯语言条件抓取与闭环评估",
+    "明确区分免费 CPU 章节与单张 RTX 4090 的完整训练目标，避免读者误判硬件门槛",
+    "含 LIBERO-90 红杯抓取动图、项目结构文档与章节级实验入口",
+    "MIT，topics 标注 embodied-ai / vla / libero / mujoco / pytorch / tutorial"
+   ],
+   "tags": [
+    "VLA 教程",
+    "中文教程",
+    "LIBERO",
+    "Colab",
+    "PyTorch"
+   ],
+   "addedDate": "2026-12-10"
+  },
+  {
+   "id": "os390",
+   "name": "engineai_navigation：用有序 LiDAR Range Image 做 PM01 人形机器人 SRU-PPO 端到端导航，含真机与 Gazebo 双部署树",
+   "github": "https://github.com/engineai-robotics/engineai_navigation",
+   "organization": "EngineAI Robotics",
+   "org": "engineai-robotics",
+   "category": "perception",
+   "language": "C++",
+   "license": "Apache-2.0",
+   "stars": 40,
+   "description": "engineai_navigation 是面向 EngineAI PM01 人形机器人的自主导航开源工程：以有序 LiDAR Range Image 作为环境感知输入，用基于 SRU 改进的 rsl_rl 训练端到端 PPO 策略，输出速度指令交给底层行走策略执行。仓库分两块：`training/` 放 Isaac Lab 任务（任务名 `Isaac-Navigation-PPO-PM01-v0`）、SRU 训练框架、迷宫地形与 PM01 URDF、训练与 ONNX 导出脚本；`ros/` 是 ROS 2 colcon 工作空间，再分成 `src/deployment/`（真机，已在 PM01 + Livox Mid-360 上验证，含 livox_sdk2、mid360_preprocessor、rl_nav_policy、Super-LIO-ros2）与 `src/simulation/`（Gazebo，含 simulator、rl_nav、rl_walking）。README 特别提醒真机与仿真同名包实现不同、不要混进同一个 install，且 Isaac Lab 自带 rsl-rl-lib 不能训练本任务，必须装 `sru-navigation-learning` 提供的 ActorCriticSRURangeImage；2026-12-10 核验 40 star，Apache-2.0，创建于 2026-09-03。",
+   "features": [
+    "有序 LiDAR Range Image 感知 + SRU 版 rsl_rl 的 ActorCriticSRURangeImage + PPO 端到端速度指令",
+    "训练树与部署树分离：Isaac Lab 训练/ONNX 导出，ROS 2 真机与 Gazebo 各自成树",
+    "真机侧已在 PM01 + Livox Mid-360 验证，含 livox 驱动、预处理器、策略节点与 Super-LIO",
+    "明确写出两条工程陷阱：同名包实现不同不可混装、Isaac Lab 自带 rsl-rl-lib 不可替代 SRU 版",
+    "README 附 Gazebo 仿真与真机部署视频、完整目录树与 colcon 编译约束"
+   ],
+   "tags": [
+    "人形导航",
+    "Range Image",
+    "SRU",
+    "PPO",
+    "ROS 2"
+   ],
+   "addedDate": "2026-12-10"
+  },
+  {
+   "id": "os391",
+   "name": "OneOcean：以真实海洋数据为底的水下机器人仿真套件与 OceanGym 基准，含 ROS 2 Jazzy 桥接",
+   "github": "https://github.com/NEBULIS-Lab/OneOcean",
+   "organization": "NEBULIS Lab",
+   "org": "NEBULIS-Lab",
+   "category": "simulation",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 4,
+   "description": "OneOcean（One Ocean, Many Tasks）是面向海洋机器人的数据驱动仿真套件与基准，把真实海洋环境数据接进 HoloOcean 水下仿真：数据管线从 Copernicus Marine、GEBCO 水深与 GeoTIFF 地形栅格生成组合环境数据集，OCPNet 做污染场与海流感知的污染建模，benchmark_core 给出核心定量基准，tracks/oceangym_benchmark 提供 OceanGym 场景化水下评测与媒体生成，integrations/ros2 是可选的 ROS 2 Jazzy 桥接。仓库还带项目网站与浏览器交互 demo、Zenodo 与 Hugging Face 数据集入口、论文 PDF、`DATASET_CONTRACT.md`（公开 schema、自定义数据校验、坐标约定与发布变体）以及 `tools/validate_environment_product.py` 产品校验脚本与 `tests/` 回归测试；2026-12-10 核验 4 star，MIT，创建于 2026-10-08，作者来自香港科技大学（广州）、波士顿大学、上海交通大学与腾讯等单位。",
+   "features": [
+    "真实海洋数据管线：Copernicus Marine 凭据 + GEBCO 水深 + GeoTIFF 地形，生成可校验的组合环境数据集",
+    "OceanGym / HoloOcean 场景化水下评测与媒体生成轨道，配套核心定量基准",
+    "可选 ROS 2 Jazzy 桥接，把标准机器人中间件接进水下仿真",
+    "给出公开数据契约、坐标约定、发布变体与 `validate_environment_product.py` 校验工具",
+    "项目网站、在线 demo、Zenodo / Hugging Face 数据集与回归测试齐备"
+   ],
+   "tags": [
+    "水下机器人",
+    "海洋仿真",
+    "OceanGym",
+    "HoloOcean",
+    "ROS 2"
+   ],
+   "addedDate": "2026-12-10"
+  },
   {
    "id": "os384",
    "name": "Xiaomi-Robotics-U1：34B 纯自回归统一生成与编辑机器人头/双腕多视角观测",
@@ -10000,5 +10108,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 374
+ "totalItems": 378
 }

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>engineai_navigation：用有序 LiDAR Range Image 做 PM01 人形机器人 SRU-PPO 端到端导航，含真机与 Gazebo 双部署树 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">engineai_navigation：用有序 LiDAR Range Image 做 PM01 人形机器人 SRU-PPO 端到端导航，含真机与 Gazebo 双部署树 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="engineai_navigation-lidar-range-image-pm01-sru-ppo-gazebo">engineai_navigation：用有序 LiDAR Range Image 做 PM01 人形机器人 SRU-PPO 端到端导航，含真机与 Gazebo 双部署树</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/engineai-robotics/engineai_navigation">https://github.com/engineai-robotics/engineai_navigation</a>  </p>
+<p><strong>Stars</strong>: 40 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-10  </p>
+<p><strong>组织</strong>: EngineAI Robotics  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-10</p>
+</blockquote>
+<hr />
+<p><strong>engineai-robotics/engineai_navigation</strong> 是面向 EngineAI PM01 人形机器人的自主导航工程：用有序 LiDAR Range Image 感知环境，经 SRU 改进的 rsl_rl 训练端到端 PPO 策略，输出速度指令交给底层行走策略执行。它把训练、导出、ROS 2 真机部署与 Gazebo 仿真放在同一个仓库里，并给出两段视频（仿真与真机）与完整目录树。真正值钱的是 README 里两条工程约束：真机与仿真同名包实现不同、不能混进同一个 install；Isaac Lab 自带的 rsl-rl-lib 不能训练本任务，必须装仓库提供的 <code>sru-navigation-learning</code>。2026-12-10 核验 40 star，Apache-2.0，创建于 2026-09-03。</p>
+<hr />
+<p>仓库分两块。<code>training/</code> 是 Isaac Lab 侧：任务名 <code>Isaac-Navigation-PPO-PM01-v0</code>，<code>scripts/nav/</code> 下有 <code>train.py</code>、<code>play.py</code>（推理/导出 ONNX）与 <code>convert_checkpoint.py</code>，<code>source/engineai_rl_lab/</code> 提供导航环境、MDP、迷宫地形与 <code>assets/pm01_edu_v2/</code> 的机器人 URDF，<code>sru-navigation-learning/</code> 是含 <code>ActorCriticSRURangeImage</code> 的 SRU 版 rsl_rl。<code>ros/</code> 是 colcon 工作空间：<code>src/deployment/</code> 为真机树，已在 PM01 + Livox Mid-360 上验证，含 livox_sdk2、livox_ros_driver2、mid360_preprocessor、rl_nav_policy、Super-LIO-ros2 与协议包；<code>src/simulation/</code> 为 Gazebo 树，含 simulator、rl_nav 的同名包与 rl_walking。感知上把 LiDAR 点组织成有序距离图（range image），策略直接以这种类图像输入做 PPO，上层导航策略与底层行走策略通过速度指令解耦。</p>
+<hr />
+<ul>
+<li>方法来源：SRU（结构化循环单元）与 rsl_rl 的 PPO 训练框架</li>
+<li>仿真：Isaac Lab（任务 Isaac-Navigation-PPO-PM01-v0）、Gazebo</li>
+<li>硬件：EngineAI PM01 人形机器人、Livox Mid-360</li>
+<li>部署：ROS 2 colcon、ONNX、Super-LIO-ros2</li>
+<li>相关：本轮 os391 OneOcean（ROS 2 桥接的另一种松耦合形态）</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<ol>
+<li>先按 README 的仓库结构确认要走哪条树：训练看 <code>training/</code>，真机看 <code>ros/src/deployment/</code>，Gazebo 看 <code>ros/src/simulation/</code>。</li>
+<li>从已配置好的 <code>env_isaaclab</code> 复制环境，安装本仓库两个 Python 包；<code>sru-navigation-learning</code> 必须装，Isaac Lab 自带 <code>rsl-rl-lib</code> 不能替代。</li>
+<li>在 <code>training/</code> 下用任务名 <code>Isaac-Navigation-PPO-PM01-v0</code> 跑冒烟测试，<code>play.py</code> 做推理并导出 ONNX。</li>
+<li>进入 <code>ros/</code> 执行 colcon 构建；真机与仿真用 <code>--base-paths</code> 分开编译，切勿把两个 <code>rl_nav_policy</code> / <code>mid360_preprocessor</code> 混进同一个 install。</li>
+<li>先跑 Gazebo 仿真验证速度指令与底层行走策略的衔接，再上 PM01 + Livox Mid-360 真机。</li>
+</ol>
+<pre><code class="language-bash">git clone https://github.com/engineai-robotics/engineai_navigation.git
+cd engineai_navigation/training
+# 任务名：Isaac-Navigation-PPO-PM01-v0；具体训练/导出命令以 README「训练」一节为准
+</code></pre>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>感知输入</td>
+<td>有序 LiDAR Range Image（Livox Mid-360）</td>
+</tr>
+<tr>
+<td>训练算法</td>
+<td>SRU 版 rsl_rl 的 ActorCriticSRURangeImage + 端到端 PPO</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>速度指令，由底层行走策略执行</td>
+</tr>
+<tr>
+<td>训练 / 部署</td>
+<td>Isaac Lab 任务 + ONNX 导出 / ROS 2 colcon 真机树与 Gazebo 仿真树</td>
+</tr>
+<tr>
+<td>真机验证</td>
+<td>PM01 + Livox Mid-360（README 附视频）</td>
+</tr>
+<tr>
+<td>许可 / 核验</td>
+<td>Apache-2.0；2026-12-10 核验 40 star，创建于 2026-09-03</td>
+</tr>
+</tbody>
+</table>
+<p>README 提供仿真与真机部署视频作为定性验证，没有给出成功率、地形难度分级、导航距离或推理延迟等量化指标。可核验的是工程链路完整性：训练脚本、检查点转换、ONNX 导出、ROS 2 双树部署与硬件清单都齐备。</p>
+<hr />
+<p>与库内以点坐标为输入的导航项目相比，PM01 这条把 LiDAR 组织成有序距离图，策略结构可以复用视觉式网络，但也继承了距离图对标定、遮挡与扫描时序的敏感性。与本轮 os391 OneOcean 的 ROS 2 Jazzy 桥接相比，engineai_navigation 是「策略与中间件紧耦合」的另一种形态：真机树把 Livox 驱动、Super-LIO、预处理器与策略节点一起维护，因此才有同名包不可混装的约束。与本轮 p500 ReViSE 的失败 rollout 诊断、n986 RoboEscape 的长程记忆缺口并读，可以看出导航策略的下一道坎是失败恢复与跨房间状态维持，而本仓库提供的是可复现的部署底座，不是长程决策方法。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
