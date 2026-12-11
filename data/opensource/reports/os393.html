@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpatialRT：无图形管线的纯 CUDA 真实感渲染引擎，单卡 65,535 并发世界与 1.01M FPS — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">SpatialRT：无图形管线的纯 CUDA 真实感渲染引擎，单卡 65,535 并发世界与 1.01M FPS — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="spatialrt-cuda-65535-101m-fps">SpatialRT：无图形管线的纯 CUDA 真实感渲染引擎，单卡 65,535 并发世界与 1.01M FPS</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/xkqin/SpatialRT">https://github.com/xkqin/SpatialRT</a>  </p>
+<p><strong>Stars</strong>: 33 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-11  </p>
+<p><strong>组织</strong>: xkqin  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-11</p>
+</blockquote>
+<hr />
+<p><strong>xkqin/SpatialRT</strong> 是 SpatialRT 论文（arXiv 2612.14607）的官方实现，也是首个不依赖图形管线的纯 CUDA C++ 具身真实感渲染引擎：不需要 Vulkan、OpenGL 或 RT 核，因此 A100、A800、H100、H800 这类无显示输出、无光追核心的数据中心卡也能产生真实感 RGB-D 观测。设计目标非常明确——把物理与视觉渲染彻底解耦，绕开「图形管线为每个环境复制一份场景」造成的视觉并发墙。v0.1.0 开源 SplitSpace 算子、Scene Capsule 烘焙器、3D-ESDF 工具，以及 Isaac Lab、RoboLab、MuJoCo、AirSim、OpenFlyV2、UE 5.8.2 适配器；配套文档含 Quickstart、Adapters、Examples 与中文 README。仓库 2026-12-08 创建、2026-12-10 最近推送，Apache-2.0，2026-12-11 核验 33 star。</p>
+<hr />
+<p>核心是 SplitSpace 算子的三步分工。第一步烘焙：静态几何、材质与全局光照在 2–6 秒内编译成一份只读的场景胶囊（Scene Capsule），放进 O(1) 的共享 GPU 场景缓存，所有并行环境共用，不再按环境复制。第二步步进：动态机器人、被操作物体与其他智能体的位姿由任意物理后端独立推进，物理参数与任务定义不动。第三步合成：同一 CUDA kernel 内按度量深度把动态实体与静态胶囊融合，可见性判定与着色在 CUDA 寄存器里完成，没有场景拷贝、没有跨环境通信，单次 kernel 启动可渲染 65,535 个环境而不切 batch。适配器把这套渲染接口映射到既有仿真器，README 称两行 Python 即可接入。SpatialWorld 是配套的城市尺度交互世界，把街道、空域与可进入的两层室内连起来，含 17,288 个室内场所、50,202 扇自动门与 207 万余个可抓物体，并接上 Matterport3D、InternScenes、OpenFlyV2 与 SpatialWorld-Bench。</p>
+<hr />
+<ul>
+<li>主论文：SpatialRT: Over 200x Acceleration for Photorealistic Embodied Simulation（arXiv:2612.14607），库内 p503</li>
+<li>场景与基准：Matterport3D、InternScenes、OpenFlyV2、SpatialWorld-Bench</li>
+<li>仿真生态：Isaac Lab、MuJoCo、RoboLab、AirSim、Unreal Engine 5.8.2</li>
+<li>相关讨论：库内 n949 关于仿真器作为经验发生场的 STRING 框架</li>
+<li>相关表征：Exploring Visual Representations for World-Action Models（arXiv:2612.12528），库内 p506</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<ol>
+<li>先确认 GPU 是 NVIDIA sm_80 或更新架构；纯 CUDA 路径不要求 RT 核，但要求可用的 CUDA 工具链与编译环境。</li>
+<li>按 docs/quickstart.md 装依赖并跑 Scene Capsule baker，观察静态场景烘焙耗时是否落在 2–6 秒口径。</li>
+<li>用 docs/adapters.md 选一个已有物理后端（如 Isaac Lab 或 MuJoCo），两行 Python 接上渲染，先在小并发数下对齐 RGB-D 与既有渲染器，再逐步加环境数。</li>
+<li>跑 examples 里的并行示例，记录并发世界数、FPS 与显存，画出自家硬件上的吞吐饱和曲线；注意静态缓存是常量，随 N 增长的只有动态实体。</li>
+<li>接训练前，把「渲染吞吐」与「在线 RL 端到端加速」分开计时：论文里前者 208×–2466×，后者 41.3×–140.9×，中间的物理解算、数据回传与梯度更新都是自家系统要补的账。</li>
+</ol>
+<h3 id="_3">核查清单</h3>
+<p>倍率分母是复杂度不同的既有仿真器，不是同一基线；「零样本迁移到 UE5」要区分视觉外观一致与物理/控制策略一致。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单卡并发</td>
+<td>65,535 个世界（工作站峰值 64×），1.01M FPS</td>
+</tr>
+<tr>
+<td>相对复杂场景仿真器</td>
+<td>208×–2466× 渲染加速</td>
+</tr>
+<tr>
+<td>多 GPU 集群</td>
+<td>342×–1427×；48 卡 378×；11 亿次 OpenFlyV2 VLA rollout 397.7×</td>
+</tr>
+<tr>
+<td>训练收益</td>
+<td>在线 RL 与交互式模仿 41.3×–140.9×</td>
+</tr>
+<tr>
+<td>共存后训练</td>
+<td>80 GiB 无显示输出卡与 6B WAM 后训练共存，渲染 5.6×、耦合 3.3×</td>
+</tr>
+<tr>
+<td>场景缓存</td>
+<td>静态烘焙 2–6 秒，O(1) 共享，单次 kernel 覆盖全部世界</td>
+</tr>
+<tr>
+<td>SpatialWorld</td>
+<td>17,288 室内场所 / 50,202 自动门 / 207 万+ 可抓物体</td>
+</tr>
+<tr>
+<td>许可证 / 热度</td>
+<td>Apache-2.0，33 star（2026-12-11 核验）</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p>与库内 n949 记录的 STRING / MotrixSim 1.0 路线相比，SpatialRT 不试图替换物理引擎，而是把渲染单独抽出来做成可插拔后端，因此对已有 Isaac Lab / MuJoCo 任务定义的迁移成本更低。与 os392 Kairos 3.2 的 14B 权重并读，可以看到「数据从哪来」与「模型怎么训」是两条独立的扩展轴：SpatialRT 解决的是闭环交互的观测供给，Kairos 3.2 解决的是跨本体动作语义。与 p506 VR4WAM 关于状态空间的控制变量研究并读，还要注意真实感渲染只是观测来源，并不保证这些观测落在对策略有利的表征空间里。若团队瓶颈是数据中心的真实感相机开不起来，SpatialRT 是直接对症的方案；若瓶颈在策略收敛或任务定义，换渲染器不会带来端到端倍率。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

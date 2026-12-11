@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-10T08:40",
+ "lastUpdated": "2026-12-11T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os392",
+   "name": "Kairos 3.2：面向 Agent 原生的世界动作基础模型，开源 14B 基座与通用权重、LeRobot 后训练与基准复现",
+   "github": "https://github.com/kairos-agi/kairos32",
+   "organization": "kairos-agi",
+   "org": "kairos-agi",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 55,
+   "description": "Kairos 3.2 技术报告（arXiv 2612.00978）的官方代码仓库，定位为首个「Agent 原生」的世界动作基础模型，以可操控性为核心：同一观测下执行当前指令，覆盖原子动作、子任务、任务与长程目标，并在指令更新时改向。仓库给出 Kairos3.2-WAM-14B-Base 与 Kairos3.2-WAM-14B-Generalist 两套权重、一键复现仿真基准、任意 LeRobot 数据集上的后训练、部署与 Agent 接口；预训练用 20 万小时第一视角视频与 22.9 亿条多粒度指令树标注，配套 Latent2Real 范式与 32 维潜在动作 / 256 维 OmniUAS 统一动作空间。2026-12-07 另开源 Kairos-Data：2.6 万小时以上第一视角与机器人视频及指令树标注。2026-12-11 核验 55 star，Apache-2.0，创建于 2026-11-26，最近推送 2026-12-09。",
+   "features": [
+    "14B Base / Generalist 双权重：前者做后训练起点，后者直接跑四类基准复现",
+    "Latent2Real 把 32 维潜在动作的大规模运动先验迁到 256 维 OmniUAS 跨本体控制",
+    "指令树覆盖原子动作到长程目标，支持中途改向与多粒度指令跟随",
+    "任意 LeRobot 数据集后训练脚本 + 部署脚本 + Agent 调用接口，两行接入上层智能体",
+    "Kairos-Data 开放 2.6 万小时以上第一视角与机器人视频及多粒度标注"
+   ],
+   "tags": [
+    "世界动作模型",
+    "可操控性",
+    "14B权重",
+    "LeRobot",
+    "第一视角预训练"
+   ],
+   "addedDate": "2026-12-11"
+  },
+  {
+   "id": "os393",
+   "name": "SpatialRT：无图形管线的纯 CUDA 真实感渲染引擎，单卡 65,535 并发世界与 1.01M FPS",
+   "github": "https://github.com/xkqin/SpatialRT",
+   "organization": "xkqin",
+   "org": "xkqin",
+   "category": "simulation",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 33,
+   "description": "SpatialRT 论文（arXiv 2612.14607）官方实现，首个纯 CUDA C++ 的具身真实感渲染引擎，不依赖 Vulkan / OpenGL / RT 核，因此能在 A100、H800 这类无光追核心的数据中心卡上运行。核心 SplitSpace 算子把静态几何与全局光照在 2–6 秒内烘焙成一份只读 Scene Capsule，所有并行环境共享；动态机器人、物体与其他智能体由任意物理后端步进后，在同一 CUDA kernel 内按度量深度合成。首批 v0.1.0 开源 SplitSpace 算子、Scene Capsule baker、3D-ESDF 工具，以及 Isaac Lab、RoboLab、MuJoCo、AirSim、OpenFlyV2 与 UE 5.8.2 适配器；单次 kernel 启动可渲染 65,535 个环境而不切 batch。2026-12-11 核验 33 star，Apache-2.0，创建于 2026-12-08，最近推送 2026-12-10。",
+   "features": [
+    "无图形管线：纯 CUDA，sm_80 及以上均可跑，数据中心卡无需 RT 核",
+    "O(1) 共享场景缓存，静态场景烘焙 2–6 秒，动态实体按度量深度融合",
+    "两行 Python 适配既有物理后端，任务定义与奖励逻辑不必重写",
+    "65,535 并发世界 / 1.01M FPS，复杂场景相对既有仿真器 208×–2466×",
+    "含 Scene Capsule baker、3D-ESDF 工具与六类适配器，配套 SpatialWorld 城市场景"
+   ],
+   "tags": [
+    "并行仿真",
+    "CUDA渲染",
+    "Scene Capsule",
+    "Isaac Lab",
+    "域随机化"
+   ],
+   "addedDate": "2026-12-11"
+  },
+  {
+   "id": "os394",
+   "name": "Luban：用任务图把规划、原子技能、独立验证与多尺度记忆串成可观测闭环的具身智能体框架",
+   "github": "https://github.com/Luban-Agents/Luban",
+   "organization": "Luban-Agents",
+   "org": "Luban-Agents",
+   "category": "ai-agent-framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 110,
+   "description": "Luban 是跨任务、跨环境、跨本体的具身智能体框架，把 Planner、Policy、Verifier、Memory 通过任务图组装：指令、多视角观测与可用技能定义每个节点的目标、依赖与完成判据；策略产出动作后由独立验证器检查后续观测与环境反馈；局部失败靠重试、节点内重规划与选择性分支修订保住已有进度；多尺度记忆保留观测、空间关系与已完成节点事实；演化模块可基于成对评测记录筛选候选经验，并按任务、技能与本体条件检索适用经验。覆盖厨房、桌面、双臂、实验室与导航任务。2026-12-11 核验 110 star，Apache-2.0，创建于 2026-12-07。",
+   "features": [
+    "任务图节点自带依赖与完成判据，节点内重规划不必回滚整体进度",
+    "原子技能以参数、能力要求、前置条件、预算与执行反馈组织，可跨本体复用",
+    "独立验证器检查动作后条件，与策略解耦；重试与选择性分支修订构成恢复层",
+    "多尺度记忆保留观测、空间关系与已完成节点事实，演化模块按成对评测记录筛经验",
+    "经验检索按任务 / 技能 / 本体三条件，支持厨房、桌面、双臂、实验室与导航场景"
+   ],
+   "tags": [
+    "具身Agent",
+    "任务图",
+    "独立验证",
+    "记忆",
+    "失败恢复"
+   ],
+   "addedDate": "2026-12-11"
+  },
+  {
+   "id": "os395",
+   "name": "WorldAAKit：跨 VLM / Video / GWM / WAM / VLA 五类范式的统一世界模型评测工具箱",
+   "github": "https://github.com/MassLab-SII/WorldAAKit",
+   "organization": "MassLab-SII",
+   "org": "MassLab-SII",
+   "category": "data-tools",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 75,
+   "description": "WorldAA（World Artificial Analysis）框架的开源评测实现，用一套声明与调用模型统一四类任务轨道 T1–T4（视觉理解、媒体生成、交互式世界响应、闭环机器人控制）与八个能力维度 C1–C8，覆盖 VLM、Video、GWM、WAM、VLA 五类模型范式。模型与基准各自声明支持的协议，框架在执行前校验兼容性、编排隔离运行时、支持按样本断点续跑，并记录哈希校验可追溯的评分证据；基准可在自己的后端里复用官方模拟器、评测器与裁判，使用开放权重或替代裁判路线会在指南与结果元数据中显式标注。配套 WorldAA 榜单与 arXiv 2612.13258 技术报告。2026-12-11 核验 75 star，Apache-2.0，创建于 2026-12-08。",
+   "features": [
+    "四类评测轨道共享同一声明与调用模型，跨范式可比而不必换脚手架",
+    "协议驱动：模型与基准独立接入适配器，加协议不改匹配与执行逻辑",
+    "隔离运行时 + 按样本断点续跑 + 哈希校验证据链，长批次评测可复现可审计",
+    "官方评测语义保留，使用替代裁判或开放权重裁判会在元数据里显式标记",
+    "T1–T4 × C1–C8 能力矩阵，配套公开榜单与目录、示例、文档"
+   ],
+   "tags": [
+    "世界模型评测",
+    "跨范式",
+    "协议适配",
+    "可复现",
+    "证据链"
+   ],
+   "addedDate": "2026-12-11"
+  },
   {
    "id": "os388",
    "name": "microVLA：4 GB 笔记本显卡上从零训练 10.5M 参数的 pi0.5 式 VLA，并跑通 3B 原版量化推理",
@@ -10108,5 +10216,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 378
+ "totalItems": 382
 }

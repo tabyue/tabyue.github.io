@@ -1,6 +1,145 @@
 {
- "lastUpdated": "2026-12-10T08:40",
+ "lastUpdated": "2026-12-11T08:40",
  "papers": [
+  {
+   "id": "p502",
+   "title": "Kairos3.2: Steerability-Centric Scaling of World-Action Pretraining for Reliable Embodied Agents",
+   "authors": "Shan You, Fei Wang, Wenhao Li, Ruixuan Zhang, Feng Lv, Qiming Zhang, Pu Li, Zheng Zhang, Zeyu Liu, Yuwei Zhang, Kangkang Zhu, Zhi Tao, Cong Wan, Zhisheng Zheng, Qiao Tang, Ziyi Zhang, Qiang Wu, Xiaoming Wu, Xuzeng Fan, Shaopeng Yin, Bixuan Jin, Xiu Su, Tao Huang, Chen Change Loy, Dacheng Tao, Xiaogang Wang",
+   "venue": "arXiv 2026（cs.AI, cs.RO；技术报告）",
+   "date": "2026-12-01",
+   "arxiv": "https://arxiv.org/abs/2612.00978",
+   "github": "https://github.com/kairos-agi/kairos32",
+   "tags": [
+    "世界动作模型",
+    "可操控性",
+    "第一视角预训练",
+    "跨本体",
+    "指令树"
+   ],
+   "category": "具身基础模型 / 世界动作模型",
+   "difficulty": "高级",
+   "tldr": "把「可操控性」(steerability) 定为世界动作模型接入智能体系统的核心要求：不仅在当前指令下正确执行，还要覆盖不同时间粒度的指令并在指令更新时及时改向。Kairos 3.2 把第一视角预训练扩到 20 万小时，用层次化指令树对齐原子动作、子任务与长程目标；抽取 32 维潜在动作与 256 维 OmniUAS 统一动作空间，并用 Latent2Real 把大规模运动先验迁到跨本体控制。嵌套 MoT-in-MoT 架构做选择性参数共享、单次前向未来视频预测与潜在-物理动作联合去噪，动作条件世界模型在智能体回路里指导动作选择。预训练从 5 万小时扩到 20 万小时，真机少样本成功率 46.4%→75.0%（纯真机 50.0%），顺序子任务 46.7%→63.3%；配合平均每回合 1.09 次调用的智能体，在 LIBERO-Plus 96.5%、RoboTwin 2.0 90.6%（世界模型选择 91.3%）、RoboCasa50 84.2%。",
+   "keyInsights": [
+    "可操控性被单独提出来：跨时间粒度执行当前指令 + 指令更新时改向，是 WAM 从「能动作」到「能被 Agent 调用」的分水岭",
+    "层次化指令树把 episode 级监督稀疏的问题拆成原子动作、子任务、长程目标三层，配合 22.9 亿条多粒度指令",
+    "32 维潜在动作 + 256 维 OmniUAS 双动作空间与 Latent2Real 解决缺失动作标签与本体异构下的迁移",
+    "扩展曲线给出可核验对照：5 万→20 万小时，真机少样本 46.4%→75.0%，顺序子任务 46.7%→63.3%",
+    "智能体平均每回合只调用 1.09 次，说明高频闭环在端侧 WAM、高层只在必要时介入"
+   ],
+   "impact": "对工程团队最可直接复用的是「把可操控性写成可测指标」：同一观测下换指令、中途改指令、不同粒度指令分别统计执行正确率，而不是只报单任务成功率。20 万小时预训练与 22.9 亿条指令是数据规模口径，不等于有效动作监督量；1.09 次/回合的调用频次也依赖 LIBERO-Plus 等仿真基准的任务结构，真机高频交互下的分层边界还需自行标定。与库内 n979 开悟世界模型 3.2 的产业报道、p506 VR4WAM 的视觉表征对照、os392 开源权重并读，可以从数据、状态空间、架构与部署四个角度完整复盘这一代 WAM 的设计取舍。",
+   "addedDate": "2026-12-11"
+  },
+  {
+   "id": "p503",
+   "title": "SpatialRT: Over 200x Acceleration for Photorealistic Embodied Simulation",
+   "authors": "Xukun Qin, Pingrui Zhang, Haotian Wang, Xianqiang Gao, Zhongrui You, Junli Liu, Delin Qu, Jiacheng Bao, Haoran Yang, Dong Wang, Zhigang Wang, Bin Zhao",
+   "venue": "arXiv 2026（cs.LG, cs.AI）",
+   "date": "2026-12-09",
+   "arxiv": "https://arxiv.org/abs/2612.14607",
+   "github": "https://github.com/xkqin/SpatialRT",
+   "tags": [
+    "仿真加速",
+    "纯CUDA渲染",
+    "并发世界",
+    "真实感",
+    "在线强化学习"
+   ],
+   "category": "仿真基础设施 / 并行渲染",
+   "difficulty": "高级",
+   "tldr": "指出现有仿真器把物理锁在重型图形管线上，形成「视觉并发墙」：开真实感相机后单 GPU 并发塌到约 1000 个世界，且无 RT 核的数据中心卡上根本起不来。SpatialRT 是独立纯 CUDA 渲染引擎，把物理与视觉渲染彻底解耦：静态几何与全局光照在数秒内编译成一份 O(1) 共享 GPU 场景缓存（Scene Capsule），动态机器人、物体与其他智能体由任意物理后端步进后，按度量深度在 CUDA 寄存器里与静态场景融合。两行 Python 即可接入 UE5、Isaac Lab、RoboLab、MuJoCo。单卡解锁 65,535 并发世界，复杂场景 1.01M FPS（208×–2466×）；多 GPU 集群 342×–1427× 真实感仿真加速（48 卡 378×），在线 RL 与交互式模仿加速 41.3×–140.9×，并能在无显示输出的 80 GiB 卡上共存 6B 世界动作模型后训练。配套 SpatialWorld 城市场景含 17,288 个室内场所、50,202 扇自动门与 207 万余个可抓物体。",
+   "keyInsights": [
+    "瓶颈定位是「视觉并发墙」而非物理步进：图形管线为每个环境复制场景，无 RT 核的 A100/H100 上直接无法启动",
+    "SplitSpace 算子把静态场景烘焙成所有环境共享的只读 Scene Capsule，动态实体在同一 CUDA kernel 里按深度合成",
+    "渲染与物理解耦后，适配器只需两行 Python，可复用 Isaac Lab、MuJoCo、UE5 等既有物理与任务定义",
+    "吞吐账要与训练收益分开报：65,535 世界 / 1.01M FPS 是渲染吞吐，在线 RL 与交互式模仿的实际加速是 41.3×–140.9×",
+    "真实感数据规模与城市场景资产（17,288 场所 / 207 万可抓物体）共同支撑闭环交互，而非静态数据集"
+   ],
+   "impact": "给仿真平台团队提供了一个明确的系统拆分点：把静态场景缓存与动态实体合成放进渲染侧，物理后端保持可插拔，就能绕开图形管线对批量并发的限制。要注意 208×–2466× 这类倍率的分母是不同复杂度的既有仿真器，不是同一基线；「零样本迁移到 UE5」也需要区分视觉外观一致与物理/控制策略一致。与库内 n949 STRING/MotrixSim 关于仿真器作为经验发生场的讨论、p506 的视觉表征选择、os393 开源实现并读，可以把「并行多少世界」「每个世界的观测空间是什么」「这些观测能否训出可迁移策略」三件事分开评估。",
+   "addedDate": "2026-12-11"
+  },
+  {
+   "id": "p504",
+   "title": "Bind-and-Reconstruct Post-Training for VLA In-Context Learning",
+   "authors": "Taewook Kang, Minjae Lee, Minjae Lee, Jonghyun Choi",
+   "venue": "arXiv 2026（cs.RO, cs.LG）",
+   "date": "2026-12-09",
+   "arxiv": "https://arxiv.org/abs/2612.14355",
+   "github": "https://twkang43.github.io/projects/bridge",
+   "tags": [
+    "VLA",
+    "上下文学习",
+    "后训练",
+    "示教绑定",
+    "动作重建"
+   ],
+   "category": "策略学习 / 后训练",
+   "difficulty": "高级",
+   "tldr": "针对「每遇新任务都要微调一次」带来的累积算力开销与执行延迟，近期工作通过后训练让预训练 VLA 具备上下文学习（ICL）能力，但这类方法没有充分利用作为上下文给出的示教信息。作者提出 BRIDGE（Binding and Reconstruction for In-context Demonstration-Guided Execution）后训练配方，两件事同时做：一是在每条示教内部把动作 token 与观测、指令 token 绑定，强化三者映射关系；二是重建示教动作，迫使模型在预测查询动作时真的去用示教信息。在多个 VLA 骨干与基准上的实验显示，BRIDGE 能有效适应新任务、利用多模态信息，并超过已有的 VLA ICL 方法。",
+   "keyInsights": [
+    "把 ICL 的失败归因到「上下文信息没被用起来」，而不是上下文长度或示教数量不足",
+    "绑定损失在单条示教内部对齐动作-观测-指令 token，重建损失让示教动作参与查询动作预测",
+    "后训练一次、推理时靠示教适应新任务，避开逐任务微调的累积算力与延迟",
+    "在多个 VLA 骨干与基准上验证，说明配方与骨干结构耦合较弱"
+   ],
+   "impact": "工程价值在于把「少样本适应」写成训练期的一次性投入：部署时给几条示教即可切任务，不必为每个新任务保存一套微调权重。摘要没有给出成功率数值、示教条数-性能曲线与不同骨干的增益分解，因此「超过 SOTA」的幅度需看正文实验表；重建示教动作是否会在长示教上引入额外训练成本、以及示教与查询存在视角/本体差异时的鲁棒性，也都要在自有数据上复验。与库内 p506 关于状态空间的对照研究并读，可以区分「表征选得对」与「示教用得足」这两条不同的改进路径。",
+   "addedDate": "2026-12-11"
+  },
+  {
+   "id": "p505",
+   "title": "Robot Daily Exam: Benchmarking Self-Improving Robot-Use Agents in Daily Work",
+   "authors": "Jiaji Deng, Hao Chen, Yue Wu, Zhaoyang Liu, Bolin Ding",
+   "venue": "arXiv 2026（cs.RO, cs.AI）",
+   "date": "2026-12-09",
+   "arxiv": "https://arxiv.org/abs/2612.15352",
+   "github": "http://www.robot-daily-exam.com",
+   "tags": [
+    "具身Agent",
+    "跨天自我改进",
+    "状态化用户模拟",
+    "评测基准",
+    "记忆"
+   ],
+   "category": "评测基准 / 具身 Agent",
+   "difficulty": "中级",
+   "tldr": "现有具身基准大多只评孤立任务，忽略持续人机交互、持久物理状态与跨天自我改进。RDE 让智能体在 Home、Office、Hospital、Library、Restaurant、Supermarket 六类真实工作场所连续工作 10 个工作日，每处配有状态化用户模拟器刻画日常规律与人机协作；智能体必须跨天持续运行，把交互反馈蒸馏成可复用的工作区笔记与控制代码。用同一套 Codex harness 评前沿多模态大模型得到三点结论：底层仅电机模式下 GPT-6.2 Astra 31.7%、GPT-6.2 Sol 31.5% 显著高于其余模型（0.3%–6.6%），前五模型均取得正的跨天增益（+1.9%–6.1%）；跨天记忆平均带来 +13.2% 的一致改善，隐藏工作区约束会压低第一天分数但促使反馈积累更丰富，并在第 6–10 天反超预先披露；用用户模拟器做验证器在总体排名上与物理验证接近，却系统性高估子任务完成度，说明对话反馈与物理验证必须解耦。",
+   "keyInsights": [
+    "评测单位从「单任务回合」换成「连续 10 个工作日 + 持久物理状态 + 人机协作」，才测得跨天自我改进",
+    "把交互反馈蒸馏成工作区笔记与控制代码，是记忆可被复用而非仅被检索的关键接口",
+    "隐藏约束先降分后反超（第 6–10 天），说明靠反馈主动积累上下文比一开始就全披露更利于长程适应",
+    "用户模拟器作为验证器的排名可信但子任务完成度系统性高估，对话反馈不能替代物理验证",
+    "统一 Codex harness 排除了脚手架差异，让差距更接近模型能力本身"
+   ],
+   "impact": "对做具身 Agent 的团队，最可迁移的是评测契约：把「对话里说做完了」与「物理状态真的改变了」分成两条独立计分通道，并把跨天增益写成必须报的指标。31.7% 的最高绝对成功率说明当前前沿模型离日常作业可用性仍远，跨天 +13.2% 的改善不能读成能力已达标；六类工作场所由用户模拟器生成，其分布与真实运营流程的差距也未在摘要中量化。与库内 os394 Luban 的任务图 + 独立验证器架构、p504 的示教上下文利用并读，可以看清「记忆怎么存」「验证谁来做」「新任务怎么适应」三个层次如何拼成一个可评测系统。",
+   "addedDate": "2026-12-11"
+  },
+  {
+   "id": "p506",
+   "title": "Exploring Visual Representations for World-Action Models",
+   "authors": "Jiacheng Dong, Lin-Zhuo Chen, Fangyi Xu, Jiayi Zhang, Yongkun Wen, Kecheng Zheng, Yinghao Xu",
+   "venue": "arXiv 2026（cs.RO, cs.CV）",
+   "date": "2026-12-08",
+   "arxiv": "https://arxiv.org/abs/2612.12528",
+   "github": "https://github.com/robbyant-research/VR4WAM",
+   "tags": [
+    "视觉表征",
+    "世界动作模型",
+    "控制变量研究",
+    "特征强制",
+    "状态空间"
+   ],
+   "category": "具身基础模型 / 表征学习",
+   "difficulty": "高级",
+   "tldr": "研究世界动作模型该用哪种视觉表征作为状态，即「在什么空间里预测场景演化与动作」。VR4WAM 做严格控制变量研究：只改变这一空间，用同一架构从头训练 100 多个 WAM，先比较两类来自视频/图像生成器的重建隐空间与四类预训练编码器给出的表征隐空间，并在域内域外分别评测——表征隐空间作为状态更好，且优势主要在域外。再研究如何把表征隐空间与第二个空间耦合（对齐式或输入式）：第二空间作为训练目标而非输入时才有帮助，作为目标能让模型同时获得两个空间的优点。由此得到简单配方：用 Feature Forcing 把表征隐空间对齐到第二空间；在约 2.4 万小时机器人数据上预训练后，超过任一单空间预训练模型，并在 RoboTwin、RoboCasa 及无记忆策略中的 RoboDojo 上取得最优结果。",
+   "keyInsights": [
+    "把「用什么做状态」从架构调参里独立出来，用 100+ 个同架构从头训练的模型做控制变量对照",
+    "表征隐空间的优势主要体现在域外泛化，域内差距未必显著——选型结论必须以 OOD 评测为准",
+    "第二空间当训练目标有效、当额外输入无效，说明多空间融合的关键是监督信号而非信息拼接",
+    "Feature Forcing 对齐配方可直接落到现有 WAM 训练流水线，不要求换骨干",
+    "约 2.4 万小时机器人数据预训练，规模远小于 20 万小时级第一视角预训练，说明表征选型能换数据量"
+   ],
+   "impact": "给正在选型 WAM 状态空间的团队提供了一张成本可控的决策表：先按域外指标比较重建隐空间与预训练表征隐空间，若要多空间融合，把辅助空间放到损失里而不是塞进输入。局限是 100 多个模型共用同一架构与同一预训练数据口径，结论是否迁移到 MoT、扩散动作头或流匹配策略仍需验证；摘要也未给各基准的具体成功率与域外划分协议。与库内 p502 Kairos 3.2 的统一动作空间、p503 SpatialRT 提供的真实感观测并读，可以把「状态空间—观测来源—动作空间」三层拆开做消融。",
+   "addedDate": "2026-12-11"
+  },
   {
    "id": "p497",
    "title": "DexWAM: Learning General Dexterous World Action Model from Egocentric Human Data",
@@ -13516,5 +13655,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 475
+ "totalItems": 480
 }
