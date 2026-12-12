@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-11T08:40",
+ "lastUpdated": "2026-12-12T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,116 @@
   }
  ],
  "projects": [
+  {
+   "id": "os396",
+   "name": "Alpamayo 2 Edge for Robotics：NVIDIA 开源 2.6B 跨本体导航 VLA，Cosmos 3 Edge 骨干 + 动作专家",
+   "github": "https://github.com/NVlabs/alpamayo2-edge-robotics",
+   "organization": "NVlabs",
+   "org": "NVlabs",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 31,
+   "description": "NVIDIA 官方仓库，把乘用车端的 Alpamayo 2 Edge 推理型 VLA 扩到具身导航：2.6B 参数视觉-语言-动作模型，面向室内外环境中的空间推理与指令跟随导航，并支持跨机器人本体。沿用 Cosmos 3 Edge 骨干与动作专家架构（骨干 2.4B），在真实与合成导航数据上训练，权重发布在 Hugging Face 的 nvidia/Alpamayo2-Edge-Robotics。仓库 2026-12-03 创建、12-10 仍在推送，Apache-2.0，2026-12-12 核验 31 star。定位是边缘可部署的导航基座，不是通用操作策略：输入以视觉与语言指令为主，输出用于导航的动作，适合做移动机器人/人形的语义导航起点。",
+   "features": [
+    "2.6B 参数推理型 VLA：2.4B Cosmos 3 Edge 骨干 + 动作专家",
+    "面向空间推理与指令跟随导航，覆盖室内外环境、强调跨本体适配",
+    "真实 + 合成导航数据联合训练，权重在 Hugging Face 开放",
+    "Apache-2.0 许可、NVIDIA 官方维护，便于边缘部署与二次训练",
+    "与通用操作 VLA 分工明确：解决「去哪里、怎么走」，不负责灵巧操作"
+   ],
+   "tags": [
+    "NVIDIA",
+    "导航VLA",
+    "边缘推理",
+    "Cosmos 3 Edge",
+    "跨本体"
+   ],
+   "addedDate": "2026-12-12"
+  },
+  {
+   "id": "os397",
+   "name": "MobileRUA：家庭移动操作智能体官方实现，空间提示 + TSDF 地图 + 双层原语（含数据集）",
+   "github": "https://github.com/kaname-madoka18/MobileRUA",
+   "organization": "kaname-madoka18",
+   "org": "kaname-madoka18",
+   "category": "ai-agent-framework",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 41,
+   "description": "arXiv 2612.14377 的官方代码仓库：把多尺度空间提示与分层原语配对，做长程家庭移动操作。核心三件套是把单臂可达性掩码投影到头部视角以决定站位与手臂、用 SLAM 在线构建 TSDF 地图保留跨房间上下文、以目标级与运动级两层原语减少 M-LLM 查询次数同时保留底层控制。无需按任务训练或路由，在 100 项 BEHAVIOR-1K 任务上 Q-score 0.5485、成功率 42.00%（RoboHarness V2 为 0.4572 / 26.00%）。仓库同步给出项目页、演示视频与 Hugging Face 数据集 MobileRUA/MobileRUA-Dataset，MIT 许可，2026-11-29 创建、12-10 推送，2026-12-12 核验 41 star。",
+   "features": [
+    "空间提示：单臂可达性掩码投影到头视角，显式决定站位与用哪只手",
+    "TSDF 在线 SLAM 地图承载跨房间上下文，缓解自我中心局部视角的信息丢失",
+    "目标级 + 运动级双层原语，把慢速 M-LLM 查询与高频底层控制解耦",
+    "无按任务训练、无路由，BEHAVIOR-1K 100 任务 Q-score 0.5485 / 成功率 42.00%",
+    "项目页、演示视频、arXiv 与 Hugging Face 数据集一并开放，便于复现与替换底座模型"
+   ],
+   "tags": [
+    "机器人使用智能体",
+    "家庭移动操作",
+    "TSDF",
+    "空间提示",
+    "BEHAVIOR-1K"
+   ],
+   "addedDate": "2026-12-12"
+  },
+  {
+   "id": "os398",
+   "name": "ParaFlex Gripper：SO-101 可用的 3D 打印顺应性 Fin Ray 平行夹爪，兼容 LeRobot 与原装舵机",
+   "github": "https://github.com/FrederikHasecke/paraflex-gripper",
+   "organization": "FrederikHasecke",
+   "org": "FrederikHasecke",
+   "category": "hardware",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 51,
+   "description": "面向 SO-101 机械臂的开源平行夹爪：3D 打印结构 + TPU Fin Ray 顺应性手指，直接由原装 STS3215 夹爪舵机驱动，无需新增执行器，兼容 LeRobot 软件栈。项目是 Norma Core pgripper 与 XLeRobot 软手指的 remix，演示中夹取树莓、米粒、海绵与浓缩咖啡杯等尺寸与刚度差异很大的物体，用被动顺应性换取对脆弱/异形物体的抓取鲁棒性。Apache-2.0，2026-11-14 创建、12-11 仍在推送，2026-12-12 核验 51 star，状态标注 alpha / WIP，README 中待补参数以 FILL 标记。",
+   "features": [
+    "平行夹爪 + TPU Fin Ray 顺应性手指，被动适应脆弱与异形物体",
+    "复用 SO-101 原装 STS3215 夹爪舵机，不加执行器、不改电控",
+    "PLA + TPU 3D 打印，结构与打印参数开源，Apache-2.0",
+    "兼容 LeRobot 数据采集与策略部署链路",
+    "演示覆盖树莓、米粒、海绵、浓缩咖啡杯等跨尺度与跨刚度物体"
+   ],
+   "tags": [
+    "灵巧手",
+    "夹爪",
+    "SO-101",
+    "LeRobot",
+    "3D打印",
+    "顺应性"
+   ],
+   "addedDate": "2026-12-12"
+  },
+  {
+   "id": "os399",
+   "name": "SimReady Lab Bench：101 台真实仪器数字孪生驱动的桌面湿实验室机器人基准，Rust 控制器",
+   "github": "https://github.com/caoandong/simready-lab-bench",
+   "organization": "caoandong",
+   "org": "caoandong",
+   "category": "simulation",
+   "language": "Rust",
+   "license": "未声明",
+   "stars": 15,
+   "description": "桌面湿实验室（wet lab）机器人学习基准，建立在 101 台真实仪器的关节化数字孪生之上。作者指出多数机器人仿真器把湿实验室当成刚性家具加脚本化结果：培养皿瞬移进读数仪、执行器不通电也能运行、检测结果返回硬编码数字，策略因此学到在真机上必然失效的捷径。该仓库把机械臂放到桌面前，用接触物理搬运实验器皿，不使用 weld 约束也不做重力补偿，每台仪器由同一份编译后的 Rust 控制器驱动；配套博客、Hugging Face 资产库（antoniocao/bio-lab-simready-101）与 Quickstart。2026-12-08 创建、12-09 推送，2026-12-12 核验 15 star，许可证未声明。",
+   "features": [
+    "101 台真实仪器的关节化数字孪生，覆盖湿实验室常见器皿与设备",
+    "接触物理搬运实验器皿，禁用 weld 约束与重力补偿，杜绝瞬移捷径",
+    "每台仪器由统一编译的 Rust 控制器驱动，状态与动作真实耦合",
+    "配套博客、Hugging Face 资产库与 Quickstart",
+    "面向 sim-to-real：把「仿真里学到的捷径在真机上失效」变成可复现的评测对象"
+   ],
+   "tags": [
+    "仿真基准",
+    "数字孪生",
+    "湿实验室",
+    "接触物理",
+    "Sim-to-Real",
+    "Rust"
+   ],
+   "addedDate": "2026-12-12"
+  },
   {
    "id": "os392",
    "name": "Kairos 3.2：面向 Agent 原生的世界动作基础模型，开源 14B 基座与通用权重、LeRobot 后训练与基准复现",
@@ -10216,5 +10326,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 382
+ "totalItems": 386
 }

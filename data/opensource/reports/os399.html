@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SimReady Lab Bench：101 台真实仪器数字孪生驱动的桌面湿实验室机器人基准，Rust 控制器 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">SimReady Lab Bench：101 台真实仪器数字孪生驱动的桌面湿实验室机器人基准，Rust 控制器 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="simready-lab-bench101-rust">SimReady Lab Bench：101 台真实仪器数字孪生驱动的桌面湿实验室机器人基准，Rust 控制器</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/caoandong/simready-lab-bench">https://github.com/caoandong/simready-lab-bench</a>  </p>
+<p><strong>Stars</strong>: 15 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-12  </p>
+<p><strong>组织</strong>: caoandong  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-12</p>
+</blockquote>
+<hr />
+<p><strong>caoandong/simready-lab-bench</strong> 是一个面向桌面湿实验室场景的机器人学习基准，核心资产是 101 台真实仪器的关节化数字孪生。项目动机来自对现有仿真的批评：湿实验室常被建模成刚性家具加脚本化结果——培养皿瞬移进读数仪、执行器不通电也能运行、assay 返回硬编码数值，训练出的策略会走捷径，部署到真硬件必然失效。该基准把机械臂放在桌面上，用接触物理搬运 labware，禁用 weld 约束与重力补偿，每台仪器运行同一份编译后的 Rust 控制器。仓库提供 Quickstart、博客与 Hugging Face 资产；2026-12-12 核验 15 star，许可证字段为 NOASSERTION（未声明）。</p>
+<hr />
+<p>三层设计值得拆开看：<strong>资产层</strong>是 101 台关节化仪器孪生，关节、行程、器皿接口都对应真实设备，而不是静态网格；<strong>物理层</strong>用接触求解器处理搬运与放置，明确取消 weld 约束与重力补偿，让抓取、放置、磕碰都由接触动力学决定；<strong>状态层</strong>由统一编译的 Rust 控制器把每台仪器的内部状态机接进仿真循环，因此「读数仪是否完成、离心机是否盖好」是控制器状态而非脚本触发。这样评测的失败模式更接近真机：策略必须真的把器皿放到位、等待设备就绪、再执行下一步。代价是仿真开销与工程复杂度上升，且 Rust 控制器与资产的接口文档尚不完整；许可证未声明，商用或再分发前必须先向作者确认授权。</p>
+<hr />
+<ul>
+<li>相关仿真吞吐：SpatialRT: Over 200x Acceleration for Photorealistic Embodied Simulation（arXiv:2612.14607），库内 p503</li>
+<li>相关子任务监督：VAGA（arXiv:2612.13611），库内 p511</li>
+<li>相关 sim-to-real 渲染：RobotDLSS: Sim-to-Real Rendering from Reference Images（arXiv:2612.14021）</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<ol>
+<li>先读 README 的 Quickstart 与博客，确认 Rust 工具链、仿真后端与资产下载方式。</li>
+<li>从 Hugging Face 的 antoniocao/bio-lab-simready-101 拉取 101 台仪器资产，核对版本与哈希。</li>
+<li>跑通一个最小任务：把器皿从桌面放到指定仪器并触发控制器状态变化，确认没有 weld 约束与瞬移。</li>
+<li>检查控制器日志里的状态转移序列，把「物理到位」与「设备就绪」分开记录，作为后续评测的可核验口径。</li>
+<li>设计策略评测时加入接触失败与器皿姿态扰动，避免用固定初始位姿把捷径重新喂回训练。</li>
+</ol>
+<pre><code class="language-python"># 状态机就绪判据与物理到位判据的混淆代价（纯 NumPy 玩具）
+import numpy as np
+rng = np.random.default_rng(399)
+N = 4000
+placed = rng.random(N) &lt; 0.90          # 器皿物理放置到位
+ready = placed &amp; (rng.random(N) &lt; 0.95) # 控制器就绪还需真实状态转移
+scripted = rng.random(N) &lt; 0.90         # 旧仿真：脚本直接判定成功
+print('物理到位率 %.4f' % placed.mean())
+print('真实就绪率 %.4f' % ready.mean())
+print('脚本化判定高估 %.4f' % (scripted.mean() - ready.mean()))
+print('到位但未就绪的比例 %.4f' % np.mean(placed &amp; ~ready))
+</code></pre>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>资产规模</td>
+<td>101 台真实仪器的关节化数字孪生</td>
+</tr>
+<tr>
+<td>物理</td>
+<td>接触物理搬运，禁用 weld 约束与重力补偿</td>
+</tr>
+<tr>
+<td>控制器</td>
+<td>统一编译的 Rust 控制器驱动每台仪器状态机</td>
+</tr>
+<tr>
+<td>配套</td>
+<td>博客、Hugging Face 资产库、Quickstart</td>
+</tr>
+<tr>
+<td>语言 / 许可</td>
+<td>Rust / 未声明（NOASSERTION）</td>
+</tr>
+<tr>
+<td>star</td>
+<td>15（2026-12-12 核验）</td>
+</tr>
+<tr>
+<td>仓库未给出基线模型成功率、渲染/物理吞吐或与真机的迁移对照数值；「去掉捷径」是设计目标，效果仍待第三方复现。</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p>与库内 os393 SpatialRT（纯 CUDA 渲染、追求数万并发世界的吞吐上限）相比，SimReady Lab Bench 在另一个极端：宁可牺牲并发也要让状态转移与接触物理可核验，是典型的「评测保真度优先」。与 p511 VAGA 的子任务标注并读很有启发——湿实验室的长程任务恰恰需要时间对齐的子任务边界（放置、等待、读数、转移），而脚本化结果会让这类监督彻底失去意义。与 p508 WM4VLA 的实时调度、os396 的导航 VLA 一起看，本轮新增条目覆盖了从仿真资产保真度、推理调度到具体本体接口的多个层次。许可证未声明是收录后需要持续跟踪的风险点。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

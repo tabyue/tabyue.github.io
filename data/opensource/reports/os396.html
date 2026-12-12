@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpamayo 2 Edge for Robotics：NVIDIA 开源 2.6B 跨本体导航 VLA，Cosmos 3 Edge 骨干 + 动作专家 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Alpamayo 2 Edge for Robotics：NVIDIA 开源 2.6B 跨本体导航 VLA，Cosmos 3 Edge 骨干 + 动作专家 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="alpamayo-2-edge-for-roboticsnvidia-26b-vlacosmos-3-edge">Alpamayo 2 Edge for Robotics：NVIDIA 开源 2.6B 跨本体导航 VLA，Cosmos 3 Edge 骨干 + 动作专家</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/NVlabs/alpamayo2-edge-robotics">https://github.com/NVlabs/alpamayo2-edge-robotics</a>  </p>
+<p><strong>Stars</strong>: 31 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-12  </p>
+<p><strong>组织</strong>: NVlabs  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-12</p>
+</blockquote>
+<hr />
+<p><strong>NVlabs/alpamayo2-edge-robotics</strong> 是 NVIDIA 在 2026 年 12 月开放的具身导航 VLA 仓库。它把原为乘用车设计的 Alpamayo 2 Edge 推理型视觉-语言-动作模型迁移到机器人导航：2.6B 参数规模，骨干为 2.4B 的 Cosmos 3 Edge，外接动作专家（action expert），训练数据混合真实与合成导航轨迹。仓库与 Hugging Face 权重同步发布，Apache-2.0 许可，目标是让语义导航能力在边缘算力上可直接跑起来，并支持在不同机器人本体间迁移。站点收录口径：2026-12-12 核验 31 star、Python、创建于 12-03、最近推送 12-10。</p>
+<hr />
+<p>三层结构可以这样读：<strong>骨干层</strong>是 Cosmos 3 Edge 的视觉-语言表征，负责把图像序列与语言指令编码成可推理的上下文；<strong>动作专家层</strong>承接动作生成，与骨干解耦，使复用预训练视觉语言能力时不必重训整网；<strong>本体接口层</strong>把导航动作映射到具体底盘，跨本体能力依赖这一层的适配与训练数据里的本体覆盖度。工程上最值得关注的是「推理型」定位：模型要显式处理空间关系与多步指令，而非简单地把语言映射到即时转向角。仓库 README 给出模型卡与权重链接，但摘要未公开完整的训练配比、导航基准名称与边缘硬件上的实测延迟，做选型前需要自行跑基准与硬件实测。</p>
+<hr />
+<ul>
+<li>相关实时调度：Real-Time VLAs with World Model Foresight（arXiv:2612.17132），库内 p508</li>
+<li>相关分层原语：MobileRUA: An Agent Framework for Household Mobile Manipulation（arXiv:2612.14377），库内 p509</li>
+<li>相关世界动作模型：Kairos3.2（arXiv:2612.00978），库内 p502</li>
+</ul>
+<hr />
+<h3 id="_2">最小上手路径</h3>
+<ol>
+<li>先读仓库 README 与 Hugging Face 模型卡，确认权重版本、输入分辨率、动作空间与许可（Apache-2.0）。</li>
+<li>按 README 准备 Python 环境与依赖，下载 nvidia/Alpamayo2-Edge-Robotics 权重；2.6B 对显存有硬要求，边缘部署前先核对目标算力。</li>
+<li>用仓库提供的推理示例跑通单条视觉 + 语言指令到导航动作的完整链路，记录端到端延迟作为基线。</li>
+<li>接入自有本体时先做本体接口层的坐标与量纲对齐，再考虑用自有导航数据微调动作专家，避免动整网骨干。</li>
+<li>评测要区分两类失败：语义理解错（去错地方）与动作执行错（走偏/抖动），二者的修复路径完全不同。</li>
+</ol>
+<pre><code class="language-python"># 导航动作的坐标与量纲对齐自检（纯 NumPy，可直接运行）
+import numpy as np
+# 设模型输出为 (v, omega)：线速度 m/s、角速度 rad/s；底盘限速 v&lt;=0.6, |omega|&lt;=1.2
+cmd = np.array([[0.8, 0.4], [-0.2, -1.5], [0.35, 0.9]])
+lim = np.array([0.6, 1.2])
+clipped = np.clip(cmd, -lim, lim)
+print('原始指令', cmd.tolist())
+print('限幅后', clipped.tolist())
+print('被限幅的条目数', int(np.sum(np.abs(cmd) &gt; lim)))
+</code></pre>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>参数量</td>
+<td>2.6B 总参数（骨干 2.4B + 动作专家）</td>
+</tr>
+<tr>
+<td>骨干</td>
+<td>Cosmos 3 Edge</td>
+</tr>
+<tr>
+<td>任务</td>
+<td>室内外空间推理、指令跟随导航、跨本体</td>
+</tr>
+<tr>
+<td>训练数据</td>
+<td>真实 + 合成导航数据（配比未公开）</td>
+</tr>
+<tr>
+<td>权重</td>
+<td>huggingface.co/nvidia/Alpamayo2-Edge-Robotics</td>
+</tr>
+<tr>
+<td>许可 / star</td>
+<td>Apache-2.0 / 31（2026-12-12 核验）</td>
+</tr>
+<tr>
+<td>未公开</td>
+<td>导航基准成绩、边缘硬件延迟、本体适配清单</td>
+</tr>
+<tr>
+<td>31 star 说明仓库非常新，社区复现与第三方评测尚未积累；把 2.6B 直接当作「边缘可跑」的结论前，必须按目标芯片实测吞吐与功耗。</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p>与库内 os392 Kairos 3.2（14B 世界动作模型、20 万小时第一视角预训练、主打可操控性与跨本体操作）相比，Alpamayo 2 Edge for Robotics 是小两个量级的专用导航模型：用 2.6B 换边缘部署可行性，任务范围收窄到「理解指令并走到目标」，不做灵巧操作与未来帧预测。与 p508 WM4VLA 的实时调度并读更有意思：前者缩小模型与任务面，后者用世界模型预测补齐推理错位，是实时性的两条互补路线。与 p509 MobileRUA 的分层智能体相比，该模型更适合作为其「运动级原语」的候选执行器，而不是替代高层任务拆解。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

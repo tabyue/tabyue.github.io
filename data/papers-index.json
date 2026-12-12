@@ -1,6 +1,146 @@
 {
- "lastUpdated": "2026-12-11T08:40",
+ "lastUpdated": "2026-12-12T08:40",
  "papers": [
+  {
+   "id": "p507",
+   "title": "MiDiVLA: Pretraining Vision-Language-Action Models with Multi-Scale Decoupled Latent Actions from Internet Videos",
+   "authors": "Weiyu Zhao, Haozhe Xie, Shuo Yang, Sizhe Zhao, Huan Wang, Shuigen Wang, Qinglin Liu, Chenyang Wang, Shengping Zhang, Xiangyang Ji",
+   "venue": "arXiv 2026（cs.CV, cs.RO）",
+   "date": "2026-12-10",
+   "arxiv": "https://arxiv.org/abs/2612.16918",
+   "github": "https://weiyu0726.github.io/midivla/",
+   "tags": [
+    "VLA",
+    "潜在动作",
+    "互联网视频预训练",
+    "多尺度解耦",
+    "EgoDex"
+   ],
+   "category": "具身基础模型 / VLA 预训练",
+   "difficulty": "高级",
+   "tldr": "VLA 依赖大规模遥操作轨迹，扩展性受限；MiDiVLA 从无标签互联网视频里学潜在动作作伪标签。两条经验观察驱动设计：动作信息分布在多个量化尺度上而非集中在某一尺度；尺度专属约束能重塑该分布，且最粗尺度是唯一没有动作泄漏上游路径的位置，定位最干净。方法在最粗尺度施加退化约束以集中时间关键动态（压缩抑制外观专属信息、保留动作相关转移），再用时间组合分支鼓励可复用的迁移动态而非逐帧伪影。所得潜在动作先在互联网视频上预训练 VLA，再用有限机器人数据适配；LARY、SimplerEnv 与四项真机 Franka 任务评测，LARY 表征质量有竞争力（机器人中心切分尤强），EgoDex 预训练后 SimplerEnv 平均成功率 52.1%→64.6%，Franka 真机 38.7%→61.7%。",
+   "keyInsights": [
+    "把「潜在动作在量化器的哪一层」当作可设计变量，而不是默认取某一层的码本",
+    "最粗尺度没有上游动作泄漏路径，退化约束放这里才能得到不掺外观信息的动作定位",
+    "时间组合分支区分「可复用迁移动态」与「逐帧外观伪影」，是伪标签能不能跨视频迁移的关键",
+    "扩展曲线可核验：EgoDex 预训练把 SimplerEnv 52.1% 拉到 64.6%、Franka 38.7% 拉到 61.7%",
+    "伪标签路线的收益依赖预训练视频分布与真机任务的重叠度，摘要未给出分布外切分"
+   ],
+   "impact": "对数据预算有限的团队，最可直接借鉴的是「先查动作信息落在哪个尺度」这一诊断步骤：把各量化尺度的码本分别冻结、只在某一层加约束，用下游成功率而非重建误差来选层。52.1%→64.6% 与 38.7%→61.7% 是同一预训练相对无预训练基线的增益，不能读成与其他 VLA 的横向对比；LARY 的「平均表征质量有竞争力」也说明收益集中在机器人中心切分。与库内 p502 Kairos 3.2 的 22.9 亿条指令树监督、p511 VAGA 的动作边界标注并读，可看清无标签视频的三条监督提取路线：潜在动作码本、层次化指令、视觉变化边界。",
+   "addedDate": "2026-12-12"
+  },
+  {
+   "id": "p508",
+   "title": "Real-Time VLAs with World Model Foresight",
+   "authors": "Kangye Ji, Lei Bai, Huanan Liu, Ye Li, Hanyun Cui, Liuyang Song, Chenglei Wu, Hongbo Zhang, Yuan Meng, Zhi Wang",
+   "venue": "arXiv 2026（cs.RO, cs.AI, cs.CV）",
+   "date": "2026-12-10",
+   "arxiv": "https://arxiv.org/abs/2612.17132",
+   "github": "",
+   "tags": [
+    "实时推理",
+    "异步动作分块",
+    "世界模型前瞻",
+    "观测-执行对齐",
+    "WM4VLA"
+   ],
+   "category": "具身基础模型 / 实时推理",
+   "difficulty": "高级",
+   "tldr": "VLA 推理延迟高是实时控制的主要障碍；异步动作分块让推理与执行重叠，但每个新分块仍从陈旧的视觉观测规划，造成观测-执行错位。WM4VLA 用「预测执行时刻的观测」缓解该错位：执行对齐的调度把正在执行的已提交动作、世界模型顺序预测与 VLA 推理串起来；机器人执行时世界模型先预测执行时刻观测，VLA 再从该预测规划下一分块。因为预测先于推理，世界模型每多一毫秒延迟都会拉长所需预测视界，预测精度与速度强耦合。两个设计应对：视界条件世界模型学动作条件动态、不生成中间帧而直接预测调度视界处的观测；端到端加速在单张消费级 RTX 4090 上把延迟从 4.18 秒压到 31.3 毫秒。Kinetix、Meta-World 仿真与真机动态传送带抓取上优于带/不带策略重训的实时异步 VLA 基线。",
+   "keyInsights": [
+    "把异步分块的误差来源明确写成「观测-执行错位」，而非笼统的推理延迟",
+    "执行对齐调度让预测视界由排程决定：世界模型延迟每 1 ms 都会转嫁成更长的预测视界",
+    "视界条件世界模型直接预测目标时刻观测、跳过中间帧生成，把精度-速度耦合压到一次前向",
+    "4.18 s → 31.3 ms 是单张 RTX 4090 上的端到端加速口径，不是模型 FLOPs 的削减",
+    "对照同时覆盖「基线不重训」与「基线重训」两种，能区分框架收益与额外训练投入"
+   ],
+   "impact": "工程上最值得复用的是调度视角：把控制周期、动作分块长度、世界模型延迟与 VLA 延迟画到同一条时间轴上，先算出需要的预测视界，再决定世界模型该做成自回归还是直接跳帧。31.3 ms 与 4.18 s 的对比包含端到端加速工程的贡献，不能直接归因于世界模型结构；真机动态传送带抓取是单一场景，预测误差随视界增长的曲线摘要未给出。与库内 p498 LiteVA 的紧凑策略、os387 一步生成策略工程化并读，可看到实时性的三条路线：缩小模型、缩短生成步数、把推理错位交给世界模型预测补齐。",
+   "addedDate": "2026-12-12"
+  },
+  {
+   "id": "p509",
+   "title": "MobileRUA: An Agent Framework for Household Mobile Manipulation",
+   "authors": "Zetian Song, Yijin Wang, Qize Yu, Yue Chen, Minghua He, Wenxuan Song, Hongming Chen, Yan Qin, Lianrui Fan, Haocheng Tang, Lihui Niu, Shiyu Huang, Haoang Li, Ping Luo, Jiaqi Zhang, Siwei Ma, Wen Gao",
+   "venue": "arXiv 2026（cs.RO, cs.CV）",
+   "date": "2026-12-09",
+   "arxiv": "https://arxiv.org/abs/2612.14377",
+   "github": "https://github.com/kaname-madoka18/MobileRUA",
+   "tags": [
+    "机器人使用智能体",
+    "家庭移动操作",
+    "空间提示",
+    "TSDF",
+    "分层原语"
+   ],
+   "category": "具身 Agent / 长程移动操作",
+   "difficulty": "高级",
+   "tldr": "家庭移动操作在跨房间搜索与双臂操作之间反复切换，用单一多模态大模型驱动会遇到三个障碍：受限工作空间让自我中心视角难以判断可达性、推理慢无法高频控制、局部视角丢失房间上下文。MobileRUA 是一套通用机器人使用智能体（RUA）框架，把空间提示、离线语言先验与两层原语耦合：把单臂可达性掩码投影到头部视角以决定站位与用哪只手；用 SLAM 在线构建 TSDF 地图；用目标级与运动级原语配对减少 M-LLM 查询次数同时保留底层控制。无需按任务训练或路由，MobileRUA（GPT-6.2-sol）在 100 项 BEHAVIOR-1K 任务上取得 0.5485 Q-score 与 42.00% 成功率，超过 RoboHarness V2（0.4572、26.00%）；37 项 RobotAgentBench 任务上五维平均 70.5，超过 Codex / Astra 6.2（62.3）。",
+   "keyInsights": [
+    "把「可达性」从 M-LLM 的隐式推理改成可投影到头视角的显式空间提示，站位与手臂选择不再靠语言猜",
+    "TSDF 在线地图承担跨房间上下文，弥补自我中心局部视角的记忆缺口",
+    "目标级 + 运动级两层原语把慢推理限制在高低频边界之上，查询次数与底层控制频率解耦",
+    "无按任务训练、无路由即超过 RoboHarness V2，说明收益主要来自脚手架而非策略权重",
+    "42.00% 绝对成功率与 0.5485 Q-score 表明长程家庭任务仍远未解决"
+   ],
+   "impact": "对搭建机器人 Agent 的团队，这篇给出可拆装的三个接口：可达性掩码投影、在线 TSDF 上下文、双层原语契约；三者都不依赖特定 M-LLM 权重，便于替换底座模型做消融。比较口径要小心：0.4572/26.00% 是 RoboHarness V2 在相同 100 项 BEHAVIOR-1K 任务上的数字，70.5 与 62.3 则来自另一套 37 项 RobotAgentBench 的五维平均，不能跨表换算。与库内 p505 Robot Daily Exam 的跨天记忆、p511 VAGA 的子任务监督，以及本轮 os397 MobileRUA 官方实现（含数据集）并读，可从脚手架、记忆、监督、代码四层复盘长程智能体。",
+   "addedDate": "2026-12-12"
+  },
+  {
+   "id": "p510",
+   "title": "Steer-S1: Scaling World-Action Models via Steerability Pretraining",
+   "authors": "Hanyang Yu, Haitao Lin, Qijin She, Wun Lam Yeung, Yu Liu, Yutong Wang, Jingbo Zhang, Zeyu Huang, He Zhang, Zeming Li, Ping Tan",
+   "venue": "arXiv 2026（cs.RO, cs.CV）",
+   "date": "2026-12-09",
+   "arxiv": "https://arxiv.org/abs/2612.15277",
+   "github": "",
+   "tags": [
+    "世界动作模型",
+    "可操控性预训练",
+    "VLM 引导",
+    "GPM",
+    "SteerData"
+   ],
+   "category": "具身基础模型 / 世界动作模型",
+   "difficulty": "高级",
+   "tldr": "VLM 擅长任务理解与长程推理却不适合直接控制，WAM/VLA 执行高效却难泛化到新任务。Steer-S1 让外部 VLM 指定做什么、与哪个物体交互、怎么移动，模型把引导翻译成精确动作并保留学到的动作先验效率。能力来自 6500 小时 SteerData 语料上的可操控性预训练：把异构机器人示教与子任务指令、目标框、二维末端轨迹对齐；再用 Guidance Progress Modeling（GPM）联合预测动作与未来视觉状态，刻画场景动态与朝目标的进度。随预训练数据扩展，下游成功率用该方法提升 55 个百分点，标准 WAM 预训练只提升 11 个百分点。仿真中 RoboTwin 2.0 总体成功率 80.1%（VLM 引导在随机场景再 +13.8 点）、RoboDojo 领先，且相比 VLM 直接控制少用 96% 以上 VLM token、单回合墙钟时间最多省 22 倍；真机在复杂推理与上下文学习任务上带 VLM 引导超过 85% 成功率。",
+   "keyInsights": [
+    "把「VLM 出语义、WAM 出动作」的分工写成可训练接口：子任务指令、目标框、二维末端轨迹三类引导",
+    "可操控性预训练的扩展斜率是核心证据：55 个百分点对标准 WAM 预训练的 11 个百分点",
+    "GPM 联合预测动作与未来视觉状态，让模型知道「朝引导目标走到哪一步」而不只是模仿轨迹",
+    "96% token 减少与最高 22× 墙钟加速，量化了分层调用相对 VLM 直接控制的系统开销优势",
+    "真机 >85% 是「复杂推理与上下文学习任务 + VLM 引导」条件下的口径，不是全任务通用成功率"
+   ],
+   "impact": "最值得复用的是三类引导信号的最小集合：文字子任务、目标框、二维末端轨迹都是现有标注管线能产出的，不必重采数据；GPM 则提示把进度预测作为辅助损失而非独立规划器。55 vs 11 个百分点、80.1%、+13.8 点分属不同实验，比较时须对齐基线是否为同一预训练预算；22× 墙钟时间包含 VLM 调用与生成开销，不是纯推理 FLOPs 比。与库内 p502 Kairos 3.2 的可操控性定义、p509 MobileRUA 的分层原语、p508 WM4VLA 的实时调度并读，可把「高层语义如何落到低层动作」拆成接口、监督、调度三个可分别优化的问题。",
+   "addedDate": "2026-12-12"
+  },
+  {
+   "id": "p511",
+   "title": "VAGA: Towards Scalable Subtask Supervision for Robot Foundation Models",
+   "authors": "Zijing Hu, Fengda Zhang, Kesen Zhao, Jiachun Pan, Mingze Zhou, Weijia Wu, Kun Kuang",
+   "venue": "arXiv 2026（cs.RO, cs.CV；投稿 CVPR 2027）",
+   "date": "2026-12-08",
+   "arxiv": "https://arxiv.org/abs/2612.13611",
+   "github": "https://hu-zijing.github.io/VAGA/",
+   "tags": [
+    "子任务标注",
+    "动作事件边界",
+    "视觉证据",
+    "VLM",
+    "机器人基础模型"
+   ],
+   "category": "具身数据 / 子任务监督",
+   "difficulty": "中级",
+   "tldr": "机器人基础模型常用高层策略把复杂任务拆成可执行子任务，以减轻低层 VLA 的推理负担；但现有机器人数据集多只有 episode 级指令，缺少时间对齐的子任务标注，无法监督高层规划与子任务条件动作生成。基于 VLM 直接标注又容易漏掉机器人视频里的关键事件。VAGA 的切入点是：单个机器人身体部件运动模式发生变化前后的视觉观测，是任务进度的关键证据。方法先检测视觉信号变化来定位动作事件边界，再用边界帧的视觉证据引导 VLM 把动作事件聚合为子任务。在人工标注的 VAGA-Bench 与下游机器人学习任务上，时间标注质量提升，且对高层策略、VLA 模型与世界模型都提供了有效监督。",
+   "keyInsights": [
+    "把子任务边界定位从「让 VLM 看整段视频」改成「先检测身体部件运动模式变化」，减少漏检关键事件",
+    "边界帧的局部视觉证据作为 VLM 聚合动作事件的锚点，把开放词汇描述约束到可核验的时间区间",
+    "监督对象同时覆盖高层策略、VLA 与世界模型，说明时间对齐标注是三类模型共享的数据基础设施",
+    "VAGA-Bench 为人工标注基准，标注质量与下游收益分别评测，避免用下游成功率代替标注正确性",
+    "摘要未给出标注规模、边界定位的容错窗口与跨本体泛化结果"
+   ],
+   "impact": "对做数据管线的团队，这篇给出一条低成本改造路径：在现有 episode 级数据集上先跑运动模式变化检测生成候选边界，再让 VLM 只在这些边界帧上做聚合，比整段视频描述更省 token 也更可复核。要注意「标注质量提升」与「下游任务收益」是两类指标，前者由 VAGA-Bench 的人工标注衡量，后者取决于低层策略容量，不能用后者反推标注一定更准。与库内 p507 MiDiVLA 的潜在动作伪标签、p502 Kairos 3.2 的层次化指令树、p509 MobileRUA 的双层原语并读，可以对比「从视频里抽监督」的三种粒度：帧间潜在动作、指令树区间、动作事件边界。",
+   "addedDate": "2026-12-12"
+  },
   {
    "id": "p502",
    "title": "Kairos3.2: Steerability-Centric Scaling of World-Action Pretraining for Reliable Embodied Agents",
@@ -13655,5 +13795,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 480
+ "totalItems": 485
 }
