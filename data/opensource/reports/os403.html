@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OlympicBench：19 个 MuJoCo 奥运项目让编码智能体写 Unitree G1 控制器，成绩对齐人类世界纪录 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">OlympicBench：19 个 MuJoCo 奥运项目让编码智能体写 Unitree G1 控制器，成绩对齐人类世界纪录 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="olympicbench19-mujoco-unitree-g1">OlympicBench：19 个 MuJoCo 奥运项目让编码智能体写 Unitree G1 控制器，成绩对齐人类世界纪录</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/reacher-z/OlympicBench">https://github.com/reacher-z/OlympicBench</a>  </p>
+<p><strong>Stars</strong>: 52 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-13  </p>
+<p><strong>组织</strong>: reacher-z  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-13</p>
+</blockquote>
+<hr />
+<p>OlympicBench 把人形机器人运动能力评测改写成「参加奥运会」：19 个 MuJoCo 项目对应一台仿真 Unitree G1，由编码智能体编写控制器，每一项成绩按经认证的人类世界纪录标定，配在线排行榜、replay 回放页、19 个 Harbor 任务与 Harbor Hub 数据集入口，并提供中文文档与策略说明。仓库 2026-12-08 创建、12-09 推送，Apache-2.0 许可，2026-12-13 核验 52 star，官网 olympicbench.com。</p>
+<p>它与常见的「跟踪参考动作」类基准（如 LAFAN1 运动跟踪，站点 os400 ∇Mimic）不同：成绩口径直接对齐人类可核验的度量单位（距离、时间、高度等），让「策略有多强」有跨项目可比的物理含义；同时把控制器<strong>生成</strong>交给编码智能体，从而把代码能力也纳入评测范围。</p>
+<hr />
+<h2 id="_2">三层结构</h2>
+<ol>
+<li><strong>物理与项目层</strong>：MuJoCo 中一台 Unitree G1，19 个奥运项目，每项规定成绩度量与计分口径；官网标注物理引擎为 MuJoCo。</li>
+<li><strong>Agent 接口层</strong>：编码智能体编写控制器，仓库提供 19 个 Harbor 任务与 Harbor Hub 上 olympicbench/OlympicBench 数据集入口，便于接入统一的 Agent 评测框架。</li>
+<li><strong>可观测层</strong>：在线排行榜、watch/replays 回放页、策略说明、docs/events.md 项目文档与 docs/harbor.md 接入文档，中文文档见 docs/README.zh-CN.md。</li>
+</ol>
+<h2 id="_3">世界纪录标定的意义</h2>
+<p>用人类世界纪录做标尺，等价于给「仿真里的分数」加一层外部锚：不同项目的原始度量不可直接相加，但相对世界纪录的达成比例可比。这让基准避开「自己定义分数、自己刷榜」的常见批评，也便于解释某一项上智能体写出的控制器离人类极限还有多远。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.17172">库内 p512 PyRUA-Coder 1.0</a></strong> — 代码作为动作表示的代表工作，与「编码智能体写控制器」的评测设定直接相关。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.16912">库内 p515 CodeScaff</a></strong> — 程序作训练脚手架，可作为「代码能力如何转成物理能力」的另一条技术路径。</li>
+<li><strong><a href="https://arxiv.org/abs/2610.41654">库内 os400 ∇Mimic 对应论文</a></strong> — 运动跟踪类基准的对照口径，说明回报型指标与世界纪录型指标的差别。</li>
+</ul>
+<hr />
+<h2 id="_4">上手路径</h2>
+<pre><code class="language-bash">git clone https://github.com/reacher-z/OlympicBench.git
+cd OlympicBench
+# 按 docs/README.md 与 docs/harbor.md 配置 MuJoCo 与 Harbor 运行环境
+# 先跑一个事件的基线控制器，在官网 watch 页对照 replay 回放
+</code></pre>
+<ol>
+<li>先看 docs/events.md 弄清 19 个项目的成绩定义与世界纪录标定方式，再决定从哪一项切入。</li>
+<li>接入 Harbor 任务后固定 Agent 的模型版本、工具权限与迭代次数，否则排行榜差异无法归因到控制器质量。</li>
+<li>提交前用 replay 回放检查是否有利用物理引擎边界的捷径；仿真基准尤其需要防止「刷分但不像人类动作」。</li>
+<li>把成绩换算成相对世界纪录的比例后再跨项目比较，别直接比较米与秒。</li>
+</ol>
+<hr />
+<h2 id="_5">报告口径</h2>
+<ul>
+<li>19 个 MuJoCo 项目、1 种本体（Unitree G1）、19 个 Harbor 任务，成绩按认证的人类世界纪录标定，提供在线排行榜与 replay 回放。</li>
+<li>仓库 2026-12-08 创建、12-09 推送，2026-12-13 核验 52 star，属非常新的基准，尚无大规模跨模型榜单结论可引用。</li>
+<li>官网与 Harbor Hub 提供数据集入口，便于用统一 Agent 框架批量评测。</li>
+</ul>
+<h2 id="_6">边界</h2>
+<p>这是仿真基准，成绩不等价于真机运动能力；项目数量与本体单一，不能代表全身操作、灵巧手或长程任务。编码智能体写控制器这一设定让代码能力成为混杂变量：同一物理能力下不同 Agent 的得分差异，可能来自提示与工具链而非运动控制方法。作为选型依据时，应配合库内 p513 DexReach 的接触约束认证、p516 GeoAlign-WAM 的几何鲁棒性评测一起看。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>OlympicBench</th>
+<th>LAFAN1 类运动跟踪</th>
+<th>库内参照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成绩口径</td>
+<td>对齐人类世界纪录的物理度量</td>
+<td>参考动作跟踪回报</td>
+<td>os400 ∇Mimic 按四档回报看收敛时间</td>
+</tr>
+<tr>
+<td>被评测对象</td>
+<td>编码智能体写的控制器</td>
+<td>训练得到的跟踪策略</td>
+<td>p512 PyRUA-Coder 的 Code as Action</td>
+</tr>
+<tr>
+<td>可观测性</td>
+<td>排行榜 + replay 回放</td>
+<td>回报曲线</td>
+<td>os402 rah 验证台逐步回放</td>
+</tr>
+<tr>
+<td>局限</td>
+<td>仿真、单本体、代码能力混杂</td>
+<td>不测自主决策</td>
+<td>p515 真机零样本部署</td>
+</tr>
+</tbody>
+</table>
+<p>适合作为「Agent 写代码控制人形」这条新范式的公共标尺，不适合作为通用人形能力排名；若要衡量长程任务与系统级鲁棒性，可用 n1014 ATEC2026 的开放山地赛场作对照。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

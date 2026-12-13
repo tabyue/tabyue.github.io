@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-12T08:40",
+ "lastUpdated": "2026-12-13T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os400",
+   "name": "∇Mimic / NablaMimic：用可微仿真的精确梯度在数分钟内训出 Unitree G1 全身运动跟踪策略",
+   "github": "https://github.com/sailab-ai/NablaMimic",
+   "organization": "sailab-ai",
+   "org": "sailab-ai",
+   "category": "locomotion",
+   "language": "Shell",
+   "license": "Apache-2.0",
+   "stars": 247,
+   "description": "Sailab 官方仓库（arXiv 2610.41654），主张用可微仿真给出的精确环境梯度替代 PPO 类无梯度采样，训练一条能跟踪 LAFAN1 全部片段的 Unitree G1 全身运动跟踪策略；README 的收敛曲线按 0.721 / 0.866 / 0.890 / 0.938 四档回报水平对比 ∇Mimic、InstantTrack、SuperMimic 与 PPO 的训练时间。2026-12-01 放出论文第二版代码与配置（configs/lafan1_tracking.toml 对应报告结果），12-02 的 0.3.1 起改为在通用策略学习库 ∇PO / NablaPO 上运行，配置与结果保持一致；配套可微引擎为 sailab-ai/NablaEngine。仓库 2026-10-30 创建、12-02 仍在推送，Apache-2.0，2026-12-13 核验 247 star。定位是「训练效率」而非新控制器结构：同一套 LAFAN1 跟踪任务下把达到给定回报所需的墙钟时间压到分钟级，适合研究一阶梯度在接触丰富运动控制中的可用边界。",
+   "features": [
+    "可微仿真精确梯度训练，直接在环境梯度上做策略优化，绕开高方差策略梯度",
+    "一条策略跟踪 LAFAN1 全部片段，四档回报水平给出与 InstantTrack / SuperMimic / PPO 的收敛时间对比",
+    "0.3.1 起迁移到通用库 ∇PO（NablaPO），配套引擎 NablaEngine 独立开源",
+    "configs/lafan1_tracking.toml 对应论文第二版报告结果，便于逐项复现",
+    "Apache-2.0 许可，面向 Unitree G1 全身运动跟踪"
+   ],
+   "tags": [
+    "可微仿真",
+    "NablaPO",
+    "全身运动跟踪",
+    "Unitree G1",
+    "LAFAN1"
+   ],
+   "addedDate": "2026-12-13"
+  },
+  {
+   "id": "os401",
+   "name": "Motubrain-2.0-Audition：60 个可插拔质量算子，训练前给 LeRobot / MCAP / MBDF 数据做体检并留证据",
+   "github": "https://github.com/shengshu-ai/Motubrain-2.0-Audition",
+   "organization": "shengshu-ai",
+   "org": "shengshu-ai",
+   "category": "data-tools",
+   "language": "Python",
+   "license": "未声明",
+   "stars": 23,
+   "description": "生数科技（ShengShu AI）开源的数据质量工具箱，面向具身智能与世界动作模型数据集，在训练或交付前检查 LeRobot、MCAP 与 MBDF 三类录制格式，并逐条给出 episode、算子、测量值、阈值与判定证据——把「这批数据能不能训」变成可追溯的体检报告而非口头经验。README 标题给出 60 个数据质量算子，附 Motubrain 开放数据主页、技术报告 PDF，以及 Hugging Face / ModelScope 上的 Motubrain-Astribot-S1 数据集，模型侧对应 shengshu-ai/Motubrain-2.0 世界动作模型。仓库 2026-11-26 创建、11-30 最近推送，README 徽章标注 CC BY-NC-SA 4.0（GitHub API 未给标准 SPDX，故许可记为未声明），2026-12-13 核验 23 star。对做数据闭环的团队，它的价值在于把质检判据显式化：每个 verdict 都带测量值与证据，便于在采集 SOP 与训练准入之间建立可复核的契约。",
+   "features": [
+    "60 个可插拔数据质量算子，覆盖具身 AI 与世界动作模型数据集",
+    "支持 LeRobot / MCAP / MBDF 三类录制格式的训练前与交付前检查",
+    "每个判定输出 episode、算子、测量值、阈值与证据，判据可追溯可复核",
+    "与 Motubrain 开放数据主页、技术报告及 Hugging Face / ModelScope 数据集配套",
+    "对应 Motubrain 2.0 世界动作模型，形成数据质检到模型训练的闭环"
+   ],
+   "tags": [
+    "数据质量",
+    "LeRobot",
+    "MCAP",
+    "质量算子",
+    "Motubrain"
+   ],
+   "addedDate": "2026-12-13"
+  },
+  {
+   "id": "os402",
+   "name": "Robotics Agent Skills：27 份 SKILL.md 让编码智能体写出可验收的机器人代码，附 rah 仿真回放验证台",
+   "github": "https://github.com/arpitg1304/robotics-agent-skills",
+   "organization": "arpitg1304",
+   "org": "arpitg1304",
+   "category": "ai-agent-framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 454,
+   "description": "面向 Claude Code、Cursor、Copilot 及任何支持 SKILL.md 的智能体的机器人技能库，包含两部分：17 份机器人知识技能（ROS 1 / ROS 2、感知、测试、部署、安全、LeRobot、模仿与强化学习、MuJoCo 与 Isaac Sim 等），以及实验性的 Code as Policy 部分——由智能体把机器人行为写成程序，在仿真里运行并依据录制的证据自我修复，10 份技能教授方法，rah 验证台负责运行、打分并逐步回放每一步。仓库共 27 份技能文件，带 GitHub Actions 校验工作流与 AIPM 安装入口，另附站点与 replay 回放。2026-02-26 创建、12-12 仍在高频推送，Apache-2.0，2026-12-13 核验 454 star。与宇树 Unitree RobotSkills 的差别是把重心放在「让编码智能体写对机器人软件」与「可观测的验收回放」，而不是给真机下发成品技能；适合做 Agent 写机器人代码时的知识注入与回归测试底座。",
+   "features": [
+    "27 份 SKILL.md：17 份机器人知识技能 + 10 份 Code as Policy 方法技能",
+    "rah 验证台在仿真中运行智能体写的程序、打分并逐步回放，形成可验收证据",
+    "覆盖 ROS 1 / ROS 2、感知、测试、bringup、安全、LeRobot、模仿与强化学习、MuJoCo、Isaac Sim",
+    "兼容 Claude Code / Cursor / Copilot 等 SKILL.md 智能体，提供 AIPM 安装入口",
+    "GitHub Actions 校验工作流保证技能文件格式一致，Apache-2.0 许可"
+   ],
+   "tags": [
+    "SKILL.md",
+    "Agent Skills",
+    "Code as Policy",
+    "仿真验证台",
+    "ROS2"
+   ],
+   "addedDate": "2026-12-13"
+  },
+  {
+   "id": "os403",
+   "name": "OlympicBench：19 个 MuJoCo 奥运项目让编码智能体写 Unitree G1 控制器，成绩对齐人类世界纪录",
+   "github": "https://github.com/reacher-z/OlympicBench",
+   "organization": "reacher-z",
+   "org": "reacher-z",
+   "category": "simulation",
+   "language": "TypeScript",
+   "license": "Apache-2.0",
+   "stars": 52,
+   "description": "把人形机器人运动能力评测改写成「参加奥运会」的基准：19 个 MuJoCo 项目对应一台仿真 Unitree G1，由编码智能体编写控制器，每一项成绩按经认证的人类世界纪录标定，配在线排行榜、回放观看页、19 个 Harbor 任务与 Harbor Hub 数据集入口，并有中文文档与策略说明。仓库 2026-12-08 创建、12-09 推送，Apache-2.0，2026-12-13 核验 52 star；官网 olympicbench.com。它的设计与常见的「跟踪参考动作」基准不同：成绩口径直接对齐人类可核验的度量（距离、时间、高度等），让「策略有多强」有跨项目可比的物理单位，同时把控制器生成交给编码智能体，从而把代码能力也纳入评测。需要注意的是这是仿真基准，成绩不等价于真机运动能力，且项目数量与本体单一，尚不能代表全身操作或长程任务。",
+   "features": [
+    "19 个奥运项目在 MuJoCo 中仿真 Unitree G1，编码智能体负责写控制器",
+    "每项成绩按认证的人类世界纪录标定，用物理单位给出跨项目可比口径",
+    "在线排行榜、replay 回放页与策略说明，结果可观测可复查",
+    "19 个 Harbor 任务与 Harbor Hub 数据集入口，便于接入 Agent 评测框架",
+    "Apache-2.0，提供中文文档，官网 olympicbench.com"
+   ],
+   "tags": [
+    "OlympicBench",
+    "MuJoCo",
+    "Unitree G1",
+    "编码智能体",
+    "运动基准"
+   ],
+   "addedDate": "2026-12-13"
+  },
   {
    "id": "os396",
    "name": "Alpamayo 2 Edge for Robotics：NVIDIA 开源 2.6B 跨本体导航 VLA，Cosmos 3 Edge 骨干 + 动作专家",
@@ -10326,5 +10434,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 386
+ "totalItems": 390
 }

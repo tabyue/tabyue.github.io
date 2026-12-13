@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>∇Mimic / NablaMimic：用可微仿真的精确梯度在数分钟内训出 Unitree G1 全身运动跟踪策略 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">∇Mimic / NablaMimic：用可微仿真的精确梯度在数分钟内训出 Unitree G1 全身运动跟踪策略 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="mimic-nablamimic-unitree-g1">∇Mimic / NablaMimic：用可微仿真的精确梯度在数分钟内训出 Unitree G1 全身运动跟踪策略</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/sailab-ai/NablaMimic">https://github.com/sailab-ai/NablaMimic</a>  </p>
+<p><strong>Stars</strong>: 247 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-13  </p>
+<p><strong>组织</strong>: sailab-ai  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-13</p>
+</blockquote>
+<hr />
+<p>∇Mimic（NablaMimic）是 Sailab 围绕「可微仿真能否替代高方差策略梯度」给出的官方实现：用可微仿真器提供的<strong>精确环境梯度</strong>训练一条能跟踪 LAFAN1 全部片段的 Unitree G1 全身运动跟踪策略，主打在数分钟内达到给定回报水平。论文为 arXiv:2610.41654，项目页 https://sailab.ai/nablamimic/ ，配套可微引擎在 sailab-ai/NablaEngine。仓库 2026-10-30 创建，2026-12-01 放出论文第二版代码与配置，2026-12-02 的 0.3.1 起迁移到通用策略学习库 ∇PO / NablaPO（配置与结果保持一致），Apache-2.0 许可，2026-12-13 核验 247 star。</p>
+<p>它解决的不是「要不要用 RL」，而是「策略梯度从哪来」：无梯度 RL 靠大量采样估计方向，可微仿真直接对策略参数求环境梯度，把达到同一回报所需的墙钟时间压缩到分钟级。README 用 0.721 / 0.866 / 0.890 / 0.938 四档回报水平给出与 InstantTrack、SuperMimic、PPO 的收敛时间对比，这一点比单一最终回报更有参考价值——高回报档位往往才是工程上真正卡住的位置。</p>
+<hr />
+<h2 id="_2">三层结构</h2>
+<ol>
+<li><strong>可微物理层</strong>：NablaEngine 提供可微的接触与动力学，使回报对策略参数的梯度可经仿真链反传；README 把 0.3.1 之后的训练入口统一到 ∇PO（NablaPO）通用库，该库定位为「通过环境梯度做策略学习」。</li>
+<li><strong>策略与配置层</strong>：核心配置 <code>configs/lafan1_tracking.toml</code> 对应论文第二版报告结果，任务是在 Unitree G1 上跟踪 LAFAN1 数据集的全身动作片段；一条策略覆盖全部片段，不做按片段分专家。</li>
+<li><strong>评测与对比层</strong>：按回报水平分档记录达到该回报所需的训练时间，并与 InstantTrack、SuperMimic、PPO 三类对照放在同一张收敛曲线上。</li>
+</ol>
+<h2 id="_3">梯度口径</h2>
+<p>无梯度策略梯度估计形如 $\hat{g} = \frac{1}{N}\sum_i R_i \nabla_\theta \log \pi_\theta(\tau_i)$，方差随 horizon 与并行样本数变化；可微仿真走的是 $\nabla_\theta J = \frac{\partial J}{\partial \tau}\frac{\partial \tau}{\partial \theta}$，用仿真器的解析/自动微分链直接给出方向。优势是低方差与样本效率，代价是接触不连续处梯度可能偏置、且要求仿真器本身可微——这也是它目前集中在运动跟踪（接触模式相对稳定）而非长程灵巧操作的原因。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2610.41654">∇Mimic: Ultra-Efficient Humanoid Control with Differentiable Simulation</a></strong> — 本仓库对应论文，用可微仿真精确梯度在分钟级训练 Unitree G1 全身运动跟踪策略。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.17331">库内 p513 DexReach</a></strong> — 同属「把连续约束交给 GPU 批量算子」的工程路线，用带状 Gauss-Newton 联合优化运动与力。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.16912">库内 p515 CodeScaff</a></strong> — 对照路线：不追求可微仿真，改用程序脚手架 + 教师纠正动作构造训练分布。</li>
+</ul>
+<hr />
+<h2 id="_4">上手路径</h2>
+<pre><code class="language-bash">git clone https://github.com/sailab-ai/NablaMimic.git
+cd NablaMimic
+# 按仓库 README 安装 ∇PO / NablaPO 与 NablaEngine 依赖
+# 论文第二版结果对应的配置：
+#   configs/lafan1_tracking.toml
+# 按 README 的启动命令加载该配置开始训练，并记录达到四档回报的墙钟时间
+</code></pre>
+<ol>
+<li>先跑 README 给出的默认配置，确认能在单 GPU 上复现「分钟级达到目标回报」的量级，再改回报阈值做消融。</li>
+<li>把训练时间与 PPO 对照放在<strong>同一硬件</strong>上比较；跨硬件的「分钟级」没有可比性。</li>
+<li>检查 0.3.1 前后是否用了同一份配置：README 明确说明迁移到 ∇PO 后配置与结果保持一致，若自己改了求解器参数，需作为独立实验记录。</li>
+<li>真机迁移前先看策略在接触不连续处的动作平滑性；可微仿真的梯度偏置问题往往在真机上以抖动形式出现。</li>
+</ol>
+<hr />
+<h2 id="_5">报告口径</h2>
+<ul>
+<li>README 主图：LAFAN1 全片段回报对训练时间的曲线，按 0.721 / 0.866 / 0.890 / 0.938 四档回报水平对比 ∇Mimic、InstantTrack、SuperMimic 与 PPO。</li>
+<li>核心主张是「数分钟级训练得到全身运动跟踪策略」，对照维度是<strong>达到给定回报的墙钟时间</strong>，而非最终回报上限。</li>
+<li>版本节点：2026-11-27 论文第二版，12-01 放出 0.3.0 代码与配置，12-02 的 0.3.1 迁到 ∇PO/NablaPO 且结果一致。</li>
+</ul>
+<h2 id="_6">边界</h2>
+<p>仓库没有给出真机部署成功率、连续运行时长或跨地形泛化结果；任务集中在 Unitree G1 上的 LAFAN1 动作跟踪，属于运动模仿而非自主决策。把「分钟级训练」直接读成「分钟级部署」或「通用人形控制」都会越界。GitHub API 显示主语言为 Shell，实质实现分散在配置与配套 Python 库中，选型时要按依赖链评估而非按仓库语言标签。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>∇Mimic / NablaPO</th>
+<th>常规无梯度 RL（PPO 类）</th>
+<th>库内参照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>梯度来源</td>
+<td>可微仿真的环境梯度</td>
+<td>采样估计的策略梯度</td>
+<td>os393 SpatialRT 走并行渲染吞吐</td>
+</tr>
+<tr>
+<td>主要收益</td>
+<td>达到给定回报的墙钟时间</td>
+<td>对仿真器可微性无要求</td>
+<td>p513 DexReach 用批量 GPU 求解器加速约束认证</td>
+</tr>
+<tr>
+<td>主要代价</td>
+<td>接触不连续处梯度偏置、依赖可微引擎</td>
+<td>高方差、样本量大</td>
+<td>p515 CodeScaff 用程序脚手架造状态分布</td>
+</tr>
+<tr>
+<td>评测口径</td>
+<td>四档回报水平的收敛时间</td>
+<td>最终回报 / 样本效率</td>
+<td>os403 OlympicBench 用物理单位标定成绩</td>
+</tr>
+</tbody>
+</table>
+<p>选型建议：若任务接触模式稳定、追求快速迭代全身跟踪策略，可微梯度路线收益明显；若任务接触频繁切换且需要长程恢复，无梯度 RL 或脚手架式状态分布构造更稳妥。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

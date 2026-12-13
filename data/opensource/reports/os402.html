@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robotics Agent Skills：27 份 SKILL.md 让编码智能体写出可验收的机器人代码，附 rah 仿真回放验证台 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Robotics Agent Skills：27 份 SKILL.md 让编码智能体写出可验收的机器人代码，附 rah 仿真回放验证台 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="robotics-agent-skills27-skillmd-rah">Robotics Agent Skills：27 份 SKILL.md 让编码智能体写出可验收的机器人代码，附 rah 仿真回放验证台</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/arpitg1304/robotics-agent-skills">https://github.com/arpitg1304/robotics-agent-skills</a>  </p>
+<p><strong>Stars</strong>: 454 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-13  </p>
+<p><strong>组织</strong>: arpitg1304  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-13</p>
+</blockquote>
+<hr />
+<p>Robotics Agent Skills 面向 Claude Code、Cursor、Copilot 及任何支持 SKILL.md 的智能体，目标是让编码智能体写出<strong>生产级机器人软件</strong>，并提供一个能在仿真里逐帧验收的验证台。README 把仓库分成两部分：17 份机器人知识技能，以及实验性的 Code as Policy 部分（10 份方法技能 + rah 验证台），合计 27 份 SKILL.md。</p>
+<p>仓库 2026-02-26 创建、2026-12-12 仍在高频推送，Apache-2.0 许可，2026-12-13 核验 454 star，带 GitHub Actions 的 validate 工作流与 AIPM 安装入口，另有站点与 replay 回放页。它与宇树 Unitree RobotSkills（站点 n1000）的差别很清楚：后者给真机下发成品技能文档，前者把重心放在「让 Agent 写对机器人代码」与「写完之后怎么验收」。</p>
+<hr />
+<h2 id="17">知识技能（17 份）</h2>
+<p>覆盖 ROS 1 / ROS 2、感知、测试、bringup、部署、安全、LeRobot、模仿与强化学习、MuJoCo 与 Isaac Sim 等主题。技能文件采用 SKILL.md 标准格式，可被不同 Agent 框架读取，属于给通用编码智能体注入领域知识的最小单元。</p>
+<h2 id="code-as-policy-rah-10">Code as Policy + rah 验证台（10 份方法技能）</h2>
+<p>流程是闭环的：智能体把机器人行为写成程序 → 在仿真里运行 → 依据录制的证据自我修复 → rah 运行、打分并逐步回放每一步。这里的「可观测」很关键：不是只给一个最终成功率，而是把每一步的状态与动作留成可复查的证据链。</p>
+<h2 id="_2">工程配套</h2>
+<ul>
+<li><code>validate</code> GitHub Actions 工作流保证技能文件格式一致；</li>
+<li>AIPM Registry 安装入口，便于按技能粒度分发；</li>
+<li>站点与 replay 页展示运行结果，中文/英文文档齐备度以仓库为准。</li>
+</ul>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2611.34778">Toward Agentic Robotics: A Large-Scale Study of Harness Design for Robot-Use Agents</a></strong> — 与 skill / harness 设计直接相关的研究背景。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.17172">库内 p512 PyRUA-Coder 1.0</a></strong> — 代码作为最终动作表示，用于判断 skill 库产出的程序能否直接承担执行。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.16912">库内 p515 CodeScaff</a></strong> — 把智能体写的程序当训练脚手架，提供另一种落地形态。</li>
+</ul>
+<hr />
+<h2 id="_3">上手路径</h2>
+<pre><code class="language-bash">git clone https://github.com/arpitg1304/robotics-agent-skills.git
+cd robotics-agent-skills
+# 按 README 的 Install the skills 说明把 SKILL.md 装到你的 Agent（Claude Code / Cursor / Copilot）
+# 先让 Agent 读知识技能，再用 rah 跑一个仿真任务并查看逐步回放
+</code></pre>
+<ol>
+<li>先只装 17 份知识技能，让 Agent 完成一个 ROS 2 小任务，观察生成代码是否遵守项目约定。</li>
+<li>再启用 Code as Policy 技能与 rah 验证台，用同一任务对照「有/无回放证据」时 Agent 自我修复的成功率差异。</li>
+<li>把 validate 工作流接到自己的 skill 仓库，格式漂移是这类知识库最常见的静默失效。</li>
+<li>真实机器人部署前不要跳过仿真回放：README 明确把 Code as Policy 部分标为 experimental。</li>
+</ol>
+<hr />
+<h2 id="_4">报告口径</h2>
+<ul>
+<li>27 份 SKILL.md：17 份知识技能 + 10 份 Code as Policy 方法技能；README 徽章标注支持 ROS1 + ROS2、SKILL.md 格式、Apache-2.0。</li>
+<li>rah 验证台在仿真中运行程序、打分并逐步回放，提供可观测证据而非单一成功率；仓库未给出跨模型/跨任务的统一成功率榜单。</li>
+<li>2026-12-12 仍在推送，454 star，带 CI 校验与 AIPM 安装入口，维护活跃度是该仓库最可核验的优势。</li>
+</ul>
+<h2 id="_5">边界</h2>
+<p>Code as Policy 部分标注 experimental，仿真中通过不等于真机可执行；技能库的收益高度依赖所用 Agent 的模型能力与工具调用可靠性。与库内 p512 PyRUA-Coder（代码即最终动作表示）和 p515 CodeScaff（代码作训练脚手架）并读可知，本仓库处在更靠前的一环：先让 Agent 有能力写出合格程序，再谈执行形态。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Robotics Agent Skills</th>
+<th>宇树 Unitree RobotSkills</th>
+<th>库内参照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对象</td>
+<td>编码智能体写机器人软件</td>
+<td>真机执行新任务</td>
+<td>p512 代码即动作表示</td>
+</tr>
+<tr>
+<td>载体</td>
+<td>27 份 SKILL.md + rah 仿真回放</td>
+<td>按机型—任务组织的技能文档</td>
+<td>os403 由编码智能体写控制器</td>
+</tr>
+<tr>
+<td>验收</td>
+<td>逐步回放 + 打分 + CI 校验</td>
+<td>官方称全面开源、持续更新</td>
+<td>p515 程序作强化学习脚手架</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>Apache-2.0</td>
+<td>Apache-2.0</td>
+<td>os401 数据侧质量门禁</td>
+</tr>
+</tbody>
+</table>
+<p>三者恰好构成「写对代码 → 复用技能 → 决定执行/训练形态」的链条，不互相替代；若团队已有成熟 Agent 工具链，可只取 rah 验证台做回归测试底座。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
