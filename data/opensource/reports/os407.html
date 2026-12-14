@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Awesome Robot Data Engine：把机器人数据采集、处理、对齐、扩展与评测画成一张跨来源地图 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Awesome Robot Data Engine：把机器人数据采集、处理、对齐、扩展与评测画成一张跨来源地图 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="awesome-robot-data-engine">Awesome Robot Data Engine：把机器人数据采集、处理、对齐、扩展与评测画成一张跨来源地图</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/chang-xinhai/Awesome-Robot-Data-Engine">https://github.com/chang-xinhai/Awesome-Robot-Data-Engine</a>  </p>
+<p><strong>Stars</strong>: 11 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-14  </p>
+<p><strong>组织</strong>: chang-xinhai  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-14</p>
+</blockquote>
+<hr />
+<p>Awesome Robot Data Engine 自述为 A curated map of how robotics data is collected, processed, aligned, scaled, and evaluated，是一张把机器人数据工程拆成可检索格子的资源地图，而不是跑数据的工具。仓库 2026-07-31 创建、12-13 仍在推送，MIT，TypeScript，2026-12-14 核验 11 star，另有可视化图谱站点 chang-xinhai.github.io/Awesome-Robot-Data-Engine 支持图片、筛选与详情浏览。</p>
+<p>README 用四类来源徽章组织内容：Robot-Centric（真机数据）、UMI（便携接口）、Human / Ego（人类与第一视角数据）、Simulation（合成数据），并给出 data-engine taxonomy 作为跨来源引擎的总览；收录对象覆盖论文、数据集、系统与基准。</p>
+<hr />
+<h2 id="x">五个环节 x 四类来源</h2>
+<ul>
+<li><strong>五个环节</strong>：采集（collected）、处理（processed）、对齐（aligned）、扩展（scaled）、评测（evaluated）。</li>
+<li><strong>四类来源</strong>：真机数据、UMI 便携接口、人类/第一视角数据、仿真合成数据。</li>
+<li><strong>跨来源层</strong>：data-engine taxonomy 把不同来源的引擎放到同一张图里，避免只按模型或按数据集分类。</li>
+</ul>
+<h2 id="_2">与本轮条目的对应</h2>
+<ul>
+<li>p519 无穿戴人类 Real2Sim2Real 落在 Human / Ego 格，特点是同时记录交互双方并可渲染任意视角。</li>
+<li>p521 RoboRAS 的标定后验驱动 DR 落在 Simulation 格，特点是把标定误差与迁移成功率用理论界连起来。</li>
+<li>n1019 OpenLET 统一标准共建与 n1027 约旦国家级数据基础设施，对应真机数据标准化与采集制度两个外部条件。</li>
+</ul>
+<p>这张地图适合作为学习中心数据工程模块的索引入口，但要注意它是 awesome 列表，条目质量与时效需逐个回溯原始来源。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.14294">arXiv 2612.14294: Wearable-Free Human Real2Sim2Real</a></strong> — 本轮 p519，对应 Human / Ego 来源格。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.12589">arXiv 2612.12589: RoboRAS</a></strong> — 本轮 p521，对应 Simulation 来源与对齐环节。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.16334">arXiv 2612.16334: STARFlow Policy</a></strong> — 本轮 p517，示范示教数据噪声平滑后的密度建模。</li>
+<li><strong><a href="https://github.com/chang-xinhai/Awesome-Robot-Data-Engine">GitHub: chang-xinhai/Awesome-Robot-Data-Engine</a></strong> — 本仓库，含可视化图谱站点入口。</li>
+</ul>
+<hr />
+<h2 id="_3">使用路径</h2>
+<pre><code class="language-bash"># 推荐先看可视化图谱站点（支持筛选与详情）
+# https://chang-xinhai.github.io/Awesome-Robot-Data-Engine/
+# 或本地阅读分类清单
+git clone https://github.com/chang-xinhai/Awesome-Robot-Data-Engine.git
+</code></pre>
+<ol>
+<li>先按自己的数据来源选徽章（真机 / UMI / Ego / 仿真），不要在四类之间跳着看。</li>
+<li>再按五个环节定位缺口：是采不到、对不齐、扩不动，还是评不准。</li>
+<li>用 data-engine taxonomy 检查是否漏了跨来源组合，例如 Ego 数据与仿真合成数据的混合引擎。</li>
+<li>选定条目后回到原始论文或数据集页面核对许可、规模与更新时间。</li>
+</ol>
+<hr />
+<h2 id="_4">可核查信息</h2>
+<ul>
+<li>2026-07-31 创建、12-13 仍在推送，MIT，2026-12-14 核验 11 star。</li>
+<li>四类来源徽章 + 五个环节 + 跨来源 taxonomy 构成完整索引维度。</li>
+<li>收录论文、数据集、系统与基准，配可视化图谱站点。</li>
+</ul>
+<h2 id="_5">口径提醒</h2>
+<p>这是 curated list，没有性能跑分、没有数据集规模统计，也不对条目做统一质量评级；star 数低不代表内容少，但引用前务必回溯原始来源。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align: center;">Awesome Robot Data Engine</th>
+<th style="text-align: center;">库内 os401 数据体检</th>
+<th style="text-align: center;">库内 p519 物理孪生</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产物</td>
+<td style="text-align: center;">资源地图与可视化图谱</td>
+<td style="text-align: center;">质量算子与体检工具</td>
+<td style="text-align: center;">采集与重建方法</td>
+</tr>
+<tr>
+<td>组织方式</td>
+<td style="text-align: center;">四类来源 x 五个环节</td>
+<td style="text-align: center;">数据格式与质量算子</td>
+<td style="text-align: center;">房间相机 + 物理孪生</td>
+</tr>
+<tr>
+<td>适合阶段</td>
+<td style="text-align: center;">选型与查漏</td>
+<td style="text-align: center;">入库前验收</td>
+<td style="text-align: center;">采集侧改造</td>
+</tr>
+<tr>
+<td>局限</td>
+<td style="text-align: center;">不做质量评级</td>
+<td style="text-align: center;">不覆盖采集制度</td>
+<td style="text-align: center;">需房间相机与重建管线</td>
+</tr>
+</tbody>
+</table>
+<p>三者处在数据工程的不同阶段：选来源、验质量、改采集。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

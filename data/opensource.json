@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-13T08:40",
+ "lastUpdated": "2026-12-14T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os404",
+   "name": "∇PO / NablaPO：用可微仿真环境梯度做策略优化的通用库，九个任务以分钟级训练时间给出训练曲线",
+   "github": "https://github.com/sailab-ai/NablaPO",
+   "organization": "sailab-ai",
+   "org": "sailab-ai",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 29,
+   "description": "Sailab 的通用策略学习库（arXiv 2611.39503），README 用一句话定位「Many tasks. Minutes each.」，并明确所有任务都用 ∇PO 与 NablaEngine 可微仿真器在单张 GPU 上训练。任务网格给出九个任务的各自训练时间：joystick + motion tracking 11 min、motion tracking 5 min、velocity tracking 3 min、BONES-SEED tracking 12.4 min、multi-terrain traversal 5.6 min、humanoid-object interaction 3.2 min、climb with hands 2.8 h、approach/sit/stand up 3.8 h、climbing stairs with a depth camera 32 min。它是库内 os400 ∇Mimic 自 0.3.1 起迁移到的通用底座，本轮 p518 NablaEngine 论文则给出这个底座所依赖引擎的精确梯度与速度证据。仓库 2026-11-26 创建、12-02 仍在推送，Apache-2.0，2026-12-14 核验 29 star。价值在把「可微仿真能否替代高方差策略梯度」从单篇论文变成一个可复用库，且时间口径覆盖分钟级到小时级，没有把所有任务都包装成分钟级。",
+   "features": [
+    "通过可微仿真环境梯度做策略优化，绕开无梯度采样估计",
+    "九个任务逐项标注训练时间，覆盖运动跟踪、多地形、人形-物体交互与爬楼梯带深度相机",
+    "与 sailab-ai/NablaEngine 可微引擎配套，支持 MuJoCo 模型原样运行",
+    "作为 ∇Mimic 0.3.1 之后的通用训练入口，配置与论文结果保持一致",
+    "Apache-2.0，附项目页 sailab.ai/nablapo 与 arXiv 2611.39503"
+   ],
+   "tags": [
+    "NablaPO",
+    "∇PO",
+    "可微仿真",
+    "策略优化",
+    "NablaEngine"
+   ],
+   "addedDate": "2026-12-14"
+  },
+  {
+   "id": "os405",
+   "name": "Dobot Nexus：PyTorch 原生的开放式具身训练与推理平台，把 VLA、WAM 与 Robot Use Agent 收进同一套契约",
+   "github": "https://github.com/embodied-dobot/dobot-nexus",
+   "organization": "embodied-dobot",
+   "org": "embodied-dobot",
+   "category": "framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 251,
+   "description": "越疆（Dobot）生态的开源平台，README 自述为「An Open, Modular PyTorch-Native Embodied AI Training & Inference Platform」，统一 VLA、世界/世界动作模型（WM/WAM）与 Robot Use Agent（RUA），覆盖大规模训练、RL 到真机部署。版本徽章显示 1.0.0、Python ≥ 3.10（CI 3.11）、PyTorch ≥ 2.10，并给出 CI 工作流（CPU Contracts & Wheel）、能力矩阵、Quick Start、RLToken 实现文档与 VLA RTC 文档；仓库简介明确列出 Pi0/Pi0.5 VLA 训练、RECAP、Memory 与机器人部署。仓库 2026-09-02 创建、12-10 仍在推送，Apache-2.0，2026-12-14 核验 251 star，另提供 README_zh.md。它的定位与库内 os402 的技能文档、os403 的编码智能体评测不同：不是评测或技能库，而是把「训练—后训练—部署」做成一套 PyTorch 原生契约，适合需要把多条模型路线放在同一工程栈里对照的团队。",
+   "features": [
+    "PyTorch 原生模块化设计，统一 VLA、WM/WAM 与 Robot Use Agent 三类路线",
+    "覆盖大规模训练、强化学习后训练到真机部署的完整链路",
+    "内置 Pi0/Pi0.5 VLA 训练、RECAP 与 Memory 支持",
+    "CI 提供 CPU Contracts 与 Wheel 构建，附 RLToken、VLA RTC 设计文档",
+    "Apache-2.0，提供中英文 README 与能力矩阵"
+   ],
+   "tags": [
+    "Dobot Nexus",
+    "PyTorch",
+    "VLA",
+    "RECAP",
+    "真机部署"
+   ],
+   "addedDate": "2026-12-14"
+  },
+  {
+   "id": "os406",
+   "name": "HumanoidDojo-Benchmark：面向全身协调与长程任务的人形移动操作基准，配文档、榜单与 Hugging Face 数据集",
+   "github": "https://github.com/HumanoidDojo/HumanoidDojo-Benchmark",
+   "organization": "HumanoidDojo",
+   "org": "HumanoidDojo",
+   "category": "simulation",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 16,
+   "description": "论文 HumanoidDojo: A Comprehensive Humanoid Loco-Manipulation Benchmark for Whole-Body Coordination and Long-Horizon Tasks（arXiv 2612.11989）的官方仓库，2026-12-06 创建、12-11 推送，MIT，2026-12-14 核验 16 star。README 给出四条外部入口：项目主页 humanoiddojo.github.io、用户指南 docs、在线 leaderboard、Hugging Face 的 HumanoidLab 数据集集合。与库内 os403 OlympicBench 把成绩对齐人类世界纪录不同，HumanoidDojo 的评测对象是全身协调与长程任务，即把移动与操作放进同一条任务链而不是拆成单项运动技能；因此它更像「能不能把一整件事做完」的基准，适合与 p520 BodyHarness 的两层任务分解、p518 NablaEngine 的策略训练结果一起读。仓库本身较新、star 数低，配套的文档与数据集入口比代码成熟度更值得先核查。",
+   "features": [
+    "面向人形全身协调与长程移动操作任务的官方基准实现",
+    "arXiv 2612.11989 配套代码，配在线 leaderboard 便于结果对照",
+    "项目主页、用户指南文档与 Hugging Face HumanoidLab 数据集集合齐全",
+    "MIT 许可，2026-12-06 创建的活跃新仓库",
+    "与单项运动基准互补，强调移动与操作在同一任务链中的组合能力"
+   ],
+   "tags": [
+    "HumanoidDojo",
+    "Loco-Manipulation",
+    "长程任务",
+    "基准",
+    "全身协调"
+   ],
+   "addedDate": "2026-12-14"
+  },
+  {
+   "id": "os407",
+   "name": "Awesome Robot Data Engine：把机器人数据采集、处理、对齐、扩展与评测画成一张跨来源地图",
+   "github": "https://github.com/chang-xinhai/Awesome-Robot-Data-Engine",
+   "organization": "chang-xinhai",
+   "org": "chang-xinhai",
+   "category": "data-tools",
+   "language": "TypeScript",
+   "license": "MIT",
+   "stars": 11,
+   "description": "README 自述为「A curated map of how robotics data is collected, processed, aligned, scaled, and evaluated」，按 Robot-Centric（真机数据）、UMI（便携接口）、Human / Ego（人类与第一视角数据）、Simulation（合成数据）四类来源组织论文、数据集、系统与基准，并给出 data-engine taxonomy 作为跨来源引擎的总览；另有可视化图谱站点 chang-xinhai.github.io/Awesome-Robot-Data-Engine 支持按图片、筛选与详情浏览。仓库 2026-07-31 创建、12-13 仍在推送，MIT，2026-12-14 核验 11 star。它不是数据工具本身而是选型地图：本轮 p519 的无穿戴物理孪生、p521 的标定后验驱动 DR、n1019 的 OpenLET 统一标准，恰好对应其中 Human/Ego、Simulation 与真机数据标准化三个格子，适合在学习中心做数据工程模块时作为索引入口。",
+   "features": [
+    "按 Robot-Centric / UMI / Human-Ego / Simulation 四类来源编排数据引擎资源",
+    "覆盖采集、处理、对齐、扩展与评测五个环节，并附跨来源 taxonomy",
+    "收录论文、数据集、系统与基准四类条目，不局限于代码仓库",
+    "配套可视化图谱站点，支持图片、筛选与详情浏览",
+    "MIT 许可，2026-12-13 仍在更新"
+   ],
+   "tags": [
+    "数据引擎",
+    "Awesome 列表",
+    "UMI",
+    "Ego 数据",
+    "可视化图谱"
+   ],
+   "addedDate": "2026-12-14"
+  },
   {
    "id": "os400",
    "name": "∇Mimic / NablaMimic：用可微仿真的精确梯度在数分钟内训出 Unitree G1 全身运动跟踪策略",
@@ -10434,5 +10542,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 390
+ "totalItems": 394
 }

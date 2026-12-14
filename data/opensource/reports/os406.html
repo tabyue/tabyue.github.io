@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HumanoidDojo-Benchmark：面向全身协调与长程任务的人形移动操作基准，配文档、榜单与 Hugging Face 数据集 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">HumanoidDojo-Benchmark：面向全身协调与长程任务的人形移动操作基准，配文档、榜单与 Hugging Face 数据集 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="humanoiddojo-benchmark-hugging-face">HumanoidDojo-Benchmark：面向全身协调与长程任务的人形移动操作基准，配文档、榜单与 Hugging Face 数据集</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/HumanoidDojo/HumanoidDojo-Benchmark">https://github.com/HumanoidDojo/HumanoidDojo-Benchmark</a>  </p>
+<p><strong>Stars</strong>: 16 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-14  </p>
+<p><strong>组织</strong>: HumanoidDojo  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-14</p>
+</blockquote>
+<hr />
+<p>HumanoidDojo-Benchmark 是论文 HumanoidDojo: A Comprehensive Humanoid Loco-Manipulation Benchmark for Whole-Body Coordination and Long-Horizon Tasks（arXiv 2612.11989）的官方仓库，2026-12-06 创建、12-11 推送，MIT，2026-12-14 核验 16 star。README 列出的入口包括项目主页 humanoiddojo.github.io、用户指南 docs、在线 leaderboard、Hugging Face 的 HumanoidLab 数据集集合以及 GitHub 代码。</p>
+<p>它关心的问题与库内 os403 OlympicBench 不同：OlympicBench 把 19 个单项运动成绩对齐人类世界纪录，HumanoidDojo 则把<strong>全身协调与长程任务</strong>作为评测对象，即移动与操作必须在同一条任务链里组合完成。这个差别决定了它更接近「能不能把一整件事做完」的判据。</p>
+<hr />
+<h2 id="_2">基准结构</h2>
+<ol>
+<li><strong>任务层</strong>：围绕 loco-manipulation 组织，强调全身协调（whole-body coordination）与长程（long-horizon）两类难点，而不是把行走与抓取拆成独立榜单。</li>
+<li><strong>资源层</strong>：Hugging Face 的 HumanoidLab 提供数据集集合入口，代码仓库只承担基准实现。</li>
+<li><strong>评测层</strong>：在线 leaderboard 负责结果对照，用户指南 docs 给出接入方式。</li>
+</ol>
+<h2 id="_3">与本轮论文的关联</h2>
+<p>p520 BodyHarness 用 VLM 把任务拆成子目标并调用 motor expert，正是长程任务链条所需的组织方式；p518 NablaEngine 报告的策略快速训练与轨迹修正，可作为在长程接触任务上做训练效率对照的底座。读榜单时应先确认任务链长度与成功判据，再比较分数。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.11989">arXiv 2612.11989: HumanoidDojo</a></strong> — 本仓库对应论文，全身协调与长程任务的综合基准。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.16041">arXiv 2612.16041: BodyHarness</a></strong> — 本轮 p520，VLM 任务分解 + motor expert 的长程组织方式。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.14423">arXiv 2612.14423: NablaEngine</a></strong> — 本轮 p518，可微引擎给出的训练效率与轨迹修正口径。</li>
+<li><strong><a href="https://github.com/reacher-z/OlympicBench">GitHub: AgentExams/OlympicBench</a></strong> — 库内 os403，成绩对齐人类世界纪录的单项运动基准。</li>
+</ul>
+<hr />
+<h2 id="_4">上手路径</h2>
+<pre><code class="language-bash">git clone https://github.com/HumanoidDojo/HumanoidDojo-Benchmark.git
+cd HumanoidDojo-Benchmark
+# 先读 humanoiddojo.github.io/docs 的用户指南
+# 按 docs 安装依赖并跑一个示例任务，确认评测判据
+# 结果对照走 humanoiddojo.github.io/leaderboard
+</code></pre>
+<ol>
+<li>先读用户指南确认任务链长度与成功判据，不要直接看榜单分数。</li>
+<li>从 Hugging Face 的 HumanoidLab 取数据入口，核对与代码仓库的版本一致性。</li>
+<li>跑通一个示例任务后再接自己的策略，记录完成时间、失败环节与全身协调指标。</li>
+<li>仓库较新（16 star、创建两周内），接口可能变动，固定 commit 再复现。</li>
+</ol>
+<hr />
+<h2 id="_5">可核查信息</h2>
+<ul>
+<li>2026-12-06 创建、12-11 推送，MIT，2026-12-14 核验 16 star。</li>
+<li>提供项目主页、用户指南、在线 leaderboard 与 Hugging Face 数据集集合四类外部入口。</li>
+<li>对应论文 arXiv 2612.11989，标题明确点为全身协调与长程任务的综合基准。</li>
+</ul>
+<h2 id="_6">口径提醒</h2>
+<p>README 摘要中没有给出统一的基线分数或任务数量，本报告不编造性能数字；新仓库的稳定性与榜单覆盖度需要在复现时自行核查。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align: center;">HumanoidDojo</th>
+<th style="text-align: center;">库内 os403 OlympicBench</th>
+<th style="text-align: center;">库内 os400 ∇Mimic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产物</td>
+<td style="text-align: center;">长程移动操作基准</td>
+<td style="text-align: center;">19 个单项运动基准</td>
+<td style="text-align: center;">全身跟踪训练实现</td>
+</tr>
+<tr>
+<td>判据</td>
+<td style="text-align: center;">全身协调 + 长程任务链</td>
+<td style="text-align: center;">对齐人类世界纪录的物理单位</td>
+<td style="text-align: center;">达到给定回报的墙钟时间</td>
+</tr>
+<tr>
+<td>配套</td>
+<td style="text-align: center;">docs / leaderboard / HF 数据集</td>
+<td style="text-align: center;">榜单 / replay / Harbor 任务</td>
+<td style="text-align: center;">配置与收敛曲线</td>
+</tr>
+<tr>
+<td>用途</td>
+<td style="text-align: center;">测「能否做完一件事」</td>
+<td style="text-align: center;">测单项运动能力</td>
+<td style="text-align: center;">测训练效率</td>
+</tr>
+</tbody>
+</table>
+<p>三者的评测口径互不替代，横向比分数没有意义。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
