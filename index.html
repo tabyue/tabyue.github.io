@@ -6,6 +6,9 @@
     <meta name="color-scheme" content="dark light">
     <!-- 预设主题（避免 FOUC：浅色白屏闪烁） -->
     <script>(function(){try{var s=localStorage.getItem('eai_theme');document.documentElement.setAttribute('data-theme',s==='light'?'light':'dark');}catch(e){}})();</script>
+    <!-- 匿名访问埋点：同步加载，确保 initializeRoute 之前 __eaiTrack 已就绪 -->
+    <script src="/analytics-config.js"></script>
+    <script src="/analytics.js"></script>
     <title>具身智能知识门户 | Embodied AI Hub</title>
     <meta name="description" content="具身智能从业与研究人员的一站式知识门户：分阶段学习路径、模块化教材内容、最新论文/开源/招聘/资讯动态。">
     <meta name="keywords" content="具身智能, Embodied AI, 人形机器人, VLA, Vision-Language-Action, 机器人学习, 模仿学习, 强化学习, 世界模型, 仿真到现实, 机器人操作, ROS2, MuJoCo, Isaac">
@@ -1183,6 +1186,8 @@ function parseRoute(input){
 
 async function applyRoute(routeInput, opts){
     opts=opts||{};
+    // 埋点只挂在路由入口：SPA 跳转、popstate、hash 迁移、404 桥接还原全部经此，且不重复计数
+    if(window.__eaiTrack)try{window.__eaiTrack()}catch(e){}
     const r=parseRoute(routeInput);
     const token=++_learnRequestId;
     // 不在 await 期间锁住历史栈；每次导航立刻使旧学习请求失效。

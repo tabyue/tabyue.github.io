@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="dark light">
+<title>访问统计 | 具身智能知识门户</title>
+<script>(function(){try{var s=localStorage.getItem('eai_theme');document.documentElement.setAttribute('data-theme',s==='light'?'light':'dark');}catch(e){}})();</script>
+<style>
+:root,html[data-theme="dark"]{--bg:#0a0a0c;--bg2:#16161a;--bg3:#1f1f24;--bg4:#2c2c33;
+ --t1:#f5f5f7;--t2:rgba(245,245,247,.72);--t3:rgba(245,245,247,.42);
+ --p:#3aa3ff;--s:#32d96b;--bd:rgba(245,245,247,.10);--bd2:rgba(245,245,247,.20)}
+html[data-theme="light"]{--bg:#fbfbfd;--bg2:#fff;--bg3:#f3f4f7;--bg4:#e6e8ec;
+ --t1:#101114;--t2:#4a5160;--t3:#8a93a3;--p:#1f6feb;--s:#28a35b;
+ --bd:rgba(16,17,20,.10);--bd2:rgba(16,17,20,.22)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+ background:var(--bg);color:var(--t1);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:28px 32px 80px}
+h1{font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+.sub{font-size:.8rem;color:var(--t3);margin-top:4px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+ padding-bottom:20px;border-bottom:1px solid var(--bd);margin-bottom:24px}
+.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button,input{font:inherit}
+.btn{background:var(--bg3);color:var(--t2);border:1px solid var(--bd);border-radius:8px;
+ padding:7px 14px;font-size:.8rem;cursor:pointer;transition:.18s}
+.btn:hover{color:var(--t1);border-color:var(--bd2)}
+.btn.primary{background:var(--p);color:#fff;border-color:transparent;font-weight:600}
+.btn.primary:hover{opacity:.88}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.tab{background:transparent;color:var(--t2);border:1px solid var(--bd);border-radius:8px;
+ padding:8px 18px;font-size:.85rem;cursor:pointer;transition:.18s}
+.tab:hover{background:var(--bg3)}
+.tab[aria-selected="true"]{background:var(--bg3);color:var(--t1);border-color:var(--p);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:26px}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:18px 20px}
+.card .k{font-size:.75rem;color:var(--t3);letter-spacing:.02em}
+.card .v{font-size:2rem;font-weight:700;letter-spacing:-.03em;margin-top:6px;font-variant-numeric:tabular-nums}
+.card .h{font-size:.72rem;color:var(--t3);margin-top:2px}
+.panel{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;
+ padding:20px 22px;margin-bottom:22px}
+.panel h2{font-size:.95rem;font-weight:600;margin-bottom:4px}
+.panel .hint{font-size:.75rem;color:var(--t3);margin-bottom:16px}
+.legend{display:flex;gap:16px;font-size:.75rem;color:var(--t2);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+svg{display:block;width:100%;height:auto}
+table{width:100%;border-collapse:collapse;font-size:.84rem}
+th{text-align:left;font-weight:600;color:var(--t3);font-size:.73rem;padding:9px 10px;
+ border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tbody tr:hover{background:var(--bg3)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.link{color:var(--t1);background:none;border:0;padding:0;cursor:pointer;text-align:left;font-size:.84rem}
+.link:hover{color:var(--p)}
+.link.leaf{color:var(--t2);cursor:default}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:.78rem;color:var(--t2)}
+.bar{height:5px;border-radius:3px;background:var(--bg4);overflow:hidden;min-width:80px}
+.bar i{display:block;height:100%;background:var(--p);border-radius:3px}
+.crumb{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--t3);margin-bottom:12px;flex-wrap:wrap}
+.crumb button{background:none;border:0;color:var(--p);cursor:pointer;font-size:.78rem;padding:0}
+.crumb span{color:var(--t2)}
+.gate{max-width:380px;margin:12vh auto;background:var(--bg2);border:1px solid var(--bd);
+ border-radius:14px;padding:28px}
+.gate h1{font-size:1.2rem;margin-bottom:6px}
+.gate p{font-size:.8rem;color:var(--t3);margin-bottom:20px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:.75rem;color:var(--t2);margin-bottom:5px}
+.field input{width:100%;background:var(--bg3);color:var(--t1);border:1px solid var(--bd);
+ border-radius:8px;padding:10px 12px;font-size:.86rem;outline:none}
+.field input:focus{border-color:var(--p)}
+.gate .btn{width:100%;margin-top:6px}
+.msg{font-size:.78rem;margin-top:12px;min-height:1.2em}
+.msg.err{color:#ff6b7a}
+.msg.ok{color:var(--s)}
+.note{font-size:.76rem;color:var(--t3);line-height:1.8}
+.note code{font-family:ui-monospace,monospace;background:var(--bg3);padding:1px 5px;border-radius:4px}
+[hidden]{display:none!important}
+label.chk{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--t2);cursor:pointer}
+label.chk input{accent-color:var(--p)}
+.empty{padding:26px 0;text-align:center;color:var(--t3);font-size:.84rem}
+@media(max-width:640px){.wrap{padding:20px 16px 60px}.card .v{font-size:1.6rem}
+ th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+
+<div id="setup" class="gate" hidden>
+  <h1>尚未配置数据源</h1>
+  <p>看板逻辑已就绪，填两行公开配置即可读取统计。</p>
+  <div class="note">
+    1. 在 Supabase SQL Editor 跑 <code>tools/stats_schema.sql</code><br>
+    2. 建管理员账号，并把 uid 加入 <code>stats_admins</code><br>
+    3. 把 Project URL 与 <code>anon public</code> key 填进 <code>analytics-config.js</code><br>
+    4. 刷新本页，用管理员账号登录
+  </div>
+</div>
+
+<div id="gate" class="gate" hidden>
+  <h1>访问统计</h1>
+  <p>仅管理员账号可读取，会话在关闭标签页后失效。</p>
+  <form id="loginForm">
+    <div class="field"><label for="email">邮箱</label><input id="email" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="pw">密码</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <button class="btn primary" type="submit" id="loginBtn">登录</button>
+  </form>
+  <div id="loginMsg" class="msg"></div>
+</div>
+
+<div id="app" class="wrap" hidden>
+  <header>
+    <div><h1>访问统计</h1><div class="sub" id="subtitle"></div></div>
+    <div class="tools">
+      <label class="chk"><input type="checkbox" id="exclude"> 不统计本浏览器</label>
+      <button class="btn" id="refresh">刷新</button>
+      <button class="btn" id="logout">退出</button>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab" data-range="day">今日</button>
+    <button class="tab" data-range="week">本周</button>
+    <button class="tab" data-range="month">本月</button>
+    <button class="tab" data-range="all">总计</button>
+  </div>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="panel">
+    <h2>近 30 天趋势</h2>
+    <div class="hint">按北京时间自然日统计，不随上方时间范围变化</div>
+    <div id="trend"></div>
+    <div class="legend"><span><i style="background:var(--p)"></i>PV</span><span><i style="background:var(--s)"></i>UV</span></div>
+  </div>
+
+  <div class="panel">
+    <h2>页面明细</h2>
+    <div class="hint" id="levelHint">按板块聚合，点击名称逐级下钻</div>
+    <div class="crumb" id="crumb"></div>
+    <div id="pages"><div class="empty">加载中...</div></div>
+  </div>
+</div>
+
+<script src="/analytics-config.js"></script>
+<script>
+(function(){
+  'use strict';
+  var CFG=window.EAI_STATS||{}, BASE=String(CFG.url||'').replace(/\/+$/,''), KEY=String(CFG.anonKey||'');
+  var K_TOKEN='eai_stats_token', K_EX='eai_stats_exclude';
+  var SEC_LABEL={home:'首页',learn:'学习中心',papers:'论文',opensource:'开源项目',models:'模型库',
+    datasets:'数据集',hardware:'硬件图谱',news:'资讯',jobs:'招聘',glossary:'术语表','daily-english':'每日英文'};
+  var $=function(id){return document.getElementById(id)};
+  var token=null, modNames={}, state={range:'day',level:'section',parent:null,scope:'section'};
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function fmt(n){return Number(n||0).toLocaleString('zh-CN')}
+  function dur(ms){var s=Math.round(Number(ms||0)/1000);return s<60?s+' 秒':Math.floor(s/60)+' 分 '+(s%60)+' 秒'}
+  function shToday(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',
+    year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+  function shStart(d){return new Date(d+'T00:00:00+08:00').toISOString()}
+
+  function range(){
+    var d=shToday();
+    if(state.range==='all')return {from:null,to:null,label:'累计 · 自首次埋点起'};
+    var start=d;
+    if(state.range==='week'){
+      var ms=Date.parse(d+'T00:00:00Z'), wd=new Date(ms).getUTCDay();
+      start=new Date(ms-((wd+6)%7)*86400000).toISOString().slice(0,10);
+    }
+    if(state.range==='month')start=d.slice(0,7)+'-01';
+    return {from:shStart(start),to:null,label:start+' 起 · 北京时间'};
+  }
+
+  function rpc(name,body){
+    return fetch(BASE+'/rest/v1/rpc/'+name,{method:'POST',
+      headers:{'apikey':KEY,'Authorization':'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify(body||{})}).then(function(r){
+        if(r.status===401){var e=new Error('UNAUTH');e.unauth=true;throw e}
+        if(!r.ok)return r.text().then(function(t){throw new Error(t.slice(0,240)||('HTTP '+r.status))});
+        return r.json();
+      });
+  }
+
+  function show(which){
+    ['setup','gate','app'].forEach(function(k){$(k).hidden=(k!==which)});
+    if(which==='app'){$('subtitle').textContent=range().label+' · 仅管理员可见';}
+  }
+  function fail(msg,el){var t=el||$('loginMsg');t.className='msg err';t.textContent=msg}
+
+  // 模块 id → 中文名， purely 提升可读性；失败则回退显示 id
+  function loadModNames(){
+    return fetch('/data/learning-path.json').then(function(r){return r.json()}).then(function(d){
+      (d.stages||[]).forEach(function(st){(st.modules||[]).forEach(function(m){
+        if(m.id)modNames[m.id]=m.name||m.id})});
+    }).catch(function(){});
+  }
+  function label(key,level){
+    if(level==='section')return SEC_LABEL[key]||key;
+    if(level==='module')return (key?modNames[key]||key:'模块大纲');
+    return key;
+  }
+
+  function renderCards(s){
+    var items=[
+      ['浏览量 PV',fmt(s.pv),'路由切换计 1 次'],
+      ['独立访客 UV',fmt(s.uv),'匿名访客标识去重'],
+      ['会话数',fmt(s.sessions),'30 分钟无交互切分'],
+      ['覆盖页面',fmt(s.pages),'去重后的规范化路径']
+    ];
+    $('cards').innerHTML=items.map(function(x){
+      return '<div class="card"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div><div class="h">'+x[2]+'</div></div>';
+    }).join('')+'<div class="card"><div class="k">平均停留</div><div class="v" style="font-size:1.5rem">'+dur(s.avg_dur)+'</div><div class="h">仅统计成功补报的页面</div></div>';
+  }
+
+  function renderTrend(rows){
+    var map={}; (rows||[]).forEach(function(r){map[r.d]=r});
+    var days=[],today=shToday(),base=Date.parse(today+'T00:00:00Z');
+    for(var i=29;i>=0;i--){
+      var d=new Date(base-i*86400000).toISOString().slice(0,10), r=map[d];
+      days.push({d:d,pv:r?Number(r.pv):0,uv:r?Number(r.uv):0});
+    }
+    var max=1;days.forEach(function(x){if(x.pv>max)max=x.pv});
+    var W=1000,H=210,L=44,R=12,T=14,B=28,pw=W-L-R,ph=H-T-B,step=pw/30;
+    var out='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="近 30 天 PV 与 UV 趋势">';
+    for(var g=0;g<=4;g++){
+      var y=T+ph*g/4, v=Math.round(max*(4-g)/4);
+      out+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="var(--bd)" stroke-width="1"/>';
+      out+='<text x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="10" fill="var(--t3)">'+v+'</text>';
+    }
+    days.forEach(function(x,i){
+      var bx=L+i*step+3, hp=ph*x.pv/max, hu=ph*x.uv/max;
+      out+='<g><title>'+x.d+' · PV '+fmt(x.pv)+' · UV '+fmt(x.uv)+'</title>';
+      out+='<rect x="'+bx+'" y="'+(T+ph-hp)+'" width="10" height="'+Math.max(hp,0.5)+'" rx="2" fill="var(--p)"/>';
+      out+='<rect x="'+(bx+11)+'" y="'+(T+ph-hu)+'" width="10" height="'+Math.max(hu,0.5)+'" rx="2" fill="var(--s)"/>';
+      out+='</g>';
+      if(i%5===0||i===29)out+='<text x="'+(L+i*step+11)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="var(--t3)">'+x.d.slice(5)+'</text>';
+    });
+    $('trend').innerHTML=out+'</svg>';
+  }
+
+  function renderCrumb(){
+    var c=[];
+    c.push(state.level==='section'?'<span>全部板块</span>':'<button data-up="root">全部板块</button>');
+    if(state.level!=='section'){
+      c.push(' / ');
+      if(state.level==='module')c.push('<span>学习中心 · 模块</span>');
+      else if(state.scope==='module'){
+        c.push('<button data-up="module">学习中心 · 模块</button> / <span>'+esc(label(state.parent,'module'))+' · 章节</span>');
+      }else c.push('<span>'+esc(label(state.parent,'section'))+' · 路径</span>');
+    }
+    $('crumb').innerHTML=c.join('');
+    $('levelHint').textContent=state.level==='section'?'按板块聚合，点击名称逐级下钻':
+      state.level==='module'?'按 32 个学习模块聚合，点击进入章节明细':'按规范化路径聚合，已是最细粒度';
+    $('crumb').querySelectorAll('button').forEach(function(b){b.onclick=function(){
+      if(b.dataset.up==='root'){state.level='section';state.parent=null;state.scope='section'}
+      else{state.level='module';state.parent='learn';state.scope='section'}
+      loadPages();
+    }});
+  }
+
+  function renderPages(rows){
+    var list=rows||[], total=0;
+    list.forEach(function(r){total+=Number(r.pv)});
+    if(!list.length){$('pages').innerHTML='<div class="empty">该时间范围内暂无访问数据</div>';return}
+    var h='<table><thead><tr><th>页面</th><th class="num">PV</th><th class="num">UV</th><th>占比</th><th class="num">平均停留</th></tr></thead><tbody>';
+    list.forEach(function(r){
+      var key=r.key, pv=Number(r.pv), pct=total?pv/total*100:0;
+      var canDrill=state.level==='section'||state.level==='module';
+      var nm=label(key,state.level);
+      h+='<tr><td>'+(canDrill?'<button class="link" data-key="'+esc(key)+'" title="下钻">'+esc(nm)+'</button>'
+          :'<span class="'+(state.level==='path'?'mono':'link leaf')+'">'+esc(state.level==='path'?key:nm)+'</span>')+'</td>'
+        +'<td class="num">'+fmt(pv)+'</td><td class="num">'+fmt(r.uv)+'</td>'
+        +'<td><div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div></td>'
+        +'<td class="num">'+dur(r.avg_dur)+'</td></tr>';
+    });
+    $('pages').innerHTML=h+'</tbody></table>';
+    $('pages').querySelectorAll('button[data-key]').forEach(function(b){b.onclick=function(){
+      var key=b.dataset.key;
+      if(state.level==='section'&&key==='learn'){state.level='module';state.parent='learn';state.scope='section'}
+      else if(state.level==='section'){state.level='path';state.parent=key;state.scope='section'}
+      else{state.level='path';state.parent=key;state.scope='module'}
+      loadPages();
+    }});
+  }
+
+  function loadPages(){
+    var r=range();
+    renderCrumb();
+    $('pages').innerHTML='<div class="empty">加载中...</div>';
+    rpc('stats_by_page',{p_from:r.from,p_to:r.to,p_level:state.level,
+      p_parent:state.parent,p_scope:state.scope})
+      .then(renderPages).catch(function(e){if(e.unauth)return logout('会话已过期，请重新登录');
+        $('pages').innerHTML='<div class="empty">页面明细加载失败：'+esc(e.message)+'</div>'});
+  }
+
+  function loadAll(){
+    var r=range();
+    $('subtitle').textContent=r.label+' · 仅管理员可见';
+    Array.prototype.forEach.call($('tabs').children,function(b){
+      b.setAttribute('aria-selected',String(b.dataset.range===state.range))});
+    rpc('stats_summary',{p_from:r.from,p_to:r.to}).then(function(x){
+      renderCards(x&&x[0]||{});
+    }).catch(function(e){if(e.unauth)return logout('会话已过期，请重新登录');
+      $('subtitle').textContent='汇总加载失败：'+e.message});
+    rpc('stats_daily',{p_days:30}).then(renderTrend).catch(function(){});
+    loadPages();
+  }
+
+  function logout(msg){
+    try{sessionStorage.removeItem(K_TOKEN)}catch(e){}
+    token=null;show('gate');
+    var t=$('loginMsg');t.className='msg'+(msg?' err':'');
+    t.textContent=msg||'';
+  }
+
+  function login(email,pw){
+    $('loginBtn').disabled=true;$('loginMsg').className='msg';$('loginMsg').textContent='登录中...';
+    fetch(BASE+'/auth/v1/token?grant_type=password',{method:'POST',
+      headers:{'apikey':KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({email:email,password:pw})})
+      .then(function(r){return r.json().then(function(j){
+        if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('登录失败（HTTP '+r.status+'）'));
+        return j})})
+      .then(function(j){
+        token=j.access_token;
+        try{sessionStorage.setItem(K_TOKEN,token)}catch(e){}
+        $('loginMsg').textContent='';
+        show('app');loadModNames().then(loadAll);
+      })
+      .catch(function(e){fail(e.message)})
+      .then(function(){$('loginBtn').disabled=false});
+  }
+
+  $('loginForm').onsubmit=function(e){e.preventDefault();login($('email').value.trim(),$('pw').value)};
+  $('tabs').onclick=function(e){
+    var b=e.target.closest('.tab');if(!b)return;
+    state.range=b.dataset.range;state.level='section';state.parent=null;state.scope='section';loadAll();
+  };
+  $('refresh').onclick=loadAll;
+  $('logout').onclick=function(){logout()};
+  $('exclude').checked=(function(){try{return localStorage.getItem(K_EX)==='1'}catch(e){return false}})();
+  $('exclude').onchange=function(){try{
+    if(this.checked)localStorage.setItem(K_EX,'1');else localStorage.removeItem(K_EX);
+  }catch(e){}};
+
+  if(!BASE||!KEY){show('setup');return}
+  try{token=sessionStorage.getItem(K_TOKEN)}catch(e){}
+  if(!token){show('gate');return}
+  show('app');loadModNames().then(loadAll);
+})();
+</script>
+</body>
+</html>

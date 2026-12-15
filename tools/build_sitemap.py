@@ -113,6 +113,7 @@ def main():
         'Disallow: /data/\n'
         'Disallow: /tools/\n'
         'Disallow: /404.html\n'
+        'Disallow: /stats.html\n'
         '\n'
         f'Sitemap: {SITE}/sitemap.xml\n'
     )
