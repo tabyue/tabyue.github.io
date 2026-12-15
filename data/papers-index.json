@@ -1,6 +1,146 @@
 {
- "lastUpdated": "2026-12-14T08:40",
+ "lastUpdated": "2026-12-15T08:40",
  "papers": [
+  {
+   "id": "p522",
+   "title": "Lento 1.0: Unlocking Real-time Generalist Robot-Use Agents via Minimal-Complete Interfaces",
+   "authors": "Yixian Zhang, Yi Nie, Zuojun Li, Huanming Zhang, Jing Wei, Zhipeng Hu, Wenbo Li, Jiakai Zhou, Ke Cheng, Xu Fu, Zhijun Chen, Chunyang Zhu, Xin Xu, Jiaji Rao, Xi Luo, Lei Ke, Wenhao Tang, Qiuyi Gu, Xu Chen, Rui Ao, Kangyu Li, Minhang Huang, Chao Chen, Yuzhuo Miao, Jialin Zhang, Baodong Wu, Quanlu Zhang, Boxun Li, Wenbo Ding, Yu Wang, Feng Gao, Chao Yu",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-11",
+   "arxiv": "https://arxiv.org/abs/2612.18627",
+   "github": "",
+   "tags": [
+    "Agent-Robot Interface",
+    "Minimal-Complete ARI",
+    "开放权重VLM",
+    "实时控制",
+    "闭环自纠正"
+   ],
+   "category": "具身 Agent / 机器人使用智能体",
+   "difficulty": "高级",
+   "tldr": "大型闭源 VLM 搭的机器人使用智能体泛化好但太慢——远程 API、冗长思维链代码、不断增长的视觉历史都吃延迟；紧凑开放权重 VLM 快得多却在做操作任务上明显落后，直接拿无约束代码训练又说不清到底什么在起作用。论文把 VLM 与机器人硬件之间的动作与反馈层单独拎出来叫 Agent-Robot Interface（ARI），发现一个偏差—方差权衡：缺原语或闭环反馈会造成近似偏差，冗余 API 与无约束编码则放大有限数据下的学习方差，两者合起来让 ARI 的表达力呈倒 U 形，最优点落在「刚好饱和」的最小完备 ARI（Min ARI）。在这个区间里，操作被归结为语义空间定位、3D 相对运动与闭环自纠正三类核心原语。Lento 1.0 基于 Qwen3.8-27B，用 6.6k 条纯仿真闭环轨迹做 SFT，不用 RL 也不需要真机数据，在八个仿真基准（四个已见、六个未见划分）、六个通用多模态基准与三台真机上验证，配合 RUAInfer 的云与云边加速做到 0.89 s（不含网络）真机端到端延迟，比 GPT-6 Astra 快十倍以上。",
+   "keyInsights": [
+    "把 VLM 与硬件之间的动作—反馈层独立成 ARI，接口设计本身成为可调的自变量，而不是模型训练的附属细节",
+    "接口表达力呈倒 U 形：原语不足与反馈缺失是近似偏差，冗余 API 与自由编码是有限数据下的方差，最优点在表达力刚饱和的最小完备区间",
+    "最小完备 ARI 把操作压缩成语义空间定位、3D 相对运动、闭环自纠正三类可学能力，紧凑结构化输入输出让显式思维链不再是必需",
+    "纯仿真闭环 SFT 6.6k 轨迹即可内化三类能力并零样本迁移到未见基准与真机，说明闭环反馈比数据规模更关键",
+    "推理侧的云与云边协同加速是与接口设计并列的一等公民：0.89 s 端到端延迟（不含网络）才让开放权重 RUA 具备实时控制资格"
+   ],
+   "impact": "它把「智能体为什么慢」从单纯的模型尺寸问题，重新拆成接口表达力与运行时延迟两个可设计的量。对做机器人使用智能体的团队，倒 U 形结论意味着先审计接口：把原语补齐到覆盖闭环反馈，再砍掉冗余 API 与自由编码，比继续堆思维链或堆数据更有效；对做部署的团队，0.89 s 是「网络除外」口径，云边加速与模型推理必须一起核算，不能直接当成完整往返时延。需要与本轮 p523 的显式技能迁移、p526 的物理约束状态估计对照读：三者分别把可复用性放在接口、技能与物理约束里，而不是权重里。口径提醒：论文报告的是相对 GPT-6 Astra 的速度优势与逼近程度，并未证明开放权重 RUA 在所有任务上超过闭源模型。",
+   "addedDate": "2026-12-15"
+  },
+  {
+   "id": "p523",
+   "title": "From My Robot to Yours: Turning Local Experience into Transferable Robot Skills",
+   "authors": "Peiyan Li, Tianyi Xia, Yunfan Lou, Yutao Wang, Xiyu Zhu, Tianle Jin, Chengdong Xu, Zihan Wang, Zeding Li, Junjian Chi, Qisen Ma, Wenke Xia, Zhi Wang, Wen Ye, Yixiang Chen, Jiabing Yang, Yuan Xu, Yuze Zhu, Yide Guan, Wenxuan Song, Qiwei Li, Jun Guo, Pinxin Liu, Yingdong Hu, Dong An, Keji He, Chenyang Si, Shiyu Huang, Zhibo Pang, Sizhe An, Shanghang Zhang, Hanwu Liu, Yan Huang, Liang Wang, Tao Kong, Baoqiu Cui, Tieniu Tan",
+   "venue": "arXiv 2026（cs.RO, v2）",
+   "date": "2026-12-10",
+   "arxiv": "https://arxiv.org/abs/2612.17072",
+   "github": "",
+   "tags": [
+    "OpenSauce",
+    "显式任务技能",
+    "环境MCP",
+    "跨本体迁移",
+    "无训练适配"
+   ],
+   "category": "具身 Agent / 技能迁移",
+   "difficulty": "高级",
+   "tldr": "开发者在调试机器人任务时积累的经验，要迁移到新本体、新相机或新场景，学习式方法通常得重新采数据、重训权重。论文问的是另一条路：编码智能体能否把这份经验蒸馏成显式任务技能，让另一个智能体无需新数据与重训就能适配。为此提出 OpenSauce 框架与共享平台，把平台无关的任务技能与平台绑定的环境 MCP（告诉智能体怎么操作具体平台的接口）拆开。在八个仿真平台与两种真机本体上的 sim-to-sim、sim-to-real、real-to-real 迁移中，相比从零开发，技能把适配时间缩短 33.5%—46.5%、token 消耗降低 29.8%—47.7%，平均测试成功率在 sim-to-sim 从 41.1% 升到 93.3%、sim-to-real 从 30.0% 升到 89.4%、real-to-real 从 30.0% 升到 94.4%。与代表性 VLA 和世界动作模型相比，跨平台迁移 100% 对最高 61.3%，场景扰动下 83.3% 对最高 70.7%，无需示教与 GPU 训练且适配成本低百倍以上（0.88 对 192）；低成本开放权重模型适配蒸馏技能时成本再降 73.9% 而成功率基本保持。",
+   "keyInsights": [
+    "把「经验」显式化为平台无关的任务技能，平台相关的部分收进环境 MCP，迁移时只换接口不改技能与权重",
+    "显式技能同时改善三类成本：适配时间、token 消耗与测试成功率，且改动都不依赖新示教数据或 GPU 训练",
+    "跨平台与场景扰动两类泛化优于代表性 VLA / WAM，说明瓶颈不总在权重容量，而在任务知识能否被结构化复用",
+    "模型训练里熟悉的决策——何时停止、是否跨任务联合学习、示例顺序——在技能蒸馏里同样影响成本与迁移效果",
+    "低成本开放权重模型也能适配蒸馏技能，意味着技能作为资产可以脱离蒸馏时所用的强模型"
+   ],
+   "impact": "它给「跨本体迁移」提供了一条与权重路线正交的路径：把任务知识沉淀成可读、可改、可共享的技能，把平台差异隔离到 MCP 接口。对有多平台、多工位交付压力的团队，这比每换一台机器人就补一轮数据更接近工程现实；对做 Agent 工具层的团队，环境 MCP 与任务技能的分离可以直接指导接口粒度设计。要和本轮 p522 的最小完备 ARI 对照：一个在压接口表达力，一个在把平台知识外置，共同点是把泛化能力从权重挪到可审计的结构里。口径提醒：100% 是特定迁移设定下的平均成功率，与 VLA/WAM 的对照口径是「无需示教与 GPU 训练」，并不是同等算力预算下的模型能力比较。",
+   "addedDate": "2026-12-15"
+  },
+  {
+   "id": "p524",
+   "title": "Action-Conditioned Video World Model as a Generalist Robotic Data Platform",
+   "authors": "Weiyang Jin, Haoyu Wu, Songchun Zhang, Jun-hao Zhuang, Yaowei Li, Zihan Su, Yuming Li, Haoran Li, Xinyu Lian, Xiaoxiao Ma, Sihan Xu, Shuai Liu, Haoyang Huang, Zeyue Xue, Nan Duan, Xihui Liu",
+   "venue": "arXiv 2026（cs.CV）",
+   "date": "2026-12-11",
+   "arxiv": "https://arxiv.org/abs/2612.18985",
+   "github": "https://github.com/WayneJin0918/Echo-RoboWorld",
+   "tags": [
+    "Echo-RoboWorld",
+    "动作条件视频世界模型",
+    "H-pack",
+    "反事实未来",
+    "数据平台"
+   ],
+   "category": "世界模型 / 具身数据",
+   "difficulty": "高级",
+   "tldr": "一段逼真的机器人视频并不会告诉学习者当时下达了什么动作、任务是否验证成功。论文把动作条件视频世界模型适配到头相机视角，并把同步的末端执行器目标投影进每个视角来引导双臂，做成机器人数据平台 Echo-RoboWorld：每个经过审核的 H-pack 把完整生成片段与原始指令动作、来源溯源打包在一起，刻意不赋予任务成功标签。在共享 WorldArena 场景上，它的美学质量更高、FID 与 FVD 低于以文本加首帧为条件的开放基线；ERWBench 的运动专项评测 Overall 75.32 对 DreamDojo 58.79。为探测动作跟随性，作者保持或反转指令轨迹、从同一首帧生成反事实未来；固定更新次数的持续世界—动作预训练里，Mixture-H 从 1 万扩到 98.2 万个不同窗口，留出集动作损失从 0.02561 单调降到 0.00781。RoboTwin 微调试点中，用生成头视角替换 20% 仿真头视角使 clean Elo 提升 52，配额再大虽在随机化下有收益却损害干净性能。结论是一个世界模型可以同时充当预训练与任务微调的数据平台。",
+   "keyInsights": [
+    "生成数据的价值不在画面逼真，而在把动作指令与来源溯源一起打包，且明确不伪造任务成功标签",
+    "把同步末端目标投影进头相机视角，让动作条件从抽象向量变成画面里可对齐的几何引导",
+    "用保持与反转指令轨迹的反事实未来检验动作跟随，比单看 FID/FVD 更贴近作为数据平台的用途",
+    "固定更新次数下数据多样性单调降低动作损失（0.02561→0.00781），给出可扩展性的直接证据",
+    "生成数据存在最优配额：替换 20% 仿真视角带来 clean Elo +52，更大配额在干净设定下反而下降"
+   ],
+   "impact": "它把世界模型从「生成漂亮视频」推向「生产可核查训练数据」：H-pack 的溯源与不贴成功标签，是对合成数据污染评测这一常见问题的直接回应。对做数据引擎的团队，20% 配额与反事实检验提供了一套可照搬的准入检查；对做世界动作的团队，固定更新次数下的损失曲线比绝对损失值更能说明扩容有没有用。与本轮 os408 的推理代码发布、p522 的接口压缩、n1030 的资金转向数据基础设施可以连成一条线：本轮新增内容反复在把「数据能不能被核算」当成一等指标。口径提醒：clean Elo +52 是 RoboTwin 微调试点的结果，随机化设定下的增益与干净设定方向不同，不能混为一谈。",
+   "addedDate": "2026-12-15"
+  },
+  {
+   "id": "p525",
+   "title": "Benchmarking and Improving Robot Policies under Timing Shifts of Uncontrolled Partners",
+   "authors": "Hyeongmin Lee, Seonghu Jeon, Sunghwan Hong, Jaeyoon Jung, Suhwan Choi, Jin Hyeon Kim, Seungryong Kim, Yunsung Lee",
+   "venue": "arXiv 2026（cs.RO, cs.AI）",
+   "date": "2026-12-10",
+   "arxiv": "https://arxiv.org/abs/2612.17541",
+   "github": "",
+   "tags": [
+    "CollaParte",
+    "动作分块泄漏",
+    "Fermata",
+    "协作时序",
+    "等待检测器"
+   ],
+   "category": "模仿学习 / 协作评测",
+   "difficulty": "高级",
+   "tldr": "与不受控伙伴（另一台机器人或人）协同的机械臂必须跟上对方节奏。论文问：从示教中学到的策略，遇到节奏与示教不同的伙伴还能不能合拍。CollaParte 基准从双臂示教构造，让学到的策略只控制左臂，右臂作为伙伴自主运动，保持角色与轨迹不变但通过暂停、放慢、加快改变时序。现有策略的成功率在这些变化下大幅下滑：伙伴在左臂必须等待的位置（如交接）长时间暂停时，π0.5 从 46% 掉到 10%，而如果把策略按住不动直到伙伴就绪，又能恢复到完整的 46%——策略知道做什么，不知道什么时候做。作者把原因追到动作分块里的动作泄漏：等待期间要预测的动作块里已经包含了等待之后的离开动作，于是策略学着猜何时动，而不是等伙伴。Fermata 给出三种简单修正：用保持的等待姿态替换泄漏的离开动作、把该段从损失里掩掉、或用学出的等待检测器按住左臂，三种都让 π0.5 在长暂停下成功率翻倍以上（10% 到 27%—34%）；在真机双臂上，替换等待姿态把 8 秒暂停下的成功率从 22% 提到 50%。",
+   "keyInsights": [
+    "把协作失败拆成「知道做什么」与「知道何时做」两件事，用按住策略直到伙伴就绪的对照实验把时序问题单独隔离出来",
+    "动作分块在等待段泄漏后续离开动作，是策略学会猜时机而非等待伙伴的直接原因",
+    "三种 remedy 都不改模型结构：改标签、掩损失、加等待检测器，说明问题在监督信号的构造而非容量",
+    "π0.5 在长暂停下 46%→10% 与按住后恢复 46% 形成干净的因果链，比单纯报告基准分数更有诊断价值",
+    "真机 8 秒暂停 22%→50% 说明仿真里定位到的泄漏机制在物理系统上同样存在"
+   ],
+   "impact": "它给动作分块这一几乎默认的策略输出形式加了一条边界条件：分块长度与协作节奏耦合时，块内未来动作会把「等待」这一条件行为污染成定时行为。对做双臂协同、人机交接与长程任务编排的团队，Fermata 的三种修正都可以直接落到数据管线与损失函数上，成本远低于换模型；对做评测的团队，CollaParte 示范了如何用「伙伴时序扰动 + 按住对照」把能力缺陷与时序缺陷分开。与本轮 platform-engineering 可观测性章节里「运行期指标要能定位到具体阶段」的口径呼应：这类失败在平均成功率上只表现为下降，只有把等待段单独记账才能定位。口径提醒：27%—34% 仍低于无扰动的 46%，Fermata 是缓解而非彻底解决。",
+   "addedDate": "2026-12-15"
+  },
+  {
+   "id": "p526",
+   "title": "PINE: Learning Humanoid State Estimation from Collocation Points under Physical Constraints",
+   "authors": "Seokju Lee, Jeongtae Lee, Jeonghyeok Lim, Dongil Park, Kyung-Soo Kim",
+   "venue": "arXiv 2026（cs.RO, cs.LG）",
+   "date": "2026-12-11",
+   "arxiv": "https://arxiv.org/abs/2612.18951",
+   "github": "",
+   "tags": [
+    "Physics-Informed Neural Estimation",
+    "配点法",
+    "IMU运动学一致性",
+    "接触约束",
+    "无轨迹训练"
+   ],
+   "category": "状态估计 / 人形本体感知",
+   "difficulty": "高级",
+   "tldr": "从本体感受测量里估计人形机器人的姿态、速度与位置，难点在惯性误差累积与接触状态变化；已有学习型估计器即使不需要真值状态监督，也普遍要录运动数据来训练。PINE（Physics-Informed Neural Estimation）想去掉这个依赖：从机器人模型生成独立的配点，通过强制 IMU 运动学一致性与物理接触约束来学习状态修正，训练完全不需要运动轨迹。推理时把解析 IMU 传播与学到的修正结合，只用 IMU 与关节传感器测量递归估计姿态、速度与位置。在 26 段真实 Unitree G1 记录上，PINE 的平均绝对轨迹误差 1.09 m、旋转误差 3.6 度，轨迹误差比表现最好的先前方法降低 49%；在三个未见仿真任务上，平均位置误差 0.083 m、速度误差 0.056 m/s，两项都优于所评测的基线。结论是物理约束驱动的学习能在多样运动下达到可用的状态估计精度，而无需录制运动轨迹。",
+   "keyInsights": [
+    "把状态估计器的训练监督从录制轨迹换成物理约束残差，用配点法从机器人模型独立采样训练点",
+    "IMU 运动学一致性与接触约束分别约束传播项与修正项，避免网络自由漂移",
+    "推理保持解析 IMU 传播加学习修正的混合结构，递归估计只用 IMU 与关节传感器，不依赖外部定位",
+    "26 段真机 G1 记录上轨迹误差较最佳先前方法降低 49%，旋转误差 3.6 度",
+    "三个未见仿真任务上的位置 0.083 m 与速度 0.056 m/s 说明约束训练并非只对见过的动作有效"
+   ],
+   "impact": "它把本体感知估计从「先攒数据再学」推向「先写物理再学」，对真机数据昂贵、动作分布又不断变的人形平台尤其有吸引力：新增动作不必补采轨迹，只需约束仍然成立。对做关节模组与编码器选型的团队，这条结果也给出反向要求——IMU 与关节测量的时间同步、量化噪声与接触可判别性直接决定约束残差的质量，是本轮 mechanical-design 章节里误差预算要一起核算的部分。与本轮 p522 的闭环反馈、p525 的等待段记账可对照读：三者都在把「什么时候、依据什么信号做修正」写进结构，而不是交给模型猜。口径提醒：1.09 m 是平均绝对轨迹误差，属于长程漂移口径，与仿真里 0.083 m 的平均位置误差不是同一指标，不能直接比较。",
+   "addedDate": "2026-12-15"
+  },
   {
    "id": "p517",
    "title": "STARFlow Policy: Learning Robot Actions with Normalizing Flows",
@@ -14075,5 +14215,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 495
+ "totalItems": 500
 }

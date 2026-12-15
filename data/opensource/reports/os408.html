@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Echo-RoboWorld：动作条件视频世界模型的官方推理代码，首帧 + 场景描述 + 同步双臂末端轨迹生成头视角视频 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Echo-RoboWorld：动作条件视频世界模型的官方推理代码，首帧 + 场景描述 + 同步双臂末端轨迹生成头视角视频 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="echo-roboworld">Echo-RoboWorld：动作条件视频世界模型的官方推理代码，首帧 + 场景描述 + 同步双臂末端轨迹生成头视角视频</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/WayneJin0918/Echo-RoboWorld">https://github.com/WayneJin0918/Echo-RoboWorld</a>  </p>
+<p><strong>Stars</strong>: 10 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-15  </p>
+<p><strong>组织</strong>: WayneJin0918  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-15</p>
+</blockquote>
+<hr />
+<p>Echo-RoboWorld 是本轮 p524 论文的官方推理代码仓库，定位是把动作条件视频世界模型做成通用机器人数据平台。输入契约很明确：初始头相机帧 + 场景描述 + 同步双臂末端执行器轨迹，输出 RGB 视频 rollout；审核通过的生成片段打包成 H-pack，保留原始指令动作与来源溯源，刻意不赋任务成功标签。仓库 2026-12-03 创建、12-14 仍在推送，2026-12-15 核验 10 star、Python、GitHub license 字段为 NOASSERTION 因此门户按「未声明」记录。</p>
+<p>README 首页明确标注 Inference-Only Release：提供 CLI、Python API 与 EEF 输入规范，训练与蒸馏代码计划后续放出，权重放在 Hugging Face 且为受限访问，项目页在 waynejin0918.github.io/echo-roboworld-page。画廊覆盖 AgiBot、Galaxea、RoboCOIN 与人类第一视角任务的开环 rollout，正好对应论文里 Mixture-H 跨来源窗口的设计。它的价值是让「世界模型当数据平台」有了可复现的推理入口与写死的输入输出契约；但要真的把生成数据用于训练，训练代码与 H-pack 审核流程仍需自行补齐。</p>
+<hr />
+<h2 id="_2">三层结构</h2>
+<ol>
+<li><strong>条件层</strong>：首帧提供场景外观，场景描述提供语义，同步双臂 EEF 轨迹提供动作条件。轨迹投影到头相机视角后，动作从抽象向量变成画面里可对齐的几何引导。</li>
+<li><strong>生成层</strong>：动作条件视频世界模型做开环 rollout，产出完整片段，而非只预测下一帧。</li>
+<li><strong>打包层</strong>：H-pack 把生成片段、原始指令动作与来源溯源一起归档，审核通过才入库，不写成功标签。</li>
+</ol>
+<h2 id="_3">与库内资源的关系</h2>
+<p>p524 给出三层各自的数字证据（WorldArena 画质、ERWBench 运动、反事实动作跟随、Mixture-H 扩容损失曲线、20% 配额的 clean Elo +52）；os409 InSpatio-R2S2R 提供另一条从真实工位重建到仿真示范再到真机部署的可复现链；本轮 r071 资源条目的第三张对照表把这两条线与数据核算口径放在一起。三者合起来覆盖「生成数据能不能溯源、规模有没有用、配额该取多少」三个递进问题。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.18985">arXiv 2612.18985: Action-Conditioned Video World Model as a Generalist Robotic Data Platform</a></strong> — 本仓库对应论文，本轮 p524，给出 H-pack、反事实未来与 Mixture-H 扩容证据。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.18627">arXiv 2612.18627: Lento 1.0</a></strong> — 本轮 p522，接口与延迟口径的对照，提醒端到端延迟要标注网络除外。</li>
+<li><strong><a href="https://waynejin0918.github.io/echo-roboworld-page/">项目页: Echo-RoboWorld</a></strong> — README 指向的项目页，含画廊与发布范围说明。</li>
+<li><strong><a href="https://github.com/inspatio/InSpatio-R2S2R">GitHub: inspatio/InSpatio-R2S2R</a></strong> — 本轮 os409，另一条 Real-to-Sim-to-Real 可复现链。</li>
+</ul>
+<hr />
+<h2 id="_4">上手路径</h2>
+<pre><code class="language-bash">git clone https://github.com/WayneJin0918/Echo-RoboWorld.git
+cd Echo-RoboWorld
+# 按 README 安装推理依赖，并申请 Hugging Face 受限权重
+# 用 README 的 EEF 输入规范准备首帧、场景描述与同步双臂末端轨迹
+</code></pre>
+<ol>
+<li>先按 EEF 输入规范准备一段最小输入，跑通 CLI 生成一条 rollout，确认输入单位、时间对齐与视角定义。</li>
+<li>用 Python API 复现同一条输入，核对两条路径输出一致，避免后续把接口差异误判成模型随机性。</li>
+<li>从同一首帧分别输入原始与反转轨迹，做反事实动作跟随检查；两路画面若几乎相同，说明条件通路没接上。</li>
+<li>核对权重许可与访问条件：仓库许可未声明、权重受限访问，任何二次分发都要先确认条款。</li>
+<li>训练与蒸馏代码尚未放出，若要做下游微调，需自行实现审核与 H-pack 记录流程。</li>
+</ol>
+<hr />
+<h2 id="p524">论文侧数字（仓库为推理代码，数字来自 p524）</h2>
+<ul>
+<li>WorldArena：AQ 更高，FID 与 FVD 低于文本加首帧条件的开放基线。</li>
+<li>ERWBench 运动专项：Overall 75.32 对 DreamDojo 58.79。</li>
+<li>固定更新次数下 Mixture-H 从 1 万扩到 98.2 万不同窗口，留出动作损失 0.02561 → 0.00781。</li>
+<li>RoboTwin 微调试点：替换 20% 仿真头视角使 clean Elo +52；更大配额在随机化下有收益，干净设定反而下降。</li>
+</ul>
+<h2 id="_5">口径提醒</h2>
+<p>这些是论文报告值，不是仓库 README 里的复现脚本输出；推理代码只覆盖生成侧，训练侧与蒸馏侧尚未开源。10 star 说明仓库处于早期，EEF 规范与依赖版本可能变动，动手前先读 README 的 Release Scope 一节。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th style="text-align: center;">os408 Echo-RoboWorld</th>
+<th style="text-align: center;">os409 InSpatio-R2S2R</th>
+<th style="text-align: center;">库内 p524 论文</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定位</td>
+<td style="text-align: center;">生成数据的推理入口</td>
+<td style="text-align: center;">重建到部署的可复现链</td>
+<td style="text-align: center;">方法与数字证据</td>
+</tr>
+<tr>
+<td>输入契约</td>
+<td style="text-align: center;">首帧 + 描述 + 双臂 EEF 轨迹</td>
+<td style="text-align: center;">真实工位重建与资产</td>
+<td style="text-align: center;">同左</td>
+</tr>
+<tr>
+<td>溯源机制</td>
+<td style="text-align: center;">H-pack 保留动作与来源</td>
+<td style="text-align: center;">数据集与技术报告同发</td>
+<td style="text-align: center;">明确不赋成功标签</td>
+</tr>
+<tr>
+<td>训练代码</td>
+<td style="text-align: center;">未放出</td>
+<td style="text-align: center;">含训练与评测流程</td>
+<td style="text-align: center;">论文方法描述</td>
+</tr>
+<tr>
+<td>许可</td>
+<td style="text-align: center;">未声明，权重受限访问</td>
+<td style="text-align: center;">Apache-2.0</td>
+<td style="text-align: center;">不适用</td>
+</tr>
+</tbody>
+</table>
+<p>选型结论：要复现生成 rollout 与检查动作跟随，从 os408 入手；要跑通真实工位到真机的完整闭环，从 os409 入手；要核对配额、损失曲线与口径，读 p524 与本轮 r071 的第三张对照表。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
