@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-15T08:40",
+ "lastUpdated": "2026-12-16T08:40",
  "papers": [
+  {
+   "id": "p527",
+   "title": "AuxGeoWAM: Auxiliary Geometry Denoising for World Action Models",
+   "authors": "ZhiYuan Feng, Zhenhua Liu, Yu Deng, Jianfeng Xiang, Sicheng Xu, Qixiu Li, Sen Ye, Chengbo Yuan, Zelong Lv, Lin Luo, Jiaolong Yang, Baining Guo",
+   "venue": "arXiv 2026（cs.RO / cs.CV）",
+   "date": "2026-12-14",
+   "arxiv": "https://arxiv.org/abs/2612.21728",
+   "github": "",
+   "tags": [
+    "Auxiliary Geometry Denoising",
+    "World Action Model",
+    "XYZ point map",
+    "asymmetric attention",
+    "LIBERO-Plus"
+   ],
+   "category": "世界动作模型 / 几何辅助监督",
+   "difficulty": "高级",
+   "tldr": "WAM 靠联合视觉预测与动作生成学操作，但重建外观并不显式约束夹爪、物体与放置目标之间的相对 3D 位置，几厘米深度误差就足以让抓取落空。论文用高质量几何监督专门回答「几何对策略学习贡献多少」，在仿真里直接由真值深度构造目标，避免把监督效果与估计误差混在一起。AuxGeoWAM 增加一个辅助几何扩散 Transformer，以骨干视觉特征为条件去噪当前与未来 XYZ 点图；固定非对称注意力让几何分支能读视觉特征、策略却全程读不到几何 token，于是几何梯度只反传监督骨干、不制造前向依赖，推理时整条分支可摘除。LIBERO 99.25%、RoboTwin 2.0 93.17%，LIBERO-Plus 上不适配即超 Fast-WAM-Joint 6.35 个百分点，四项真机 pick-and-place 75.0% 高出最强基线 22.5 个百分点。",
+   "keyInsights": [
+    "把「几何估计得准不准」与「几何监督有没有用」拆成两个问题：仿真里用真值深度造几何目标，先隔离监督效应",
+    "非对称注意力是实现「训练期辅助、部署期零负担」的关键：几何可读视觉、策略不可读几何，梯度能反传但前向无依赖",
+    "推理时移除辅助分支保持原有输入与架构，不给部署端增加精确几何观测的要求",
+    "真机四项 pick-and-place 75.0% 对最强基线 +22.5 个百分点，与 LIBERO-Plus 的 +6.35 个百分点形成两条不同难度的证据"
+   ],
+   "impact": "给「训练期加辅助监督、部署期不加任何推理负担」这一路线提供了可核验的架构范式，和库内 p508 实时 VLA 世界模型前瞻、n931 Gravity Foresight 的训练期未来视频预测属于同一族方法；差别在于 AuxGeoWAM 用几何量而非像素作辅助目标，且用注意力掩码把因果方向写死。对工程侧的意义是：几何传感器不必上真机，也能把 3D 相对位置的先验压进视觉骨干，这正好对应 n1044 物理 AI 空间数据与 p531 ArcheOne-3D 关心的空间结构口径。",
+   "addedDate": "2026-12-16"
+  },
+  {
+   "id": "p528",
+   "title": "Track Action Model: Repurposing a 3D Point Tracker as a Generalizable Manipulation Policy",
+   "authors": "Jini Yang, Chenglin Cui, Seungryong Kim, Changjae Oh",
+   "venue": "arXiv 2026（cs.CV）",
+   "date": "2026-12-14",
+   "arxiv": "https://arxiv.org/abs/2612.22942",
+   "github": "",
+   "tags": [
+    "3D point tracker",
+    "video diffusion",
+    "dense 3D scene motion",
+    "zero-shot transfer",
+    "ten demonstrations"
+   ],
+   "category": "操作策略 / 点云跟踪",
+   "difficulty": "高级",
+   "tldr": "把预训练的视频扩散 3D 点跟踪器改造成操作策略：单张 RGB-D 观测加一条指令，TAM 预测锚定在初始场景上的稠密 3D 场景运动，动作头在任务相关点上读取这些运动潜变量，输出完整的机器人位姿与夹爪指令序列。整条流水线只在合成数据上训练，却零样本迁移到含遮挡、干扰物与倒液体的真实任务，优于视频生成基线和仿真训练的 VLM 策略；给 10 条示范就能学新任务并适应所有基线都失败的布局。消融显示，在动作学习阶段保留稠密跟踪监督，会同时改善预测精度与任务成功率。",
+   "keyInsights": [
+    "策略的中间表征从语言/像素换成「锚定初始场景的稠密 3D 运动」，天然承载物体与夹爪的相对位移",
+    "只在合成数据上训练即可零样本上真机，说明运动潜变量比外观特征更容易跨 sim-to-real",
+    "动作头只在任务相关点读运动 latent，避免为整幅稠密场付全部注意力开销",
+    "保留稠密跟踪监督会同时提升预测与成功率，说明辅助任务不应在策略微调期被完全丢掉"
+   ],
+   "impact": "与 p527 的几何点图、p531 的 3D 框一起构成本轮「把 2D 生成改成 3D 结构预测」的三种粒度：点图、点轨迹、3D 框。对学习中心 3D 视觉点云、计算机视觉章节是最直接的前沿案例；工程上则把 RGB-D 单帧观测的价值抬高，与 os412 的指令引导 3D grounding 形成可组合的输入契约。",
+   "addedDate": "2026-12-16"
+  },
+  {
+   "id": "p529",
+   "title": "ScaleMore: Scaling Object Motion Representations for Robotic Manipulation",
+   "authors": "Shouwang Huang, Zihui Zhang, Jinxi Li, Hao Li, Yafei Yang, Peng Yun, Jianan Wang, Bo Yang",
+   "venue": "arXiv 2026（cs.RO / cs.AI / cs.CG / cs.CV / cs.LG）",
+   "date": "2026-12-14",
+   "arxiv": "https://arxiv.org/abs/2612.22658",
+   "github": "",
+   "tags": [
+    "object-centric motion",
+    "scaling laws",
+    "3D foundation model",
+    "bidirectional attention",
+    "motion-action post-training"
+   ],
+   "category": "世界动作模型 / 物体运动表征",
+   "difficulty": "高级",
+   "tldr": "世界动作模型常把算力花在合成冗余像素上，而不是建模物体的物理动态。ScaleMore 把重心从像素生成移到时空的、以物体为中心的运动生成，由三部分组成：无需跨本体对齐、用 3D 基础模型抽取物体动态的本体无关时空运动表征；在无标注多源视频上做大规模运动预训练并呈现可预测的经验 scaling law；用双向注意力的运动—动作联合后训练把运动先验接进下游策略。让被预期的物体动态去引导动作生成，在多个仿真与真机操作基准上改善了物理推理、泛化与执行表现。",
+   "keyInsights": [
+    "明确把「像素重建」判为 WAM 的冗余开销，主张预测对象动态而非图像",
+    "运动表征本体无关，从 3D 基础模型抽取，绕开跨本体对齐这一常见工程瓶颈",
+    "无标注多源视频上的运动预训练给出经验 scaling law，让数据规模与能力之间有可外推的关系",
+    "运动—动作联合后训练用双向注意力把预期动态变成动作生成的条件，而非仅作辅助损失"
+   ],
+   "impact": "可与 p527 的辅助几何监督、p528 的点跟踪策略并列阅读：三者都在减少「生成像素」的算力占比，但分别选择几何点图、点轨迹、物体运动表征作为中间量。对产业侧的意义是，无标注人类视频与互联网视频的规模化路径多了一条不依赖动作标签的入口，与 n1044 的物理 AI 数据缺口判断、库内 p524 的 H-pack 溯源数据平台形成上下游关系。",
+   "addedDate": "2026-12-16"
+  },
+  {
+   "id": "p530",
+   "title": "Ego-MINT: Learning Generalist Manipulation Policies from Ego-Centric Human and Robot Data",
+   "authors": "Renming Huang, Junxi Lai, Panpan Cai, Cewu Lu",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-12",
+   "arxiv": "https://arxiv.org/abs/2612.19892",
+   "github": "",
+   "tags": [
+    "egocentric video",
+    "behavior vocabulary",
+    "next-scale autoregressive",
+    "flow-matching expert",
+    "11128 hours"
+   ],
+   "category": "模仿学习 / 人类视频",
+   "difficulty": "高级",
+   "tldr": "在机器人示范、人类示范与无标注第一视角视频上训通用 VLA，会同时遇到本体错配与监督不对称：精确轨迹几乎不可迁移，抽象行为却可以。Ego-MINT 用 11128 小时异构机器人与人类数据训练，把人手映射为虚拟平行夹爪、把动作锚定到初始头相机坐标系，并用潜空间对齐与跨模态重建把视频和动作编码进共享的粗到细行为词表；策略做下一尺度自回归的行为 token 预测，视频用自适应前缀、动作用完整序列，再由 flow-matching 专家把行为 token 落到连续动作。在 LIBERO、RoboTwin、RoboCasa365 的多任务学习上超过 π0.5 与 GR00T 等代表性基座策略，分布外表现明显更强，真机实验显示能从新的人机混合数据中有效学习。",
+   "keyInsights": [
+    "先承认精确轨迹不可跨本体迁移，把迁移单位从轨迹降为抽象行为 token",
+    "人手到虚拟平行夹爪的映射 + 动作锚定初始头相机坐标系，是让第一视角人类视频与机器人动作共享坐标系的两步几何处理",
+    "潜空间对齐与跨模态重建把视频和动作压进同一个粗到细词表，解决监督不对称",
+    "自适应前缀（视频）与完整序列（动作）配合下一尺度自回归，再用 flow-matching 专家落地连续控制"
+   ],
+   "impact": "为「人类第一视角视频到底怎样进入 VLA 训练」给出一条完整的表征—词表—解码链路，可与 os414 LIBERO-Ego 的场景内第一视角示范基准、库内 p519 可穿戴缺失数据、n1044 空间数据共建计划对照：前者解决表征与本体错配，后两者解决数据来源与场景覆盖。学习中心模仿学习、数据采集两个模块的章节都可据此补充「行为词表」这一层抽象。",
+   "addedDate": "2026-12-16"
+  },
+  {
+   "id": "p531",
+   "title": "ArcheOne-3D: Grounding Any 3D Object in the Wild",
+   "authors": "Dingkang Liang, Sifan Tu, Yilin Zhao, Luofei Tan, Xin Zhou, Xianjin Wu, Yiran Guan, Xiang Bai",
+   "venue": "arXiv 2026（cs.CV）",
+   "date": "2026-12-11",
+   "arxiv": "https://arxiv.org/abs/2612.19038",
+   "github": "https://github.com/ArcheOne-AI/ArcheOne-3D",
+   "tags": [
+    "3D-native MLLM",
+    "instruction-guided 3D grounding",
+    "3D bounding box",
+    "858K images",
+    "RoboTwin2.0"
+   ],
+   "category": "具身 Grounding / 3D 定位",
+   "difficulty": "中级",
+   "tldr": "多数多模态大模型本质仍是 2D 中心的，不足以支撑需要与物理世界交互的空间智能系统。ArcheOne-3D 是 3D 原生的 MLLM：给一张图和一条自然语言指令，直接识别指令所指物体并输出结构化 3D 框，还能读入深度图进一步增强空间感知。为支撑这一能力，作者提出四种基于自然语言指令的 3D grounding 任务，与标签、2D 提示的传统任务并列，覆盖语义推理与空间理解；构建的数据集含 85.8 万张图像与深度图、469 万个 3D 框、850 万组指令—回答对，平均每图 5.47 个框。七类指令与四个 grounding 基准上超过专用单目 3D grounding 与空间理解模型；基于 ArcheOne-3D 构建的 VLA 在 RoboTwin2.0 上成功率提升 4.2%，代码已开源。",
+   "keyInsights": [
+    "把 MLLM 的输出从 2D 框/文本改成结构化 3D 框，让语言指令直接落到物理坐标",
+    "四类指令式 3D grounding 任务与标签式、2D 提示式任务并列，覆盖语义推理与空间理解两种难度",
+    "数据集规模 85.8 万图 / 469 万框 / 850 万指令对、平均 5.47 框每图，是多目标而非单目标定位设定",
+    "下游 VLA 在 RoboTwin2.0 +4.2%，把 3D grounding 的价值从定位指标延伸到策略成功率"
+   ],
+   "impact": "对应本轮 os412 官方开源仓库，是「空间智能接口层」少见的同时给出模型、数据规模与下游 VLA 增益的工作。与 p528 的单帧 RGB-D 稠密运动、p527 的几何点图辅助监督互补：ArcheOne-3D 负责先把语言 grounding 到 3D 框，另外两者负责把 3D 结构变成动作。学习中心计算机视觉的开放词汇检测与 Grounding 章节、3D 视觉点云章节可直接引用其任务分类与数据口径。",
+   "addedDate": "2026-12-16"
+  },
   {
    "id": "p522",
    "title": "Lento 1.0: Unlocking Real-time Generalist Robot-Use Agents via Minimal-Complete Interfaces",
@@ -14215,5 +14350,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 500
+ "totalItems": 505
 }

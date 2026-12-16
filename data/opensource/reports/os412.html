@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArcheOne-3D：3D 原生多模态大模型的官方实现，自然语言指令直接输出结构化 3D 框 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">ArcheOne-3D：3D 原生多模态大模型的官方实现，自然语言指令直接输出结构化 3D 框 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="archeone-3d3d-3d">ArcheOne-3D：3D 原生多模态大模型的官方实现，自然语言指令直接输出结构化 3D 框</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/ArcheOne-AI/ArcheOne-3D">https://github.com/ArcheOne-AI/ArcheOne-3D</a>  </p>
+<p><strong>Stars</strong>: 64 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-16  </p>
+<p><strong>组织</strong>: ArcheOne-AI  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-16</p>
+</blockquote>
+<hr />
+<p>ArcheOne-3D 是 p531 论文的官方开源实现，2026-12-13 创建、12-14 仍在推送，Apache-2.0，Python。它把多模态大模型的输出从 2D 框或文本改成结构化 3D 框：给一张图和一条自然语言指令，识别指令所指物体并直接输出 3D 框，可选读入深度图增强空间感知。README 给出项目页（archeone-ai.github.io/ArcheOne-3D）、arXiv 2612.19038、Hugging Face 模型与数据集四个入口，作者来自华中科技大学与 ArcheOne AI；数据集入口标注 Coming soon，复现前要核对权重与标注的实际可用范围。</p>
+<hr />
+<p>论文侧提出四类基于自然语言指令的 3D grounding 任务，与标签式、2D 提示式任务并列，覆盖语义推理与空间理解；支撑这些任务的数据集含 85.8 万张图像与深度图、469 万个 3D 框、850 万组指令—回答对，平均每图 5.47 个框，属于多目标定位设定。仓库按 3D 原生 MLLM 组织：图像/深度输入、指令编码、结构化 3D 框输出，模型权重放在 Hugging Face 的 ArcheOne-AI 账号下。代码与权重分离，便于只做推理评测而不重训。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.19038">ArcheOne-3D: Grounding Any 3D Object in the Wild</a></strong> — 本仓库对应论文，给出 3D 原生 MLLM、四类指令式任务与 85.8 万图 / 469 万框的数据规模。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.22942">Track Action Model</a></strong> — 同轮 p528，用单帧 RGB-D 预测稠密 3D 场景运动，是从 3D 结构走到动作的另一条路径。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.21728">AuxGeoWAM</a></strong> — 同轮 p527，用真值 XYZ 点图做训练期几何辅助监督，推理时移除分支，与 3D 框接口互补。</li>
+</ul>
+<hr />
+<p>按 README 的四类入口走：先读项目页确认任务定义与可视化样例，再从 Hugging Face 拉取 ArcheOne-3D 权重，用仓库的推理脚本对单张图 + 指令输出 3D 框，并打印框的坐标系与单位；需要深度增强时按 README 给出的深度输入规范准备对齐的深度图。若要做全量训练或复现数据侧的 469 万框，先确认数据集入口是否已从 Coming soon 转为可下载。</p>
+<hr />
+<p>论文在七类指令与四个 3D grounding 基准上超过专用单目 3D grounding 模型与空间理解模型，说明指令理解与空间定位能力都成立；更有下游意义的是，基于 ArcheOne-3D 构建的 VLA 在 RoboTwin2.0 上成功率提升 4.2%，把定位指标延伸到了策略成功率。仓库 12-14 仍在推送，star 约 64，社区复现与第三方评测尚未积累；+4.2% 的百分点口径、IoU 阈值与基准名称要回原文表格核对。</p>
+<hr />
+<p>与 p528 TAM 的单帧 RGB-D 稠密 3D 运动、p527 AuxGeoWAM 的 XYZ 点图辅助监督相比，ArcheOne-3D 停在「语言 → 3D 坐标」这层接口，不直接预测动作；三者可以按定位、运动、监督三个粒度串联。与库内 os278（同组织的 RoboScript）不同，本仓库聚焦 3D grounding 模型与数据而非机器人脚本层。对本站学习中心的开放词汇检测与 Grounding、3D 视觉点云章节，它提供的是可引用任务分类与可核对的数据规模。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

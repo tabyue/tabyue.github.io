@@ -1,0 +1,8 @@
+{
+ "overview": "Isaac VLA Lab 是 2026-12-01 创建、12-05 仍在推送的端到端 VLA 操作基准，Python，star 约 12，许可证未声明。它把 Isaac Sim 6.2.0.0 / Isaac Lab 3.0.0、cuRobo（CUDA 13）、LeRobot v0.6.1 与 SmolVLA（BF16）串成一条完整链路：从仿真环境与运动规划、数据格式、策略训练，一直到冻结测试布局上的闭环 rollout。README 给出双相机 rollout 动图与 10 fps mp4，指令是「把红色方块放进右侧托盘」。\n",
+ "architecture": "观测侧用固定 front 相机与 articulated wrist 相机各 640×480 RGB；策略侧用 SmolVLA（BF16），数据侧用 LeRobot v0.6.1 格式，运动规划侧接 cuRobo，仿真与训练分别在 Isaac Sim 6.2 / Isaac Lab 3.0 中完成。README 把版本徽章、冻结测试成绩、Hugging Face 数据集（maxlium/isaac-vla-lab-red-right）与最佳 checkpoint（maxlium/smolvla-isaac-vla-lab-red-right）集中列出，形成可逐项核对的工程栈，而不是只放一个权重链接。\n",
+ "quickStart": "按 README 的版本徽章配齐 Isaac Sim 6.2.0.0、Isaac Lab 3.0.0 与 cuRobo CUDA 13 环境，先拉取 Hugging Face 上的数据集与最佳 checkpoint 跑通推理，在冻结测试布局上核对 88.9%（32/36）的口径；再按项目文档从 LeRobot v0.6.1 数据格式重训 SmolVLA，比较自训权重与官方 checkpoint。要换任务或换布局前，先确认冻结测试划分没有被改动，否则成功率不可比。\n",
+ "performance": "README 明确给出冻结测试成功率 88.9%（32/36），并配套 rollout 动图、10 fps mp4、数据集与 checkpoint 两类可复现入口；这是本轮候选里少数把分母（36 次）一并写出来的工程条目。局限同样明显：许可证未声明、star 约 12、只覆盖单一「红块入右托盘」任务与单一冻结布局，不能据此推断跨任务泛化或 Sim2Real 能力。\n",
+ "comparison": "与本轮 p530 Ego-MINT 的 11128 小时异构人类/机器人数据、os414 InSync 的 RL 对齐不同，Isaac VLA Lab 提供的是仿真侧可控、可复现的小规模基线台，适合做教学与回归测试。与库内 os405 Dobot Nexus、os406 HumanoidDojo-Benchmark 相比，它的价值不在基准规模而在版本—数据—策略—评测四层全部显式声明；与 p528 TAM 的纯合成训练零样本上真机对照，还能看出「合成数据规模」与「工程栈透明度」是两个独立维度。\n",
+ "keyPapers": "- **[Ego-MINT](https://arxiv.org/abs/2612.19892)** — 同轮 p530，用共享行为词表处理异构人类与机器人数据，与单一冻结布局的仿真基线形成规模对照。\n- **[Track Action Model](https://arxiv.org/abs/2612.22942)** — 同轮 p528，纯合成数据训练、零样本上真机，可与本仓库的合成到真机口径对照。\n- **[ScaleMore](https://arxiv.org/abs/2612.22658)** — 同轮 p529，讨论数据规模与能力之间的 scaling law，可与冻结测试 32/36 的小样本口径并读。\n"
+}

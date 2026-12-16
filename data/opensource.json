@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-15T08:40",
+ "lastUpdated": "2026-12-16T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os412",
+   "name": "ArcheOne-3D：3D 原生多模态大模型的官方实现，自然语言指令直接输出结构化 3D 框",
+   "github": "https://github.com/ArcheOne-AI/ArcheOne-3D",
+   "organization": "ArcheOne-AI",
+   "org": "ArcheOne-AI",
+   "category": "perception",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 64,
+   "description": "本轮 p531 论文的官方仓库，2026-12-13 创建、12-14 仍在推送，Apache-2.0。README 给出 project page、arXiv、Hugging Face 权重与数据集（标注 Coming soon）四个入口，作者来自华中科技大学与 ArcheOne AI。工作把 2D 中心的 MLLM 扩成指令引导的 3D 物体定位：图像加自然语言直接输出结构化 3D 框，可选深度输入，配套 85.8 万张图像与深度图、469 万 3D 框、850 万指令—回答对的数据集；七类指令、四个基准上超过专用单目 3D grounding 与空间理解模型，基于它构建的 VLA 在 RoboTwin2.0 上成功率 +4.2%。对本站的价值是把「语言 → 3D 坐标」这层接口单独拆出来，可与 os414 的第一视角基准、p528 的点跟踪策略串成从定位到动作的链路；数据集成尚未全量放出，复现前要核对权重与标注的实际可用范围。",
+   "features": [
+    "3D 原生 MLLM：图像 + 自然语言指令直接输出结构化 3D 框，支持深度输入增强空间感知",
+    "四类指令式 3D grounding 任务，与标签式、2D 提示式任务并列覆盖语义推理与空间理解",
+    "大规模指令数据集：85.8 万图像与深度图、469 万 3D 框、850 万组指令—回答对",
+    "Apache-2.0 开源，提供项目页、arXiv、Hugging Face 模型与数据集四类入口",
+    "下游验证给出基于该模型构建的 VLA 在 RoboTwin2.0 上成功率 +4.2%"
+   ],
+   "tags": [
+    "ArcheOne-3D",
+    "3D Grounding",
+    "3D 框",
+    "空间智能",
+    "官方实现"
+   ],
+   "addedDate": "2026-12-16"
+  },
+  {
+   "id": "os413",
+   "name": "WALL-WM 2.0：把 VAP / UNI / VGA 三种视频—动作世界模型收进同一套训练生命周期",
+   "github": "https://github.com/x-square-robot/wall-wm-2.0",
+   "organization": "x-square-robot",
+   "org": "x-square-robot",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 4,
+   "description": "自变量机器人（X Square Robot）2026-12-11 创建、12-15 仍在推送的官方开源仓库，Apache-2.0，Python 3.11 + PyTorch FSDP2 / BF16。README 把它定义为统一视频—动作世界模型仓库：VAP 做统一文本记忆与视频动作联合建模、UNI 是任务路由的双专家、VGA 面向长程视频世界模型与动作策略，三种建模范式共享一套训练生命周期，同时保留各自独立且显式的注意力设计。仓库给出 wm-infer（Uni / VAP / VGA 三种推理入口）、wm-train 统一训练与本地推理 quick start，中英文 README、Hugging Face 权重与分模型说明齐备。与库内 os405 Dobot Nexus、本轮 p527 AuxGeoWAM / p529 ScaleMore 对照，可读出 WAM 工程化的两条不同抽象：一条统一训练契约，一条统一中间表征。许可证与权重入口明确，但 star 数很低、社区验证尚不充分。",
+   "features": [
+    "三种建模范式同仓：VAP 统一联合注意力、UNI 任务路由双专家、VGA 长程世界模型与动作策略",
+    "共享训练生命周期（wm-train），同时保留每种模型独立显式的注意力设计",
+    "wm-infer 提供 Uni / VAP / VGA 三个本地推理入口与 quick start",
+    "Python 3.11 + PyTorch FSDP2 / BF16 的明确工程栈与中英文 README",
+    "Apache-2.0 许可证，配套 Hugging Face 权重与分模型文档"
+   ],
+   "tags": [
+    "WALL-WM 2.0",
+    "视频动作世界模型",
+    "VAP",
+    "UNI",
+    "VGA"
+   ],
+   "addedDate": "2026-12-16"
+  },
+  {
+   "id": "os414",
+   "name": "InSync：用强化学习对齐智能体机器人的 System 1 与 System 2，官方代码与权重数据入口",
+   "github": "https://github.com/insync-robotics/insync",
+   "organization": "insync-robotics",
+   "org": "insync-robotics",
+   "category": "framework",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 124,
+   "description": "2026-11-29 创建、12-04 仍在推送的 InSync 官方代码库（arXiv 2612.04415），Apache-2.0，主题标签覆盖 agentic-robotics、vision-language-action、world-action-model 与 reinforcement-learning。核心命题是「Aligning System 1 and System 2 in Agentic Robotics via Reinforcement Learning」：让负责快速执行的 System 1 与负责理解规划的 System 2 在同一个强化学习闭环里对齐，而不是把两者的接口写死在提示词里。README 给出项目页、arXiv、Hugging Face 模型与数据、Papers with Code 榜单徽章（RoboLab-120 第 2），作者来自 UC Berkeley 等机构，是本轮候选里社区关注度最高的一个。与本轮 n1039 Lento 1.0 / RUAInfer、n1040 星曜同谐的人本交互基座模型对照，可以清楚看到 System 2 落地的三种接口选择：最小完备 ARI、RL 对齐、人本交互数据引擎。代码仓库未声明具体硬件适配清单，复现前需按 README 的 checkpoint 与数据入口核对。",
+   "features": [
+    "用强化学习对齐智能体机器人的 System 1 与 System 2，而非静态提示词接口",
+    "官方代码发布，附 arXiv 2612.04415、项目页与 Hugging Face 模型及数据入口",
+    "Papers with Code 榜单徽章显示 RoboLab-120 第 2，给出可对照的评测锚点",
+    "主题标签覆盖 agentic-robotics / VLA / WAM / RL / 计算机视觉",
+    "Apache-2.0 许可，作者团队来自 UC Berkeley 等机构"
+   ],
+   "tags": [
+    "InSync",
+    "System 1 / System 2",
+    "Agentic Robotics",
+    "强化学习对齐",
+    "RoboLab-120"
+   ],
+   "addedDate": "2026-12-16"
+  },
+  {
+   "id": "os415",
+   "name": "Isaac VLA Lab：Isaac Sim 6.2 / Isaac Lab 3.0 到 SmolVLA 的端到端闭环操作基准",
+   "github": "https://github.com/maxlium/isaac-vla-lab",
+   "organization": "maxlium",
+   "org": "maxlium",
+   "category": "simulation",
+   "language": "Python",
+   "license": "未声明",
+   "stars": 12,
+   "description": "2026-12-01 创建、12-05 仍在推送的端到端 VLA 操作基准，串起 Isaac Sim 6.2 / Isaac Lab 3.0、cuRobo（CUDA 13）、LeRobot v0.6.1 与 SmolVLA（BF16）。README 给出冻结测试布局上的闭环 rollout 动图与 10 fps mp4：固定 front 相机与腕部 wrist 相机各 640×480，指令「把红色方块放进右侧托盘」，冻结测试成功率 88.9%（32/36），并放出 Hugging Face 数据集与最佳 checkpoint 两个可复现入口。价值在于把仿真版本、运动规划库、数据格式、策略与冻结测试划分写成一个完整可核对的工程栈，而不是只给一个模型权重；对本轮 p530 Ego-MINT、os414 LIBERO-Ego 类第一视角/人类示范工作是互补的仿真侧基线。许可证未声明、star 数低、只覆盖单一红块入托盘任务，作为教学复现台合适，不宜当作通用泛化基准。",
+   "features": [
+    "明确版本栈：Isaac Sim 6.2.0.0 / Isaac Lab 3.0.0 / cuRobo CUDA 13 / LeRobot v0.6.1 / SmolVLA BF16",
+    "固定 front 与 articulated wrist 双 640×480 RGB 相机的闭环 rollout 演示",
+    "冻结测试布局上给出 88.9%（32/36）成功率与划分口径",
+    "Hugging Face 上开放数据集与最佳 checkpoint，可端到端复现",
+    "把仿真、规划、数据格式、策略、评测写成一条可核对的流水线"
+   ],
+   "tags": [
+    "Isaac Lab",
+    "SmolVLA",
+    "LeRobot",
+    "闭环操作基准",
+    "冻结测试"
+   ],
+   "addedDate": "2026-12-16"
+  },
   {
    "id": "os408",
    "name": "Echo-RoboWorld：动作条件视频世界模型的官方推理代码，首帧 + 场景描述 + 同步双臂末端轨迹生成头视角视频",
@@ -10650,5 +10758,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 398
+ "totalItems": 402
 }
