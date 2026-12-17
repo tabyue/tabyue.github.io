@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Being-H：以人为中心的具身基座模型家族，H0.8 触觉 WAM / H0.7 潜空间 WAM / H0.5 VLA 三条线并行 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Being-H：以人为中心的具身基座模型家族，H0.8 触觉 WAM / H0.7 潜空间 WAM / H0.5 VLA 三条线并行 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="being-hh08-wam-h07-wam-h05-vla">Being-H：以人为中心的具身基座模型家族，H0.8 触觉 WAM / H0.7 潜空间 WAM / H0.5 VLA 三条线并行</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/BeingBeyond/Being-H">https://github.com/BeingBeyond/Being-H</a>  </p>
+<p><strong>Stars</strong>: 1159 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-17  </p>
+<p><strong>组织</strong>: BeingBeyond  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-17</p>
+</blockquote>
+<hr />
+<p>Being-H 是 BeingBeyond 的人本具身基座模型家族仓库，Apache-2.0、Python，2025-07-17 创建、2026-12-14 仍在推送，星标 1159。它以「模型家族」而非单一权重组织：旗舰触觉 WAM 为 Being-H0.8，NeurIPS 2026 的 Being-H0.7 是 latent WAM，CoRL 2026 Oral 的 Being-H0.5 是旗舰 VLA。README 给出项目页、Hugging Face 组织、各子项目目录以及论文与博客链接，构成一张可直接按路线对照的地图。对本站的价值是提供了一个<strong>同源团队、三条模型路线</strong>的干净样本：VLA 直出动作、latent WAM 在潜空间做未来推理、触觉 WAM 把接触模态压进世界动作模型，正好与 p532 / p533 / p535 三篇论文两两对照。</p>
+<hr />
+<p>三条路线按子目录分工。Being-H0.8 是潜触觉世界动作模型，README 称以 500,000 小时以上的第一人称人类视频预训练，面向接触丰富操作；Being-H0.7 从第一人称视频做未来感知潜推理，配 NeurIPS 2026 论文（arXiv 2605.00078）与博客；Being-H0.5 主打跨本体泛化与统一动作空间，为 CoRL 2026 Oral，配独立项目页与子目录。把三者放一起看能读出一个一致的设计取向：<strong>先以人类第一人称视频为规模化监督来源，再按需要在潜空间里加入未来推理或触觉模态</strong>，而动作空间的统一是跨本体泛化的前提。这与 p532 HWM-0 的「共享任务空间动作」是同一层关切，但 HWM-0 把三类目标收进单模型，Being-H 把它们拆成三个可独立迭代的模型。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.24933">HWM-0 Technical Report: Scaling Robot Learning through Unified World Modeling</a></strong> — 本轮 p532，单模型三联合目标与 10 万小时跨来源经验，是 Being-H 家族拆分路线的直接对照。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.23913">Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space</a></strong> — 本轮 p533，把 latent WAM 进一步接到冻结生成器条件潜状态上，给出效率账本。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.13532">Touch in the Loop: Hierarchical Visuo-Tactile World Action Models for Contact-Rich Manipulation</a></strong> — 本轮 p535，TouchAtlas 32081 条轨迹与三时间尺度触觉闭环，与 H0.8 的触觉先验路线互补。</li>
+</ul>
+<hr />
+<p>按 README 的 Model Family 表逐行走：先读各子项目的 Blog / Paper 明确任务定义与评测划分，再从 Hugging Face 的 BeingBeyond 组织拉取对应模型权重，进入相应子目录按其 README 跑最小推理样例，记录输入模态（是否含触觉、是否含未来帧）、动作空间归一化与输出坐标系。<strong>注意</strong>：家族总览页不等于三个模型都已全量放出权重与数据，README 多处用 Coming soon 或链接到外部项目页；复现前逐个核对权重、代码与数据的实际开放范围，并把「50 万小时以上第一人称人类视频」当作预训练语料规模口径而非可直接下载的数据集。</p>
+<hr />
+<p>README 能核验的是路线定位与会议口径：H0.7 为 NeurIPS 2026、H0.5 为 CoRL 2026 Oral、H0.8 预训练语料 50 万小时以上第一人称人类视频、星标 1159、Apache-2.0。<strong>README 总览没有给出统一的成功率或跨本体分数表</strong>，各模型的量化结果分散在对应论文与项目页，且评测划分不同，不应在这个仓库层面拼出一张对照表。若要横向比较三条路线，先统一到同一基准与同一初始状态扰动设置，再分别报告；与 p535 TouchCompass 的真机平均任务得分 73.75 / 79.75 也不能直接比，后者是论文自定义评分口径。</p>
+<hr />
+<p>与 p532 HWM-0 对比最见层次：HWM-0 把具身理解、世界预测、动作预测收进<strong>一个</strong>统一世界模型并用 10 万小时跨三类来源的数据训练；Being-H 把 VLA、latent WAM、触觉 WAM 拆成<strong>三个</strong>模型，共用「以人为中心、以第一人称视频为规模化来源」的方法论但保留各自的评测与迭代节奏。与 p533 Cosmos-Latent-Policy 相比，Being-H0.7 的 latent WAM 同样在潜空间做未来推理，但前者进一步把动作专家接到冻结视频生成器的条件潜状态上、以省算力为主诉求。与 p535 TouchCompass 相比，Being-H0.8 从大规模人类视频预训练获得触觉先验，TouchCompass 则在真机上把触觉反馈建成慢 / 中 / 快三时间尺度闭环并显式收录恢复与失败轨迹；一个偏规模化预训练，一个偏执行侧纠偏。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

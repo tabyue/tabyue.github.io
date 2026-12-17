@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-16T08:40",
+ "lastUpdated": "2026-12-17T08:40",
  "papers": [
+  {
+   "id": "p532",
+   "title": "HWM-0 Technical Report: Scaling Robot Learning through Unified World Modeling",
+   "authors": "Xinjiang Wang, Xia Chen, Zhihao Sun, Taojun Ding, Wenhao Hu, Tingyang Xiao, Wei Feng, Yuhan Guo, Haoyi Jiang, Yu Zhong, Wenkang Hu, Jiawei Li, Yiwei Jin, Sicheng Yu, Mengao Zhao, Ziang Li, Chaodong Huang, Hongyu Xie, Xinjie Wang, Sen Wang, Mengchen Ma, Zihao Chen, Zhengmao Sun, Kun Wu, Haoran Wang, Jinchuan Zhang, Wei Xu, Ruigang Yang, Liu Liu, Zhizhong Su",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-15",
+   "arxiv": "https://arxiv.org/abs/2612.24933",
+   "github": "",
+   "tags": [
+    "HWM-0",
+    "Horizon World Model",
+    "统一世界建模",
+    "10万小时经验",
+    "共享任务空间动作"
+   ],
+   "category": "世界模型 / 统一机器人学习",
+   "difficulty": "高级",
+   "tldr": "通用机器人不能只靠机器人示教，需要人类、机器人与仿真里的多样世界经验。HWM-0（Horizon World Model）把具身理解、世界预测与动作预测收进一个统一世界模型，联合建模任务语义、视觉动态与共享任务空间动作，从超过 10 万小时的人类、机器人与仿真经验中学习。单一检查点不做面向单个基准的后训练，即在五个机器人基准上取得有竞争力的表现；扩大第一人称经验规模会同时改善动作预测与闭环机器人执行。技术报告 51 页、14 图，真机实验覆盖通用操作、灵巧适配与 Agent 引导执行，结论指向「统一世界建模是可规模化的机器人学习底座」。",
+   "keyInsights": [
+    "把「理解任务」「预测世界」「预测动作」做成同一个模型的三个联合目标，而不是三个级联模块，避免逐级误差累积",
+    "共享任务空间动作是关键接口：让人类视频、机器人轨迹与仿真数据能在同一动作语义下互相贡献监督",
+    "单一检查点跨五个基准、不做基准专属后训练，把泛化性验证与调参适配分开",
+    "10 万小时是跨三种经验来源的合计规模，其中第一人称经验的规模化被单独报告为对闭环执行有增益"
+   ],
+   "impact": "与库内 p527 AuxGeoWAM（训练期几何辅助、部署期零负担）、p533 Cosmos-Latent-Policy（不生成视频直接用潜状态出动作）代表三条不同的世界模型工程路线：HWM-0 走的是「统一目标 + 大数据规模」，后两者走的是「在既有视频基座上做最小接口改造」。对学习中心的直接价值是给「世界模型为什么能替代部分示教数据」提供了可核查的规模证据，可与 world-models-llm 模块的具身常识图谱章节、n1054 Genmo 450 亿参数稀疏 MoE 世界模型对照：一个强调数据多样性与任务空间对齐，一个强调参数规模与形态覆盖。读报告时要注意技术报告只给相对表述（有竞争力、领先），跨基准分数必须在同一划分与同一评测协议下比较。",
+   "addedDate": "2026-12-17"
+  },
+  {
+   "id": "p533",
+   "title": "Cosmos-Latent-Policy: Video Foundation Model is Action Policy Learner in Latent Space",
+   "authors": "Ziyu Shan, Xiao Ma, Gaoyuan Wu, Dikai Liu, Yatian Pang, Lu Shi, Daquan Zhou, Ruihua Zhang, Duomin Wang, Ming-Yu Liu, Ziwei Wang",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-15",
+   "arxiv": "https://arxiv.org/abs/2612.23913",
+   "github": "",
+   "tags": [
+    "Cosmos-Latent-Policy",
+    "潜空间策略",
+    "Latent Gateway",
+    "动作专家",
+    "LIBERO-Plus"
+   ],
+   "category": "世界动作模型 / 推理效率",
+   "difficulty": "高级",
+   "tldr": "世界动作模型（WAM）把未来预测与机器人控制耦合，但依赖大型视频生成器，训练昂贵且推理时迭代合成未来画面很慢。作者的观察是：条件化视频世界模型生成器的潜状态已经携带了 prompt 所需的运动先验，策略可以不生成视频而直接利用这些潜状态。Cosmos-Latent-Policy 用两阶段框架实现：第一阶段用约 100 万参数的可学习查询构成冻结视觉语言推理器与 Cosmos3-Nano 视频生成器之间的唯一条件接口，按生成器原生去噪目标在网络视频、第一人称视频与机器人视频上训练，视频质量与字幕跟随接近原模型；第二阶段一个轻量动作专家只从查询状态读任务语义、从视觉状态读空间细节，不读文本，跨本体用纯动作监督中训。LIBERO-Plus 上对机器人初始状态扰动最鲁棒（88.1%），SimplerEnv 超过所有对比 WAM，LIBERO 99.1% 与 RoboTwin 2.0 90.8% 与最佳持平；相比其 16B 基座 WAM 用 9B 参数、在同等 SimplerEnv 成功率下少 2.7 倍后训练 FLOPs 与 1.9 倍 GPU 小时，动作块时延最多低 5 倍；五项真机任务平均成功率 81.0%，最佳基线 54.5%。",
+   "keyInsights": [
+    "把「用视频生成器出未来画面」换成「读生成器条件潜状态」，把运动先验与像素合成解耦，是省算力与降时延的同一处改动",
+    "约 1M 参数的 latent gateway 是冻结推理器与冻结生成器之间的唯一条件接口，训练用生成器原生去噪目标，不引入新损失",
+    "动作专家刻意不 attend 文本，任务语义只走查询状态、空间细节只走视觉状态，避免文本分支在动作侧重复编码",
+    "2.7 倍 FLOPs 与 1.9 倍 GPU 小时的对比锚定在「同等 SimplerEnv 成功率」，脱离这个锚点谈效率倍数没有意义"
+   ],
+   "impact": "与库内 p529 ScaleMore（本体无关的时空物体运动表征替代冗余像素生成）、p528 TAM（点跟踪器改造成操作策略）同属「减少生成像素的算力占比」这一族，但 Cosmos-Latent-Policy 把省下的预算明确记在训练 FLOPs、GPU 小时与动作块时延三本账上，是训练推理优化模块可直接引用的量化案例。也和 n1039 Lento 1.0 的亚秒级闭环、n1055 Skydive 的并行流式推理形成「低时延来自哪里」的对照：一个靠不生成视频，一个靠感知与执行并行。注意 88.1% 是 LIBERO-Plus 的扰动鲁棒口径，81.0% 是五项真机任务的平均，不能把两者当作同一基准的仿真到真机落差。",
+   "addedDate": "2026-12-17"
+  },
+  {
+   "id": "p534",
+   "title": "Just-in-Time Worlds: An Agentic World Model That Grows Where You Go",
+   "authors": "Canyu Zhao, Xunzhi Xiang, Zhu Yu, Wenbo Hu, Kunhao Liu, Hao Chen, Mingyu Liu, Weijie Wang, Hua Geng, Duochao Shi, Liyang Li, Ying Shan, Chunhua Shen",
+   "venue": "arXiv 2026（cs.CV / cs.AI）",
+   "date": "2026-12-14",
+   "arxiv": "https://arxiv.org/abs/2612.22951",
+   "github": "https://github.com/volcverse/JiT-World",
+   "tags": [
+    "JiT-World",
+    "即时世界",
+    "2D框接口",
+    "流式视频模型",
+    "NPC程序"
+   ],
+   "category": "交互式世界模型 / Agent 接口",
+   "difficulty": "高级",
+   "tldr": "目标是造一个不预先编写、而是随用户走到哪就长到哪的世界：在用户到达前创建新区域、响应交互、并在视野之外继续演化。视频模型能生成真实细节但没有显式世界状态来保存这些变化；编码 Agent 能构建并更新显式世界却无法实时建模每个表面与运动。作者的关键是 Agent 只需指定物体级空间意图，把细节几何、外观与运动交给视频先验，并用 2D 框作为两者接口：JiT-World 让编码 Agent 按需生成 3D 框与 NPC 程序，世界引擎执行并按用户相机投影成 2D 框，流式视频模型根据这些 2D 框与按相机位姿检索的历史片段生成每一段画面。因为 2D 框可以从真实视频跟踪得到，视频模型无需昂贵的 3D 标注或场景重建即可学习这一条件。实验给出按需世界构建、持久的用户与 NPC 交互、视野外动态三项同时成立的可连续探索世界，并指出这种分工能同时吃到更强 Agent 与更强视频模型的红利。",
+   "keyInsights": [
+    "接口的选择是核心贡献：粗网格在线构建慢且难以与真实视频配对，2D 框既够 Agent 快速生成、又能从 in-the-wild 视频跟踪得到",
+    "物体级空间意图与像素级视觉实现分离，Agent 写状态与行为、视频模型写外观与运动，两边的进步可以独立叠加",
+    "按相机位姿检索历史片段作为条件，让视野外区域的动态与再次回到该区域时的一致性有了显式机制",
+    "论文用定性能力（按需构建、持久交互、视野外演化）立论，没有给出可直接横比的单一分数，复现前应核对评测协议"
+   ],
+   "impact": "给「世界模型与 Agent 怎么分工」提供了比堆叠模块更清晰的接口答案，与库内 os416 PhysicalAI 的「给 Agent 一具身体、给机器人一个大脑」、p534 的 2D 框投影、os419 StreamRUA 的提交时 3D 证据契约可以串成一条「Agent 与物理/视觉层之间的最小可验证接口」线索。对仿真与数据模块的意义在于：训练场里的场景扩展与 NPC 行为若由 Agent 按 2D 框契约生成，就不必为每个新场景做 3D 重建与标注，正好呼应 n1053 的训练场构建规范与 n1057 的高质量数据集建设指引。注意它是可交互世界生成而非机器人策略论文，别把「可连续探索」直接当成长程任务成功率。",
+   "addedDate": "2026-12-17"
+  },
+  {
+   "id": "p535",
+   "title": "Touch in the Loop: Hierarchical Visuo-Tactile World Action Models for Contact-Rich Manipulation",
+   "authors": "Moyang Liu, Chen Gao, Yuhang Zheng, Yujie Zang, Qingda Hu, Yupeng Zheng, Yizhou Hong, Zhiwei Yang, Shuicheng Yan, Si Liu, Wenchao Ding",
+   "venue": "arXiv 2026（cs.RO / cs.CV）",
+   "date": "2026-12-08",
+   "arxiv": "https://arxiv.org/abs/2612.13532",
+   "github": "",
+   "tags": [
+    "TouchAtlas",
+    "TouchCompass",
+    "视触觉WAM",
+    "三时间尺度",
+    "接触丰富操作"
+   ],
+   "category": "触觉 / 层次化世界动作模型",
+   "difficulty": "高级",
+   "tldr": "接触丰富操作的难点在于触觉反馈必须同时进入执行与预测闭环。论文先给出 TouchAtlas：32081 条多模态轨迹、105 个任务、26 类接触行为的大规模视觉-触觉-语言-动作数据集，覆盖任务内不同策略、不同任务约束下共享的接触行为，以及成功、恢复、部分成功与失败四类结果；再提出 TouchCompass，把触觉闭环建在三个时间尺度上：慢速视触觉世界动作模型联合预测未来视觉观测、触觉信号与动作；快速模块用实时触觉修正当前动作；中间模块把实时触觉及其修正聚合成交互状态（Interaction State），去调制下一个动作块的去噪过程。真机实验平均任务得分 73.75，高出最强基线 23 分，在 TouchAtlas 上追加预训练后提升到 79.75，并给出对接触扰动、未见物体与初始位置的鲁棒与泛化证据。",
+   "keyInsights": [
+    "把触觉分成慢（联合预测）、中（交互状态调制去噪）、快（当前动作修正）三个时间尺度，避免用单一采样率处理从接触瞬变到任务级预测的跨度",
+    "交互状态是对「修正动作」的聚合而非对原始触觉的池化，让下一个动作块的去噪起点带上刚刚发生的接触事实",
+    "数据集显式收录恢复、部分成功与失败轨迹，使「接触后如何纠偏」成为可学习的监督而非只从成功示教里推断",
+    "73.75 与 79.75 的差来自追加预训练，是同一评测口径下的消融，不是跨基准比较"
+   ],
+   "impact": "与库内 p527 AuxGeoWAM 的几何辅助监督、p533 的潜空间动作专家构成「训练/预测侧加约束」与「执行侧加反馈」的互补：前者改模型该看什么，TouchCompass 改闭环里反馈往哪注入。对 sensors-hardware 与 imitation-learning 模块的价值是把触觉从「额外输入通道」写成有采样率与注入位置的设计问题，可与 os417 Being-H0.8 的触觉 WAM（50 万小时以上第一人称人类视频预训练）对照：一个强调真机触觉闭环与失败恢复数据，一个强调从人类视频规模化预训练触觉潜空间。口径提醒：平均任务得分是论文自定义评分，不要与百分比成功率混用；26 类接触行为是行为类别数而非任务数。",
+   "addedDate": "2026-12-17"
+  },
+  {
+   "id": "p536",
+   "title": "Learning Motion Priors for Robust Human-Like Path-Conditioned Humanoid Whole-Body Control",
+   "authors": "Hang Zhou, Zhenqi Wei, Peiwen Lin, Chuang Wang",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-15",
+   "arxiv": "https://arxiv.org/abs/2612.24638",
+   "github": "",
+   "tags": [
+    "运动先验",
+    "路径条件全身控制",
+    "跨条件潜蒸馏",
+    "可微世界模型梯度",
+    "29自由度A3"
+   ],
+   "category": "人形全身控制 / 运动先验迁移",
+   "difficulty": "高级",
+   "tldr": "类人的路径条件人形运动有两个难点：局部路径指令不足以指定全身协调，而闭环策略适配又会退化掉从人类示教学到的运动先验。论文提出三阶段框架：先用状态条件运动编码器与辅助重建目标学出面向控制、保留全身运动信息的表征；再用跨条件潜蒸馏把该表征迁到路径编码器；最后用可微世界模型梯度在学生访问过的状态上联合优化路径编码器与动作解码器，同时在离线与在线状态分布上做师生对齐以保住先验，并从执行残差导出有界路径增广以抵抗指令扰动。在 100 条配对仿真轨迹上，闭环优化相比离线蒸馏把平面速度误差与全身位置误差分别降低约 49% 与 58%；所得策略支持多方向运动与连续步态切换，不需要在线运动生成器或显式全身参考。部署在 29 自由度 A3 人形上以 50 Hz 运行，板载平均推理时间 2.286 ms。",
+   "keyInsights": [
+    "把「路径指令欠定」与「闭环适配冲掉先验」拆成两个独立问题，分别用控制导向表征与师生对齐处理",
+    "可微世界模型梯度只作用在学生实际访问的状态分布上，避免为离线数据里不会出现的位形付出优化预算",
+    "有界路径增广由执行残差导出，扰动幅度受真实执行偏差约束而不是随手设的均匀噪声",
+    "2.286 ms 是 50 Hz 控制周期下的板载平均推理时间，给「先验有多复杂」划出了可核算的实时预算"
+   ],
+   "impact": "给学习中心 robot-dynamics 与 humanoid-fullstack 模块的「运动先验为何会在闭环里退化」提供了可运行的机制解释，也可与 os418 OlympicBench 的 19 个 MuJoCo 赛事、p532 HWM-0 的 10 万小时经验规模并列看：一个把评测做成可比对的人类纪录标尺，一个把数据规模做成统一目标，本文则把先验保持写成优化问题。与 n1049 山猫 P50 的 10 m/s 极限速度、45 度坡与 1 m 高台对照可读出轮足与双足在「越障能力从哪里来」上的不同账本。口径提醒：49% 与 58% 是 100 条配对仿真轨迹相对离线蒸馏的误差降幅，不是真机成功率提升；2.286 ms 不含传感器与通信链路的端到端时延。",
+   "addedDate": "2026-12-17"
+  },
   {
    "id": "p527",
    "title": "AuxGeoWAM: Auxiliary Geometry Denoising for World Action Models",
@@ -14350,5 +14485,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 505
+ "totalItems": 510
 }
