@@ -16,7 +16,7 @@
   8. learn 模块与 learn-split 分片数量不一致
   9. 学习章节内链指向不存在的论文或章节
   10. 正文使用 ASCII 双引号（本站规范用「」，仅告警不失败）
- 11. 交互图解 [viz:id] 引用了未注册组件，或渲染链路缺接入
+ 11. 交互图解 [viz:id] / learn-viz-map.js 引用了未注册组件，或渲染链路缺接入
 """
 import argparse
 import difflib
@@ -270,27 +270,61 @@ def check_learn_viz(log):
     log('[11] 交互图解 [viz:id] 注册与渲染链路:')
     with io.open('learn-viz.js', encoding='utf-8') as fh:
         registry = fh.read()
+    with io.open('learn-viz-map.js', encoding='utf-8') as fh:
+        map_src = fh.read()
     with io.open('index.html', encoding='utf-8') as fh:
         html = fh.read()
     ids = set(re.findall(r"^\s*'([\w-]+)':\s*\{\s*$", registry, re.M))
-    bad, uses = [], []
+    bad, uses, chapters = [], [], {}
+    for f in sorted(glob.glob('data/learn/*.json')):
+        mid = os.path.basename(f)[:-5]
+        secs = load(f)['sections']
+        chapters[mid] = len(secs)
+        for i, sec in enumerate(secs):
+            for vid in re.findall(r'\[viz:([\w-]+)\]', sec.get('content') or ''):
+                uses.append((vid, '%s/%d' % (mid, i)))
+                if vid not in ids:
+                    bad.append('%s/%d 正文未注册 %s' % (mid, i, vid))
+    body = map_src[map_src.index('window.LEARN_VIZ_MAP = ') + len('window.LEARN_VIZ_MAP = '):].strip().rstrip(';')
+    try:
+        vmap = json.loads(body)
+    except ValueError as e:
+        bad.append('learn-viz-map.js 不是合法 JSON: %s' % e)
+        vmap = {}
+    mapped = set()
+    for key, vids in vmap.items():
+        parts = key.split('/')
+        if len(parts) != 2 or parts[0] not in chapters or not parts[1].isdigit() or not (0 <= int(parts[1]) < chapters[parts[0]]):
+            bad.append('映射键越界 %s' % key)
+            continue
+        mapped.add(key)
+        if not isinstance(vids, list) or not vids or len(set(vids)) != len(vids):
+            bad.append('映射值异常 %s' % key)
+            continue
+        for vid in vids:
+            uses.append((vid, key))
+            if vid not in ids:
+                bad.append('%s 映射未注册 %s' % (key, vid))
+    total = sum(chapters.values())
+    inline_only = set()
     for f in sorted(glob.glob('data/learn/*.json')):
         mid = os.path.basename(f)[:-5]
         for i, sec in enumerate(load(f)['sections']):
-            for vid in re.findall(r'\[viz:([\w-]+)\]', sec.get('content') or ''):
-                uses.append((vid, '%s#%d' % (mid, i)))
-                if vid not in ids:
-                    bad.append('%s#%d 未注册 %s' % (mid, i, vid))
-    dup = [k for k, v in Counter(v for v, _ in uses).items() if v > 1]
-    if dup:
-        bad.append('重复引用 %s' % dup)
-    if 'src="/learn-viz.js"' not in html:
-        bad.append('index.html 未引入 learn-viz.js')
+            if '[viz:' in (sec.get('content') or ''):
+                inline_only.add('%s/%d' % (mid, i))
+    covered = mapped | inline_only
+    if covered != set(['%s/%d' % (m, i) for m, n in chapters.items() for i in range(n)]):
+        log('    提示：%d/%d 章有交互图解' % (len(covered), total))
+    if 'src="/learn-viz.js"' not in html or 'src="/learn-viz-map.js"' not in html:
+        bad.append('index.html 未引入交互图解脚本')
     if 'window.LEARN_VIZ' not in html or '%%VIZ_' not in html:
         bad.append('index.html renderMd 缺 [viz:id] 展开')
-    if not ids:
-        bad.append('learn-viz.js 注册表为空')
-    log('    注册组件 %d，正文引用 %d，问题 %d %s' % (len(ids), len(uses), len(bad), bad[:8]))
+    if 'LEARN_VIZ.decorate' not in html:
+        bad.append('index.html 章节渲染缺 decorate 调用')
+    if not ids or not vmap:
+        bad.append('注册表或章节映射为空')
+    log('    注册组件 %d，正文/映射引用 %d，覆盖 %d/%d 章，问题 %d %s' %
+        (len(ids), len(uses), len(covered), total, len(bad), bad[:8]))
     if bad:
         fails.append('交互图解问题 %d 项 %s' % (len(bad), bad[:5]))
 

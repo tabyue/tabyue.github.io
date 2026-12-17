@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
     <script src="/learn-viz.js"></script>
+    <script src="/learn-viz-map.js"></script>
     <style>
 /* ============================================
    APPLE-INSPIRED DESIGN SYSTEM v2
@@ -700,7 +701,7 @@ body:has(#pg-learn.active) #inboxFab{display:none!important}
 #pg-learn .st-item{white-space:normal;overflow:visible;text-overflow:clip;color:var(--t2);overflow-wrap:anywhere;padding:7px 10px}
 #pg-learn .st-item[aria-current]{color:var(--p);background:var(--accent-subtle)}
 #pg-learn .sec-nav{gap:10px;flex-wrap:wrap}
-#pg-learn .sec-nav-btn{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#pg-learn .sec-nav-btn{min-width:0;flex-shrink:1;white-space:normal;overflow-wrap:anywhere}
 #pg-learn :is(button,a,input,summary):focus-visible{outline:2px solid var(--p);outline-offset:3px}
 #pg-learn .learn-mobile-nav{display:none}
 @media(max-width:768px){
@@ -751,6 +752,15 @@ body:has(#pg-learn.active) #inboxFab{display:none!important}
 .lv-metric{flex:1 1 120px;display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:8px;background:var(--bg3);border:1px solid var(--bd)}
 .lv-metric span{font-size:.72rem;color:var(--t3)}
 .lv-metric b{font-size:.92rem;font-variant-numeric:tabular-nums;color:var(--t1)}
+.lv-tag{margin-left:auto;font-size:.66rem;font-weight:600;padding:2px 7px;border-radius:5px;color:var(--s);background:color-mix(in srgb,var(--s) 13%,transparent)}
+.lv-tag-alt{margin-left:0;color:var(--v);background:color-mix(in srgb,var(--v) 13%,transparent)}
+.lv-actions,.lv-anim{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.lv-anim{margin-top:2px;padding-top:10px;border-top:1px solid var(--bd)}
+.lv-btn{font:inherit;font-size:.76rem;line-height:1.4;padding:5px 11px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--t2);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.lv-btn:hover{background:color-mix(in srgb,var(--p) 12%,var(--bg3));color:var(--t1)}
+.lv-btn.on{border-color:var(--p);color:var(--p);background:color-mix(in srgb,var(--p) 12%,var(--bg3));font-weight:600}
+.lv-play{color:var(--p);border-color:color-mix(in srgb,var(--p) 40%,var(--bd))}
+.lv-timeline{flex:1 1 120px;min-width:100px;accent-color:var(--p);cursor:pointer;margin:0 0 0 6px}
 .lv-note{margin:10px 0 0;padding-left:10px;border-left:2px solid var(--p);font-size:.8rem;line-height:1.75;color:var(--t2)}
 .lv-missing{padding:12px;font-size:.82rem;color:var(--al)}
 @media (max-width:640px){.learn-viz{padding:13px 12px}.lv-ctrl{min-width:140px;flex-basis:140px}.lv-svg{max-width:100%}}
@@ -2198,6 +2208,7 @@ async function _renderCurrentSection(modId, secIdx, d, opts){
     body.innerHTML=h;
     body.setAttribute('aria-busy','false');
     _buildSecToc(body);
+    if(window.LEARN_VIZ&&window.LEARN_VIZ.decorate)window.LEARN_VIZ.decorate(body,modId,secIdx);
     body.scrollTop=0;
     if(!opts.skipScroll){
         const top=body.getBoundingClientRect().top+window.scrollY-56;
