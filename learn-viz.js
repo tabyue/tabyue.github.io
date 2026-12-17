@@ -49,12 +49,13 @@
     var s = '', i;
     for (i = 1; i < 8; i++) s += line(X0 + i * CW / 8, Y0, X0 + i * CW / 8, Y1, BD);
     for (i = 1; i < 4; i++) s += line(X0, Y0 + i * CH / 4, X1, Y0 + i * CH / 4, BD);
-    // 左上角图例衬底：曲线常从顶部穿过，半透明卡片底色保证图例文字可读
-    s += '<rect x="' + (X0 + 2) + '" y="' + (Y0 + 2) + '" width="216" height="46" rx="4" fill="' +
-         CARD + '"/>';
+    // 左上角图例衬底候选：只在确实有图例文字时保留（见 stripUnusedLegendBg）
+    s += '<rect class="lv-legend-bg" x="' + (X0 + 2) + '" y="' + (Y0 + 2) +
+         '" width="216" height="46" rx="4" fill="' + CARD + '" opacity=".92"/>';
     s += line(X0, Y0, X0, Y1, T3) + line(X0, Y1, X1, Y1, T3);
+    // 轴标题一律放到绘图区外的底边两端；左上角留给各组件的图例，避免文字互压
     if (xlab) s += text(X1, Y1 + 14, xlab, T3, 'end', 10);
-    if (ylab) s += text(X0 + 4, Y0 + 10, ylab, T3, null, 10);
+    if (ylab) s += text(X0 + 4, Y1 + 14, ylab, T3, null, 10);
     return s;
   }
   function curve(fn, a, b, va, vb, col, w, n) {
@@ -531,9 +532,10 @@
           g += text(ox - 8, oy + r * cell + 14, String(r + 1), T3, 'end', 10);
           g += text(ox + r * cell + 8, oy - 6, String(r + 1), T3, 'middle', 10);
         }
-        g += text(X0 + 8, Y0 + 12, '蓝：策略可读', P, null, 11) +
-             text(X0 + 8, Y0 + 26, '紫：辅助分支可读视觉', V, null, 11) +
-             text(X0 + 8, Y0 + 40, '策略全程读不到几何 token', T3, null, 11);
+        // 图例放到矩阵右侧空白区，避开左上角的列号 / 行号标签
+        g += text(340, Y0 + 12, '蓝：策略可读', P, null, 11) +
+             text(340, Y0 + 26, '紫：辅助分支可读视觉', V, null, 11) +
+             text(340, Y0 + 40, '策略全程读不到几何 token', T3, null, 11);
         return {
           svg: g,
           vals: [readout('可见连接', visible + ' / 64'), readout('可见比例', fmt(visible / 64 * 100, 1) + '%'),
@@ -792,7 +794,8 @@
           var w = seg[i][1] / 100 * CW;
           g += '<rect x="' + fmt(x, 1) + '" y="' + (Y0 + 46) + '" width="' + fmt(Math.max(1, w), 1) +
                '" height="34" fill="' + cols[i] + '" opacity=".85"/>';
-          g += text(x + Math.max(1, w) / 2, Y0 + 42, seg[i][0], T2, 'middle', 10);
+          // 段太窄时省略段名，避免相邻标签互压；具体数值仍在下方读数里
+          if (w >= 26) g += text(x + w / 2, Y0 + 42, seg[i][0], T2, 'middle', 10);
           x += Math.max(1, w);
         }
         g += line(mx(budget, 0, 100), Y0 + 34, mx(budget, 0, 100), Y1, K, 2, '5 3');
@@ -1307,7 +1310,7 @@
         '" step="1" value="0" oninput="learnVizAction(this)" data-act="seek" aria-label="动画时间轴"></div>';
     }
     var r;
-    try { r = d.draw(init, opts || {}); }
+    try { r = d.draw(init, opts || {}); r.svg = stripUnusedLegendBg(r.svg); }
     catch (e) { r = { svg: '', vals: [], note: '组件初始化失败：' + e.message }; }
     return '<div class="learn-viz" data-viz="' + id + '" data-uid="' + uid + '"' +
       (anim ? ' data-anim="1"' : '') + '>' +
@@ -1327,6 +1330,17 @@
     return el && el.closest ? el.closest('.learn-viz') : null;
   }
 
+  // 没有左上角图例的组件不该留一块遮住网格的空白矩形
+  function stripUnusedLegendBg(svg) {
+    if (svg.indexOf('lv-legend-bg') < 0) return svg;
+    // 只认「左上角、且是多字说明」的图例文字；一位数的行列号 / 两字段名不算
+    var re = /<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)<\/text>/g, m, has = false;
+    while ((m = re.exec(svg))) {
+      if (+m[1] < 260 && +m[2] < 50 && m[3].trim().length >= 3) { has = true; break; }
+    }
+    return has ? svg : svg.replace(/<rect class="lv-legend-bg"[^>]*\/>/, '');
+  }
+
   function redraw(box) {
     if (!box) return;
     var d = DEFS[box.getAttribute('data-viz')];
@@ -1344,7 +1358,8 @@
     var opts = OPTS[uid] || {};
     if (opts.topics) v._topic = opts.activeTopic || 0;
     var r;
-    try { r = d.draw(v, opts); } catch (e) { r = { svg: '', vals: [], note: '计算失败：' + e.message }; }
+    try { r = d.draw(v, opts); r.svg = stripUnusedLegendBg(r.svg); }
+    catch (e) { r = { svg: '', vals: [], note: '计算失败：' + e.message }; }
     box.querySelector('.lv-svg').innerHTML = r.svg;
     box.querySelector('.lv-readouts').innerHTML = r.vals.join('');
     box.querySelector('.lv-note').textContent = r.note;
