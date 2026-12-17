@@ -767,9 +767,10 @@
         g += text(X0 + 8, Y0 + 12, m ? '蓝：带 KV Cache（线性）' : '蓝：每步重算前缀（二次）', P);
         g += text(X0 + 8, Y0 + 26, '灰：线性参考', T3);
         return { svg: g,
-          vals: [readout('相对计算量', m ? fmt(L / 400, 2) : fmt(L * L / 160000 * 4, 2)),
-                 readout('缓存显存（相对）', fmt(L / 400, 2)), readout('chunk', v.c + ' 动作')],
-          note: 'KV Cache 把每步的 O(t²) 前缀重算换成 O(t) 的追加计算，代价是缓存随序列长度线性占显存。动作 chunk 则把「每步一次推理」摊成「每 c 步一次」，但会引入开环执行的漂移。'
+          vals: [readout('累计计算（缓存=1）', m ? '1.0×' : fmt(Math.max(1, L / 2), 1) + '×'),
+                 readout('缓存显存（相对）', m ? fmt(L / 400, 2) : '0'), readout('chunk', v.c + ' 动作')],
+          note: m ? 'KV Cache 把每步的 O(t²) 前缀重算换成 O(t) 的追加计算，代价是缓存随序列长度线性占显存；动作 chunk 把「每步一次推理」摊成「每 c 步一次」，但会引入开环漂移。'
+                  : '关掉缓存后累计计算量按 L/2 倍于带缓存方案增长（L 为已生成 token 数）：省下的显存会以远更大的算力代价还回来。'
         };
       }
     },
@@ -1268,6 +1269,828 @@
                 ' 用上方按钮可来回对照相邻概念，播放动画会自动走完整个脉络。'
         };
       }
+    },
+
+    /* ===== 第三批：补齐工程 / 语言 / 机械 / 系统类主题 ===== */
+
+    /* 38 ─ 训练曲线与过拟合间隙（动画） */
+    'learning-curve': {
+      title: '训练曲线与过拟合间隙',
+      hint: '播放动画推进训练轮数，看模型容量变大后训练误差与验证误差何时分道扬镳。',
+      controls: [
+        { k: 'e', label: '训练轮数', min: 1, max: 100, step: 1, val: 30, unit: '' },
+        { k: 'c', label: '模型容量', min: 1, max: 20, step: 1, val: 5, unit: '' },
+        { k: 'n', label: '数据量 ×100', min: 1, max: 20, step: 1, val: 5, unit: '' }
+      ],
+      anim: { k: 'e', from: 1, to: 100, frames: 50, fps: 18 },
+      buttons: [{ label: '小模型', patch: { c: 2 } }, { label: '容量过大', patch: { c: 18 } },
+                { label: '加倍数据', patch: { n: 18 } }],
+      draw: function (v) {
+        var gap = Math.max(0, v.c / v.n - .3) * .55, e = Math.max(1, v.e);
+        var tr = function (k) { return Math.exp(-k / 18) * .7 + .08; };
+        var va = function (k) { return tr(k) + gap * (1 - Math.exp(-k / 30)); };
+        var g = frame('训练轮数', '误差');
+        g += curve(tr, 0, 100, 0, 1, P, 2);
+        g += curve(va, 0, 100, 0, 1, K, 2);
+        g += line(mx(e, 0, 100), Y0, mx(e, 0, 100), Y1, T3, 1, '4 3');
+        g += text(X0 + 8, Y0 + 12, '蓝：训练集', P) + text(X0 + 8, Y0 + 26, '红：验证集', K);
+        return { svg: g,
+          vals: [readout('当前泛化间隙', fmt(va(e) - tr(e), 3)), readout('容量/数据比', fmt(v.c / v.n, 2)),
+                 readout('验证误差', fmt(va(e), 3))],
+          note: va(e) - tr(e) > .18
+            ? '验证误差被拉开：容量相对数据量过剩。加数据或加正则比继续调学习率更有效，早停只是截住继续恶化的部分。'
+            : '两条曲线还贴得较近。此时增加容量才可能继续降误差；盲目正则会把欠拟合锁死。'
+        };
+      }
+    },
+
+    /* 39 ─ Roofline（按钮） */
+    'roofline': {
+      title: 'Roofline：算力墙还是带宽墙',
+      hint: '切换算子类型，看它是被峰值算力还是被内存带宽卡住。',
+      controls: [{ k: 'i', label: '算术强度', min: 1, max: 200, step: 1, val: 20, unit: ' FLOP/B' }],
+      buttons: [{ label: '逐元素算子', patch: { i: 2 } }, { label: '矩阵乘', patch: { i: 80 } },
+                { label: '大核卷积', patch: { i: 180 } }],
+      draw: function (v) {
+        var peak = 100, bw = 1, knee = peak / bw;
+        var g = frame('算术强度（对数刻度）', '可达算力');
+        var pts = [], j;
+        for (j = 0; j <= 160; j++) {
+          var x = Math.pow(200, j / 160);
+          pts.push([mx(j / 160, 0, 1), my(Math.min(peak, bw * x), 0, peak)]);
+        }
+        g += path(pts, P, 2);
+        // 横轴是对数刻度，标记线必须用同一个 log 映射才能落在曲线上
+        var lx = mx(Math.log(Math.max(1, v.i)) / Math.log(200), 0, 1);
+        g += line(lx, Y0, lx, Y1, A, 2);
+        g += text(X0 + 8, Y0 + 12, '蓝：Roofline 上限', P) + text(X0 + 8, Y0 + 26, '拐点≈' + fmt(knee, 0) + ' FLOP/B', T3);
+        var ach = Math.min(peak, bw * v.i);
+        return { svg: g,
+          vals: [readout('可达算力', fmt(ach, 1) + ' TFLOP/s'), readout('上限占比', fmt(ach / peak * 100, 1) + '%'),
+                 readout('瓶颈', ach >= peak ? '算力墙' : '带宽墙')],
+          note: ach >= peak
+            ? '已进入算力受限区：再优化访存收益很小，该看算子融合、Tensor Core 利用率与精度。'
+            : '仍在带宽受限区：提高算术强度（算子融合、复用片上缓存、组批）比堆算力有用。VLA 推理里逐元素的归一化/激活常落在这段。'
+        };
+      }
+    },
+
+    /* 40 ─ Amdahl 加速比（动画） */
+    'amdahl': {
+      title: 'Amdahl 定律：并行化的天花板',
+      hint: '播放动画加处理器，看那一小段串行代码怎样把加速比钉死。',
+      controls: [
+        { k: 'p', label: '处理器数', min: 1, max: 128, step: 1, val: 8, unit: '' },
+        { k: 's', label: '串行占比', min: 1, max: 50, step: 1, val: 10, unit: '%' }
+      ],
+      anim: { k: 'p', from: 1, to: 128, frames: 50, fps: 18 },
+      buttons: [{ label: '串行 1%', patch: { s: 1 } }, { label: '串行 10%', patch: { s: 10 } },
+                { label: '串行 50%', patch: { s: 50 } }],
+      draw: function (v) {
+        var s = v.s / 100;
+        var g = frame('处理器数 P', '加速比');
+        g += curve(function (p) { return 1 / (s + (1 - s) / Math.max(1, p)); }, 1, 128, 0, 20, P, 2);
+        g += line(X0, my(1 / s, 0, 20), X1, my(1 / s, 0, 20), K, 1, '4 3');
+        g += dot(mx(v.p, 1, 128), my(1 / (s + (1 - s) / v.p), 0, 20), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '红虚线：1/s 理论上限', K);
+        return { svg: g,
+          vals: [readout('当前加速比', fmt(1 / (s + (1 - s) / v.p), 2) + '×'),
+                 readout('理论上限', fmt(1 / s, 1) + '×'), readout('并行效率', fmt(1 / (s + (1 - s) / v.p) / v.p * 100, 1) + '%')],
+          note: '串行占比 ' + v.s + '% 时，无论加多少处理器都超不过 ' + fmt(1 / s, 1) +
+                '×。分布式训练里这个「串行段」通常是参数同步、数据加载与优化器状态更新，不是前向反向本身。'
+        };
+      }
+    },
+
+    /* 41 ─ 重试退避（按钮） */
+    'retry-backoff': {
+      title: '重试退避与请求雪崩',
+      hint: '切换退避策略，看故障恢复期的瞬时请求量为什么会翻几倍。',
+      controls: [
+        { k: 'r', label: '最大重试次数', min: 0, max: 6, step: 1, val: 3, unit: '' },
+        { k: 'b', label: '退避基数 ×10', min: 1, max: 30, step: 1, val: 15, unit: '' },
+        { k: 'f', label: '故障率', min: 1, max: 90, step: 1, val: 30, unit: '%' }
+      ],
+      buttons: [{ label: '不退避', patch: { b: 1, r: 5 } }, { label: '指数退避', patch: { b: 20, r: 3 } },
+                { label: '不重试', patch: { r: 0 } }],
+      draw: function (v) {
+        var f = v.f / 100, g = frame('恢复期时间', '相对请求量'), i, pts = [];
+        for (i = 0; i <= 80; i++) {
+          var u = i / 80, load = 1;
+          for (var j = 1; j <= v.r; j++) {
+            var t = j * v.b / 10;
+            load += f * Math.exp(-Math.pow((u * 40 - t) / 3, 2));
+          }
+          pts.push([mx(u, 0, 1), my(clamp(load, 0, 4), 0, 4)]);
+        }
+        g += path(pts, P, 2);
+        g += line(X0, my(1, 0, 4), X1, my(1, 0, 4), T3, 1, '4 3');
+        var amp = 1 + f * v.r;
+        return { svg: g,
+          vals: [readout('放大倍数', fmt(amp, 2) + '×'), readout('重试次数', v.r),
+                 readout('退避基数', fmt(v.b / 10, 1))],
+          note: amp > 2
+            ? '故障率 ' + v.f + '% 叠加 ' + v.r + ' 次重试，请求放大到 ' + fmt(amp, 2) +
+              '×，容易把刚恢复的服务再打垮。要配合抖动（jitter）与熔断，而不是只加退避。'
+            : '放大可控。注意退避把负载摊到时间轴上，会让尾延迟变长，控制类请求应直接快速失败并走本地降级。'
+        };
+      }
+    },
+
+    /* 42 ─ 缓存命中率与平均延迟（动画） */
+    'cache-latency': {
+      title: '缓存命中率决定平均延迟',
+      hint: '播放动画扫命中率，看 90% 到 99% 之间延迟为何还会掉一大截。',
+      controls: [
+        { k: 'h', label: '命中率', min: 50, max: 100, step: 1, val: 90, unit: '%' },
+        { k: 'm', label: '未命中代价', min: 2, max: 50, step: 1, val: 10, unit: '×' }
+      ],
+      anim: { k: 'h', from: 50, to: 100, frames: 50, fps: 18 },
+      buttons: [{ label: '全命中', patch: { h: 100 } }, { label: '九成', patch: { h: 90 } },
+                { label: '冷缓存', patch: { h: 55 } }],
+      draw: function (v) {
+        var h = Math.min(.999, v.h / 100);
+        var g = frame('命中率', '平均延迟（相对）');
+        g += curve(function (x) { return 1 + (1 - x) * v.m; }, .5, 1, 1, 1 + v.m * .5, P, 2);
+        g += dot(mx(h, .5, 1), my(1 + (1 - h) * v.m, 1, 1 + v.m * .5), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '蓝：平均延迟 = 1 + (1−h)·代价', P);
+        return { svg: g,
+          vals: [readout('平均延迟', fmt(1 + (1 - h) * v.m, 2) + '×'),
+                 readout('P99 近似', fmt(1 + v.m, 1) + '×'), readout('未命中占比', fmt((1 - h) * 100, 1) + '%')],
+          note: '命中率从 90% 提到 99%，未命中占比降 10 倍，平均延迟随之大幅下降。但 P99 仍等于一次未命中的代价——所以实时链路不能只看均值命中率。'
+        };
+      }
+    },
+
+    /* 43 ─ 副本数与一致性（按钮） */
+    'consistency-cap': {
+      title: '副本数、写入可用性与一致性',
+      hint: '切换读写法定人数，看可用性、延迟与陈旧读之间怎么换。',
+      controls: [
+        { k: 'n', label: '副本数 N', min: 1, max: 9, step: 2, val: 3, unit: '' },
+        { k: 'w', label: '写法定人数 W', min: 1, max: 9, step: 1, val: 2, unit: '' }
+      ],
+      buttons: [{ label: '强一致', patch: { w: 3 } }, { label: '写多数', patch: { w: 2 } },
+                { label: '写一份', patch: { w: 1 } }],
+      draw: function (v) {
+        var N = Math.max(1, v.n), W = Math.min(N, Math.max(1, v.w)), R = N - W + 1;
+        var g = frame('副本序号', '一次读需要覆盖的副本'), i;
+        for (i = 1; i <= 9; i++) {
+          var on = i <= N, w = i <= W;
+          g += '<rect x="' + (X0 + 20 + (i - 1) * 60) + '" y="' + (Y0 + 60) + '" width="44" height="40" rx="5" fill="' +
+               (on ? (w ? P : C) : BD) + '" opacity="' + (on ? .85 : .3) + '"/>';
+          if (on) g += text(X0 + 42 + (i - 1) * 60, Y0 + 86, String(i), 'var(--t1)', 'middle', 12);
+        }
+        g += text(X0 + 8, Y0 + 12, '蓝：写副本 W', P) + text(X0 + 8, Y0 + 26, '青：其余副本', C);
+        return { svg: g,
+          vals: [readout('读法定人数 R', R + ' / ' + N), readout('W+R>N', W + R > N ? '是（强一致）' : '否'),
+                 readout('写延迟（相对）', fmt(W / N, 2))],
+          note: W + R > N
+            ? '读写法定人数有交集，保证读到最新写入。代价是写要等 W 个副本，网络分区时可用性下降。'
+            : '允许更低的写延迟和更高的可用性，但会出现陈旧读。机器人的共享记忆/地图服务要按「读旧状态是否能安全执行」来选，而不是一律强一致。'
+        };
+      }
+    },
+
+    /* 44 ─ Zipf 词频与术语覆盖（动画） */
+    'zipf-vocab': {
+      title: 'Zipf 定律与术语覆盖',
+      hint: '播放动画扩大词汇量，看为什么背高频词能快速读懂论文，长尾却永远背不完。',
+      controls: [
+        { k: 'n', label: '掌握词数', min: 10, max: 1000, step: 10, val: 100, unit: '' },
+        { k: 'a', label: 'Zipf 指数', min: 5, max: 15, step: 1, val: 10, unit: '×0.1' }
+      ],
+      anim: { k: 'n', from: 10, to: 1000, frames: 50, fps: 18 },
+      buttons: [{ label: '核心 100 词', patch: { n: 100 } }, { label: '500 词', patch: { n: 500 } },
+                { label: '长尾 1000 词', patch: { n: 1000 } }],
+      draw: function (v) {
+        var a = v.a / 10, g = frame('词频排名（对数）', '累计覆盖率'), i, tot = 0, acc = 0, pts = [];
+        var H = 0;
+        for (i = 1; i <= 1000; i++) H += 1 / Math.pow(i, a);
+        for (i = 0; i <= 160; i++) {
+          var k = Math.max(1, Math.round(Math.pow(1000, i / 160))), s = 0;
+          for (var j = 1; j <= k; j++) s += 1 / Math.pow(j, a);
+          pts.push([mx(i / 160, 0, 1), my(s / H, 0, 1)]);
+        }
+        for (i = 1; i <= v.n; i++) acc += 1 / Math.pow(i, a);
+        g += path(pts, P, 2);
+        g += line(mx(Math.log(Math.max(1, v.n)) / Math.log(1000), 0, 1), Y0,
+                  mx(Math.log(Math.max(1, v.n)) / Math.log(1000), 0, 1), Y1, A, 1, '4 3');
+        return { svg: g,
+          vals: [readout('覆盖率', fmt(acc / H * 100, 1) + '%'), readout('掌握词数', v.n),
+                 readout('边际收益', fmt(1 / Math.pow(v.n, a) / H * 100, 3) + '%/词')],
+          note: '词频服从幂律，覆盖率随词汇量对数增长：前 100 个高频术语吃掉大半篇幅，再背 900 个长尾词收益递减。学术英语应按频度分层，而不是按字母表背。'
+        };
+      }
+    },
+
+    /* 45 ─ 论文阅读时间分配（按钮） */
+    'paper-reading': {
+      title: '10 分钟读一篇论文的时间分配',
+      hint: '切换阅读策略，看有限时间里信息收益怎么最大化。',
+      controls: [
+        { k: 't', label: '总时间', min: 5, max: 60, step: 1, val: 10, unit: ' min' },
+        { k: 'd', label: '精读 Method 占比', min: 0, max: 80, step: 1, val: 30, unit: '%' }
+      ],
+      buttons: [{ label: '速筛', patch: { d: 5, t: 10 } }, { label: '均衡', patch: { d: 30, t: 10 } },
+                { label: '复现式精读', patch: { d: 70, t: 45 } }],
+      draw: function (v) {
+        var parts = [['摘要/结论', .2], ['图表', .2], ['Method', v.d / 100], ['实验/消融', .3]];
+        var g = frame(null, '时间分配（min）'), x = X0 + 4, i, cols = [T3, C, P, S];
+        var scale = Math.min(1, .7 / parts.reduce(function (a, b) { return a + b[1]; }, 0));
+        for (i = 0; i < parts.length; i++) {
+          var w = parts[i][1] * scale / 1.3 * CW;
+          g += '<rect x="' + fmt(x, 1) + '" y="' + (Y0 + 60) + '" width="' + fmt(Math.max(2, w), 1) +
+               '" height="36" fill="' + cols[i] + '" opacity=".85"/>';
+          g += text(x + Math.max(2, w) / 2, Y0 + 54, parts[i][0], T2, 'middle', 10);
+          x += Math.max(2, w) + 4;
+        }
+        g += text(X0 + 8, Y0 + 12, '柱宽 = 该部分投入的时间比重', P);
+        return { svg: g,
+          vals: [readout('总时间', v.t + ' min'), readout('Method 时间', fmt(v.t * v.d / 100, 1) + ' min'),
+                 readout('图表/结论', fmt(v.t * .4, 1) + ' min')],
+          note: v.d > 55
+            ? ' Method 占比过高：适合复现或审稿，不适合筛选。速筛阶段先看图表与结论决定值不值得投入，再回头读 Method。'
+            : '先图表与结论、再 Method 的分配在有限时间里信息收益最高；把摘要当正文读是最常见的低效习惯。'
+        };
+      }
+    },
+
+    /* 46 ─ 演讲时长与语速（按钮） */
+    'talk-timing': {
+      title: '演讲时长分配与语速',
+      hint: '切换报告类型，看内容密度与语速怎么超出听众可吸收的速率。',
+      controls: [
+        { k: 't', label: '报告时长', min: 3, max: 60, step: 1, val: 15, unit: ' min' },
+        { k: 's', label: '幻灯片数', min: 3, max: 60, step: 1, val: 15, unit: '' }
+      ],
+      buttons: [{ label: 'Elevator Pitch', patch: { t: 3, s: 3 } },
+                { label: 'Poster', patch: { t: 8, s: 6 } }, { label: '30 分钟 Keynote', patch: { t: 30, s: 30 } }],
+      draw: function (v) {
+        var per = v.t / Math.max(1, v.s), g = frame('报告进度', '累计内容量'), i, pts = [];
+        for (i = 0; i <= 100; i++) pts.push([mx(i / 100, 0, 1), my(i / 100, 0, 1)]);
+        g += path(pts, T3, 1.4) + curve(function (u) { return Math.min(1, u * (1 + Math.max(0, .6 - per) * .8)); }, 0, 1, 0, 1, P, 2);
+        g += text(X0 + 8, Y0 + 12, '蓝：实际推进速度', P) + text(X0 + 8, Y0 + 26, '灰：匀速参考', T3);
+        return { svg: g,
+          vals: [readout('每页时长', fmt(per, 2) + ' min'), readout('语速压力', per < .6 ? '偏高' : '适中'),
+                 readout('幻灯片', v.s + ' 页 / ' + v.t + ' min')],
+          note: per < .6
+            ? '每页不到 36 秒，内容推进快于听众吸收速率；应该砍页而不是加快讲。'
+            : '节奏尚可。留出提问与过渡时间，把核心贡献放在前 1/3，别把结论留到最后一页。'
+        };
+      }
+    },
+
+    /* 47 ─ 编译优化级别（按钮） */
+    'compile-opt': {
+      title: '编译优化级别的两本账',
+      hint: '切换优化级别，看编译耗时与运行耗时的乘积最优在哪。',
+      controls: [
+        { k: 'o', label: '优化级别', min: 0, max: 3, step: 1, val: 2, unit: '' },
+        { k: 'r', label: '重复运行次数', min: 1, max: 100, step: 1, val: 20, unit: '' }
+      ],
+      buttons: [{ label: '-O0', patch: { o: 0 } }, { label: '-O2', patch: { o: 2 } },
+                { label: '-O3', patch: { o: 3 } }],
+      draw: function (v) {
+        var g = frame('优化级别', '总耗时（相对）'), i;
+        var pts = [];
+        for (i = 0; i <= 3; i++) pts.push([mx(i, 0, 3), my(clamp((1 + i * .8) + v.r * 10 / (1 + i * .9), 0, 220), 0, 220)]);
+        g += path(pts, P, 2);
+        g += dot(mx(v.o, 0, 3), my(clamp((1 + v.o * .8) + v.r * 10 / (1 + v.o * .9), 0, 220), 0, 220), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '蓝：编译 + 运行 ' + v.r + ' 次的总耗时', P);
+        var cc = 1 + v.o * .8, run = v.r * 10 / (1 + v.o * .9);
+        return { svg: g,
+          vals: [readout('编译耗时', fmt(cc, 1)), readout('运行总耗时', fmt(run, 1)),
+                 readout('总耗时', fmt(cc + run, 1))],
+          note: '只跑一两次（调试）时 -O0/-O1 总耗时更低；批量跑仿真或训练时 -O2/-O3 的编译开销会被摊薄。机器人实时代码还要额外看优化后最坏执行时间的可预测性。'
+        };
+      }
+    },
+
+    /* 48 ─ 内存布局与缓存行（按钮） */
+    'memory-layout': {
+      title: '内存布局、对齐与缓存行',
+      hint: '切换遍历方式，看同样的数据量为什么会差几倍访存次数。',
+      controls: [
+        { k: 'n', label: '元素数 ×100', min: 1, max: 50, step: 1, val: 16, unit: '' },
+        { k: 's', label: '步长', min: 1, max: 16, step: 1, val: 1, unit: '' }
+      ],
+      buttons: [{ label: '连续遍历', patch: { s: 1 } }, { label: '跨步 8', patch: { s: 8 } },
+                { label: '跨步 16', patch: { s: 16 } }],
+      draw: function (v) {
+        var g = frame(null, '缓存行命中示意'), i, cols = 16;
+        for (i = 0; i < cols * 4; i++) {
+          var x = X0 + 20 + (i % cols) * 35, y = Y0 + 55 + Math.floor(i / cols) * 24;
+          var on = (i % v.s) === 0;
+          g += '<rect x="' + x + '" y="' + y + '" width="30" height="18" rx="3" fill="' +
+               (on ? P : BD) + '" opacity="' + (on ? .9 : .5) + '"/>';
+        }
+        g += text(X0 + 8, Y0 + 12, '蓝：本次访问的元素（步长 ' + v.s + '）', P);
+        var lines = Math.ceil(v.n * 100 * v.s / 8);
+        return { svg: g,
+          vals: [readout('触及缓存行', lines), readout('有效利用率', fmt(1 / v.s * 100, 1) + '%'),
+                 readout('相对访存放大', v.s + '×')],
+          note: v.s > 1
+            ? '跨步访问让每个缓存行只用 1/' + v.s + '，访存放大 ' + v.s +
+              '×。结构体数组（SoA）与按行主序遍历就是为了恢复空间局部性。'
+            : '连续访问的空间局部性最好。剩下要看预取距离与对齐，避免跨缓存行的边界拆成两次读写。'
+        };
+      }
+    },
+
+    /* 49 ─ 线程数与锁竞争（动画） */
+    'thread-contention': {
+      title: '线程数与锁竞争的拐点',
+      hint: '播放动画加线程，看吞吐为什么先升后降。',
+      controls: [
+        { k: 'p', label: '线程数', min: 1, max: 32, step: 1, val: 4, unit: '' },
+        { k: 'c', label: '临界区占比', min: 1, max: 60, step: 1, val: 15, unit: '%' }
+      ],
+      anim: { k: 'p', from: 1, to: 32, frames: 40, fps: 16 },
+      buttons: [{ label: '细粒度锁', patch: { c: 3 } }, { label: '普通', patch: { c: 15 } },
+                { label: '大临界区', patch: { c: 55 } }],
+      draw: function (v) {
+        var c = v.c / 100, g = frame('线程数', '相对吞吐');
+        g += curve(function (p) { return p / (1 + c * p * p / 4); }, 1, 32, 0, 10, P, 2);
+        var peak = clamp(2 / Math.sqrt(c), 1, 32);
+        g += line(mx(peak, 1, 32), Y0, mx(peak, 1, 32), Y1, K, 1, '4 3');
+        g += text(X0 + 8, Y0 + 12, '红虚线：吞吐峰值位置', K);
+        return { svg: g,
+          vals: [readout('当前吞吐', fmt(v.p / (1 + c * v.p * v.p / 4), 2)),
+                 readout('峰值线程数', fmt(peak, 1)), readout('临界区占比', v.c + '%')],
+          note: v.p > peak
+            ? '线程已越过峰值：再加重冲突只会把时间花在等待和上下文切换上。缩小临界区、分片锁或无锁结构才有用。'
+            : '还没到拐点。注意这个拐点由临界区占比决定，不是由核数决定；用满 CPU 往往不是吞吐最优解。'
+        };
+      }
+    },
+
+    /* 50 ─ SIMD 向量宽度（动画） */
+    'simd-width': {
+      title: 'SIMD 向量宽度与真实加速',
+      hint: '播放动画加宽向量寄存器，看理论加速为什么打折。',
+      controls: [
+        { k: 'w', label: '向量通道数', min: 1, max: 32, step: 1, val: 8, unit: '' },
+        { k: 'v', label: '可向量化比例', min: 10, max: 100, step: 1, val: 80, unit: '%' }
+      ],
+      anim: { k: 'w', from: 1, to: 32, frames: 40, fps: 16 },
+      buttons: [{ label: '标量', patch: { w: 1 } }, { label: 'AVX2 8 路', patch: { w: 8 } },
+                { label: 'AVX-512 16 路', patch: { w: 16 } }],
+      draw: function (v) {
+        var p = v.v / 100, s = 1 / (1 - p + p / v.w), g = frame('向量通道数', '加速比');
+        g += curve(function (w) { return 1 / (1 - p + p / Math.max(1, w)); }, 1, 32, 0, 10, P, 2);
+        g += line(X0, my(1 / (1 - p), 0, 10), X1, my(1 / (1 - p), 0, 10), K, 1, '4 3');
+        g += dot(mx(v.w, 1, 32), my(s, 0, 10), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '红虚线：Amdahl 上限', K);
+        return { svg: g,
+          vals: [readout('实际加速', fmt(s, 2) + '×'), readout('理论上限', fmt(1 / (1 - p), 1) + '×'),
+                 readout('向量通道', v.w)],
+          note: '可向量化比例 ' + v.v + '% 时，把宽度翻倍也逼近不了 2×：上限由不可向量化的串行段决定。分支、非对齐访存与尾部掩码还会再打折。'
+        };
+      }
+    },
+
+    /* 51 ─ 减速比与力矩（动画） */
+    'gear-ratio': {
+      title: '减速比：力矩、转速与惯量匹配',
+      hint: '播放动画调减速比，看输出力矩升高的同时反射惯量和转速怎么变。',
+      controls: [
+        { k: 'r', label: '减速比 i', min: 1, max: 150, step: 1, val: 50, unit: '' },
+        { k: 't', label: '电机额定力矩', min: 1, max: 30, step: 1, val: 5, unit: ' N·m' }
+      ],
+      anim: { k: 'r', from: 1, to: 150, frames: 50, fps: 18 },
+      buttons: [{ label: '直驱', patch: { r: 1 } }, { label: '中等', patch: { r: 50 } },
+                { label: '大减速比', patch: { r: 140 } }],
+      draw: function (v) {
+        var g = frame('减速比 i', '输出力矩 / 转速'), eff = .85;
+        g += curve(function (i) { return v.t * Math.max(1, i) * eff; }, 1, 150, 0, 600, P, 2);
+        g += curve(function (i) { return 3000 / Math.max(1, i); }, 1, 150, 0, 600, S, 1.8);
+        g += dot(mx(v.r, 1, 150), my(v.t * v.r * eff, 0, 600), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '蓝：输出力矩', P) + text(X0 + 8, Y0 + 26, '绿：输出转速（缩放）', S);
+        return { svg: g,
+          vals: [readout('输出力矩', fmt(v.t * v.r * eff, 1) + ' N·m'),
+                 readout('输出转速', fmt(3000 / v.r, 1) + ' rpm'),
+                 readout('反射惯量比', fmt(v.r * v.r / 1000, 1) + 'k×')],
+          note: '输出力矩随 i 线性增长，但电机端看到的负载惯量按 i² 折算、转速按 1/i 下降。关节要的是「力矩够 + 惯量匹配 + 带宽够」三者同时成立，不是一味加大减速比。'
+        };
+      }
+    },
+
+    /* 52 ─ 热阻网络与温升（按钮） */
+    'thermal-rise': {
+      title: '热阻网络与稳态温升',
+      hint: '切换散热条件，看占空比与热时间常数怎么决定峰值温度。',
+      controls: [
+        { k: 'p', label: '平均功率', min: 1, max: 100, step: 1, val: 30, unit: ' W' },
+        { k: 'r', label: '总热阻', min: 1, max: 20, step: 1, val: 5, unit: ' K/W' },
+        { k: 'c', label: '占空比', min: 10, max: 100, step: 1, val: 60, unit: '%' }
+      ],
+      buttons: [{ label: '自然散热', patch: { r: 15 } }, { label: '加散热片', patch: { r: 6 } },
+                { label: '液冷', patch: { r: 2 } }],
+      draw: function (v) {
+        var T = v.p * v.r, g = frame('时间（热时间常数倍数）', '温升 ΔT');
+        g += curve(function (t) { return T * (1 - Math.exp(-t / 4)); }, 0, 20, 0, Math.max(50, T * 1.2), P, 2);
+        g += line(X0, my(T, 0, Math.max(50, T * 1.2)), X1, my(T, 0, Math.max(50, T * 1.2)), K, 1, '4 3');
+        g += text(X0 + 8, Y0 + 12, '红虚线：稳态温升', K);
+        var peak = T * (v.c >= 100 ? 1 : Math.min(1.35, 1 + (1 - v.c / 100) * .5));
+        return { svg: g,
+          vals: [readout('稳态温升', fmt(T, 1) + ' K'), readout('短时峰值', fmt(peak, 1) + ' K'),
+                 readout('热阻', v.r + ' K/W')],
+          note: T > 100
+            ? '稳态温升已超过 100 K，靠占空比躲不过热积累；必须降热阻（散热片/风道/液冷）或降功率。'
+            : '温升可控。注意热时间常数远大于控制周期：短时过载不会立刻到稳态，但连续任务一定要按稳态而非峰值校核。'
+        };
+      }
+    },
+
+    /* 53 ─ 公差链（动画） */
+    'tolerance-chain': {
+      title: '公差链累积与装配合格率',
+      hint: '播放动画增加零件数，看单件公差怎样被累积放大。',
+      controls: [
+        { k: 'n', label: '串联零件数', min: 1, max: 20, step: 1, val: 5, unit: '' },
+        { k: 't', label: '单件公差 ×10', min: 1, max: 30, step: 1, val: 10, unit: '' },
+        { k: 'l', label: '允许总偏差 ×10', min: 5, max: 60, step: 1, val: 30, unit: '' }
+      ],
+      anim: { k: 'n', from: 1, to: 20, frames: 40, fps: 16 },
+      buttons: [{ label: '粗公差', patch: { t: 25 } }, { label: '精加工', patch: { t: 4 } },
+                { label: '长链', patch: { n: 18 } }],
+      draw: function (v) {
+        var worst = v.n * v.t / 10, stat = Math.sqrt(v.n) * v.t / 10 / 3, lim = v.l / 10;
+        var g = frame('零件数', '累积偏差');
+        g += curve(function (n) { return n * v.t / 10; }, 1, 20, 0, Math.max(4, worst * 1.3), P, 2);
+        g += curve(function (n) { return Math.sqrt(n) * v.t / 10 / 3; }, 1, 20, 0, Math.max(4, worst * 1.3), S, 1.8);
+        g += line(X0, my(lim, 0, Math.max(4, worst * 1.3)), X1, my(lim, 0, Math.max(4, worst * 1.3)), K, 1, '4 3');
+        g += text(X0 + 8, Y0 + 12, '蓝：极值法', P) + text(X0 + 8, Y0 + 26, '绿：统计法(3σ)', S) +
+             text(X0 + 8, Y0 + 40, '红：允许偏差', K);
+        return { svg: g,
+          vals: [readout('极值累积', fmt(worst, 2)), readout('统计累积', fmt(stat, 2)),
+                 readout('判定', worst <= lim ? '必然合格' : (stat <= lim ? '大概率合格' : '超差'))],
+          note: '极值法按线性累加，统计法按 √n 增长：零件数越多，两种口径差得越远。安全关键装配用极值法，量产可用统计法但必须掌握实际分布与过程能力指数。'
+        };
+      }
+    },
+
+    /* 54 ─ 梁挠度（按钮） */
+    'beam-deflection': {
+      title: '截面惯性矩与悬臂梁挠度',
+      hint: '切换截面尺寸，看厚度为什么比宽度更「值钱」。',
+      controls: [
+        { k: 'b', label: '截面宽度', min: 5, max: 60, step: 1, val: 20, unit: ' mm' },
+        { k: 'h', label: '截面高度', min: 5, max: 60, step: 1, val: 20, unit: ' mm' },
+        { k: 'f', label: '端部载荷', min: 1, max: 100, step: 1, val: 30, unit: ' N' }
+      ],
+      buttons: [{ label: '扁平板', patch: { b: 50, h: 8 } }, { label: '方形', patch: { b: 20, h: 20 } },
+                { label: '高窄肋', patch: { b: 8, h: 50 } }],
+      draw: function (v) {
+        var I = v.b * Math.pow(v.h, 3) / 12, d = v.f * 1000 / (3 * 200000 * Math.max(1, I)) * 1e3;
+        var g = frame('梁长度', '挠曲形状'), i, pts = [];
+        for (i = 0; i <= 100; i++) {
+          var u = i / 100;
+          pts.push([mx(u, 0, 1), 100 + Math.min(70, d * 8) * u * u * (3 - u) / 2]);
+        }
+        g += path(pts, P, 2.4) + line(X0, 100, X1, 100, T3, 1.4);
+        g += text(X0 + 8, Y0 + 12, '蓝：受力后中性轴（放大显示）', P);
+        return { svg: g,
+          vals: [readout('惯性矩 I', fmt(I / 1000, 1) + 'k mm⁴'), readout('端部挠度', fmt(d, 3) + ' mm'),
+                 readout('刚度比', fmt(I / (20 * Math.pow(20, 3) / 12), 2) + '×')],
+          note: 'I = b·h³/12：高度是三次方，宽度只有一次方。同样用料下把截面做高做窄（加肋/工字/方管）比加宽划算得多，这也是机械臂连杆轻量化 basic 思路。'
+        };
+      }
+    },
+
+    /* 55 ─ 云边算力切分（动画） */
+    'cloud-split': {
+      title: '云边切分点放在哪一层',
+      hint: '播放动画把切分点从端侧推向云端，看算力与传输量怎么换。',
+      controls: [
+        { k: 'l', label: '切分层（0端 / 10云）', min: 0, max: 10, step: 1, val: 4, unit: '' },
+        { k: 'b', label: '链路带宽', min: 1, max: 100, step: 1, val: 20, unit: ' MB/s' }
+      ],
+      anim: { k: 'l', from: 0, to: 10, frames: 40, fps: 16 },
+      buttons: [{ label: '全端侧', patch: { l: 0 } }, { label: '中间切分', patch: { l: 5 } },
+                { label: '全云端', patch: { l: 10 } }],
+      draw: function (v) {
+        var k = v.l / 10, feat = 50 * Math.pow(1 - k, 1.8) + 2;
+        var local = 1 + k * .3, net = feat / v.b, total = local + net;
+        var g = frame('切分层', '耗时（相对）');
+        g += curve(function (x) { return (1 + x * .3) + (50 * Math.pow(1 - x, 1.8) + 2) / v.b; }, 0, 1, 0, 6, P, 2);
+        g += curve(function (x) { return 1 + x * .3; }, 0, 1, 0, 6, S, 1.5);
+        g += dot(mx(k, 0, 1), my(clamp(total, 0, 6), 0, 6), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '蓝：总耗时', P) + text(X0 + 8, Y0 + 26, '绿：端侧计算', S);
+        return { svg: g,
+          vals: [readout('需上传特征', fmt(feat, 1) + ' MB'), readout('传输耗时', fmt(net, 2)),
+                 readout('总耗时', fmt(total, 2))],
+          note: total > 3
+            ? '切分点太靠端侧，中间特征还很大，链路成为瓶颈。往云端推几层、让瓶颈层先压缩特征，往往比升带宽有效。'
+            : '总耗时较低。断网降级要求关键控制层必须留在端侧，切分点不能只看延迟最优。'
+        };
+      }
+    },
+
+    /* 56 ─ 压缩率与任务精度（按钮） */
+    'compression-tradeoff': {
+      title: '压缩率与任务精度的非线性',
+      hint: '切换压缩强度，看图像质量下降多少才开始真正伤到策略。',
+      controls: [
+        { k: 'q', label: '压缩强度', min: 1, max: 100, step: 1, val: 40, unit: '%' },
+        { k: 'm', label: '任务鲁棒性', min: 1, max: 10, step: 1, val: 5, unit: '' }
+      ],
+      buttons: [{ label: '无损', patch: { q: 1 } }, { label: '中等', patch: { q: 50 } },
+                { label: '极限', patch: { q: 95 } }],
+      draw: function (v) {
+        var q = v.q / 100, psnr = 48 - 18 * q, perf = 1 - Math.pow(q, 2 + v.m / 5) * .6;
+        var g = frame('压缩强度', '相对指标');
+        g += curve(function (x) { return (48 - 18 * x) / 48; }, 0, 1, 0, 1, C, 1.8);
+        g += curve(function (x) { return 1 - Math.pow(x, 2 + v.m / 5) * .6; }, 0, 1, 0, 1, P, 2);
+        g += dot(mx(q, 0, 1), my(perf, 0, 1), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '青：图像质量(PSNR)', C) + text(X0 + 8, Y0 + 26, '蓝：任务成功率', P);
+        return { svg: g,
+          vals: [readout('PSNR', fmt(psnr, 1) + ' dB'), readout('任务成功率', fmt(perf * 100, 1) + '%'),
+                 readout('压缩率', fmt(1 + q * 19, 1) + '×')],
+          note: '图像质量近似线性下降，任务成功率却在压缩到一定程度后才陡降。指标要用任务成功率而不是 PSNR 验收；但陡降点会随场景纹理与光照变化，需按真实数据测。'
+        };
+      }
+    },
+
+    /* 57 ─ 数据配比（按钮） */
+    'data-mix': {
+      title: '数据配比与场景覆盖',
+      hint: '切换配比策略，看单一场景堆量为什么换不来泛化。',
+      controls: [
+        { k: 'n', label: '总轨迹数 ×100', min: 1, max: 100, step: 1, val: 20, unit: '' },
+        { k: 'k', label: '场景类别数', min: 1, max: 20, step: 1, val: 5, unit: '' },
+        { k: 'c', label: '集中度', min: 1, max: 10, step: 1, val: 5, unit: '' }
+      ],
+      buttons: [{ label: '集中堆量', patch: { c: 10 } }, { label: '均衡', patch: { c: 1 } },
+                { label: '多场景', patch: { k: 18, c: 3 } }],
+      draw: function (v) {
+        var w = [], i, tot = 0;
+        for (i = 0; i < v.k; i++) { w.push(Math.exp(-v.c * i / v.k / 3)); tot += w[i]; }
+        var g = frame('场景类别', '样本占比'), eff = 0;
+        for (i = 0; i < v.k; i++) {
+          var p = w[i] / tot; eff += Math.min(p, 1 / v.k);
+          var x = X0 + 10 + i * (CW - 20) / v.k, h = p / Math.max(.05, w[0] / tot) * CH * .8;
+          g += '<rect x="' + fmt(x, 1) + '" y="' + fmt(Y1 - h, 1) + '" width="' +
+               fmt(Math.max(2, (CW - 20) / v.k - 3), 1) + '" height="' + fmt(h, 1) +
+               '" rx="2" fill="' + (p < .5 / v.k ? K : P) + '" opacity=".85"/>';
+        }
+        g += text(X0 + 8, Y0 + 12, '红：该类样本明显不足', K);
+        return { svg: g,
+          vals: [readout('有效场景占比', fmt(eff * 100, 1) + '%'), readout('总轨迹', v.n * 100),
+                 readout('最少类样本', Math.round(v.n * 100 * w[v.k - 1] / tot))],
+          note: eff < .7
+            ? '配比高度倾斜，少数场景吃掉了大部分预算。有效场景数远小于名义类别数，继续堆总量只是在重复同一分布。'
+            : '配比接近均衡。扩场景类别比在已有场景里加轨迹更能提升覆盖，但每加一类都要重新验证采集与标注一致性。'
+        };
+      }
+    },
+
+    /* 58 ─ 标注噪声（动画） */
+    'label-noise': {
+      title: '标注噪声与可学习上限',
+      hint: '播放动画提高标签噪声，看模型容量的收益何时被噪声吃掉。',
+      controls: [
+        { k: 'e', label: '标签错误率', min: 0, max: 50, step: 1, val: 10, unit: '%' },
+        { k: 'c', label: '模型容量', min: 1, max: 20, step: 1, val: 8, unit: '' }
+      ],
+      anim: { k: 'e', from: 0, to: 50, frames: 50, fps: 18 },
+      buttons: [{ label: '干净标注', patch: { e: 0 } }, { label: '10% 噪声', patch: { e: 10 } },
+                { label: '强噪声', patch: { e: 40 } }],
+      draw: function (v) {
+        var e = v.e / 100, floor = e, g = frame('模型容量', '验证误差');
+        g += curve(function (c) { return floor + (1 - floor) / (1 + c / 4); }, 1, 20, 0, 1, P, 2);
+        g += line(X0, my(floor, 0, 1), X1, my(floor, 0, 1), K, 1, '4 3');
+        g += dot(mx(v.c, 1, 20), my(floor + (1 - floor) / (1 + v.c / 4), 0, 1), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '红虚线：噪声决定的误差地板', K);
+        return { svg: g,
+          vals: [readout('当前验证误差', fmt(floor + (1 - floor) / (1 + v.c / 4), 3)),
+                 readout('误差地板', fmt(floor, 2)), readout('容量收益', fmt((1 - floor) / (1 + v.c / 4), 3))],
+          note: '标签错误率直接给出误差地板：容量再大也降不下去。示教数据里动作抖动、时间戳错位、失败轨迹误标都会形成这类地板，先做数据清洗与一致性校验比换模型划算。'
+        };
+      }
+    },
+
+    /* 59 ─ 上下文预算（按钮） */
+    'context-budget': {
+      title: '上下文窗口的 token 预算',
+      hint: '切换预算分配，看历史、视觉与指令各自吃掉多少窗口。',
+      controls: [
+        { k: 'w', label: '窗口大小', min: 2, max: 128, step: 2, val: 32, unit: 'K' },
+        { k: 'h', label: '历史占比', min: 0, max: 90, step: 1, val: 40, unit: '%' },
+        { k: 'v', label: '视觉占比', min: 0, max: 90, step: 1, val: 40, unit: '%' }
+      ],
+      buttons: [{ label: '长历史', patch: { h: 80, v: 10 } }, { label: '均衡', patch: { h: 40, v: 40 } },
+                { label: '视觉优先', patch: { h: 10, v: 80 } }],
+      draw: function (v) {
+        var rest = Math.max(0, 100 - v.h - v.v), g = frame(null, '窗口占用'), x = X0 + 4, i;
+        var parts = [['历史', v.h, P], ['视觉', v.v, C], ['指令/输出', rest, S], ['溢出', Math.max(0, v.h + v.v - 100), K]];
+        for (i = 0; i < parts.length; i++) {
+          var w = parts[i][1] / 100 * CW;
+          if (w <= 0) continue;
+          g += '<rect x="' + fmt(x, 1) + '" y="' + (Y0 + 60) + '" width="' + fmt(w, 1) +
+               '" height="40" fill="' + parts[i][2] + '" opacity=".85"/>';
+          g += text(x + w / 2, Y0 + 54, parts[i][0], T2, 'middle', 10);
+          x += w;
+        }
+        g += text(X0 + 8, Y0 + 12, '窗口 ' + v.w + 'K token 的分配', P);
+        return { svg: g,
+          vals: [readout('历史', Math.round(v.w * v.h / 100) + 'K'), readout('视觉', Math.round(v.w * v.v / 100) + 'K'),
+                 readout('指令/输出', Math.round(v.w * rest / 100) + 'K')],
+          note: rest < 10
+            ? '留给指令与输出的空间不足，长历史会把动作生成挤到截断边界；应先做历史压缩/检索，而不是一味扩窗口。'
+            : '预算分配有余量。注意视觉 token 数与图像分辨率、patch 数成正比，压缩视觉 token 往往比删历史更省。'
+        };
+      }
+    },
+
+    /* 60 ─ MoE 路由（动画） */
+    'moe-routing': {
+      title: 'MoE 专家路由与负载均衡',
+      hint: '播放动画调容量因子，看被丢弃的 token 和算力怎么反向变化。',
+      controls: [
+        { k: 'e', label: '专家数', min: 2, max: 16, step: 1, val: 8, unit: '' },
+        { k: 'c', label: '容量因子 ×10', min: 10, max: 30, step: 1, val: 12, unit: '' }
+      ],
+      anim: { k: 'e', from: 2, to: 16, frames: 40, fps: 16 },
+      buttons: [{ label: '紧容量', patch: { c: 10 } }, { label: '常规', patch: { c: 12 } },
+                { label: '宽松容量', patch: { c: 25 } }],
+      draw: function (v) {
+        var cap = v.c / 10, g = frame('专家序号', '负载 / 容量'), i, seed = 31;
+        var rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+        var load = [], tot = 0;
+        for (i = 0; i < v.e; i++) { load.push(.5 + rnd()); tot += load[i]; }
+        var avg = tot / v.e, dropped = 0;
+        for (i = 0; i < v.e; i++) {
+          var h = load[i] / (avg * cap * 1.6) * CH, x = X0 + 10 + i * (CW - 20) / v.e;
+          var over = load[i] > avg * cap;
+          if (over) dropped += load[i] - avg * cap;
+          g += '<rect x="' + fmt(x, 1) + '" y="' + fmt(Y1 - h, 1) + '" width="' +
+               fmt(Math.max(3, (CW - 20) / v.e - 4), 1) + '" height="' + fmt(h, 1) +
+               '" rx="3" fill="' + (over ? K : P) + '" opacity=".85"/>';
+        }
+        g += line(X0, my(1 / 1.6, 0, 1), X1, my(1 / 1.6, 0, 1), T3, 1, '4 3');
+        g += text(X0 + 8, Y0 + 12, '红：超过容量被丢弃', K);
+        return { svg: g,
+          vals: [readout('容量因子', fmt(cap, 1)), readout('溢出占比', fmt(dropped / tot * 100, 1) + '%'),
+                 readout('算力开销', fmt(v.e * cap, 1) + '×')],
+          note: '容量因子小 → 省算力但热门专家溢出丢 token；放大容量 → 不丢但计算和通信都涨。路由倾斜会让某个专家成为落后者，需要辅助负载均衡损失。'
+        };
+      }
+    },
+
+    /* 61 ─ 动作 chunk 与开环漂移（动画） */
+    'action-chunk': {
+      title: '动作 chunk 长度与开环漂移',
+      hint: '播放动画拉长 chunk，看推理次数下降的同时误差怎样累积。',
+      controls: [
+        { k: 'c', label: 'chunk 长度', min: 1, max: 64, step: 1, val: 8, unit: ' 步' },
+        { k: 'r', label: '单步扰动 ×100', min: 1, max: 30, step: 1, val: 8, unit: '' }
+      ],
+      anim: { k: 'c', from: 1, to: 64, frames: 50, fps: 18 },
+      buttons: [{ label: '单步闭环', patch: { c: 1 } }, { label: '常用 8 步', patch: { c: 8 } },
+                { label: '长 chunk', patch: { c: 48 } }],
+      draw: function (v) {
+        var g = frame('chunk 内步数', '累计误差'), i, pts = [], err = v.r / 100;
+        for (i = 0; i <= 64; i++) pts.push([mx(i, 0, 64), my(clamp(err * Math.pow(i, 1.35), 0, 1), 0, 1)]);
+        g += path(pts, P, 2);
+        g += line(mx(v.c, 0, 64), Y0, mx(v.c, 0, 64), Y1, A, 1, '4 3');
+        g += text(X0 + 8, Y0 + 12, '蓝：开环段内误差累积', P);
+        return { svg: g,
+          vals: [readout('末端误差', fmt(err * Math.pow(v.c, 1.35), 3)),
+                 readout('推理次数比', fmt(1 / v.c, 3)), readout('重规划间隔', fmt(v.c / 50, 2) + ' s')],
+          note: err * Math.pow(v.c, 1.35) > .3
+            ? '开环段太长，扰动累积已超过可纠偏范围。用时间集成 / 动作分块重叠或提高重规划频率，而不是继续加 chunk。'
+            : 'chunk 把推理次数降到 1/' + v.c + '，误差仍在可控范围。接触丰富任务要缩短 chunk，自由空间移动可以放宽。'
+        };
+      }
+    },
+
+    /* 62 ─ 代价地图与最短路（按钮） */
+    'costmap': {
+      title: '代价地图膨胀与路径代价',
+      hint: '切换膨胀半径，看最短路为什么愿意绕远也不贴障碍物。',
+      controls: [
+        { k: 'r', label: '障碍膨胀半径', min: 0, max: 6, step: 1, val: 2, unit: ' 格' },
+        { k: 'w', label: '距离权重', min: 1, max: 20, step: 1, val: 8, unit: '' }
+      ],
+      buttons: [{ label: '不膨胀', patch: { r: 0 } }, { label: '安全膨胀', patch: { r: 2 } },
+                { label: '过度保守', patch: { r: 6 } }],
+      draw: function (v) {
+        var g = frame(null, '栅格代价（颜色越红越高）'), i, j, ox = 150, oy = 30, cell = 18;
+        var ox0 = 4, oy0 = 3;
+        for (i = 0; i < 10; i++) for (j = 0; j < 8; j++) {
+          var d = Math.max(Math.abs(i - ox0), Math.abs(j - oy0));
+          var c = d <= v.r ? Math.max(0, 1 - d / Math.max(1, v.r)) : 0;
+          var col = c > .01 ? K : (d < v.r + 2 ? A : BD);
+          g += '<rect x="' + (ox + i * cell) + '" y="' + (oy + j * cell) + '" width="' + (cell - 2) +
+               '" height="' + (cell - 2) + '" rx="2" fill="' + col + '" opacity="' + (c > .01 ? .35 + c * .6 : .5) + '"/>';
+        }
+        var detour = v.r * 2;
+        g += path([[ox, oy + 7 * cell], [ox + 3 * cell, oy + 7 * cell],
+                   [ox + 3 * cell, oy + (7 - detour) * cell], [ox + 9 * cell, oy + (7 - detour) * cell],
+                   [ox + 9 * cell, oy + 1 * cell]], P, 2);
+        g += text(X0 + 8, Y0 + 12, '蓝：最小代价路径', P);
+        return { svg: g,
+          vals: [readout('膨胀半径', v.r + ' 格'), readout('绕行长度', (10 + detour) + ' 格'),
+                 readout('安全代价权重', v.w)],
+          note: v.r > 4
+            ? '膨胀过大，可通行区域被压窄甚至堵死，规划器会绕极远或干脆报无解。膨胀半径应按机器人外接圆 + 定位误差定，不是越大越安全。'
+            : '膨胀半径把「离障碍太近」折算进代价函数，最短几何距离不等于最小代价路径。全局规划与局部避障要用同一套代价口径。'
+        };
+      }
+    },
+
+    /* 63 ─ checkpoint 频率（动画） */
+    'checkpoint-cost': {
+      title: 'Checkpoint 频率与故障恢复代价',
+      hint: '播放动画拉长保存间隔，看写盘开销与重算损失的最优交点。',
+      controls: [
+        { k: 'i', label: '保存间隔', min: 1, max: 100, step: 1, val: 20, unit: ' 步' },
+        { k: 'f', label: '故障率 ×100', min: 1, max: 50, step: 1, val: 10, unit: '' },
+        { k: 's', label: '单次写盘代价', min: 1, max: 50, step: 1, val: 10, unit: '' }
+      ],
+      anim: { k: 'i', from: 1, to: 100, frames: 50, fps: 18 },
+      buttons: [{ label: '频繁保存', patch: { i: 3 } }, { label: '均衡', patch: { i: 20 } },
+                { label: '极少保存', patch: { i: 95 } }],
+      draw: function (v) {
+        var g = frame('保存间隔', '总开销（相对）'), lam = v.f / 100;
+        var fn = function (i) { return 100 * v.s / i + lam * 100 * i / 2; };
+        g += curve(fn, 1, 100, 0, Math.max(50, fn(1)), P, 2);
+        var opt = Math.sqrt(2 * v.s / Math.max(.001, lam));
+        g += line(mx(clamp(opt, 1, 100), 1, 100), Y0, mx(clamp(opt, 1, 100), 1, 100), Y1, K, 1, '4 3');
+        g += text(X0 + 8, Y0 + 12, '红虚线：理论最优间隔', K);
+        return { svg: g,
+          vals: [readout('当前总开销', fmt(fn(v.i), 1)), readout('最优间隔', fmt(opt, 1) + ' 步'),
+                 readout('期望重算', fmt(v.i / 2, 1) + ' 步')],
+          note: '写盘开销按 1/间隔 下降、故障重算按间隔线性上升，最优间隔约 √(2·写盘代价/故障率)。长训练任务要按集群实际故障率反推保存频率，而非照抄默认配置。'
+        };
+      }
+    },
+
+    /* 64 ─ 抓取力封闭（按钮） */
+    'grasp-quality': {
+      title: '接触点与抓取质量',
+      hint: '切换接触点布置，看力封闭椭球怎么从细长变饱满。',
+      controls: [
+        { k: 'a', label: '两指夹角', min: 10, max: 180, step: 1, val: 120, unit: '°' },
+        { k: 'm', label: '摩擦系数 ×10', min: 1, max: 12, step: 1, val: 6, unit: '' }
+      ],
+      buttons: [{ label: '对指抓取', patch: { a: 180 } }, { label: '斜夹', patch: { a: 90 } },
+                { label: '同侧接触', patch: { a: 20 } }],
+      draw: function (v) {
+        var a = v.a * Math.PI / 180, mu = v.m / 10, cx = 320, cy = 100, R = 55;
+        var g = frame(null, ' wrench 空间截面（示意）');
+        g += circle(cx, cy, R, T3);
+        var rx = R * (.35 + .55 * Math.sin(a / 2)), ry = R * (.3 + .5 * mu / 1.2);
+        g += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + fmt(rx, 1) + '" ry="' + fmt(ry, 1) +
+             '" fill="' + P + '" fill-opacity=".22" stroke="' + P + '" stroke-width="2"/>';
+        for (var s = -1; s <= 1; s += 2) {
+          var x = cx + s * R * Math.cos(a / 2), y = cy - s * R * Math.sin(a / 2);
+          g += dot(x, y, K, 5);
+        }
+        g += text(X0 + 8, Y0 + 12, '蓝：可抵抗的力/力矩范围', P) + text(X0 + 8, Y0 + 26, '红：接触点', K);
+        var q = Math.sqrt(rx * ry) / R;
+        return { svg: g,
+          vals: [readout('抓取质量 Q', fmt(q, 3)), readout('夹角', v.a + '°'),
+                 readout('摩擦系数', fmt(mu, 1))],
+          note: q < .3
+            ? '接触点接近同侧，力封闭椭球很扁：只能抵抗少数方向的扰动，稍有外力矩就滑脱。'
+            : '接触点分布较开，可抵抗的 wrench 方向更均衡。摩擦系数只放大某些方向，不能替代合理的接触几何。'
+        };
+      }
+    },
+
+    /* 65 ─ 视场角与覆盖盲区（动画） */
+    'sensor-fov': {
+      title: '视场角、分辨率与覆盖盲区',
+      hint: '播放动画拉宽视场角，看覆盖变大时角分辨率为什么下降。',
+      controls: [
+        { k: 'f', label: '水平视场角', min: 20, max: 180, step: 1, val: 90, unit: '°' },
+        { k: 'p', label: '像素宽度', min: 320, max: 3840, step: 320, val: 1280, unit: ' px' },
+        { k: 'd', label: '探测距离', min: 1, max: 60, step: 1, val: 10, unit: ' m' }
+      ],
+      anim: { k: 'f', from: 20, to: 180, frames: 50, fps: 18 },
+      buttons: [{ label: '窄视场', patch: { f: 35 } }, { label: '常用', patch: { f: 90 } },
+                { label: '全景', patch: { f: 175 } }],
+      draw: function (v) {
+        var cx = 320, cy = 175, R = 120, a = v.f * Math.PI / 180;
+        var g = frame(null, '俯视覆盖扇区');
+        var p1 = [cx - R * Math.sin(a / 2), cy - R * Math.cos(a / 2)];
+        var p2 = [cx + R * Math.sin(a / 2), cy - R * Math.cos(a / 2)];
+        g += '<path d="M' + cx + ' ' + cy + ' L' + fmt(p1[0], 1) + ' ' + fmt(p1[1], 1) +
+             ' A' + R + ' ' + R + ' 0 ' + (a > Math.PI ? 1 : 0) + ' 1 ' + fmt(p2[0], 1) + ' ' +
+             fmt(p2[1], 1) + ' Z" fill="' + P + '" opacity=".22"/>';
+        g += line(cx, cy, p1[0], p1[1], P, 1.6) + line(cx, cy, p2[0], p2[1], P, 1.6);
+        g += dot(cx, cy, K, 5);
+        g += text(X0 + 8, Y0 + 12, '蓝：单传感器覆盖扇区', P);
+        var res = v.f / v.p * 1000, width = 2 * v.d * Math.tan(a / 2);
+        return { svg: g,
+          vals: [readout('角分辨率', fmt(res, 2) + ' mrad/px'), readout('远端覆盖宽', fmt(width, 1) + ' m'),
+                 readout('单点精度', fmt(width / v.p * 1000, 1) + ' mm/px')],
+          note: '视场角变宽，覆盖面积按 tan 增长，但每像素对应的角度和远端物理尺寸同步变大：小目标检测会先失效。多相机拼接要留重叠区做外参校准，而不是简单相加视场。'
+        };
+      }
     }
   };
 
@@ -1330,15 +2153,20 @@
     return el && el.closest ? el.closest('.learn-viz') : null;
   }
 
-  // 没有左上角图例的组件不该留一块遮住网格的空白矩形
+  // 没有左上角图例的组件不该留一块遮住网格的空白矩形；
+  // 有图例时把衬底移到图例文字之前，让曲线不再穿过文字区（frame 里衬底是最早画的）
   function stripUnusedLegendBg(svg) {
-    if (svg.indexOf('lv-legend-bg') < 0) return svg;
+    var rect = svg.match(/<rect class="lv-legend-bg"[^>]*\/>/);
+    if (!rect) return svg;
+    var s = svg.replace(rect[0], '');
     // 只认「左上角、且是多字说明」的图例文字；一位数的行列号 / 两字段名不算
-    var re = /<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)<\/text>/g, m, has = false;
+    var re = /<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]*)<\/text>/g, m, legend = null;
     while ((m = re.exec(svg))) {
-      if (+m[1] < 260 && +m[2] < 50 && m[3].trim().length >= 3) { has = true; break; }
+      if (+m[1] < 260 && +m[2] < 50 && m[3].trim().length >= 3) { legend = m[0]; break; }
     }
-    return has ? svg : svg.replace(/<rect class="lv-legend-bg"[^>]*\/>/, '');
+    if (!legend) return s;
+    var at = s.indexOf(legend);
+    return at < 0 ? s : s.slice(0, at) + rect[0] + s.slice(at);
   }
 
   function redraw(box) {
@@ -1486,8 +2314,9 @@
         });
         if (topics.length < 2) topics = null;
       }
+      // 多张卡沿小节序列均匀铺开：1 张放前 1/3，多张按 (j+0.5)/N 分段，避免挤在同一小节
       place(card(id, topics ? { topics: topics } : null),
-            list.length === 1 ? 0.35 : (j === 0 ? 0.3 : 0.75));
+            list.length === 1 ? 0.35 : (j + 0.5) / list.length);
     });
   }
 

@@ -63,6 +63,42 @@ function edgePath() {
       });
       if (d.anim) cases.push([id, 'anim-end', Object.assign({}, base)]);
     }
+    // 预设按钮 / 动画必须真的改变读数，否则「可切换」「动画」只是装饰
+    for (const id of V.ids) {
+      const d = V.defs[id], base = {}, opts = id === 'concept-map' ? { topics } : {};
+      (d.controls || []).forEach(c => { base[c.k] = c.val; });
+      const out = v => {
+        try {
+          const r = d.draw(Object.assign({ _t: 0 }, v), opts);
+          return r.vals.join('') + '|' + r.note;
+        } catch (e) { return 'THREW ' + e.message; }
+      };
+      if (d.buttons && d.buttons.length) {
+        const dflt = out(base), seen = new Set([dflt]);
+        let changed = 0;
+        d.buttons.forEach(b => {
+          const v = Object.assign({}, base), patch = b.patch || {};
+          (d.controls || []).forEach(c => { if (patch[c.k] !== undefined) v[c.k] = patch[c.k]; });
+          if (patch._topic !== undefined) v._topic = patch._topic;
+          const s = out(v);
+          if (s !== dflt) changed++;
+          seen.add(s);
+        });
+        // 允许「其中一个预设就是默认态」，但至少一半按钮要真的改动读数，防止整组按钮停在饱和区
+        if (changed < Math.ceil(d.buttons.length / 2)) problems.push(`${id}: 预设按钮读数变化不足（${changed}/${d.buttons.length}）`);
+        if ([...seen].some(s => /THREW|NaN|Infinity|undefined/.test(s))) problems.push(`${id}: 预设按钮产生数值异常`);
+      }
+      if (d.anim && d.anim.k) {
+        // 对称量（如熵）起止可能相同，只要过程有明显变化就 OK
+        const mid = new Set();
+        for (let s = 0; s <= 4; s++) {
+          const v = Object.assign({}, base);
+          v[d.anim.k] = d.anim.from + (d.anim.to - d.anim.from) * s / 4;
+          mid.add(out(v));
+        }
+        if (mid.size < 2) problems.push(`${id}: 动画全程读数不变`);
+      }
+    }
     const host = document.getElementById('host');
     for (const [id, tag, v] of cases) {
       const d = V.defs[id];
