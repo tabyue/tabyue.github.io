@@ -553,3 +553,11 @@
 - 守卫：`health_check.py` / `verify_learn_structure.py` 各加 [11] 检查 viz 注册、独占一行、代码块外、渲染链路；注册表读取须对单测沙箱 ROOT 做缺失容错（否则 unittest 2 例 FileNotFoundError）。
 - 校验：组件极值扫描 0 错 0 警；14 章节页 headless Edge 专项 14/14 PASS；normalize 无变化、fix_links fixed=0、sync 23 文件、health_check ALL OK 0 告警（1545 JSON）、verify ALL OK、audit 硬缺陷全 0、unittest 34/34、UI 32/0。提交 `ccade91`（38 文件）一次 push RC=0。
 - 经验：① `renderMd` 自定义标记必须用占位符保护到最后还原，卡片内含 `<div>/<p>/<svg>`，早还原会被 `<p>` 包裹或被 Markdown 规则改写；② `map_prose` 可用于守卫代码块外标记，[viz:id] 必须独占一行且不加反引号；③ SVG 文字会被曲线覆盖，给 `text()` 加 `paint-order:stroke` 卡片色描边 + `frame()` 左上角图例衬底，深浅主题都可读；④ 组件数值先做 Node vm 极值扫描（全部控件 min/val/max），再跑浏览器渲染/滑杆联动，比只跑 UI 能更早抓 NaN。
+
+
+### 2026-12-17 09:32—（用户追加：全库覆盖 + 动画/按钮）
+- 非日常内容更新。需求：「所有的学习内容尽可能都加上；也可以考虑更偏理解的，比如动画效果、交互按钮之类的」。
+- 方案：`learn-viz.js` 组件 14→37，`card()` 支持 `anim`（播放/暂停/单步/重置 + 时间轴，rAF 检测 `isConnected` 自动停止）与 `buttons`（预设 patch 滑杆），新增 `decorate(root,modId,secIdx)`；新增 `learn-viz-map.js` 做章节→组件语义映射（强术语命中标题/小节 + 正文密度，CAP=45，长章 2 张）。**关键取舍：不往 553 章正文里塞标记**，改用 DOM 插入，避免 learn-split 全量重写与 sitemap 噪音。
+- 覆盖 553/553 章、614 处引用；10 个动画组件、22 个按钮组件；通用 `concept-map` 从本章 DOM 标题抽概念脉络兜底。
+- 校验：极值扫描 0 错 0 警、74 章浏览器抽样 74/74、移动端溢出 4/4、health_check [11] 553/553、verify/audit/unittest 34/34/UI 32/0 全绿。提交 `a3b7f79` 一次 push RC=0。
+- 经验：① 语义匹配必须用「无歧义强术语」白名单，泛词（量化/注意力/回报/topic）会把量化图塞进学术英语章；② 章节映射的键用 0-based secIdx，前端 `decorate` 直接用 `secIdx`；③ 动画不要在 mount 时启动定时器，只在用户点播放时启动并靠节点脱离自动回收，章节切换零泄漏；④ 长章第二张卡要去重（曾出现 concept-map 重复 19 处），守卫里加 `len(set(vids))==len(vids)`。
