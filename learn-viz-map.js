@@ -3,8 +3,8 @@
 window.LEARN_VIZ_MAP = {
  "3d-vision-pointcloud/0": [
   "pointcloud",
+  "decision-matrix",
   "sensor-fov",
-  "grasp-quality",
   "concept-map"
  ],
  "3d-vision-pointcloud/1": [
@@ -23,7 +23,7 @@ window.LEARN_VIZ_MAP = {
   "bayes-update",
   "ros-topic",
   "pointcloud",
-  "eigen",
+  "queue-histogram",
   "concept-map"
  ],
  "3d-vision-pointcloud/3": [
@@ -169,20 +169,20 @@ window.LEARN_VIZ_MAP = {
  ],
  "ai-infra/1": [
   "latency-budget",
+  "data-sankey",
   "cloud-split",
-  "ros-topic",
   "concept-map"
  ],
  "ai-infra/10": [
+  "decision-matrix",
   "quantization",
   "memory-layout",
-  "trajectory",
   "concept-map"
  ],
  "ai-infra/11": [
   "bandwidth-qos",
   "cloud-split",
-  "checkpoint-cost",
+  "queue-histogram",
   "concept-map"
  ],
  "ai-infra/12": [
@@ -194,7 +194,7 @@ window.LEARN_VIZ_MAP = {
  "ai-infra/13": [
   "ros-topic",
   "latency-budget",
-  "amdahl",
+  "queue-histogram",
   "concept-map"
  ],
  "ai-infra/14": [
@@ -223,45 +223,45 @@ window.LEARN_VIZ_MAP = {
  ],
  "ai-infra/18": [
   "attention-mask",
+  "data-sankey",
   "paper-reading",
-  "memory-layout",
   "concept-map"
  ],
  "ai-infra/19": [
-  "bandwidth-qos",
+  "data-sankey",
   "ros-topic",
-  "roofline",
+  "amdahl",
   "concept-map"
  ],
  "ai-infra/2": [
+  "decision-matrix",
   "cloud-split",
   "compression-tradeoff",
-  "quantization",
   "concept-map"
  ],
  "ai-infra/20": [
+  "data-sankey",
   "pointcloud",
   "attention-mask",
-  "quantization",
   "concept-map"
  ],
  "ai-infra/21": [
   "bayes-update",
+  "pipeline-flow",
   "quantization",
-  "cache-latency",
   "concept-map"
  ],
  "ai-infra/22": [
   "quantization",
-  "cache-latency",
   "checkpoint-cost",
+  "retry-backoff",
   "concept-map"
  ],
  "ai-infra/23": [
   "paper-reading",
   "amdahl",
+  "data-sankey",
   "attention-mask",
-  "quantization",
   "concept-map"
  ],
  "ai-infra/3": [
@@ -284,9 +284,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "ai-infra/6": [
+  "decision-matrix",
   "queue-delay",
   "attention-mask",
-  "cache-latency",
   "concept-map"
  ],
  "ai-infra/7": [
@@ -296,15 +296,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "ai-infra/8": [
+  "decision-matrix",
   "ros-topic",
   "moe-routing",
-  "cloud-split",
   "concept-map"
  ],
  "ai-infra/9": [
+  "data-sankey",
   "latency-budget",
   "label-noise",
-  "data-coverage",
   "concept-map"
  ],
  "calculus-optimization/0": [
@@ -430,14 +430,14 @@ window.LEARN_VIZ_MAP = {
  "cloud-edge-collaboration/1": [
   "ros-topic",
   "thread-contention",
+  "data-sankey",
   "quantization",
-  "contact",
   "concept-map"
  ],
  "cloud-edge-collaboration/10": [
   "cloud-split",
   "latency-budget",
-  "ros-topic",
+  "data-sankey",
   "concept-map"
  ],
  "cloud-edge-collaboration/2": [
@@ -449,7 +449,7 @@ window.LEARN_VIZ_MAP = {
  "cloud-edge-collaboration/3": [
   "latency-budget",
   "cloud-split",
-  "ros-topic",
+  "state-machine",
   "concept-map"
  ],
  "cloud-edge-collaboration/4": [
@@ -459,15 +459,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "cloud-edge-collaboration/5": [
-  "scheduling-jitter",
+  "data-sankey",
+  "state-machine",
   "cloud-split",
-  "compression-tradeoff",
   "concept-map"
  ],
  "cloud-edge-collaboration/6": [
   "compression-tradeoff",
   "contact",
-  "retry-backoff",
+  "decision-matrix",
   "concept-map"
  ],
  "cloud-edge-collaboration/7": [
@@ -482,8 +482,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "cloud-edge-collaboration/9": [
   "compression-tradeoff",
-  "bandwidth-qos",
-  "scheduling-jitter",
+  "pipeline-flow",
+  "data-sankey",
   "concept-map"
  ],
  "computer-vision/0": [
@@ -522,9 +522,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "computer-vision/14": [
+  "error-waterfall",
   "grasp-quality",
-  "motion-blur",
-  "calibration-residual",
+  "learning-curve",
   "concept-map"
  ],
  "computer-vision/2": [
@@ -597,7 +597,7 @@ window.LEARN_VIZ_MAP = {
  "control-theory/11": [
   "pid",
   "integrator",
-  "mpc-horizon",
+  "sensitivity-grid",
   "concept-map"
  ],
  "control-theory/12": [
@@ -639,14 +639,14 @@ window.LEARN_VIZ_MAP = {
  "control-theory/2": [
   "bayes-update",
   "imu-fusion",
+  "sensitivity-grid",
   "consistency-cap",
-  "mpc-horizon",
   "concept-map"
  ],
  "control-theory/3": [
   "eigen",
-  "pid",
-  "mpc-horizon",
+  "sensitivity-grid",
+  "error-waterfall",
   "concept-map"
  ],
  "control-theory/4": [
@@ -684,7 +684,7 @@ window.LEARN_VIZ_MAP = {
  "control-theory/9": [
   "pid",
   "mpc-horizon",
-  "thermal-rise",
+  "error-waterfall",
   "concept-map"
  ],
  "cpp-fundamentals/0": [
@@ -742,12 +742,12 @@ window.LEARN_VIZ_MAP = {
  "cpp-fundamentals/17": [
   "ros-topic",
   "matrix-transform",
-  "thread-contention",
+  "state-machine",
   "concept-map"
  ],
  "cpp-fundamentals/18": [
+  "state-machine",
   "ros-topic",
-  "simd-width",
   "compile-opt",
   "concept-map"
  ],
@@ -805,23 +805,23 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "data-collection/0": [
+  "decision-matrix",
   "sensor-fov",
   "pinhole",
   "calibration-residual",
-  "pointcloud",
   "concept-map"
  ],
  "data-collection/1": [
   "latency-budget",
   "data-coverage",
   "contact",
-  "calibration-residual",
+  "decision-matrix",
   "concept-map"
  ],
  "data-collection/10": [
   "data-coverage",
   "memory-layout",
-  "sensor-fov",
+  "data-sankey",
   "concept-map"
  ],
  "data-collection/2": [
@@ -839,21 +839,21 @@ window.LEARN_VIZ_MAP = {
  "data-collection/4": [
   "data-coverage",
   "motion-blur",
-  "sensor-fov",
-  "label-noise",
+  "data-sankey",
+  "queue-histogram",
   "concept-map"
  ],
  "data-collection/5": [
   "dr-bound",
   "sim-fidelity",
-  "label-noise",
-  "data-mix",
+  "queue-histogram",
+  "sensor-fov",
   "concept-map"
  ],
  "data-collection/6": [
   "latency-budget",
   "compression-tradeoff",
-  "data-mix",
+  "sensor-fov",
   "concept-map"
  ],
  "data-collection/7": [
@@ -864,13 +864,13 @@ window.LEARN_VIZ_MAP = {
  "data-collection/8": [
   "bayes-update",
   "label-noise",
-  "calibration-residual",
+  "data-mix",
   "concept-map"
  ],
  "data-collection/9": [
+  "data-sankey",
   "sensor-fov",
-  "calibration-residual",
-  "motion-blur",
+  "queue-histogram",
   "concept-map"
  ],
  "deep-learning/0": [
@@ -940,15 +940,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "desktop-arm-project/0": [
+  "decision-matrix",
   "gear-ratio",
   "data-coverage",
-  "fourier",
   "concept-map"
  ],
  "desktop-arm-project/1": [
   "tolerance-chain",
   "gear-ratio",
-  "latency-budget",
+  "error-waterfall",
   "concept-map"
  ],
  "desktop-arm-project/10": [
@@ -958,13 +958,13 @@ window.LEARN_VIZ_MAP = {
  ],
  "desktop-arm-project/11": [
   "sensor-fov",
-  "gear-ratio",
+  "gripper-stroke",
   "concept-map"
  ],
  "desktop-arm-project/12": [
   "gripper-stroke",
-  "grasp-quality",
-  "sensor-fov",
+  "calibration-residual",
+  "error-waterfall",
   "concept-map"
  ],
  "desktop-arm-project/13": [
@@ -973,8 +973,8 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "desktop-arm-project/14": [
-  "sensor-fov",
-  "learning-curve",
+  "error-waterfall",
+  "decision-matrix",
   "concept-map"
  ],
  "desktop-arm-project/15": [
@@ -985,13 +985,13 @@ window.LEARN_VIZ_MAP = {
  "desktop-arm-project/16": [
   "learning-curve",
   "disparity",
-  "gear-ratio",
+  "sensor-fov",
   "concept-map"
  ],
  "desktop-arm-project/17": [
   "svd",
   "reward-scale",
-  "grasp-quality",
+  "learning-curve",
   "concept-map"
  ],
  "desktop-arm-project/18": [
@@ -1026,14 +1026,14 @@ window.LEARN_VIZ_MAP = {
  ],
  "desktop-arm-project/5": [
   "ros-topic",
-  "gear-ratio",
-  "grasp-quality",
+  "error-waterfall",
+  "decision-matrix",
   "concept-map"
  ],
  "desktop-arm-project/6": [
-  "gear-ratio",
+  "error-waterfall",
   "pinhole",
-  "sensor-fov",
+  "gear-ratio",
   "concept-map"
  ],
  "desktop-arm-project/7": [
@@ -1050,7 +1050,7 @@ window.LEARN_VIZ_MAP = {
  ],
  "desktop-arm-project/9": [
   "learning-curve",
-  "gripper-stroke",
+  "sensor-fov",
   "concept-map"
  ],
  "embodied-agent/0": [
@@ -1067,21 +1067,21 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "embodied-agent/10": [
-  "context-budget",
+  "decision-matrix",
   "retry-backoff",
   "cache-latency",
   "concept-map"
  ],
  "embodied-agent/11": [
-  "retry-backoff",
+  "state-machine",
   "cache-latency",
   "checkpoint-cost",
   "concept-map"
  ],
  "embodied-agent/12": [
   "world-model",
+  "state-machine",
   "retry-backoff",
-  "checkpoint-cost",
   "concept-map"
  ],
  "embodied-agent/13": [
@@ -1136,9 +1136,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "embodied-agent/9": [
+  "decision-matrix",
   "gae",
   "latency-budget",
-  "compression-tradeoff",
   "concept-map"
  ],
  "embodied-data-engineering/0": [
@@ -1154,8 +1154,8 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "embodied-data-engineering/10": [
-  "checkpoint-cost",
-  "compression-tradeoff",
+  "data-sankey",
+  "error-waterfall",
   "concept-map"
  ],
  "embodied-data-engineering/11": [
@@ -1165,7 +1165,7 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "embodied-data-engineering/12": [
-  "data-mix",
+  "data-sankey",
   "label-noise",
   "concept-map"
  ],
@@ -1176,8 +1176,8 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "embodied-data-engineering/14": [
+  "data-sankey",
   "data-mix",
-  "memory-layout",
   "concept-map"
  ],
  "embodied-data-engineering/15": [
@@ -1186,9 +1186,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "embodied-data-engineering/16": [
-  "data-mix",
+  "data-sankey",
   "cloud-split",
-  "checkpoint-cost",
+  "data-mix",
   "concept-map"
  ],
  "embodied-data-engineering/17": [
@@ -1213,7 +1213,7 @@ window.LEARN_VIZ_MAP = {
  "embodied-data-engineering/3": [
   "compression-tradeoff",
   "data-coverage",
-  "label-noise",
+  "error-waterfall",
   "concept-map"
  ],
  "embodied-data-engineering/4": [
@@ -1226,30 +1226,30 @@ window.LEARN_VIZ_MAP = {
  "embodied-data-engineering/5": [
   "data-coverage",
   "reward-scale",
-  "compression-tradeoff",
+  "label-noise",
   "concept-map"
  ],
  "embodied-data-engineering/6": [
-  "checkpoint-cost",
-  "data-coverage",
   "data-mix",
+  "data-coverage",
+  "checkpoint-cost",
   "concept-map"
  ],
  "embodied-data-engineering/7": [
-  "compression-tradeoff",
+  "label-noise",
   "memory-layout",
   "action-chunk",
   "concept-map"
  ],
  "embodied-data-engineering/8": [
-  "data-mix",
-  "label-noise",
   "checkpoint-cost",
+  "compression-tradeoff",
+  "data-sankey",
   "concept-map"
  ],
  "embodied-data-engineering/9": [
-  "label-noise",
-  "checkpoint-cost",
+  "data-sankey",
+  "error-waterfall",
   "concept-map"
  ],
  "humanoid-fullstack/0": [
@@ -1265,9 +1265,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "humanoid-fullstack/10": [
+  "pipeline-flow",
   "action-chunk",
-  "sensor-fov",
-  "power-budget",
+  "context-budget",
   "concept-map"
  ],
  "humanoid-fullstack/11": [
@@ -1277,21 +1277,21 @@ window.LEARN_VIZ_MAP = {
  ],
  "humanoid-fullstack/12": [
   "power-budget",
+  "decision-matrix",
   "thermal-rise",
-  "scheduling-jitter",
   "concept-map"
  ],
  "humanoid-fullstack/13": [
+  "data-sankey",
   "gear-ratio",
   "thermal-rise",
   "power-budget",
-  "context-budget",
   "concept-map"
  ],
  "humanoid-fullstack/14": [
-  "power-budget",
+  "decision-matrix",
   "moe-routing",
-  "gear-ratio",
+  "power-budget",
   "concept-map"
  ],
  "humanoid-fullstack/15": [
@@ -1301,8 +1301,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "humanoid-fullstack/16": [
   "context-budget",
-  "thermal-rise",
-  "action-chunk",
+  "sim-fidelity",
+  "decision-matrix",
   "concept-map"
  ],
  "humanoid-fullstack/17": [
@@ -1312,7 +1312,7 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "humanoid-fullstack/18": [
-  "context-budget",
+  "decision-matrix",
   "cloud-split",
   "eigen",
   "concept-map"
@@ -1320,7 +1320,7 @@ window.LEARN_VIZ_MAP = {
  "humanoid-fullstack/19": [
   "context-budget",
   "compression-tradeoff",
-  "power-budget",
+  "pipeline-flow",
   "concept-map"
  ],
  "humanoid-fullstack/2": [
@@ -1331,14 +1331,14 @@ window.LEARN_VIZ_MAP = {
  ],
  "humanoid-fullstack/20": [
   "gear-ratio",
-  "power-budget",
-  "scheduling-jitter",
+  "radar-metrics",
+  "context-budget",
   "concept-map"
  ],
  "humanoid-fullstack/21": [
   "sensor-fov",
   "memory-layout",
-  "sim-fidelity",
+  "action-chunk",
   "concept-map"
  ],
  "humanoid-fullstack/3": [
@@ -1359,16 +1359,16 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "humanoid-fullstack/6": [
+  "data-sankey",
   "imu-fusion",
   "kalman",
   "consistency-cap",
-  "contact",
   "concept-map"
  ],
  "humanoid-fullstack/7": [
   "imu-fusion",
   "scheduling-jitter",
-  "thermal-rise",
+  "pipeline-flow",
   "concept-map"
  ],
  "humanoid-fullstack/8": [
@@ -1381,14 +1381,14 @@ window.LEARN_VIZ_MAP = {
   "pid",
   "dr-bound",
   "lr-converge",
-  "matrix-transform",
+  "sensitivity-grid",
   "concept-map"
  ],
  "imitation-learning/0": [
   "action-chunk",
   "kalman",
+  "queue-histogram",
   "reward-scale",
-  "diffusion-steps",
   "concept-map"
  ],
  "imitation-learning/1": [
@@ -1435,7 +1435,7 @@ window.LEARN_VIZ_MAP = {
  ],
  "imitation-learning/16": [
   "memory-layout",
-  "batch-size",
+  "data-sankey",
   "action-chunk",
   "concept-map"
  ],
@@ -1454,7 +1454,7 @@ window.LEARN_VIZ_MAP = {
  "imitation-learning/19": [
   "world-model",
   "data-coverage",
-  "learning-curve",
+  "data-sankey",
   "concept-map"
  ],
  "imitation-learning/2": [
@@ -1602,7 +1602,7 @@ window.LEARN_VIZ_MAP = {
   "eigen",
   "matrix-transform",
   "jacobian",
-  "roofline",
+  "state-machine",
   "concept-map"
  ],
  "linear-algebra/9": [
@@ -1621,19 +1621,19 @@ window.LEARN_VIZ_MAP = {
  ],
  "mechanical-design/1": [
   "beam-deflection",
+  "error-waterfall",
   "thermal-rise",
   "gripper-stroke",
-  "power-budget",
   "concept-map"
  ],
  "mechanical-design/10": [
   "imu-fusion",
-  "power-budget",
+  "beam-deflection",
   "concept-map"
  ],
  "mechanical-design/11": [
   "gear-ratio",
-  "thermal-rise",
+  "gripper-stroke",
   "concept-map"
  ],
  "mechanical-design/12": [
@@ -1656,7 +1656,7 @@ window.LEARN_VIZ_MAP = {
  "mechanical-design/15": [
   "gear-ratio",
   "compression-tradeoff",
-  "thermal-rise",
+  "decision-matrix",
   "concept-map"
  ],
  "mechanical-design/16": [
@@ -1695,29 +1695,29 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "mechanical-design/5": [
+  "decision-matrix",
   "gear-ratio",
   "fourier",
-  "thermal-rise",
   "concept-map"
  ],
  "mechanical-design/6": [
   "gear-ratio",
   "fourier",
-  "tolerance-chain",
+  "thermal-rise",
   "concept-map"
  ],
  "mechanical-design/7": [
+  "decision-matrix",
   "tolerance-chain",
   "beam-deflection",
   "gear-ratio",
-  "thermal-rise",
   "concept-map"
  ],
  "mechanical-design/8": [
   "gear-ratio",
+  "error-waterfall",
   "thermal-rise",
   "compression-tradeoff",
-  "eigen",
   "concept-map"
  ],
  "mechanical-design/9": [
@@ -1935,19 +1935,19 @@ window.LEARN_VIZ_MAP = {
  "physics-simulation/15": [
   "world-model",
   "vec-env",
-  "gae",
+  "data-sankey",
   "concept-map"
  ],
  "physics-simulation/16": [
   "tolerance-chain",
+  "decision-matrix",
   "contact",
-  "beam-deflection",
   "concept-map"
  ],
  "physics-simulation/17": [
+  "decision-matrix",
   "grasp-quality",
   "contact",
-  "amdahl",
   "concept-map"
  ],
  "physics-simulation/18": [
@@ -1977,8 +1977,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "physics-simulation/5": [
   "vec-env",
+  "decision-matrix",
   "amdahl",
-  "integrator",
   "concept-map"
  ],
  "physics-simulation/6": [
@@ -2015,36 +2015,36 @@ window.LEARN_VIZ_MAP = {
  "platform-engineering/1": [
   "ros-topic",
   "latency-budget",
-  "queue-delay",
+  "error-waterfall",
   "concept-map"
  ],
  "platform-engineering/10": [
-  "bandwidth-qos",
-  "scheduling-jitter",
-  "retry-backoff",
+  "cache-latency",
+  "checkpoint-cost",
+  "consistency-cap",
   "concept-map"
  ],
  "platform-engineering/11": [
-  "scheduling-jitter",
+  "queue-histogram",
   "latency-budget",
-  "cache-latency",
+  "bandwidth-qos",
   "concept-map"
  ],
  "platform-engineering/12": [
   "checkpoint-cost",
   "retry-backoff",
-  "consistency-cap",
+  "state-machine",
   "concept-map"
  ],
  "platform-engineering/13": [
   "retry-backoff",
   "checkpoint-cost",
-  "consistency-cap",
+  "queue-histogram",
   "concept-map"
  ],
  "platform-engineering/14": [
   "retry-backoff",
-  "consistency-cap",
+  "queue-histogram",
   "concept-map"
  ],
  "platform-engineering/15": [
@@ -2073,14 +2073,14 @@ window.LEARN_VIZ_MAP = {
  ],
  "platform-engineering/19": [
   "retry-backoff",
-  "checkpoint-cost",
+  "state-machine",
   "consistency-cap",
   "concept-map"
  ],
  "platform-engineering/2": [
   "ros-topic",
   "latency-budget",
-  "bandwidth-qos",
+  "queue-histogram",
   "concept-map"
  ],
  "platform-engineering/3": [
@@ -2098,20 +2098,20 @@ window.LEARN_VIZ_MAP = {
  "platform-engineering/5": [
   "ros-topic",
   "matrix-transform",
-  "cache-latency",
+  "state-machine",
   "concept-map"
  ],
  "platform-engineering/6": [
   "latency-budget",
+  "queue-histogram",
   "disparity",
   "retry-backoff",
-  "checkpoint-cost",
   "concept-map"
  ],
  "platform-engineering/7": [
-  "cache-latency",
-  "checkpoint-cost",
-  "consistency-cap",
+  "state-machine",
+  "pipeline-flow",
+  "retry-backoff",
   "concept-map"
  ],
  "platform-engineering/8": [
@@ -2129,40 +2129,40 @@ window.LEARN_VIZ_MAP = {
   "bayes-update",
   "label-noise",
   "zipf-vocab",
-  "learning-curve",
+  "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/1": [
   "bayes-update",
   "zipf-vocab",
-  "learning-curve",
+  "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/10": [
   "kalman",
   "imu-fusion",
-  "learning-curve",
+  "zipf-vocab",
   "concept-map"
  ],
  "probability-statistics/11": [
   "ros-topic",
   "bayes-update",
-  "label-noise",
+  "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/12": [
   "entropy",
-  "label-noise",
-  "zipf-vocab",
+  "bayes-update",
+  "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/13": [
   "bayes-update",
-  "zipf-vocab",
+  "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/14": [
-  "zipf-vocab",
+  "queue-histogram",
   "matrix-transform",
   "concept-map"
  ],
@@ -2192,48 +2192,48 @@ window.LEARN_VIZ_MAP = {
  "probability-statistics/3": [
   "bayes-update",
   "matrix-transform",
+  "learning-curve",
   "label-noise",
-  "zipf-vocab",
   "concept-map"
  ],
  "probability-statistics/4": [
   "matrix-transform",
   "kalman",
   "bayes-update",
-  "learning-curve",
+  "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/5": [
+  "learning-curve",
   "label-noise",
   "zipf-vocab",
   "bayes-update",
-  "learning-curve",
   "concept-map"
  ],
  "probability-statistics/6": [
   "bayes-update",
   "learning-curve",
-  "label-noise",
+  "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/7": [
   "bayes-update",
+  "queue-histogram",
   "learning-curve",
   "label-noise",
-  "zipf-vocab",
   "concept-map"
  ],
  "probability-statistics/8": [
   "bayes-update",
-  "label-noise",
-  "zipf-vocab",
+  "queue-histogram",
+  "learning-curve",
   "concept-map"
  ],
  "probability-statistics/9": [
   "bayes-update",
   "kalman",
   "eigen",
-  "learning-curve",
+  "zipf-vocab",
   "concept-map"
  ],
  "python-scientific-computing/0": [
@@ -2262,7 +2262,7 @@ window.LEARN_VIZ_MAP = {
  ],
  "python-scientific-computing/12": [
   "ros-topic",
-  "amdahl",
+  "data-sankey",
   "memory-layout",
   "concept-map"
  ],
@@ -2273,7 +2273,7 @@ window.LEARN_VIZ_MAP = {
  ],
  "python-scientific-computing/14": [
   "roofline",
-  "amdahl",
+  "decision-matrix",
   "concept-map"
  ],
  "python-scientific-computing/15": [
@@ -2350,14 +2350,14 @@ window.LEARN_VIZ_MAP = {
  ],
  "reinforcement-learning/11": [
   "gae",
-  "learning-curve",
-  "discount-horizon",
+  "batch-size",
+  "sensitivity-grid",
   "concept-map"
  ],
  "reinforcement-learning/12": [
   "gae",
-  "discount-horizon",
-  "label-noise",
+  "sensitivity-grid",
+  "learning-curve",
   "concept-map"
  ],
  "reinforcement-learning/13": [
@@ -2369,18 +2369,18 @@ window.LEARN_VIZ_MAP = {
  "reinforcement-learning/14": [
   "disparity",
   "gae",
-  "temperature-sampling",
+  "label-noise",
   "concept-map"
  ],
  "reinforcement-learning/15": [
   "gae",
   "reward-scale",
-  "batch-size",
+  "label-noise",
   "concept-map"
  ],
  "reinforcement-learning/16": [
   "gae",
-  "batch-size",
+  "label-noise",
   "concept-map"
  ],
  "reinforcement-learning/17": [
@@ -2411,7 +2411,7 @@ window.LEARN_VIZ_MAP = {
  "reinforcement-learning/4": [
   "temperature-sampling",
   "batch-size",
-  "learning-curve",
+  "sensitivity-grid",
   "concept-map"
  ],
  "reinforcement-learning/5": [
@@ -2426,14 +2426,14 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "reinforcement-learning/7": [
+  "learning-curve",
   "discount-horizon",
   "gae",
-  "label-noise",
   "concept-map"
  ],
  "reinforcement-learning/8": [
   "discount-horizon",
-  "label-noise",
+  "gae",
   "concept-map"
  ],
  "reinforcement-learning/9": [
@@ -2475,7 +2475,7 @@ window.LEARN_VIZ_MAP = {
  "robot-dynamics/13": [
   "contact",
   "lr-converge",
-  "gae",
+  "decision-matrix",
   "concept-map"
  ],
  "robot-dynamics/14": [
@@ -2582,8 +2582,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "robot-kinematics/14": [
   "jacobian",
+  "error-waterfall",
   "svd",
-  "tolerance-chain",
   "concept-map"
  ],
  "robot-kinematics/15": [
@@ -2657,7 +2657,7 @@ window.LEARN_VIZ_MAP = {
  "ros2/1": [
   "ros-topic",
   "bandwidth-qos",
-  "retry-backoff",
+  "queue-histogram",
   "concept-map"
  ],
  "ros2/10": [
@@ -2741,8 +2741,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "ros2/9": [
   "ros-topic",
+  "state-machine",
   "retry-backoff",
-  "thread-contention",
   "concept-map"
  ],
  "sensors-hardware/0": [
@@ -2766,15 +2766,15 @@ window.LEARN_VIZ_MAP = {
  ],
  "sensors-hardware/11": [
   "compression-tradeoff",
+  "error-waterfall",
   "matrix-transform",
   "quantization",
-  "sensor-fov",
   "concept-map"
  ],
  "sensors-hardware/12": [
   "imu-fusion",
   "kalman",
-  "cache-latency",
+  "decision-matrix",
   "concept-map"
  ],
  "sensors-hardware/13": [
@@ -2788,16 +2788,16 @@ window.LEARN_VIZ_MAP = {
   "pinhole",
   "disparity",
   "pointcloud",
-  "matrix-transform",
+  "decision-matrix",
   "concept-map"
  ],
  "sensors-hardware/15": [
   "ros-topic",
-  "motion-blur",
+  "data-sankey",
   "concept-map"
  ],
  "sensors-hardware/16": [
-  "beam-deflection",
+  "decision-matrix",
   "matrix-transform",
   "concept-map"
  ],
@@ -2840,13 +2840,13 @@ window.LEARN_VIZ_MAP = {
  ],
  "sensors-hardware/5": [
   "imu-fusion",
+  "error-waterfall",
   "kalman",
   "quaternion",
-  "beam-deflection",
   "concept-map"
  ],
  "sensors-hardware/6": [
-  "sensor-fov",
+  "decision-matrix",
   "disparity",
   "motion-blur",
   "concept-map"
@@ -2900,9 +2900,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "sim-to-real/13": [
+  "error-waterfall",
   "dr-bound",
   "sim-fidelity",
-  "compression-tradeoff",
   "concept-map"
  ],
  "sim-to-real/14": [
@@ -2932,8 +2932,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "sim-to-real/5": [
   "motion-blur",
-  "data-mix",
-  "dr-bound",
+  "sensitivity-grid",
+  "radar-metrics",
   "concept-map"
  ],
  "sim-to-real/6": [
@@ -2948,10 +2948,10 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "sim-to-real/8": [
-  "learning-curve",
+  "sensitivity-grid",
   "memory-layout",
-  "sim-fidelity",
-  "motion-blur",
+  "learning-curve",
+  "compression-tradeoff",
   "concept-map"
  ],
  "sim-to-real/9": [
@@ -3045,8 +3045,8 @@ window.LEARN_VIZ_MAP = {
  "training-inference-optimization/5": [
   "quantization",
   "latency-budget",
+  "sensitivity-grid",
   "reward-scale",
-  "svd",
   "concept-map"
  ],
  "training-inference-optimization/6": [
@@ -3085,8 +3085,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "vla-models/10": [
   "learning-curve",
+  "temperature-sampling",
   "batch-size",
-  "context-budget",
   "concept-map"
  ],
  "vla-models/11": [
@@ -3097,7 +3097,7 @@ window.LEARN_VIZ_MAP = {
  ],
  "vla-models/12": [
   "paper-reading",
-  "action-chunk",
+  "batch-size",
   "concept-map"
  ],
  "vla-models/13": [
@@ -3139,7 +3139,7 @@ window.LEARN_VIZ_MAP = {
  "vla-models/19": [
   "quantization",
   "ros-topic",
-  "attention-mask",
+  "decision-matrix",
   "concept-map"
  ],
  "vla-models/2": [
@@ -3161,13 +3161,13 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "vla-models/22": [
-  "temperature-sampling",
+  "pipeline-flow",
   "attention-mask",
   "latency-budget",
   "concept-map"
  ],
  "vla-models/23": [
-  "batch-size",
+  "radar-metrics",
   "attention-mask",
   "action-chunk",
   "concept-map"
@@ -3199,25 +3199,25 @@ window.LEARN_VIZ_MAP = {
  "vla-models/4": [
   "svd",
   "context-budget",
-  "action-chunk",
+  "pipeline-flow",
   "concept-map"
  ],
  "vla-models/5": [
   "data-coverage",
+  "decision-matrix",
   "svd",
-  "data-mix",
   "concept-map"
  ],
  "vla-models/6": [
   "latency-budget",
   "attention-mask",
-  "moe-routing",
+  "context-budget",
   "concept-map"
  ],
  "vla-models/7": [
   "quantization",
-  "moe-routing",
-  "learning-curve",
+  "pipeline-flow",
+  "action-chunk",
   "concept-map"
  ],
  "vla-models/8": [
@@ -3246,8 +3246,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "world-models-llm/10": [
   "world-model",
+  "error-waterfall",
   "context-budget",
-  "moe-routing",
   "concept-map"
  ],
  "world-models-llm/11": [

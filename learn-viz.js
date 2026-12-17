@@ -2410,6 +2410,276 @@
           note: '读论文卡住往往不是英语句子看不懂，而是单位时间要同时记住的新符号太多。把 Method 拆成「符号表 → 目标函数 → 算法」三段并各回读一次，比从头顺读一遍有效。'
         };
       }
+    },
+
+    /* 78 ─ 推理流水线甘特（动画 + 按钮）—— 与曲线不同的「阶段条」范式 */
+    'pipeline-flow': {
+      title: '推理流水线的阶段重叠',
+      hint: '播放动画加大阶段重叠，看端到端耗时与吞吐为什么不是一回事。',
+      controls: [
+        { k: 's', label: '阶段数', min: 2, max: 8, step: 1, val: 4, unit: ' 段' },
+        { k: 'o', label: '重叠度', min: 0, max: 80, step: 1, val: 30, unit: '%' }
+      ],
+      anim: { k: 'o', from: 0, to: 80, frames: 40, fps: 16 },
+      buttons: [{ label: '完全串行', patch: { o: 0 } }, { label: '部分流水', patch: { o: 40 } },
+                { label: '深度重叠', patch: { o: 75 } }],
+      draw: function (v) {
+        var gap = (CH - 24) / v.s, unit = CW / (v.s * (1 - v.o / 100) + v.o / 100);
+        var step = unit * (1 - v.o / 100), g = '', j;
+        g += text(X0 + 8, Y0 + 12, '蓝：各阶段执行窗口', P);
+        for (j = 0; j < v.s; j++) {
+          var y = Y0 + 20 + j * gap;
+          g += '<rect x="' + fmt(X0 + j * step, 1) + '" y="' + fmt(y, 1) + '" width="' +
+               fmt(Math.min(unit, X1 - X0 - j * step), 1) + '" height="' + fmt(Math.min(14, gap - 4), 1) +
+               '" rx="3" fill="' + P + '" opacity="' + fmt(.45 + .5 * j / v.s, 2) + '"/>';
+          g += line(X0 + j * step, y, X0 + j * step, y + Math.min(14, gap - 4), A, 1.2);
+        }
+        var total = v.s * unit * (1 - v.o / 100) + unit * v.o / 100;
+        return { svg: g,
+          vals: [readout('单请求耗时', fmt(total / CW * 100, 1) + ' 相对'),
+                 readout('稳态吞吐', fmt(CW / Math.max(1, step) * (1 - v.o / 200), 2) + ' 相对'),
+                 readout('重叠节省', fmt(v.o, 0) + '%')],
+          note: '流水重叠让多个请求的不同阶段同时占用不同硬件，吞吐上去了，但单个请求仍要穿过全部阶段，端到端延迟并不会同比例下降。实时控制要盯延迟，吞吐优化只针对批量服务。'
+        };
+      }
+    },
+
+    /* 79 ─ 任务状态机（按钮）—— 节点 + 转移线范式 */
+    'state-machine': {
+      title: '任务状态机与失败回退',
+      hint: '切换重试上限，看成功率上升时期望转移次数怎样被放大。',
+      controls: [
+        { k: 'p', label: '单步失败率', min: 0, max: 60, step: 1, val: 20, unit: '%' },
+        { k: 'r', label: '最大重试', min: 0, max: 5, step: 1, val: 2, unit: ' 次' }
+      ],
+      buttons: [{ label: '不重试', patch: { r: 0 } }, { label: '标准', patch: { r: 2 } },
+                { label: '强恢复', patch: { r: 5 } }],
+      draw: function (v) {
+        var q = v.p / 100, succ = 1 - Math.pow(q, v.r + 1), steps = (1 - Math.pow(q, v.r + 1)) / Math.max(.05, 1 - q);
+        var xs = [X0 + 60, X0 + 200, X0 + 340, X0 + 480, X1 - 50], y = Y0 + 78, g = '', j;
+        for (j = 0; j < 4; j++) g += line(xs[j] + 22, y, xs[j + 1] - 22, y, BD, 2);
+        g += path([[xs[2] + 22, y - 6], [xs[2] + 90, y - 58], [xs[1] + 40, y - 58], [xs[1], y - 22]], A, 1.8, ' stroke-dasharray="4 3"');
+        for (j = 0; j < 5; j++) {
+          g += circle(xs[j], y, 20, j === 4 ? S : (j === 1 ? A : P), BG);
+          g += dot(xs[j], y, j === 4 ? S : (j === 1 ? A : P), 4);
+        }
+        var labels = ['规划', '执行', '校验', '回退', '完成'];
+        for (j = 0; j < 5; j++) g += text(xs[j], y + 38, labels[j], T3, 'middle', 10);
+        return { svg: g,
+          vals: [readout('最终成功率', fmt(succ * 100, 1) + '%'),
+                 readout('期望转移次数', fmt(steps * 3, 2)),
+                 readout('回退开销', fmt(v.r * (1 - succ) * 3, 2))],
+          note: '重试把成功率从 1-q 抬到 1-q^(r+1)，但每次回退都要重新规划与重新校验，期望转移次数同步上升。长程任务更该在校验节点前做可恢复检查，而不是靠末端无限重试。'
+        };
+      }
+    },
+
+    /* 80 ─ 双参数敏感度热力网格（动画 + 按钮）—— 网格色块范式 */
+    'sensitivity-grid': {
+      title: '双参数敏感度热力网格',
+      hint: '播放动画横扫参数 A，看高分区里哪个方向一动就掉分。',
+      controls: [
+        { k: 'a', label: '参数 A', min: 0, max: 100, step: 1, val: 50, unit: '' },
+        { k: 'b', label: '参数 B', min: 0, max: 100, step: 1, val: 50, unit: '' }
+      ],
+      anim: { k: 'a', from: 0, to: 100, frames: 50, fps: 18 },
+      buttons: [{ label: '低敏区', patch: { a: 15, b: 20 } }, { label: '拐点', patch: { a: 55, b: 50 } },
+                { label: '高敏区', patch: { a: 90, b: 85 } }],
+      draw: function (v) {
+        var cols = 10, rows = 5, cw = CW / cols, ch = CH / rows, g = '', i, j;
+        var score = function (x, y) { return Math.exp(-Math.pow((x - 55) / 32, 2) - Math.pow((y - 48) / 30, 2)); };
+        for (j = 0; j < rows; j++) for (i = 0; i < cols; i++) {
+          var s = score((i + .5) / cols * 100, (j + .5) / rows * 100);
+          g += '<rect x="' + fmt(X0 + i * cw + 1, 1) + '" y="' + fmt(Y0 + j * ch + 1, 1) +
+               '" width="' + fmt(cw - 2, 1) + '" height="' + fmt(ch - 2, 1) +
+               '" rx="2" fill="' + (s > .6 ? S : P) + '" opacity="' + fmt(.12 + s * .72, 2) + '"/>';
+        }
+        var hx = X0 + v.a / 100 * CW, hy = Y0 + v.b / 100 * CH;
+        g += circle(hx, hy, 9, A, 'none') + dot(hx, hy, A, 4);
+        g += text(X0 + 8, Y0 + 12, '绿：高得分平台 / 蓝：低分', S);
+        var cur = score(v.a, v.b), grad = Math.abs(score(v.a + 5, v.b) - cur) + Math.abs(score(v.a, v.b + 5) - cur);
+        return { svg: g,
+          vals: [readout('当前得分', fmt(cur, 3)), readout('局部敏感度', fmt(grad, 3)),
+                 readout('建议步长', fmt(Math.max(1, 20 - grad * 200), 1))],
+          note: '热力网格比单变量曲线更能暴露参数交互：同一处高分平台沿 A 很平、沿 B 却很陡。调参要按局部梯度给不同参数不同步长，域随机化范围也应沿低敏方向放宽。'
+        };
+      }
+    },
+
+    /* 81 ─ 方案决策矩阵（按钮）—— 加权打表范式 */
+    'decision-matrix': {
+      title: '方案决策矩阵：权重一变，首选就变',
+      hint: '切换权重，看同一张打分表怎样选出完全不同的方案。',
+      controls: [
+        { k: 'w', label: '精度权重', min: 0, max: 100, step: 1, val: 50, unit: '%' },
+        { k: 'n', label: '候选方案数', min: 2, max: 5, step: 1, val: 4, unit: '' }
+      ],
+      buttons: [{ label: '偏成本', patch: { w: 15 } }, { label: '均衡', patch: { w: 50 } },
+                { label: '偏精度', patch: { w: 90 } }],
+      draw: function (v) {
+        var rows = Math.round(v.n), rh = (CH - 34) / rows, g = '', i, best = -1, bi = 0, scores = [];
+        var dims = [[.9, .3, .8], [.55, .8, .5], [.75, .55, .9], [.35, .95, .6], [.65, .7, .7]];
+        for (i = 0; i < rows; i++) {
+          var sc = dims[i][0] * v.w / 100 + dims[i][1] * (1 - v.w / 100) + dims[i][2] * .2;
+          scores.push(sc); if (sc > best) { best = sc; bi = i; }
+          var y = Y0 + 28 + i * rh;
+          g += text(X0 + 6, y + rh / 2 + 3, '方案 ' + (i + 1), T3, null, 10);
+          for (var j = 0; j < 3; j++) {
+            g += '<rect x="' + fmt(X0 + 72 + j * 170, 1) + '" y="' + fmt(y + 3, 1) +
+                 '" width="150" height="' + fmt(Math.max(8, rh - 8), 1) + '" rx="3" fill="' +
+                 (dims[i][j] > .7 ? S : P) + '" opacity="' + fmt(.18 + dims[i][j] * .6, 2) + '"/>';
+          }
+        }
+        g += text(X0 + 90, Y0 + 14, '精度', T3, null, 10) + text(X0 + 260, Y0 + 14, '成本', T3, null, 10) +
+             text(X0 + 430, Y0 + 14, '可维护性', T3, null, 10);
+        var sorted = scores.slice().sort(function (a, b) { return b - a; });
+        return { svg: g,
+          vals: [readout('首选方案', '方案 ' + (bi + 1)), readout('加权总分', fmt(best, 3)),
+                 readout('与次选差距', fmt(best - (sorted[1] || 0), 3))],
+          note: '同一组打分在不同权重下会换首选；如果首选与次选差距很小，说明结论对权重设定敏感，该先去把难量化的维度（维护成本、部署风险）测准，而不是继续微调权重。'
+        };
+      }
+    },
+
+    /* 82 ─ 误差来源瀑布（按钮）—— 堆叠分解范式 */
+    'error-waterfall': {
+      title: '误差来源瀑布分解',
+      hint: '切换校准强度，看各来源的贡献怎么被逐一压下去。',
+      controls: [
+        { k: 'n', label: '误差来源数', min: 2, max: 6, step: 1, val: 4, unit: '' },
+        { k: 'c', label: '校准强度', min: 0, max: 100, step: 1, val: 40, unit: '%' }
+      ],
+      buttons: [{ label: '未校准', patch: { c: 0 } }, { label: '部分', patch: { c: 50 } },
+                { label: '全链路', patch: { c: 95 } }],
+      draw: function (v) {
+        var k = Math.round(v.n), base = [.42, .26, .17, .11, .08, .06], g = '', i;
+        var parts = [], sum = 0;
+        for (i = 0; i < k; i++) { parts.push(base[i] * (1 - v.c / 100 * (i < 2 ? .9 : .5))); sum += parts[i]; }
+        var y = Y0 + 16, avail = CH - 34;
+        for (i = 0; i < k; i++) {
+          var h = parts[i] / Math.max(.01, sum) * avail;
+          g += '<rect x="' + (X0 + 90) + '" y="' + fmt(y, 1) + '" width="' + (CW - 180) +
+               '" height="' + fmt(Math.max(8, h), 1) + '" rx="2" fill="' + (i < 2 ? P : C) +
+               '" opacity="' + fmt(.35 + .5 * parts[i] / Math.max(.01, sum), 2) + '"/>';
+          g += text(X0 + 8, y + Math.max(11, h / 2 + 3), '来源 ' + (i + 1), T3, null, 10);
+          y += Math.max(8, h) + 2;
+        }
+        return { svg: g,
+          vals: [readout('总误差', fmt(sum, 3)), readout('最大贡献', fmt(parts[0] / Math.max(.01, sum) * 100, 1) + '%'),
+                 readout('校准后残余', fmt(sum * (1 - v.c / 200), 3))],
+          note: '误差不是一团，是可分解的几段：标定、时延、执行、传感各有自己的量级。先压占比最大的一两块，比平均用力做「全链路优化」有效得多；压不动的那块往往就是模型选错了。'
+        };
+      }
+    },
+
+    /* 83 ─ 数据流带（动画 + 按钮）—— 带状流量范式 */
+    'data-sankey': {
+      title: '数据流：从采集到可训练资产',
+      hint: '播放动画提高质检严格度，看可用轨迹与场景覆盖怎么一起缩水。',
+      controls: [
+        { k: 'q', label: '质检严格度', min: 0, max: 100, step: 1, val: 40, unit: '%' },
+        { k: 'v', label: '原始采集量', min: 100, max: 10000, step: 100, val: 4000, unit: ' 条' }
+      ],
+      anim: { k: 'q', from: 0, to: 100, frames: 50, fps: 18 },
+      buttons: [{ label: '全收', patch: { q: 5 } }, { label: '标准', patch: { q: 45 } },
+                { label: '严选', patch: { q: 90 } }],
+      draw: function (v) {
+        var keep = 1 - v.q / 100 * .85, stages = ['采集', '同步', '质检', '可用'], g = '', i;
+        var xs = [X0 + 30, X0 + 210, X0 + 390, X1 - 30], hs = [], j;
+        hs.push(CH - 30);
+        for (i = 1; i < 4; i++) hs.push((CH - 30) * Math.pow(keep, i / 3));
+        for (i = 0; i < 3; i++) {
+          var y1 = Y0 + 10, y2 = y1;
+          g += '<path d="M' + fmt(xs[i], 1) + ' ' + fmt(y1, 1) +
+               ' L' + fmt(xs[i + 1], 1) + ' ' + fmt(y2, 1) +
+               ' L' + fmt(xs[i + 1], 1) + ' ' + fmt(y2 + hs[i + 1], 1) +
+               ' L' + fmt(xs[i], 1) + ' ' + fmt(y1 + hs[i], 1) + ' Z" fill="' + P +
+               '" opacity="' + fmt(.18 + .1 * i, 2) + '"/>';
+        }
+        for (j = 0; j < 4; j++) {
+          g += '<rect x="' + fmt(xs[j] - 4, 1) + '" y="' + (Y0 + 10) + '" width="8" height="' +
+               fmt(hs[j], 1) + '" rx="3" fill="' + (j === 3 ? S : P) + '" opacity=".8"/>';
+          g += text(xs[j], Y1 + 4, stages[j], T3, 'middle', 10);
+        }
+        var usable = v.v * keep;
+        return { svg: g,
+          vals: [readout('可用轨迹', fmt(usable, 0) + ' 条'),
+                 readout('过滤损耗', fmt(v.v - usable, 0) + ' 条'),
+                 readout('场景覆盖（相对）', fmt(Math.min(100, 30 + usable / v.v * 70), 1) + '%')],
+          note: '质检越严，单条轨迹质量越高但总量和场景覆盖同时缩水；数据配比要先看场景覆盖，再看单条质量。闭环里真正该回传的是失败场景，而不是把已有场景再刷一遍。'
+        };
+      }
+    },
+
+    /* 84 ─ 多指标雷达（按钮）—— 折线多边形范式 */
+    'radar-metrics': {
+      title: '多指标雷达：没有免费的全局最优',
+      hint: '切换偏好，看提升一个维度时另两个维度怎样被让出去。',
+      controls: [
+        { k: 'k', label: '速度偏好', min: 0, max: 100, step: 1, val: 50, unit: '%' },
+        { k: 'r', label: '鲁棒性基线', min: 0, max: 100, step: 1, val: 60, unit: '' }
+      ],
+      buttons: [{ label: '速度优先', patch: { k: 95 } }, { label: '均衡', patch: { k: 50 } },
+                { label: '鲁棒优先', patch: { k: 10 } }],
+      draw: function (v) {
+        var cx = 320, cy = 100, R = 70, N = 5, g = '', i;
+        var pt = function (j, f) { var a = -Math.PI / 2 + j * 2 * Math.PI / N;
+          return [cx + Math.cos(a) * R * f, cy + Math.sin(a) * R * f]; };
+        var ring = function (f, col) { var p = [], j; for (j = 0; j < N; j++) p.push(pt(j, f)); p.push(p[0]); return path(p, col, 1.2); };
+        g += ring(.33, BD) + ring(.66, BD) + ring(1, BD);
+        for (i = 0; i < N; i++) g += line(cx, cy, pt(i, 1)[0], pt(i, 1)[1], BD, 1);
+        var vals = [.3 + v.k / 100 * .65, .85 - v.k / 100 * .5, .4 + v.r / 100 * .5,
+                    .5 + (100 - v.k) / 100 * .35, .35 + v.r / 100 * .4];
+        var poly = [], j;
+        for (j = 0; j < N; j++) poly.push(pt(j, clamp(vals[j], .05, 1)));
+        g += '<path d="' + poly.map(function (p, t) { return (t ? 'L' : 'M') + fmt(p[0], 1) + ' ' + fmt(p[1], 1); }).join(' ') +
+             ' Z" fill="' + P + '" opacity=".24"/>';
+        g += path(poly.concat([poly[0]]), P, 2);
+        var names = ['速度', '精度', '鲁棒', '成本', '泛化'];
+        for (j = 0; j < N; j++) {
+          var p = pt(j, 1.24);
+          g += text(p[0], p[1] + 3, names[j], T3, 'middle', 10);
+        }
+        var avg = vals.reduce(function (a, b) { return a + b; }, 0) / N;
+        return { svg: g,
+          vals: [readout('综合评分', fmt(avg, 3)), readout('最弱维度', names[vals.indexOf(Math.min.apply(null, vals))]),
+                 readout('与均衡差', fmt(avg - .6, 3))],
+          note: '雷达图适合看权衡而不是看总分：把速度推到极限通常要牺牲精度与鲁棒性。部署选型要按任务定「哪条边不能短」，而不是找面积最大的那个配置。'
+        };
+      }
+    },
+
+    /* 85 ─ 时延分布直方图与 P99（动画 + 按钮）—— 分布柱范式 */
+    'queue-histogram': {
+      title: '时延直方图：平均值骗得了 P99',
+      hint: '播放动画逼近饱和，看长尾柱怎样先于平均值失控。',
+      controls: [
+        { k: 'u', label: '系统利用率', min: 10, max: 99, step: 1, val: 70, unit: '%' },
+        { k: 'n', label: '样本量', min: 100, max: 5000, step: 100, val: 1000, unit: '' }
+      ],
+      anim: { k: 'u', from: 10, to: 99, frames: 45, fps: 16 },
+      buttons: [{ label: '轻载', patch: { u: 30 } }, { label: '常规', patch: { u: 70 } },
+                { label: '接近饱和', patch: { u: 96 } }],
+      draw: function (v) {
+        var bars = 12, bw = CW / bars, g = '', i, tail = v.u / 100;
+        for (i = 0; i < bars; i++) {
+          var h = Math.exp(-Math.pow((i - 2 - tail * 3) / (1.6 + tail * 4), 2)) +
+                  tail * tail * Math.exp(-Math.pow((i - 10) / 1.8, 2)) * 1.3;
+          h = clamp(h, 0, 1);
+          g += '<rect x="' + fmt(X0 + i * bw + 2, 1) + '" y="' + fmt(Y1 - h * (CH - 20), 1) +
+               '" width="' + fmt(bw - 4, 1) + '" height="' + fmt(h * (CH - 20), 1) +
+               '" rx="2" fill="' + (i >= 9 ? K : P) + '" opacity="' + fmt(.45 + .5 * h, 2) + '"/>';
+        }
+        var p99 = mx(.72 + tail * .22, 0, 1);
+        g += line(p99, Y0, p99, Y1, A, 2, '4 3');
+        g += text(X0 + 8, Y0 + 12, '红：长尾柱 / 橙虚线：P99', K);
+        var mean = 8 + tail * 26, p99v = mean * (1 + tail * tail * 3.4);
+        return { svg: g,
+          vals: [readout('平均时延', fmt(mean, 1) + ' ms'), readout('P99', fmt(p99v, 1) + ' ms'),
+                 readout('尾延迟倍率', fmt(p99v / mean, 2) + '×')],
+          note: '排队系统接近饱和时平均值几乎不动，长尾柱先长起来，P99 与平均值的倍率迅速拉大。控制回路按平均值设超时一定会在生产环境踩到尾延迟，要按 P99/P999 定期限。'
+        };
+      }
     }
   };
 
@@ -2474,7 +2744,9 @@
       '<svg class="lv-svg" viewBox="0 0 640 200" role="img" aria-label="' + esc(d.title) + '交互图">' + r.svg + '</svg>' +
       '<div class="lv-readouts">' + r.vals.join('') + '</div>' +
       '<div class="lv-diff" hidden></div>' +
-      '<p class="lv-note">' + esc(r.note) + '</p></div>';
+      '<p class="lv-note">' + esc(r.note) + '</p>' +
+      (opts && opts.section ? '<button type="button" class="lv-jump" onclick="learnVizJump(this)">↳ 对应正文：' +
+        esc(String(opts.section).slice(0, 34)) + '</button>' : '') + '</div>';
   }
 
   function findBox(el) {
@@ -2544,6 +2816,24 @@
     box.querySelector('.lv-readouts').innerHTML = r.vals.join('');
     box.querySelector('.lv-note').textContent = r.note;
     showDiff(box);
+  }
+
+  // 卡片挂在哪一节，就能一键回到那一节：让通用图解变成「本章这一段的图解」
+  function jump(el) {
+    var box = findBox(el);
+    if (!box) return;
+    var opts = OPTS[box.getAttribute('data-uid')] || {}, sec = opts.section;
+    if (!sec) return;
+    var md = document.getElementById('secMdBody') || document;
+    var heads = [].slice.call(md.querySelectorAll('h2,h3,h4,h5,h6'));
+    var key = String(sec).replace(/\s+/g, '').slice(0, 12), t = null, i;
+    for (i = 0; i < heads.length; i++) {
+      if ((heads[i].textContent || '').replace(/\s+/g, '').indexOf(key) >= 0) { t = heads[i]; break; }
+    }
+    if (!t) return;
+    t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    t.classList.add('lv-sec-flash');
+    setTimeout(function () { t.classList.remove('lv-sec-flash'); }, 1400);
   }
 
   function update(el) { redraw(findBox(el)); }
@@ -2696,24 +2986,54 @@
         if (topics.length < 2) topics = null;
       }
       // 多张卡沿小节序列均匀铺开：1 张放前 1/3，多张按 (j+0.5)/N 分段，避免挤在同一小节
-      place(card(id, topics ? { topics: topics } : null),
-            list.length === 1 ? 0.35 : (j + 0.5) / list.length);
+      var frac = list.length === 1 ? 0.35 : (j + 0.5) / list.length;
+      var hi = Math.min(heads.length - 1, Math.max(0, Math.round((heads.length - 1) * frac)));
+      var opts = {};
+      if (topics) opts.topics = topics;
+      if (heads.length) opts.section = (heads[hi].textContent || '').trim().slice(0, 34);
+      place(card(id, opts), frac);
     });
     // 本章图解导航：把实际挂上的卡（含正文内联标记）按 DOM 顺序列成一条可跳转的目录
     var cards = [].slice.call(root.querySelectorAll('.learn-viz[data-viz]'));
     if (cards.length < 2) return;
+    var animCards = cards.filter(function (b) { return b.querySelector('.lv-timeline'); });
     var bar = document.createElement('div');
     bar.className = 'lv-nav';
     bar.innerHTML = '<span class="lv-nav-label">本章图解 · ' + cards.length + '</span>' + cards.map(function (b, j) {
       var d = DEFS[b.getAttribute('data-viz')];
       return '<button type="button" class="lv-nav-btn" data-j="' + j + '">' +
              esc((d && d.title) || b.getAttribute('data-viz')) + '</button>';
-    }).join('');
+    }).join('') + (animCards.length ? '<button type="button" class="lv-nav-btn lv-tour" data-act="tour">▶ 依次播放 ' +
+             animCards.length + ' 段动画</button>' : '');
     bar.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.lv-nav-btn');
       if (!b) return;
+      // 章节级导览：按顺序定位每张动画卡、播一小段、暂停，并记下已看过
+      if (b.getAttribute('data-act') === 'tour') {
+        if (bar.dataset.tour === '1') return;
+        bar.dataset.tour = '1'; b.textContent = '⏸ 导览中…';
+        (function run(q) {
+          if (q >= animCards.length || !bar.isConnected) {
+            bar.dataset.tour = '0'; b.textContent = '▶ 依次播放 ' + animCards.length + ' 段动画';
+            return;
+          }
+          var c = animCards[q];
+          c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          c.classList.add('lv-flash');
+          var play = c.querySelector('.lv-play'); if (play) play.click();
+          setTimeout(function () {
+            var pause = c.querySelector('[data-act="pause"]'); if (pause) pause.click();
+            c.classList.remove('lv-flash');
+            var nb = bar.querySelector('.lv-nav-btn[data-j="' + cards.indexOf(c) + '"]');
+            if (nb) nb.classList.add('on');
+            run(q + 1);
+          }, 1400);
+        })(0);
+        return;
+      }
       var t = cards[+b.getAttribute('data-j')];
       if (!t) return;
+      b.classList.add('on');
       t.scrollIntoView({ behavior: 'smooth', block: 'center' });
       t.classList.add('lv-flash');
       setTimeout(function () { t.classList.remove('lv-flash'); }, 1400);
@@ -2722,9 +3042,10 @@
   }
 
   window.LEARN_VIZ = { defs: DEFS, ids: IDS, card: card, update: update, action: action,
-                       preset: preset, number: number, decorate: decorate, redraw: redraw };
+                       preset: preset, number: number, jump: jump, decorate: decorate, redraw: redraw };
   window.learnVizUpdate = update;
   window.learnVizAction = action;
   window.learnVizPreset = preset;
   window.learnVizNumber = number;
+  window.learnVizJump = jump;
 })();
