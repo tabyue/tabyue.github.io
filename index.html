@@ -31,6 +31,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+    <script src="/learn-viz.js"></script>
     <style>
 /* ============================================
    APPLE-INSPIRED DESIGN SYSTEM v2
@@ -731,6 +732,28 @@ body:has(#pg-learn.active) #inboxFab{display:none!important}
 [data-theme="dark"] .lab-desc{color:var(--t2)}
 .home-labs{padding-bottom:0}
 @media (max-width:640px){.lab-grid{grid-template-columns:1fr 1fr;gap:10px}.lab-card{padding:16px 14px 14px}.lab-desc{font-size:.8rem}}
+
+/* === 学习中心 · 理解型交互图解 [viz:id] === */
+.learn-viz{margin:20px 0;padding:16px 18px 14px;border:1px solid var(--bd);border-radius:var(--r);background:var(--card-bg);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+[data-theme="dark"] .learn-viz{box-shadow:0 2px 18px rgba(0,0,0,.24)}
+.lv-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.lv-badge{font-size:.68rem;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:5px;color:var(--p);background:color-mix(in srgb,var(--p) 14%,transparent);border:1px solid color-mix(in srgb,var(--p) 30%,transparent)}
+.lv-title{font-size:.98rem;font-weight:700;color:var(--t1)}
+.lv-hint{margin:8px 0 12px;font-size:.82rem;line-height:1.7;color:var(--t2)}
+.lv-controls{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:12px}
+.lv-ctrl{display:flex;flex-direction:column;gap:5px;min-width:190px;flex:1 1 190px;font-size:.78rem;color:var(--t2)}
+.lv-ctrl>span{display:flex;justify-content:space-between;gap:12px}
+.lv-ctrl b{font-variant-numeric:tabular-nums;font-weight:700;color:var(--p)}
+.lv-ctrl input[type="range"]{width:100%;margin:0;accent-color:var(--p);cursor:pointer}
+.lv-svg{display:block;width:100%;height:auto;max-width:680px;margin:0 auto;overflow:visible}
+.lv-svg text{user-select:none}
+.lv-readouts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lv-metric{flex:1 1 120px;display:flex;flex-direction:column;gap:2px;padding:7px 10px;border-radius:8px;background:var(--bg3);border:1px solid var(--bd)}
+.lv-metric span{font-size:.72rem;color:var(--t3)}
+.lv-metric b{font-size:.92rem;font-variant-numeric:tabular-nums;color:var(--t1)}
+.lv-note{margin:10px 0 0;padding-left:10px;border-left:2px solid var(--p);font-size:.8rem;line-height:1.75;color:var(--t2)}
+.lv-missing{padding:12px;font-size:.82rem;color:var(--al)}
+@media (max-width:640px){.learn-viz{padding:13px 12px}.lv-ctrl{min-width:140px;flex-basis:140px}.lv-svg{max-width:100%}}
 </style>
 </head>
 <body>
@@ -2430,6 +2453,14 @@ function renderMd(t,learnHeadings=false){
         return`<a href="${url}" target="_blank" class="card-btn">🎬 ${title||'观看视频'}</a>`;
         return`<div class="video-embed">${title?`<div class="video-title">🎬 ${title}</div>`:''}<div class="video-container"><iframe src="${embedUrl}" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen loading="lazy"></iframe></div></div>`;
     });
+    // 4.6 理解型交互图解 [viz:id] — 先占位，全部 HTML 变换结束后再整卡还原
+    const vizCards=[];
+    h=h.replace(/\[viz:([\w-]+)\]/g,(_,id)=>{
+        const html=(window.LEARN_VIZ&&window.LEARN_VIZ.card)?window.LEARN_VIZ.card(id):'';
+        const idx=vizCards.length;
+        vizCards.push(html||'<div class="learn-viz lv-missing">交互图解「'+id+'」尚未注册</div>');
+        return'%%VIZ_'+idx+'%%';
+    });
     // 学习正文支持全部 Markdown 标题层级；其他板块保持原渲染规则。
     if(learnHeadings){
         h=h.replace(/^(#{1,6})[ \t]+(.+)$/gm,(_,marks,title)=>{
@@ -2502,6 +2533,11 @@ function renderMd(t,learnHeadings=false){
             content=(content||'').replace(/<strong>((?:(?:练习|题|Q)\s*\d+(?:\s*[-—:：.、)）]|\s)|\d+(?:\s*\/\s*\d+)*\s*[\.、:：)）])[^<]*)<\/strong>/g,'<strong class="ans-label">$1</strong>');
             return`<div class="exercise-card answer-card"><div class="exercise-header"><span class="exercise-icon">💡</span> ${title}</div><div class="answer-body">${content}</div></div>`;
         });
+    }
+    // 15. 还原交互图解整卡（放在最后，避免卡片内部 HTML 被上面的 Markdown 规则改写）
+    if(vizCards.length){
+        h=h.replace(/<p>\s*%%VIZ_(\d+)%%\s*<\/p>/g,(_,i)=>vizCards[+i]||'');
+        h=h.replace(/%%VIZ_(\d+)%%/g,(_,i)=>vizCards[+i]||'');
     }
     return h;
     }catch(e){

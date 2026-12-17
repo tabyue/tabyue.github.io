@@ -10,6 +10,7 @@
   6. 正文开头不得重复章节标题
   7. 内链 /learn/<mod>/<idx> 不得越界
   8. learn 与 learn-split 分片数量、元数据一致
+ 11. 正文 [viz:id] 必须独占一行、位于代码块外、且已在 learn-viz.js 注册
 
 用法：python tools/verify_learn_structure.py
 退出码 1 表示有必修问题。
@@ -230,6 +231,41 @@ def main():
         fails.append('派生数据未同步 %s' % derived_bad[:5])
     if guidance_bad:
         fails.append('导学或正文链接问题 %s' % guidance_bad[:5])
+
+    # --- 11 交互图解 [viz:id] 守卫 ---
+    # 单测会在临时沙箱里重设 ROOT；注册表不存在时退化为「只查标记、不查白名单」，
+    # 沙箱 fixture 不带 viz 标记，因此不影响原有断言。
+    registry_path = os.path.join(ROOT, 'learn-viz.js')
+    registry = ''
+    if os.path.isfile(registry_path):
+        with io.open(registry_path, encoding='utf-8') as stream:
+            registry = stream.read()
+    viz_ids = set(re.findall(r"^\s*'([\w-]+)':\s*\{\s*$", registry, re.M))
+    VIZ = re.compile(r'\[viz:([\w-]+)\]')
+    viz_bad, viz_count = [], 0
+    for mid, d in mods.items():
+        for i, s in enumerate(d.get('sections', [])):
+            c = s.get('content') or ''
+            prose = []
+            map_prose(c, lambda chunk: prose.append(chunk) or chunk)
+            body = '\n'.join(prose)
+            if VIZ.search(c) and not VIZ.search(body):
+                viz_bad.append('%s/%d: viz 标记落在代码块内' % (mid, i + 1))
+            for m in VIZ.finditer(body):
+                viz_count += 1
+                vid, ln = m.group(1), body[:m.start()].count('\n') + 1
+                if vid not in viz_ids:
+                    viz_bad.append('%s/%d: 未注册组件 %s' % (mid, i + 1, vid))
+                seg = body.splitlines()[ln - 1] if ln <= len(body.splitlines()) else ''
+                if seg.strip() != m.group(0):
+                    viz_bad.append('%s/%d: %s 未独占一行' % (mid, i + 1, vid))
+                if '`' in seg:
+                    viz_bad.append('%s/%d: %s 被反引号包裹' % (mid, i + 1, vid))
+    print('[11] 交互图解引用问题: %d %s' % (len(viz_bad), viz_bad[:5]))
+    if viz_bad:
+        fails.append('交互图解引用问题 %s' % viz_bad[:5])
+    else:
+        print('     已注册组件 %d，正文引用 %d' % (len(viz_ids), viz_count))
 
     print('\n' + '=' * 60)
     for w in warns:

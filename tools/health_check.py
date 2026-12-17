@@ -15,7 +15,8 @@
   7. 论文缺 detail 文件 / 缺 keyInsights+impact（卡片会退化成「暂无解读」）
   8. learn 模块与 learn-split 分片数量不一致
   9. 学习章节内链指向不存在的论文或章节
- 10. 正文使用 ASCII 双引号（本站规范用「」，仅告警不失败）
+  10. 正文使用 ASCII 双引号（本站规范用「」，仅告警不失败）
+ 11. 交互图解 [viz:id] 引用了未注册组件，或渲染链路缺接入
 """
 import argparse
 import difflib
@@ -265,6 +266,35 @@ def check_ascii_quotes(log):
         warns.append('ASCII 双引号 %d 处（历史遗留）' % len(hits))
 
 
+def check_learn_viz(log):
+    log('[11] 交互图解 [viz:id] 注册与渲染链路:')
+    with io.open('learn-viz.js', encoding='utf-8') as fh:
+        registry = fh.read()
+    with io.open('index.html', encoding='utf-8') as fh:
+        html = fh.read()
+    ids = set(re.findall(r"^\s*'([\w-]+)':\s*\{\s*$", registry, re.M))
+    bad, uses = [], []
+    for f in sorted(glob.glob('data/learn/*.json')):
+        mid = os.path.basename(f)[:-5]
+        for i, sec in enumerate(load(f)['sections']):
+            for vid in re.findall(r'\[viz:([\w-]+)\]', sec.get('content') or ''):
+                uses.append((vid, '%s#%d' % (mid, i)))
+                if vid not in ids:
+                    bad.append('%s#%d 未注册 %s' % (mid, i, vid))
+    dup = [k for k, v in Counter(v for v, _ in uses).items() if v > 1]
+    if dup:
+        bad.append('重复引用 %s' % dup)
+    if 'src="/learn-viz.js"' not in html:
+        bad.append('index.html 未引入 learn-viz.js')
+    if 'window.LEARN_VIZ' not in html or '%%VIZ_' not in html:
+        bad.append('index.html renderMd 缺 [viz:id] 展开')
+    if not ids:
+        bad.append('learn-viz.js 注册表为空')
+    log('    注册组件 %d，正文引用 %d，问题 %d %s' % (len(ids), len(uses), len(bad), bad[:8]))
+    if bad:
+        fails.append('交互图解问题 %d 项 %s' % (len(bad), bad[:5]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--quiet', action='store_true')
@@ -275,7 +305,8 @@ def main():
 
     for fn in (check_json_parse, check_ids, check_content_dups, check_categories,
                check_total_items, check_opensource_assets, check_papers_assets,
-               check_learn_split, check_internal_links, check_ascii_quotes):
+               check_learn_split, check_internal_links, check_ascii_quotes,
+               check_learn_viz):
         fn(log)
 
     print()
