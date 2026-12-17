@@ -687,6 +687,29 @@ body:has(#pg-learn.active) #inboxFab{display:none!important}
 #pg-learn .learn-routes{padding:16px;border:1px solid var(--bd);border-radius:12px;margin:20px 0;font-size:.86rem}
 #pg-learn .learn-routes summary{cursor:pointer;font-weight:600}
 #pg-learn .learn-routes p{margin-top:12px;color:var(--t2)}
+/* === 开源教材章节对照导读（外部书章节级引入，不镜像全文）=== */
+#pg-learn .book-guide{padding:18px;background:var(--bg2)}
+#pg-learn .book-guide summary{font-size:.95rem}
+#pg-learn .book-guide-intro{color:var(--t2);line-height:1.8;margin:10px 0 14px}
+#pg-learn .book-guide-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#pg-learn .book-guide-tabs .card-btn.active{background:var(--p);color:var(--bg);border-color:var(--p)}
+#pg-learn .book-guide-book{margin:22px 0 0;scroll-margin-top:70px}
+#pg-learn .book-guide-book[hidden]{display:none}
+#pg-learn .book-guide-book>h3{font-size:1.05rem;line-height:1.6}
+#pg-learn .book-guide-summary{color:var(--t2);line-height:1.8;margin:8px 0}
+#pg-learn .book-guide-extras{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+#pg-learn .book-guide-extras a{display:inline-block;padding:4px 10px;border:1px solid var(--bd);border-radius:16px;background:var(--card-bg);font-size:.78rem;text-decoration:none}
+#pg-learn .book-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+#pg-learn .book-guide-chapter{padding:14px 16px;background:var(--card-bg);border:1px solid var(--bd);border-radius:10px;min-width:0;display:flex;flex-direction:column}
+#pg-learn .book-guide-ch-no{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--t3);letter-spacing:.08em}
+#pg-learn .book-guide-chapter h4{font-size:.92rem;line-height:1.6;margin:4px 0 8px}
+#pg-learn .book-guide-chapter h4 a{text-decoration:none}
+#pg-learn .book-guide-q{color:var(--t1);font-size:.83rem;line-height:1.7;margin:0}
+#pg-learn .book-guide-note{color:var(--t2);font-size:.8rem;line-height:1.75;margin:8px 0 0;flex:1}
+#pg-learn .book-guide-links{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--bd)}
+#pg-learn .book-guide-links-h{font-size:.72rem;color:var(--t3);margin-right:2px}
+#pg-learn .book-guide-chip{display:inline-block;padding:3px 8px;border:1px solid var(--bd);border-radius:6px;font-size:.74rem;line-height:1.5;text-decoration:none;background:var(--accent-subtle);overflow-wrap:anywhere}
+#pg-learn .book-guide-policy{font-size:.78rem;color:var(--t3);line-height:1.8;margin:20px 0 2px;padding-top:12px;border-top:1px solid var(--bd)}
 #pg-learn .learn-reader-tools{position:sticky;top:48px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:10px 0;margin-bottom:18px;border-bottom:1px solid var(--bd)}
 #pg-learn #secMdBody{max-width:78ch;margin:auto;min-width:0}
 #pg-learn .md-content :is(h2,h3,h4,h5,h6){scroll-margin-top:120px}
@@ -902,6 +925,7 @@ body:has(#pg-learn.active) #inboxFab{display:none!important}
     </div>
     <div class="learn-tools">
         <a class="card-btn" href="/learn" data-spa="1">阶段总览</a>
+        <button class="card-btn" type="button" onclick="openBookGuides()">📚 开源教材导读</button>
         <button class="card-btn learn-mobile-nav" id="learnNavToggle" type="button" onclick="toggleLearnNavigation()" aria-controls="learnSidebar" aria-expanded="false">课程导航</button>
         <button class="card-btn" type="button" onclick="exportProgress()">导出进度</button>
         <button class="card-btn" type="button" onclick="importProgress()">导入进度</button>
@@ -1358,7 +1382,7 @@ function selectLearnModule(modId){
 addEventListener('scroll',()=>document.getElementById('btt').classList.toggle('show',scrollY>400));
 
 // === DATA ===
-let LD,PD,OD,ND,JD,MD,HD,DS,GD;
+let LD,PD,OD,ND,JD,MD,HD,DS,GD,BG;
 // 把以 data/ 开头的相对路径升级为根绝对路径，避免在 /learn/<mod>/<sec> 等深路径下解析错位
 function _normUrl(u){
     if(typeof u!=='string')return u;
@@ -1372,7 +1396,7 @@ async function loadJ(u){try{const r=await fetch(_normUrl(u)+'?t='+Date.now());re
 async function init(){
     // 学习路由独立启动，不等待其他板块数据，也不在加载完成后覆盖用户新导航。
     initializeRoute();
-    [,PD,OD,ND,JD,MD,HD,DS,GD]=await Promise.all([waitForLD().catch(()=>null),loadJ('data/papers-index.json'),loadJ('data/opensource.json'),loadJ('data/news.json'),loadJ('data/jobs.json'),loadJ('data/models.json'),loadJ('data/hardware.json'),loadJ('data/datasets.json'),loadJ('data/glossary.json')]);
+    [,PD,OD,ND,JD,MD,HD,DS,GD,BG]=await Promise.all([waitForLD().catch(()=>null),loadJ('data/papers-index.json'),loadJ('data/opensource.json'),loadJ('data/news.json'),loadJ('data/jobs.json'),loadJ('data/models.json'),loadJ('data/hardware.json'),loadJ('data/datasets.json'),loadJ('data/glossary.json'),loadJ('data/book-guides.json')]);
     if(LD)document.getElementById('sModules').textContent=LD.stages?LD.stages.reduce((s,st)=>s+(st.modules?st.modules.length:0),0):'-';
     if(PD)document.getElementById('sPapers').textContent=PD.papers.length;
     if(OD)document.getElementById('sOS').textContent=OD.projects.length;
@@ -1394,7 +1418,7 @@ async function init(){
             heroEl.textContent=diffH<1?'刚刚更新':diffH<24?diffH+'小时前更新':dateStr+' 更新';
         }
     }
-    renderLearn();renderPapers();renderOS();renderNews();renderHomeLatest();renderJobs();renderModels();renderDatasets();renderHardware();renderRecentUpdates();renderGlossary();renderDailyEnglish();
+    renderLearn();renderPapers();renderOS();renderNews();renderHomeLatest();renderJobs();renderModels();renderDatasets();renderHardware();renderRecentUpdates();renderGlossary();renderDailyEnglish();renderBookGuides();
     _checkLearnOrderReset();
     // Sync inbox submission status from server-side processed records
     syncInboxStatus();
@@ -1624,7 +1648,8 @@ function renderLearnHome(){
         const links=ids.map(id=>all.find(m=>m.id===id)).filter(Boolean);
         if(links.length)h+=`<p><strong>${title}</strong>：${links.map(m=>`<a data-spa="1" href="${learnPath(m.id)}">${learnEsc(m.name)}</a>`).join(' → ')}</p>`;
     });
-    h+='</details><nav class="learn-stage-links" aria-label="阶段快速定位">'+LD.stages.map((s,i)=>`<button class="card-btn" type="button" onclick="_jumpToEl('learn-stage-${i}')">${learnEsc(s.title)}</button>`).join('')+'</nav>';
+    h+='</details><details class="learn-routes book-guide" id="learnBookGuides"><summary>📚 开源教材章节对照导读（两本中文开源书 · 22 章 → 本站章节）</summary><div id="learnBookGuidesBody"></div></details>';
+    h+='<nav class="learn-stage-links" aria-label="阶段快速定位">'+LD.stages.map((s,i)=>`<button class="card-btn" type="button" onclick="_jumpToEl('learn-stage-${i}')">${learnEsc(s.title)}</button>`).join('')+'</nav>';
     LD.stages.forEach((stage,i)=>{
         h+=`<section class="learn-home-stage" id="learn-stage-${i}"><h2>${learnEsc(stage.title)}</h2><p class="learn-note">${learnEsc(stage.description||stage.subtitle||'')}</p><div class="learn-home-grid">`;
         (stage.modules||[]).forEach(m=>{
@@ -1636,6 +1661,58 @@ function renderLearnHome(){
     const body=document.getElementById('learnDetail');
     body.innerHTML=h;
     body.setAttribute('aria-busy','false');
+    renderBookGuides();
+}
+// === 开源教材章节对照导读：外部中文开源书按章引入，只做导读与深链，不镜像全文 ===
+function bookGuideLinks(links){
+    return (links||[]).map(l=>{
+        const mod=canonicalLearnId(l.mod);
+        return `<a class="book-guide-chip" data-spa="1" href="${learnPath(mod,l.sec)}">${learnEsc(l.label||mod)}</a>`;
+    }).join('');
+}
+function renderBookGuides(){
+    const slot=document.getElementById('learnBookGuidesBody');
+    if(!slot)return;
+    if(!BG||!Array.isArray(BG.books)){slot.innerHTML='<p class="learn-note">正在加载开源教材导读...</p>';return;}
+    const total=BG.books.reduce((n,b)=>n+(b.chapters||[]).length,0);
+    let h=`<p class="book-guide-intro">${learnEsc(BG.intro||'')}</p>`;
+    h+='<div class="book-guide-tabs" role="group" aria-label="教材筛选">'
+        +`<button class="card-btn active" type="button" data-book="all" onclick="filterBookGuide('all')">全部 ${total} 章</button>`
+        +BG.books.map(b=>`<button class="card-btn" type="button" data-book="${learnEsc(b.id)}" onclick="filterBookGuide('${learnEsc(b.id)}')">${learnEsc(b.shortTitle||b.title)} ${(b.chapters||[]).length} 章</button>`).join('')
+        +'</div>';
+    BG.books.forEach(b=>{
+        h+=`<section class="book-guide-book" data-book="${learnEsc(b.id)}"><h3>${learnEsc(b.title)}</h3>`
+            +`<p class="learn-note">作者：${learnEsc(b.author||'')} · 许可：${learnEsc(b.license||'')}</p>`
+            +`<p class="book-guide-summary">${learnEsc(b.summary||'')}</p>`
+            +`<div class="book-guide-extras">${(b.extras||[]).map(e=>`<a href="${learnEsc(e.url)}" target="_blank" rel="noopener">${learnEsc(e.name)} ↗</a>`).join('')}</div>`;
+        h+='<div class="book-guide-grid">';
+        (b.chapters||[]).forEach(c=>{
+            h+=`<article class="book-guide-chapter"><div class="book-guide-ch-no">${learnEsc(c.no)}</div>`
+                +`<h4><a href="${learnEsc(c.url)}" target="_blank" rel="noopener">${learnEsc(c.title)} ↗</a></h4>`
+                +`<p class="book-guide-q">${learnEsc(c.question||'')}</p>`
+                +`<p class="book-guide-note">${learnEsc(c.note||'')}</p>`
+                +`<div class="book-guide-links"><span class="book-guide-links-h">站内对照</span>${bookGuideLinks(c.links)}</div></article>`;
+        });
+        h+='</div></section>';
+    });
+    h+=`<p class="book-guide-policy">${learnEsc(BG.policy||'')}</p>`;
+    slot.innerHTML=h;
+}
+function filterBookGuide(kind){
+    document.querySelectorAll('#learnBookGuidesBody .book-guide-book').forEach(el=>{
+        el.hidden=kind!=='all'&&el.dataset.book!==kind;
+    });
+    document.querySelectorAll('#learnBookGuidesBody .book-guide-tabs .card-btn').forEach(b=>{
+        b.classList.toggle('active',b.dataset.book===kind);
+    });
+}
+async function openBookGuides(){
+    if(!document.getElementById('pg-learn').classList.contains('active')||_currentLearnMod!==null){
+        history.pushState({},'','/learn');
+        await applyRoute('/learn');
+    }
+    const d=document.getElementById('learnBookGuides');
+    if(d){d.open=true;_jumpToEl('learnBookGuides');}
 }
 let _currentLearnSec=null;
 

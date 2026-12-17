@@ -1,0 +1,296 @@
+{
+  "lastUpdated": "2026-12-17T16:33",
+  "title": "开源教材章节对照导读",
+  "intro": "把《深入理解 AI Agent：设计原理与工程实践》（10 章）与《深入理解 AI Infra：量化分析与系统设计》（12 章）作为「外部教材层」引入：本站不镜像全文，只做章节级导读、原书深链与站内对应章节的双向对照。原书负责体系化叙述，本站负责具身智能语境下的教材级推导、可运行代码与交互图解。",
+  "policy": "引入方式说明：原创正文、配图与配套代码采用 Apache-2.0，第三方代码、字体、模板与引用资料保留各自许可；AI Infra 仓库用 Git LFS 保存的约 20 GB 论文与测量记录不在引入范围内。全书以原站在线阅读、PDF/EPUB 与 GitHub 仓库为准，本站仅提供导读与链接。",
+  "books": [
+    {
+      "id": "agent",
+      "shortTitle": "AI Agent",
+      "title": "深入理解 AI Agent：设计原理与工程实践",
+      "author": "李博杰 与开源社区",
+      "site": "https://bojieli.github.io/ai-agent-book/astro/#contents",
+      "repo": "https://github.com/bojieli/ai-agent-book",
+      "license": "Apache License 2.0",
+      "summary": "核心公式 Agent = LLM + 上下文 + 工具：从智能体循环、上下文工程与记忆，到工具、评估、后训练与多 Agent 协作；3.0 版几乎每节重写，配 10 章正文与 11 个配套实验。",
+      "extras": [
+        { "name": "在线阅读 · 全书目录", "url": "https://bojieli.github.io/ai-agent-book/astro/#contents" },
+        { "name": "GitHub 仓库", "url": "https://github.com/bojieli/ai-agent-book" },
+        { "name": "中文正文 Markdown", "url": "https://github.com/bojieli/ai-agent-book/tree/main/book" },
+        { "name": "第 1 章配套实验", "url": "https://github.com/bojieli/ai-agent-book/tree/main/chapter1" }
+      ],
+      "chapters": [
+        {
+          "no": "01",
+          "title": "AI Agent 入门",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter1/",
+          "question": "模型、上下文、工具，以及将它们连接起来的循环。",
+          "note": "先建立「推理—行动—观察」循环，再对照本站把循环落到机器人感知与动作闭环上的架构分层。",
+          "links": [
+            { "mod": "embodied-agent", "sec": 0, "label": "具身Agent系统 · Agent架构设计" },
+            { "mod": "world-models-llm", "sec": 1, "label": "世界模型与LLM+机器人 · LLM 作为任务规划器" }
+          ]
+        },
+        {
+          "no": "02",
+          "title": "上下文工程",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter2/",
+          "question": "构建有效的上下文，让智能体更好地完成任务。",
+          "note": "上下文预算在具身侧更紧张：长程交错推理与 Harness 层决定了哪些历史值得留在窗口里。",
+          "links": [
+            { "mod": "embodied-agent", "sec": 13, "label": "具身Agent系统 · Harness 层" },
+            { "mod": "vla-models", "sec": 10, "label": "VLA 模型 · 长程交错推理" },
+            { "mod": "training-inference-optimization", "sec": 8, "label": "模型训练与推理优化 · vLLM 与大模型高效推理" }
+          ]
+        },
+        {
+          "no": "03",
+          "title": "用户记忆和知识库",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter3/",
+          "question": "连接知识与记忆，让智能体有所依据。",
+          "note": "对照本站的短期记忆系统、长期记忆与经验回放，看 episodic memory 如何变成可检索的机器人经验。",
+          "links": [
+            { "mod": "embodied-agent", "sec": 1, "label": "具身Agent系统 · 记忆系统设计" },
+            { "mod": "embodied-agent", "sec": 5, "label": "具身Agent系统 · 长期记忆与经验回放" }
+          ]
+        },
+        {
+          "no": "04",
+          "title": "工具",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter4/",
+          "question": "为智能体提供可靠的工具接口，与世界交互。",
+          "note": "工具调用在机器人侧就是 MCP 协议与能力治理：接口、权限与失败语义比提示词更关键。",
+          "links": [
+            { "mod": "embodied-agent", "sec": 4, "label": "具身Agent系统 · MCP协议与LLM工具调用" },
+            { "mod": "platform-engineering", "sec": 19, "label": "具身智能平台工程 · 能力暴露与工具治理" }
+          ]
+        },
+        {
+          "no": "05",
+          "title": "Coding Agent 与通用 Agent",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter5/",
+          "question": "把代码作为工具，创造新的能力。",
+          "note": "把「写代码—跑测试—改代码」的循环对应到具身 Agent 开发实战与自动化部署流水线。",
+          "links": [
+            { "mod": "embodied-agent", "sec": 11, "label": "具身Agent系统 · 具身 Agent 开发实战" },
+            { "mod": "platform-engineering", "sec": 5, "label": "具身智能平台工程 · CI/CD与自动化测试" }
+          ]
+        },
+        {
+          "no": "06",
+          "title": "交互：观测与动作空间的扩展",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter6/",
+          "question": "将智能体延伸到语音、视觉、界面与长时任务。",
+          "note": "扩展观测空间就是多模态感知：语音交互、触觉增强 VLA 是具身版的多模态工具接入。",
+          "links": [
+            { "mod": "multimodal-perception", "sec": 6, "label": "多模态感知 · 听觉感知与具身机器人语音交互" },
+            { "mod": "vla-models", "sec": 9, "label": "VLA 模型 · 触觉增强 VLA" }
+          ]
+        },
+        {
+          "no": "07",
+          "title": "Agent 的评估",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter7/",
+          "question": "衡量行为、对比系统，从失败中学习。",
+          "note": "对照 VLA 评估基准与策略评测基础设施，把「评测是否可信」拆成基准设计与评测工程两层。",
+          "links": [
+            { "mod": "vla-models", "sec": 3, "label": "VLA 模型 · VLA评估基准与系统性测试方法" },
+            { "mod": "platform-engineering", "sec": 18, "label": "具身智能平台工程 · 策略评测基础设施" }
+          ]
+        },
+        {
+          "no": "08",
+          "title": "模型后训练",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter8/",
+          "question": "理解监督学习和强化学习如何塑造模型。",
+          "note": "把 SFT / RL 的一般叙述接回 VLA 训练配方与 RLHF/RLEF 的具身实践。",
+          "links": [
+            { "mod": "training-inference-optimization", "sec": 13, "label": "模型训练与推理优化 · 实战：训练 VLA 模型的完整流程" },
+            { "mod": "reinforcement-learning", "sec": 12, "label": "强化学习 · RLHF/RLEF" }
+          ]
+        },
+        {
+          "no": "09",
+          "title": "Agent 的持续进化",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter9/",
+          "question": "把执行经验转化为持续的改进。",
+          "note": "对照自进化操作 Agent 与技能积累，看经验如何沉淀为可复用技能库。",
+          "links": [
+            { "mod": "embodied-agent", "sec": 6, "label": "具身Agent系统 · LLM驱动的自进化操作Agent" },
+            { "mod": "embodied-agent", "sec": 2, "label": "具身Agent系统 · 技能学习与积累" }
+          ]
+        },
+        {
+          "no": "10",
+          "title": "多 Agent 协作",
+          "url": "https://bojieli.github.io/ai-agent-book/astro/book/chapter10/",
+          "question": "协调多个智能体，共享上下文，分解复杂任务。",
+          "note": "多 Agent 的协作与恢复，在多机器人 fleet 与失败感知章节里有对应的工程化版本。",
+          "links": [
+            { "mod": "embodied-agent", "sec": 8, "label": "具身Agent系统 · 多Agent协作" },
+            { "mod": "embodied-agent", "sec": 12, "label": "具身Agent系统 · 具身 Agent 的失败感知与自主恢复" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infra",
+      "shortTitle": "AI Infra",
+      "title": "深入理解 AI Infra：量化分析与系统设计",
+      "author": "李博杰",
+      "site": "https://bojieli.github.io/ai-infra-book/",
+      "repo": "https://github.com/bojieli/ai-infra-book",
+      "license": "原创正文 / 配图 / 配套代码 Apache-2.0；第三方材料保留各自许可",
+      "summary": "姊妹篇，主张「数据搬移塑造了 AI Infra 的架构」，用从约束推导设计的方法反复追问搬什么、搬多少、搬几次、经过哪里、谁必须等它；十二章正文、量化计算项目与配套实验都可复算。",
+      "extras": [
+        { "name": "在线阅读 · 十二章导读", "url": "https://bojieli.github.io/ai-infra-book/" },
+        { "name": "GitHub 仓库", "url": "https://github.com/bojieli/ai-infra-book" },
+        { "name": "全书 PDF", "url": "https://github.com/bojieli/ai-infra-book/releases/latest/download/AI-Infra-Book.pdf" },
+        { "name": "EPUB", "url": "https://github.com/bojieli/ai-infra-book/releases/latest/download/AI-Infra-Book.epub" },
+        { "name": "量化计算项目", "url": "https://github.com/bojieli/ai-infra-book/blob/main/calculations/README.md" },
+        { "name": "配套实验", "url": "https://github.com/bojieli/ai-infra-book/blob/main/experiments/README.md" },
+        { "name": "正文与配图", "url": "https://github.com/bojieli/ai-infra-book/blob/main/manuscripts/README.md" }
+      ],
+      "chapters": [
+        {
+          "no": "01",
+          "title": "初识 AI Infra",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/01-%E5%88%9D%E8%AF%86%20AI%20Infra.html",
+          "question": "一次生成需要多少显存、计算和数据读写？",
+          "note": "从「一次生成的资源账」对照本站 AI Infra 全景与训练基础，先建立数量级直觉。",
+          "links": [
+            { "mod": "ai-infra", "sec": 0, "label": "AI Infra 具身基础设施 · AI Infra 全景" },
+            { "mod": "training-inference-optimization", "sec": 0, "label": "模型训练与推理优化 · 深度学习训练基础" }
+          ]
+        },
+        {
+          "no": "02",
+          "title": "模型架构",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/02-%E6%A8%A1%E5%9E%8B%E6%9E%B6%E6%9E%84.html",
+          "question": "注意力、历史状态与专家结构如何改变系统需求？",
+          "note": "注意力与 KV 状态决定显存账，MoE 决定通信账；对照自注意力、KV-Cache 与 MoT 三章读。",
+          "links": [
+            { "mod": "deep-learning", "sec": 1, "label": "深度学习基础 · Transformer 与自注意力" },
+            { "mod": "ai-infra", "sec": 7, "label": "AI Infra 具身基础设施 · KV-Cache + 动作 Chunk" },
+            { "mod": "deep-learning", "sec": 10, "label": "深度学习基础 · Mixture-of-Transformer" }
+          ]
+        },
+        {
+          "no": "03",
+          "title": "推理与训练负载",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/03-%E6%8E%A8%E7%90%86%E4%B8%8E%E8%AE%AD%E7%BB%83%E8%B4%9F%E8%BD%BD.html",
+          "question": "任务阶段、到达模式和状态寿命如何影响资源需求？",
+          "note": "负载形态决定并行方式与状态寿命，对照两处分布式训练章节与动作 Chunk 的状态管理。",
+          "links": [
+            { "mod": "ai-infra", "sec": 3, "label": "AI Infra 具身基础设施 · 分布式训练" },
+            { "mod": "training-inference-optimization", "sec": 2, "label": "模型训练与推理优化 · 分布式训练" },
+            { "mod": "ai-infra", "sec": 21, "label": "AI Infra 具身基础设施 · Chunked VLA 推理基础设施" }
+          ]
+        },
+        {
+          "no": "04",
+          "title": "加速器架构",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/04-%E5%8A%A0%E9%80%9F%E5%99%A8%E6%9E%B6%E6%9E%84.html",
+          "question": "如何在计算、存储、带宽、功耗与成本之间取舍？",
+          "note": "Roofline 式取舍对应本站 GPU 算力栈、具身芯片选型与 CUDA 入门三章。",
+          "links": [
+            { "mod": "ai-infra", "sec": 1, "label": "AI Infra 具身基础设施 · GPU 算力栈" },
+            { "mod": "ai-infra", "sec": 2, "label": "AI Infra 具身基础设施 · 具身算力芯片选型" },
+            { "mod": "training-inference-optimization", "sec": 1, "label": "模型训练与推理优化 · GPU 架构与 CUDA 编程入门" }
+          ]
+        },
+        {
+          "no": "05",
+          "title": "算子与运行时",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/05-%E7%AE%97%E5%AD%90%E4%B8%8E%E8%BF%90%E8%A1%8C%E6%97%B6.html",
+          "question": "融合、复用、并发和调度如何减少执行开销？",
+          "note": "算子融合与运行时调度落到自定义算子优化与推理引擎栈上。",
+          "links": [
+            { "mod": "training-inference-optimization", "sec": 9, "label": "模型训练与推理优化 · CUDA编程基础与自定义算子优化" },
+            { "mod": "ai-infra", "sec": 6, "label": "AI Infra 具身基础设施 · 推理引擎栈" }
+          ]
+        },
+        {
+          "no": "06",
+          "title": "超节点",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/06-%E8%B6%85%E8%8A%82%E7%82%B9.html",
+          "question": "多设备协作如何平衡容量、吞吐和同步代价？",
+          "note": "超节点的容量与同步代价，对应分布式训练与模型并行/流水线并行章节。",
+          "links": [
+            { "mod": "ai-infra", "sec": 3, "label": "AI Infra 具身基础设施 · 分布式训练" },
+            { "mod": "training-inference-optimization", "sec": 3, "label": "模型训练与推理优化 · 模型并行与流水线并行" }
+          ]
+        },
+        {
+          "no": "07",
+          "title": "数据中心网络",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/07-%E6%95%B0%E6%8D%AE%E4%B8%AD%E5%BF%83%E7%BD%91%E7%BB%9C.html",
+          "question": "网络带宽、通信方式和拥塞怎样影响计算效率？",
+          "note": "集群网络基础与机器人侧的 5G/通信协议互为两端，一起看带宽与延迟预算。",
+          "links": [
+            { "mod": "platform-engineering", "sec": 1, "label": "具身智能平台工程 · 网络基础与分布式系统原理" },
+            { "mod": "cloud-edge-collaboration", "sec": 4, "label": "云边端协同 · 5G/通信协议与机器人网络" }
+          ]
+        },
+        {
+          "no": "08",
+          "title": "推理优化",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/08-%E6%8E%A8%E7%90%86%E4%BC%98%E5%8C%96.html",
+          "question": "批处理、KV 管理、卸载与推测解码何时有效？",
+          "note": "对照推理优化全景、vLLM 与 KV-Cache/动作 Chunk，以及推测解码在 VLA 侧的工程化。",
+          "links": [
+            { "mod": "training-inference-optimization", "sec": 7, "label": "模型训练与推理优化 · 推理优化全景" },
+            { "mod": "training-inference-optimization", "sec": 8, "label": "模型训练与推理优化 · vLLM 与大模型高效推理" },
+            { "mod": "ai-infra", "sec": 7, "label": "AI Infra 具身基础设施 · KV-Cache + 动作 Chunk" }
+          ]
+        },
+        {
+          "no": "09",
+          "title": "分布式推理",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/09-%E5%88%86%E5%B8%83%E5%BC%8F%E6%8E%A8%E7%90%86.html",
+          "question": "如何放置计算和状态，并处理扩缩容与恢复？",
+          "note": "计算与状态放置对应多机器人 Model Serving 与 VLA Serving 平台工程。",
+          "links": [
+            { "mod": "ai-infra", "sec": 8, "label": "AI Infra 具身基础设施 · 多机器人 Model Serving" },
+            { "mod": "platform-engineering", "sec": 16, "label": "具身智能平台工程 · VLA 模型 Serving 平台工程" }
+          ]
+        },
+        {
+          "no": "10",
+          "title": "训练系统",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/10-%E8%AE%AD%E7%BB%83%E7%B3%BB%E7%BB%9F.html",
+          "question": "怎样安排显存、通信和重算，让训练更高效？",
+          "note": "显存—通信—重算三账对应 VLA 大规模预训练工程化与分布式训练章节。",
+          "links": [
+            { "mod": "training-inference-optimization", "sec": 15, "label": "模型训练与推理优化 · VLA 大规模预训练工程化" },
+            { "mod": "ai-infra", "sec": 3, "label": "AI Infra 具身基础设施 · 分布式训练" }
+          ]
+        },
+        {
+          "no": "11",
+          "title": "资源调度与运行环境",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/11-%E8%B5%84%E6%BA%90%E8%B0%83%E5%BA%A6%E4%B8%8E%E8%BF%90%E8%A1%8C%E7%8E%AF%E5%A2%83.html",
+          "question": "模型服务和工具环境如何共享资源，减少等待？",
+          "note": "调度与运行环境对应 K8s / CI/CD、集群管理与性能基准三章。",
+          "links": [
+            { "mod": "platform-engineering", "sec": 3, "label": "具身智能平台工程 · Kubernetes 与机器人集群管理基础" },
+            { "mod": "ai-infra", "sec": 13, "label": "AI Infra 具身基础设施 · K8s / Docker / CI/CD" },
+            { "mod": "platform-engineering", "sec": 11, "label": "具身智能平台工程 · 性能测试与基准" }
+          ]
+        },
+        {
+          "no": "12",
+          "title": "端边云协同",
+          "url": "https://bojieli.github.io/ai-infra-book/manuscripts/12-%E7%AB%AF%E8%BE%B9%E4%BA%91%E5%8D%8F%E5%90%8C.html",
+          "question": "任务放在本地、边缘还是云端，怎样兼顾效果、延迟和成本？",
+          "note": "最后一章回到部署选择，正好对上云边端三层架构、云端托管协同与 OTA 三章。",
+          "links": [
+            { "mod": "cloud-edge-collaboration", "sec": 0, "label": "云边端协同 · 云边端三层架构" },
+            { "mod": "cloud-edge-collaboration", "sec": 3, "label": "云边端协同 · 机器人基础模型的云端托管与云边协同" },
+            { "mod": "ai-infra", "sec": 15, "label": "AI Infra 具身基础设施 · 云边端协同与 OTA" }
+          ]
+        }
+      ]
+    }
+  ]
+}

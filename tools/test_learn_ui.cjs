@@ -269,6 +269,67 @@ async function tests() {
     evidence.moduleCounts = modules.map(m => ({ id: m.id, sections: indexes[m.id].sectionsMeta.length }));
   });
 
+  await runCase('book-guides', '开源教材章节对照导读：22 章映射、筛选与站内深链', async (page, evidence) => {
+    const guide = readJSON('data/book-guides.json');
+    const total = guide.books.reduce((n, b) => n + b.chapters.length, 0);
+    assert.equal(total, 22, '两本书共 22 章');
+    // 数据契约：所有站内对照链接必须指向真实模块与存在的章节
+    let chips = 0;
+    for (const book of guide.books) for (const ch of book.chapters) for (const link of ch.links) {
+      const ix = indexes[link.mod];
+      assert.ok(ix, `导读引用了不存在的模块 ${link.mod}`);
+      assert.ok(Number.isInteger(link.sec) && link.sec >= 0 && link.sec < ix.sectionsMeta.length,
+        `导读引用了越界章节 ${link.mod}/${link.sec}`);
+      chips++;
+    }
+    // 资源导航专题与模块推荐资源必须同步落地
+    const news = readJSON('data/news.json');
+    assert.ok(news.resources.some(r => r.id === 'r074' && r.category === '学习资源'), '资源导航缺少 r074 专题');
+    for (const mod of ['ai-infra', 'embodied-agent', 'cloud-edge-collaboration', 'training-inference-optimization']) {
+      assert.ok(readJSON(`data/learn/${mod}.json`).resources.some(r => r.type === '教材' || r.type === '教材章节'),
+        `${mod} 缺少教材级推荐资源`);
+      assert.ok(readJSON(`data/learn-split/${mod}/_index.json`).resources.some(r => r.type === '教材' || r.type === '教材章节'),
+        `${mod} 的 learn-split 分片未同步推荐资源`);
+    }
+    await goto(page, '/learn');
+    const btn = page.locator('#pg-learn .learn-tools button', { hasText: '开源教材导读' });
+    assert.equal(await btn.count(), 1, '学习工具栏应有开源教材导读按钮');
+    await btn.click();
+    await page.waitForFunction(() => document.getElementById('learnBookGuides')?.open
+      && document.querySelectorAll('#learnBookGuidesBody .book-guide-chapter').length > 0);
+    assert.equal(await page.locator('#learnBookGuidesBody .book-guide-book').count(), guide.books.length);
+    assert.equal(await page.locator('#learnBookGuidesBody .book-guide-chapter').count(), total);
+    assert.equal(await page.locator('#learnBookGuidesBody .book-guide-chip').count(), chips);
+    const rows = await page.locator('#learnBookGuidesBody .book-guide-chapter').evaluateAll(els => els.map(el => ({
+      book: el.closest('.book-guide-book').dataset.book,
+      external: el.querySelector('h4 a')?.getAttribute('href') || '',
+      chips: [...el.querySelectorAll('.book-guide-chip')].map(a => a.getAttribute('href')),
+    })));
+    for (const row of rows) {
+      assert.match(row.external, /^https:\/\/bojieli\.github\.io\//, '每章必须给原书深链');
+      assert.ok(row.chips.length >= 2, '每章至少两个站内对照章节');
+      for (const href of row.chips) assert.match(href, /^\/learn\/[a-z0-9-]+(\/\d+)?$/);
+    }
+    await cleanText(page);
+    evidence.home = await overflow(page);
+    await screenshot(page, 'book-guides-desktop-light');
+    // 双书筛选
+    await page.locator('#learnBookGuidesBody .book-guide-tabs button[data-book="infra"]').click();
+    assert.equal(await page.locator('#learnBookGuidesBody .book-guide-book:not([hidden])').count(), 1);
+    assert.equal(await page.locator('#learnBookGuidesBody .book-guide-book[data-book="infra"] .book-guide-chapter').count(), 12);
+    await page.locator('#learnBookGuidesBody .book-guide-tabs button[data-book="all"]').click();
+    assert.equal(await page.locator('#learnBookGuidesBody .book-guide-book:not([hidden])').count(), 2);
+    // 从导读卡片跳进站内章节，走 SPA 且章节正确
+    const first = page.locator('#learnBookGuidesBody .book-guide-book[data-book="infra"] .book-guide-chapter').first().locator('.book-guide-chip').first();
+    assert.equal(await first.getAttribute('href'), '/learn/ai-infra/1');
+    await first.click();
+    await ready(page, 'ai-infra', 0);
+    const resources = await page.locator('#learnDetail .mod-resources').innerText();
+    assert.match(resources, /深入理解 AI Infra/, '章节页应显示同步后的模块推荐资源');
+    assert.ok(resources.includes('12 项'), '推荐资源数量应与分片数据一致');
+    evidence.guide = { books: guide.books.length, chapters: total, chips, firstChapter: '/learn/ai-infra/1' };
+  });
+
   for (const variant of [{ name: 'desktop-light', theme: 'light' }, { name: 'desktop-dark', theme: 'dark' }, { name: 'mobile-light', theme: 'light', mobile: true }]) {
     await runCase(`layout-${variant.name}`, '首页、VLA 大纲和 ROS2 正文响应式与主题', async (page, evidence) => {
       await goto(page, '/learn');
