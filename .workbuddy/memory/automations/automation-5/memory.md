@@ -561,3 +561,11 @@
 - 覆盖 553/553 章、614 处引用；10 个动画组件、22 个按钮组件；通用 `concept-map` 从本章 DOM 标题抽概念脉络兜底。
 - 校验：极值扫描 0 错 0 警、74 章浏览器抽样 74/74、移动端溢出 4/4、health_check [11] 553/553、verify/audit/unittest 34/34/UI 32/0 全绿。提交 `a3b7f79` 一次 push RC=0。
 - 经验：① 语义匹配必须用「无歧义强术语」白名单，泛词（量化/注意力/回报/topic）会把量化图塞进学术英语章；② 章节映射的键用 0-based secIdx，前端 `decorate` 直接用 `secIdx`；③ 动画不要在 mount 时启动定时器，只在用户点播放时启动并靠节点脱离自动回收，章节切换零泄漏；④ 长章第二张卡要去重（曾出现 concept-map 重复 19 处），守卫里加 `len(set(vids))==len(vids)`。
+
+
+### 2026-12-17 09:53—（用户截图反馈：交互图解 UI 重合）
+- 用户截图红框指出 `matrix-transform` 卡片左上角文字重合。根因是 `frame()` 把 ylab 画在 (X0+4,Y0+10)，与组件图例 (X0+8,Y0+12) 全局性冲突，不是单点样式问题。
+- 修法：ylab 移到左下角外侧；图例衬底改候选 rect + `stripUnusedLegendBg()` 按内容自动剔除；`attention-mask` 图例移到矩阵右侧、`latency-budget` 窄段不画段名。
+- 新增 `tools/test_learn_viz.cjs`（playwright `getBBox()` 扫 187 用例文字两两重叠 + 映射合法性 + NaN），把这类静默视觉缺陷固化成守卫；修复前 8 类命中、修复后 0。
+- 全绿：viz 守卫 187、74 章浏览器 74/74、UI 32/0、unittest 34/34、health/verify ALL OK。提交 `98a4fe2` 一次 push RC=0。
+- 经验：① SVG 图例/轴标题重合靠肉眼看截图只能发现一处，应该写 `getBBox()` 两两相交检测覆盖全部组件 × 全控件极值；② 判定「是否有图例」要按文字长度≥3 且位置在左上图例区，否则会把行列号、两字段段名误判成图例而留下空白遮罩；③ 以后新增 viz 组件必跑 `node tools/test_learn_viz.cjs`。
