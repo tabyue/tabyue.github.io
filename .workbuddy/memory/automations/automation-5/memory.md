@@ -590,3 +590,10 @@
 - 组件 77→85（+8 类非曲线范式：甘特、状态机、热力网格、决策矩阵、误差瀑布、数据流带、雷达、时延直方图），动画 31→35、按钮 62→70；卡片底部新增「对应正文：本节标题」可跳转高亮；导航条新增「依次播放本章动画」与已读标记。
 - 全绿：viz 守卫 85/553/2211/472、极值 0/0、浏览器 88/88、交互专项 3/3、重叠 0、移动端 4/4、health/verify/audit ALL OK、unittest 34/34、UI 32/0。提交 `31b9d4b` 一次 push RC=0。
 - 经验：① **「丰富」不只是数量**：当每章已有 4 张卡时，视觉同质比数量少更明显，应补图表范式而非再堆同类组件；② 卡片与正文绑定用「插入位置对应的 DOM 标题」即可，无需生成额外 ctx 数据文件，也不会随内容更新失效；③ 章节级导览用递归 setTimeout + `bar.isConnected` 检查，切章自动停，不引入常驻定时器；④ 导航条里新增的 tour 按钮也带 `.lv-nav-btn` 类，浏览器回归数导航按钮要用 `[data-j]` 选择器，否则会多算 1 个。
+
+### 2026-12-17 16:33—（用户追加：两本开源中文书如何引入）
+- 非日常内容更新。需求：「https://bojieli.github.io/ai-agent-book/astro/#contents / https://bojieli.github.io/ai-infra-book/ 这两个内容还不错，看看以什么形式引入进来」。开工 HEAD `c1e4ec8`，工作树干净。
+- 形式定为「资源导航专题 + 学习中心章节对照导读 + 模块推荐资源」三层，不镜像全文；新数据 `data/book-guides.json`（2 书 / 22 章 / 每章原书深链 + 2-3 条站内章节深链）、`r074` 专题、10 模块 23 条教材级资源，`index.html` 增加 CSS、`BG` 加载、`renderBookGuides/filterBookGuide/openBookGuides` 与工具栏按钮。
+- 守卫：`tools/test_learn_ui.cjs` 增 `book-guides` 用例，UI 32→33 全绿；health/verify/audit/unittest/viz 全绿。提交 `27acba8` 一次 push RC=0。
+- 经验：① **外部优质教材的最佳引入形态是「章节级双向对照」而非搬运全文**，尤其当外部仓库自带在线阅读/PDF/搜索/自动构建且带 20 GB LFS 资料时；② 首页资源卡渲染会按 `、,，` 拆 `i.list`，新增专题必须用短名 + `urls` map，长说明放 `description` 或只用 `；`/`。`；③ 批量改 `data/learn/*.json` **必须先逐文件探测缩进与换行**，本站该文件群混用 indent=1/2 与 LF/CRLF，统一格式会产生上千行假 diff；④ 新增数据文件在 `init()` 的 `Promise.all` 加载、渲染函数做「容器存在则填充」，可兼容学习路由独立启动的时序而不覆盖用户导航；⑤ 站内深链一律用 0 基 `sec` 配 `learnPath()`，且守卫要按 `learn-split/_index.json` 的 `sectionsMeta` 校验索引不越界。
+
