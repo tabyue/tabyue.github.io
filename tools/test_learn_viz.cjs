@@ -45,8 +45,13 @@ function edgePath() {
   const result = await page.evaluate((map) => {
     const V = window.LEARN_VIZ, problems = [], cases = [];
     const ids = new Set(V.ids);
+    let cards = 0;
     for (const key of Object.keys(map)) {
       if (new Set(map[key]).size !== map[key].length) problems.push(`映射重复组件 ${key}`);
+      // 不是「有就行」：每章至少 3 张理解型图（主题图 + 本章概念脉络），最多 6 张避免刷屏
+      if (map[key].length < 3) problems.push(`章节图解不足 ${key}（${map[key].length} 张）`);
+      if (map[key].length > 6) problems.push(`章节图解过多 ${key}（${map[key].length} 张）`);
+      cards += map[key].length;
       for (const id of map[key]) if (!ids.has(id)) problems.push(`映射未注册 ${key} -> ${id}`);
     }
     const topics = ['引入', '数学基础', '推导过程', '数值实验', '误差分析', '工程实现', '前沿方向', '练习']
@@ -120,10 +125,12 @@ function edgePath() {
         }
       }
     }
-    return { components: V.ids.length, chapters: Object.keys(map).length, cases: cases.length, problems };
+    return { components: V.ids.length, chapters: Object.keys(map).length,
+             cards, cases: cases.length, problems };
   }, map);
   await browser.close();
-  console.log(`交互图解回归：${result.components} 组件 / ${result.chapters} 映射章节 / ${result.cases} 用例`);
+  console.log(`交互图解回归：${result.components} 组件 / ${result.chapters} 映射章节 / ` +
+              `${result.cards} 张卡 / ${result.cases} 用例`);
   if (result.problems.length) {
     console.log(`FAIL —— ${result.problems.length} 项问题`);
     result.problems.slice(0, 30).forEach(p => console.log('  ! ' + p));

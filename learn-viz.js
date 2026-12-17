@@ -1036,7 +1036,7 @@
     'entropy': {
       title: '熵、基尼与信息增益',
       hint: '播放动画扫过概率，看不确定性在什么时候最大。',
-      controls: [{ k: 'p', label: 'P(正类)', min: 1, max: 99, step: 1, val: 50, unit: '%' }],
+      controls: [{ k: 'p', label: 'P(正类)', min: 1, max: 99, step: 1, val: 20, unit: '%' }],
       anim: { k: 'p', from: 1, to: 99, frames: 50, fps: 15 },
       buttons: [{ label: '几乎确定', patch: { p: 2 } }, { label: '最不确定', patch: { p: 50 } }],
       draw: function (v) {
@@ -2091,6 +2091,325 @@
           note: '视场角变宽，覆盖面积按 tan 增长，但每像素对应的角度和远端物理尺寸同步变大：小目标检测会先失效。多相机拼接要留重叠区做外参校准，而不是简单相加视场。'
         };
       }
+    },
+
+    /* 66 ─ 整机功率预算与续航（动画 + 按钮） */
+    'power-budget': {
+      title: '整机功率预算与续航',
+      hint: '播放动画加平均功率，看待机占比为什么救不了续航。',
+      controls: [
+        { k: 'b', label: '电池能量', min: 50, max: 1000, step: 10, val: 300, unit: ' Wh' },
+        { k: 'p', label: '峰值功率', min: 20, max: 500, step: 5, val: 120, unit: ' W' },
+        { k: 'd', label: '待机占比', min: 0, max: 80, step: 1, val: 20, unit: '%' }
+      ],
+      anim: { k: 'p', from: 20, to: 500, frames: 50, fps: 18 },
+      buttons: [{ label: '静置', patch: { p: 40, d: 70 } }, { label: '行走', patch: { p: 180, d: 20 } },
+                { label: '搬运', patch: { p: 380, d: 5 } }],
+      draw: function (v) {
+        var avg = v.p * (1 - v.d / 100) + v.p * .15 * v.d / 100;
+        var hours = v.b * .85 / Math.max(1, avg);
+        var g = frame('平均功率（对数刻度）', '续航 h');
+        g += curve(function (x) { return v.b * .85 / Math.max(1, x); }, 20, 500, 0, 12, P, 2);
+        var lx = mx(Math.log(Math.max(20, avg)) / Math.log(500), 0, 1);
+        g += line(lx, Y0, lx, Y1, A, 2, '4 3');
+        g += text(X0 + 8, Y0 + 12, '蓝：续航随功率反比下降', P);
+        return { svg: g,
+          vals: [readout('续航', fmt(hours, 2) + ' h'), readout('平均功率', fmt(avg, 1) + ' W'),
+                 readout('可用能量', fmt(v.b * .85, 0) + ' Wh')],
+          note: '放电效率与电源转换先扣掉约 15%，剩下才是可用能量；待机只是把峰值功率乘一个小系数，无法把续航抬回同一个量级。续航目标要倒推电池能量，而不是事后加待机策略。'
+        };
+      }
+    },
+
+    /* 67 ─ Batch size 与梯度噪声 / 吞吐（动画 + 按钮） */
+    'batch-size': {
+      title: 'Batch Size：噪声与吞吐的交换',
+      hint: '播放动画加大批量，看梯度噪声下降时每轮更新次数为什么也在下降。',
+      controls: [
+        { k: 'b', label: '批量', min: 1, max: 512, step: 1, val: 32, unit: '' },
+        { k: 'w', label: '单样本耗时', min: 1, max: 20, step: 1, val: 4, unit: ' ms' }
+      ],
+      anim: { k: 'b', from: 1, to: 512, frames: 50, fps: 18 },
+      buttons: [{ label: '小批量', patch: { b: 8 } }, { label: '常用', patch: { b: 64 } },
+                { label: '大批量', patch: { b: 400 } }],
+      draw: function (v) {
+        var g = frame('批量（对数刻度）', '相对量');
+        g += curve(function (x) { return 1 / Math.sqrt(Math.max(1, x)); }, 1, 512, 0, 1, P, 2);
+        g += curve(function (x) { return Math.log(x) / Math.log(512); }, 1, 512, 0, 1, S, 1.8);
+        g += text(X0 + 8, Y0 + 12, '蓝：梯度噪声 1/√b', P) + text(X0 + 8, Y0 + 26, '绿：单步吞吐饱和', S);
+        var lx = mx(Math.log(Math.max(1, v.b)) / Math.log(512), 0, 1);
+        g += line(lx, Y0, lx, Y1, A, 2, '4 3');
+        return { svg: g,
+          vals: [readout('梯度噪声（相对）', fmt(1 / Math.sqrt(v.b), 3)),
+                 readout('单步耗时', fmt(v.w * v.b, 0) + ' ms'),
+                 readout('每轮更新数', fmt(1024 / v.b, 1))],
+          note: '批量翻 4 倍，噪声只降一半，但单步耗时线性上升、每轮更新次数反比下降。大批量要靠提高学习率或增加 epoch 补回更新次数，不能直接照搬小批量的优化器配置。'
+        };
+      }
+    },
+
+    /* 68 ─ 梯度裁剪与更新步长（动画 + 按钮） */
+    'gradient-clip': {
+      title: '梯度裁剪：把异常更新压回阈值',
+      hint: '播放动画放大梯度范数，看裁剪后有效步长为什么不再跟着涨。',
+      controls: [
+        { k: 'g', label: '梯度范数', min: 1, max: 100, step: 1, val: 20, unit: '' },
+        { k: 'c', label: '裁剪阈值', min: 1, max: 50, step: 1, val: 5, unit: '' }
+      ],
+      anim: { k: 'g', from: 1, to: 100, frames: 50, fps: 18 },
+      buttons: [{ label: '不裁剪', patch: { c: 50 } }, { label: '适中', patch: { c: 10 } },
+                { label: '紧裁剪', patch: { c: 2 } }],
+      draw: function (v) {
+        var eff = Math.min(v.g, v.c), scale = eff / Math.max(1, v.g);
+        var g = frame('原始梯度范数', '有效梯度');
+        g += curve(function (x) { return Math.min(x, v.c); }, 1, 100, 0, 50, P, 2);
+        g += curve(function (x) { return x; }, 1, 100, 0, 50, T3, 1.4, 80);
+        g += dot(mx(v.g, 1, 100), my(eff, 0, 50), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '蓝：裁剪后有效梯度', P) + text(X0 + 8, Y0 + 26, '灰：未裁剪参考', T3);
+        return { svg: g,
+          vals: [readout('有效梯度', fmt(eff, 1)), readout('缩放系数', fmt(scale, 3)),
+                 readout('更新步长', fmt(eff * .01, 3))],
+          note: '按范数裁剪只缩放方向不变，所以异常样本不会把参数推飞；但阈值定得太低会让所有样本都被缩成同一个长度，等价于悄悄降低学习率，训练曲线会变慢而非变稳。'
+        };
+      }
+    },
+
+    /* 69 ─ 控制周期抖动与截止期错失（动画 + 按钮） */
+    'scheduling-jitter': {
+      title: '控制周期抖动与 Deadline Miss',
+      hint: '播放动画加抖动，看名义频率没变时实际闭环为什么先塌。',
+      controls: [
+        { k: 'p', label: '控制周期', min: 2, max: 50, step: 1, val: 10, unit: ' ms' },
+        { k: 'j', label: '调度抖动', min: 0, max: 20, step: 1, val: 3, unit: ' ms' }
+      ],
+      anim: { k: 'j', from: 0, to: 20, frames: 40, fps: 16 },
+      buttons: [{ label: '硬实时', patch: { j: 0 } }, { label: '通用系统', patch: { j: 6 } },
+                { label: '负载拥塞', patch: { j: 18 } }],
+      draw: function (v) {
+        var miss = clamp((v.j - v.p * .2) / Math.max(1, v.p * .6), 0, 1);
+        var g = frame('调度抖动 ms', '截止期错失率');
+        g += curve(function (x) { return clamp((x - v.p * .2) / Math.max(1, v.p * .6), 0, 1); },
+                   0, 20, 0, 1, P, 2);
+        g += line(mx(v.j, 0, 20), Y0, mx(v.j, 0, 20), Y1, A, 2, '4 3');
+        g += text(X0 + 8, Y0 + 12, '蓝：错失率随抖动抬升', P);
+        return { svg: g,
+          vals: [readout('错失率', fmt(miss * 100, 1) + '%'),
+                 readout('有效频率', fmt(1000 / v.p * (1 - miss), 1) + ' Hz'),
+                 readout('抖动/周期', fmt(v.j / v.p, 2))],
+          note: '闭环控制看的是「每次都在截止期前算完」，不是平均频率。抖动超过周期的 20% 后错失率快速抬升，实际可用频率随之下降；把控制线程绑核、提优先级比降周期更划算。'
+        };
+      }
+    },
+
+    /* 70 ─ 仿真保真度与 Sim-to-Real 收益（动画 + 按钮） */
+    'sim-fidelity': {
+      title: '仿真保真度与迁移收益',
+      hint: '播放动画提高保真度，看投入什么时候被域差距吃掉。',
+      controls: [
+        { k: 'f', label: '保真度', min: 0, max: 100, step: 1, val: 40, unit: '' },
+        { k: 'd', label: '域差距', min: 10, max: 100, step: 1, val: 50, unit: '' }
+      ],
+      anim: { k: 'f', from: 0, to: 100, frames: 50, fps: 18 },
+      buttons: [{ label: '低保真', patch: { f: 10 } }, { label: '中等', patch: { f: 50 } },
+                { label: '数字孪生', patch: { f: 95 } }],
+      draw: function (v) {
+        var transfer = v.f / (v.f + v.d), cost = Math.pow(v.f / 100, 2) * 100;
+        var g = frame('保真度投入', '相对量');
+        g += curve(function (x) { return x / (x + v.d); }, 0, 100, 0, 1, P, 2);
+        g += curve(function (x) { return Math.pow(x / 100, 2); }, 0, 100, 0, 1, S, 1.8);
+        g += text(X0 + 8, Y0 + 12, '蓝：迁移成功率（相对）', P) + text(X0 + 8, Y0 + 26, '绿：建设成本（二次）', S);
+        return { svg: g,
+          vals: [readout('迁移收益', fmt(transfer * 100, 1) + '%'),
+                 readout('建设成本', fmt(cost, 1)),
+                 readout('建议随机化幅度', fmt(v.d * (1 - transfer), 1))],
+          note: '迁移收益是饱和的，而高保真渲染与接触建模的成本接近二次增长。域差距大时优先做域随机化与系统辨识，比一味堆渲染保真度更快抬高真机成功率。'
+        };
+      }
+    },
+
+    /* 71 ─ 采样温度与动作多样性（按钮） */
+    'temperature-sampling': {
+      title: '采样温度：多样性与可执行性',
+      hint: '切换温度，看动作分布变宽时重复率与越界风险怎么换。',
+      controls: [
+        { k: 't', label: '温度', min: 0.1, max: 3, step: 0.1, val: 1, unit: '' },
+        { k: 'k', label: '候选动作数', min: 2, max: 32, step: 1, val: 8, unit: '' }
+      ],
+      buttons: [{ label: '近贪心', patch: { t: 0.3 } }, { label: '标准', patch: { t: 1 } },
+                { label: '强探索', patch: { t: 2.6 } }],
+      draw: function (v) {
+        var spread = Math.min(1, Math.log(1 + v.t) / Math.log(4));
+        var dev = v.t / (1 + v.t);
+        var g = frame('候选动作序号', '相对概率');
+        var pts = [], j, N = 28;
+        for (j = 0; j <= N; j++) {
+          var u = j / N;
+          pts.push([mx(u, 0, 1), my(Math.exp(-Math.pow(u, 1.4) / Math.max(.08, v.t * .35)), 0, 1)]);
+        }
+        g += path(pts, P, 2);
+        g += dot(mx(dev, 0, 1), my(Math.exp(-Math.pow(dev, 1.4) / Math.max(.08, v.t * .35)), 0, 1), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '蓝：候选概率随温度摊平', P);
+        return { svg: g,
+          vals: [readout('分布展宽', fmt(spread * 100, 1) + '%'),
+                 readout('重复动作率', fmt(100 / (1 + v.t * v.k * .12), 1) + '%'),
+                 readout('候选覆盖', fmt(Math.min(v.k, 2 + v.t * 6), 1))],
+          note: '温度升高把概率质量摊给更多候选，探索变多但低质量动作也被采样到。机器人上还要叠加关节限位与碰撞检查，纯语言模型的温度旋钮不等于安全探索。'
+        };
+      }
+    },
+
+    /* 72 ─ 经验检索相似度阈值（按钮） */
+    'memory-recall': {
+      title: '经验检索：相似度阈值的两难',
+      hint: '切换阈值，看召回变多时误检索为什么同步上升。',
+      controls: [
+        { k: 't', label: '相似度阈值', min: 0, max: 100, step: 1, val: 60, unit: '%' },
+        { k: 'n', label: '经验库容量', min: 10, max: 1000, step: 10, val: 200, unit: ' 条' }
+      ],
+      buttons: [{ label: '严格', patch: { t: 85 } }, { label: '均衡', patch: { t: 60 } },
+                { label: '宽松', patch: { t: 25 } }],
+      draw: function (v) {
+        var u = v.t / 100;
+        var recall = Math.pow(1 - u, .7), wrong = Math.pow(u, .3) * .35;
+        var g = frame('相似度阈值', '相对量');
+        g += curve(function (x) { return Math.pow(1 - x, .7); }, 0, 1, 0, 1, P, 2);
+        g += curve(function (x) { return Math.pow(x, .3) * .35; }, 0, 1, 0, 1, K, 1.8);
+        g += text(X0 + 8, Y0 + 12, '蓝：召回率', P) + text(X0 + 8, Y0 + 26, '红：误检索率', K);
+        return { svg: g,
+          vals: [readout('召回率', fmt(recall * 100, 1) + '%'),
+                 readout('误检索率', fmt(wrong * 100, 1) + '%'),
+                 readout('命中条数', fmt(recall * v.n, 0))],
+          note: '阈值调低召回更多经验，但语义相近、本体或场景不同的旧轨迹也会被取出来做参考，反而引入错误先验。经验库要按本体与任务分桶检索，不能只靠一个全局阈值。'
+        };
+      }
+    },
+
+    /* 73 ─ 上行带宽与 QoS 预留（动画 + 按钮） */
+    'bandwidth-qos': {
+      title: '上行带宽与 QoS 预留',
+      hint: '播放动画加视频路数，看控制流预留为什么必须硬留。',
+      controls: [
+        { k: 'b', label: '上行带宽', min: 1, max: 100, step: 1, val: 20, unit: ' Mb/s' },
+        { k: 'n', label: '视频路数', min: 1, max: 16, step: 1, val: 4, unit: '' },
+        { k: 'q', label: '控制预留', min: 0, max: 50, step: 1, val: 10, unit: '%' }
+      ],
+      anim: { k: 'n', from: 1, to: 16, frames: 30, fps: 14 },
+      buttons: [{ label: '单路', patch: { n: 1 } }, { label: '四路', patch: { n: 4 } },
+                { label: '满载', patch: { n: 16 } }],
+      draw: function (v) {
+        var per = v.b * (1 - v.q / 100) / v.n, ctrl = v.b * v.q / 100;
+        var g = frame('视频路数', '单路码率 Mb/s');
+        g += curve(function (x) { return v.b * (1 - v.q / 100) / Math.max(1, x); }, 1, 16, 0, 20, P, 2);
+        g += line(mx(v.n, 1, 16), Y0, mx(v.n, 1, 16), Y1, A, 2, '4 3');
+        g += text(X0 + 8, Y0 + 12, '蓝：单路可用码率', P);
+        return { svg: g,
+          vals: [readout('单路码率', fmt(per, 2) + ' Mb/s'),
+                 readout('控制预留', fmt(ctrl, 2) + ' Mb/s'),
+                 readout('拥塞判定', per < 1.5 ? '已拥塞' : '可接受')],
+          note: '视频流可以自适应降码率，控制指令与状态回传不能。QoS 必须把这部分带宽做成硬预留，否则路数一多，先被挤掉的就是闭环最关键的包。'
+        };
+      }
+    },
+
+    /* 74 ─ 标定残差与标定点数（按钮） */
+    'calibration-residual': {
+      title: '标定残差：点数与像素噪声',
+      hint: '切换标定点数，看残差按 √n 下降时什么时候不再值得加姿态。',
+      controls: [
+        { k: 'n', label: '标定点数', min: 4, max: 100, step: 1, val: 20, unit: '' },
+        { k: 'e', label: '像素噪声', min: 0.1, max: 5, step: 0.1, val: 1, unit: ' px' }
+      ],
+      buttons: [{ label: '少点', patch: { n: 6 } }, { label: '标准', patch: { n: 25 } },
+                { label: '密集', patch: { n: 90 } }],
+      draw: function (v) {
+        var res = v.e / Math.sqrt(v.n);
+        var g = frame('标定点数', '重投影残差 px');
+        g += curve(function (x) { return v.e / Math.sqrt(Math.max(4, x)); }, 4, 100, 0, 2, P, 2);
+        g += dot(mx(v.n, 4, 100), my(res, 0, 2), A, 4.5);
+        g += text(X0 + 8, Y0 + 12, '蓝：残差 ∝ 1/√n', P);
+        return { svg: g,
+          vals: [readout('重投影残差', fmt(res, 3) + ' px'),
+                 readout('内参不确定度', fmt(res * 3.2, 3)),
+                 readout('边际收益', fmt(v.e / Math.sqrt(v.n) - v.e / Math.sqrt(v.n + 10), 4))],
+          note: '独立同分布的像素噪声靠加姿态只能按 √n 摊薄，边际收益迅速趋零。若残差不降，问题往往是姿态分布缺倾角或镜头畸变模型不对，继续重复采样同一姿态没用。'
+        };
+      }
+    },
+
+    /* 75 ─ 曝光时间与运动模糊（动画 + 按钮） */
+    'motion-blur': {
+      title: '曝光时间与运动模糊',
+      hint: '播放动画拉长曝光，看进光量增加时末端拖影怎样毁掉检测。',
+      controls: [
+        { k: 'e', label: '曝光时间', min: 1, max: 50, step: 1, val: 10, unit: ' ms' },
+        { k: 'v', label: '末端速度', min: 0.1, max: 3, step: 0.1, val: 0.5, unit: ' m/s' }
+      ],
+      anim: { k: 'e', from: 1, to: 50, frames: 40, fps: 16 },
+      buttons: [{ label: '短曝光', patch: { e: 2 } }, { label: '常规', patch: { e: 12 } },
+                { label: '长曝光', patch: { e: 45 } }],
+      draw: function (v) {
+        var blur = v.e * v.v * 20, conf = 1 / (1 + Math.pow(blur / 12, 2));
+        var g = frame('曝光时间 ms', '相对量');
+        g += curve(function (x) { return Math.min(1, x / 50); }, 1, 50, 0, 1, P, 2);
+        g += curve(function (x) { return 1 / (1 + Math.pow(x * v.v * 20 / 12, 2)); }, 1, 50, 0, 1, K, 1.8);
+        g += text(X0 + 8, Y0 + 12, '蓝：进光量', P) + text(X0 + 8, Y0 + 26, '红：检测置信（相对）', K);
+        return { svg: g,
+          vals: [readout('拖影长度', fmt(blur, 1) + ' px'),
+                 readout('有效帧率', fmt(1000 / Math.max(1, v.e), 1) + ' fps'),
+                 readout('检测置信', fmt(conf * 100, 1) + '%')],
+          note: '高速抓取时拖影长度约等于曝光时间乘像面速度，长曝光换来的信噪比会被目标边缘模糊抵消。与其加曝光，不如补光、缩短曝光并同步触发，事件相机也是从这个矛盾来的。'
+        };
+      }
+    },
+
+    /* 76 ─ 夹爪行程与物体尺寸覆盖（按钮） */
+    'gripper-stroke': {
+      title: '夹爪行程与物体尺寸覆盖',
+      hint: '切换行程，看覆盖范围变大时夹持力与定位精度怎么被摊薄。',
+      controls: [
+        { k: 's', label: '开口行程', min: 10, max: 120, step: 1, val: 50, unit: ' mm' },
+        { k: 'f', label: '额定指尖力', min: 1, max: 60, step: 1, val: 10, unit: ' N' }
+      ],
+      buttons: [{ label: '小夹爪', patch: { s: 20 } }, { label: '通用', patch: { s: 60 } },
+                { label: '大行程', patch: { s: 110 } }],
+      draw: function (v) {
+        var cov = clamp(v.s / 120, 0, 1), prec = 10 / Math.sqrt(v.s);
+        var g = frame('开口行程 mm', '相对量');
+        g += curve(function (x) { return clamp(x / 120, 0, 1); }, 10, 120, 0, 1, P, 2);
+        g += curve(function (x) { return 1 / (1 + Math.sqrt(x) / 3); }, 10, 120, 0, 1, S, 1.8);
+        g += text(X0 + 8, Y0 + 12, '蓝：尺寸覆盖率', P) + text(X0 + 8, Y0 + 26, '绿：定位精度（相对）', S);
+        return { svg: g,
+          vals: [readout('最大可抓尺寸', fmt(v.s, 0) + ' mm'),
+                 readout('物体覆盖率', fmt(cov * 100, 1) + '%'),
+                 readout('重复定位精度', fmt(prec, 2) + ' mm')],
+          note: '大行程常靠长丝杠或连杆换行程，刚度与重复定位精度随之下降；额定指尖力也要按力臂重算。选型应先统计目标物体尺寸分布，再定行程，而不是直接买最大开口。'
+        };
+      }
+    },
+
+    /* 77 ─ 论文符号密度与阅读负荷（按钮） */
+    'notation-density': {
+      title: '论文符号密度与阅读负荷',
+      hint: '切换阅读范围，看有限时间里新符号数量怎样决定要不要分段回读。',
+      controls: [
+        { k: 'n', label: '新符号数', min: 5, max: 80, step: 1, val: 20, unit: ' 个' },
+        { k: 't', label: '可用时间', min: 5, max: 60, step: 1, val: 10, unit: ' min' }
+      ],
+      buttons: [{ label: '只看摘要', patch: { n: 6, t: 5 } }, { label: '精读方法', patch: { n: 35, t: 20 } },
+                { label: '通读全文', patch: { n: 70, t: 45 } }],
+      draw: function (v) {
+        var load = v.n / v.t, seg = Math.ceil(load / 1.2);
+        var g = frame('可用时间 min', '负荷（符号/分钟）');
+        g += curve(function (x) { return v.n / Math.max(5, x); }, 5, 60, 0, 8, P, 2);
+        g += line(X0, my(1.2, 0, 8), X1, my(1.2, 0, 8), A, 1.6, '4 3');
+        g += text(X0 + 8, Y0 + 12, '蓝：负荷随可用时间下降', P);
+        return { svg: g,
+          vals: [readout('每分钟新符号', fmt(load, 2)),
+                 readout('建议分段数', fmt(seg, 0)),
+                 readout('预计回读次数', fmt(Math.ceil(seg / 2), 0))],
+          note: '读论文卡住往往不是英语句子看不懂，而是单位时间要同时记住的新符号太多。把 Method 拆成「符号表 → 目标函数 → 算法」三段并各回读一次，比从头顺读一遍有效。'
+        };
+      }
     }
   };
 
@@ -2098,6 +2417,7 @@
 
   var OPTS = {};   // uid -> 章节上下文（概念脉络等）
   var LOOPS = {};  // uid -> requestAnimationFrame 句柄
+  var SNAP = {};   // uid -> 「设为对照」时记下的读数快照
   var UID = 0;
 
   function card(id, opts) {
@@ -2108,9 +2428,13 @@
     var init = {}, ctrl = '', i;
     (d.controls || []).forEach(function (c) {
       init[c.k] = c.val;
-      ctrl += '<label class="lv-ctrl"><span>' + esc(c.label) + ' <b data-k="' + c.k + '">' +
-        fmt(c.val) + esc(c.unit || '') + '</b></span><input type="range" data-k="' + c.k +
-        '" data-unit="' + esc(c.unit || '') + '" min="' + c.min + '" max="' + c.max +
+      // 数值框可直接键入精确值，滑杆负责连续扫；两者共用 data-k，redraw 时互相同步
+      ctrl += '<label class="lv-ctrl"><span>' + esc(c.label) +
+        ' <span class="lv-num-wrap"><input type="number" class="lv-num" data-k="' + c.k +
+        '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.val +
+        '" onchange="learnVizNumber(this)" aria-label="' + esc(c.label) + '数值">' +
+        (c.unit ? '<em>' + esc(c.unit) + '</em>' : '') + '</span></span>' +
+        '<input type="range" data-k="' + c.k + '" min="' + c.min + '" max="' + c.max +
         '" step="' + c.step + '" value="' + c.val + '" oninput="learnVizUpdate(this)" aria-label="' +
         esc(c.label) + '"></label>';
     });
@@ -2122,6 +2446,9 @@
       acts += '<button type="button" class="lv-btn" data-i="' + i + '" onclick="learnVizPreset(this)">' +
         esc(buttons[i].label) + '</button>';
     }
+    // 每张卡都能记一个「对照点」，再调参数时直接读出变化量；参数复位则回到组件默认值
+    acts += '<button type="button" class="lv-btn" data-act="snapshot" onclick="learnVizAction(this)">📌 设为对照</button>' +
+            '<button type="button" class="lv-btn" data-act="defaults" onclick="learnVizAction(this)">↺ 参数复位</button>';
     var anim = d.anim, animHtml = '';
     if (anim) {
       animHtml = '<div class="lv-anim"><button type="button" class="lv-btn lv-play" data-act="play" ' +
@@ -2141,11 +2468,12 @@
       '</span>' + (anim ? '<span class="lv-tag">动画</span>' : '') +
       (buttons.length ? '<span class="lv-tag lv-tag-alt">可切换</span>' : '') + '</div>' +
       '<p class="lv-hint">' + esc(d.hint) + '</p>' +
-      (acts ? '<div class="lv-actions">' + acts + '</div>' : '') +
+      '<div class="lv-actions">' + acts + '</div>' +
       (ctrl ? '<div class="lv-controls">' + ctrl + '</div>' : '') +
       animHtml +
       '<svg class="lv-svg" viewBox="0 0 640 200" role="img" aria-label="' + esc(d.title) + '交互图">' + r.svg + '</svg>' +
       '<div class="lv-readouts">' + r.vals.join('') + '</div>' +
+      '<div class="lv-diff" hidden></div>' +
       '<p class="lv-note">' + esc(r.note) + '</p></div>';
   }
 
@@ -2169,6 +2497,30 @@
     return at < 0 ? s : s.slice(0, at) + rect[0] + s.slice(at);
   }
 
+  // 把读数卡解析成 {名称, 原文, 数值}，供「设为对照」做前后差值
+  function metrics(box) {
+    return [].slice.call(box.querySelectorAll('.lv-metric')).map(function (m) {
+      var b = m.querySelector('b'), raw = b ? b.textContent : '';
+      return { k: (m.querySelector('span') || {}).textContent || '', raw: raw,
+               n: parseFloat(raw.replace(/,/g, '')) };
+    });
+  }
+  function showDiff(box) {
+    var el = box.querySelector('.lv-diff');
+    if (!el) return;
+    var snap = SNAP[box.getAttribute('data-uid')];
+    if (!snap) { el.hidden = true; el.textContent = ''; return; }
+    var cur = metrics(box), parts = [], i;
+    for (i = 0; i < Math.min(snap.length, cur.length); i++) {
+      if (snap[i].raw === cur[i].raw) continue;
+      var d = (isFinite(snap[i].n) && isFinite(cur[i].n)) ? cur[i].n - snap[i].n : null;
+      parts.push(cur[i].k + ' ' + snap[i].raw + ' → ' + cur[i].raw +
+                 (d !== null ? '（' + (d > 0 ? '+' : '') + fmt(d, 2) + '）' : ''));
+    }
+    el.hidden = false;
+    el.textContent = parts.length ? '对照变化：' + parts.join('；') : '与对照点相同，再拖一个滑杆试试';
+  }
+
   function redraw(box) {
     if (!box) return;
     var d = DEFS[box.getAttribute('data-viz')];
@@ -2178,8 +2530,8 @@
     for (i = 0; i < inputs.length; i++) {
       var inp = inputs[i], k = inp.getAttribute('data-k');
       v[k] = +inp.value;
-      var b = box.querySelector('b[data-k="' + k + '"]');
-      if (b) b.textContent = fmt(v[k]) + (inp.getAttribute('data-unit') || '');
+      var num = box.querySelector('.lv-num[data-k="' + k + '"]');
+      if (num) num.value = fmt(v[k]);
     }
     var tl = box.querySelector('.lv-timeline');
     if (tl) v._t = (+tl.value) / Math.max(1, +tl.max);
@@ -2191,6 +2543,7 @@
     box.querySelector('.lv-svg').innerHTML = r.svg;
     box.querySelector('.lv-readouts').innerHTML = r.vals.join('');
     box.querySelector('.lv-note').textContent = r.note;
+    showDiff(box);
   }
 
   function update(el) { redraw(findBox(el)); }
@@ -2227,18 +2580,46 @@
     var tl = box.querySelector('.lv-timeline');
     if (!tl) return;
     var u = (+tl.value) / Math.max(1, +tl.max);
-    var inp = box.querySelector('.lv-controls input[data-k="' + anim.k + '"]');
+    var inp = box.querySelector('.lv-controls input[type="range"][data-k="' + anim.k + '"]');
     if (inp) inp.value = Math.round(anim.from + (anim.to - anim.from) * u);
+  }
+
+  // 数值框里直接键入精确值：夹到滑杆范围内，再走同一个 redraw
+  function number(el) {
+    var box = findBox(el);
+    if (!box) return;
+    var k = el.getAttribute('data-k');
+    var inp = box.querySelector('.lv-controls input[type="range"][data-k="' + k + '"]');
+    if (!inp) return;
+    var n = parseFloat(el.value);
+    if (!isFinite(n)) { el.value = inp.value; return; }
+    inp.value = clamp(n, +inp.min, +inp.max);
+    el.value = inp.value;
+    redraw(box);
   }
 
   function action(el) {
     var box = findBox(el);
     if (!box) return;
     var d = DEFS[box.getAttribute('data-viz')], anim = d && d.anim;
-    if (!anim) return;
     var uid = box.getAttribute('data-uid'), tl = box.querySelector('.lv-timeline');
+    var act = el.getAttribute('data-act');
+    if (act === 'snapshot') {
+      SNAP[uid] = metrics(box);
+      box.querySelectorAll('[data-act="snapshot"]').forEach(function (x) { x.classList.add('on'); });
+      showDiff(box); return;
+    }
+    if (act === 'defaults') {
+      (d.controls || []).forEach(function (c) {
+        var inp = box.querySelector('.lv-controls input[type="range"][data-k="' + c.k + '"]');
+        if (inp) inp.value = c.val;
+      });
+      if (tl) tl.value = 0;
+      redraw(box); return;
+    }
+    if (!anim) return;
     if (!tl) return;
-    var act = el.getAttribute('data-act'), frames = +tl.max;
+    var frames = +tl.max;
     if (act === 'seek') { applyAnim(box, anim); redraw(box); return; }
     if (act === 'reset') {
       stopLoop(uid); box.dataset.playing = '0'; tl.value = 0; applyAnim(box, anim);
@@ -2318,11 +2699,32 @@
       place(card(id, topics ? { topics: topics } : null),
             list.length === 1 ? 0.35 : (j + 0.5) / list.length);
     });
+    // 本章图解导航：把实际挂上的卡（含正文内联标记）按 DOM 顺序列成一条可跳转的目录
+    var cards = [].slice.call(root.querySelectorAll('.learn-viz[data-viz]'));
+    if (cards.length < 2) return;
+    var bar = document.createElement('div');
+    bar.className = 'lv-nav';
+    bar.innerHTML = '<span class="lv-nav-label">本章图解 · ' + cards.length + '</span>' + cards.map(function (b, j) {
+      var d = DEFS[b.getAttribute('data-viz')];
+      return '<button type="button" class="lv-nav-btn" data-j="' + j + '">' +
+             esc((d && d.title) || b.getAttribute('data-viz')) + '</button>';
+    }).join('');
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.lv-nav-btn');
+      if (!b) return;
+      var t = cards[+b.getAttribute('data-j')];
+      if (!t) return;
+      t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      t.classList.add('lv-flash');
+      setTimeout(function () { t.classList.remove('lv-flash'); }, 1400);
+    });
+    md.insertAdjacentElement('beforebegin', bar);
   }
 
-  window.LEARN_VIZ = { defs: DEFS, ids: IDS, card: card, update: update,
-                       action: action, preset: preset, decorate: decorate, redraw: redraw };
+  window.LEARN_VIZ = { defs: DEFS, ids: IDS, card: card, update: update, action: action,
+                       preset: preset, number: number, decorate: decorate, redraw: redraw };
   window.learnVizUpdate = update;
   window.learnVizAction = action;
   window.learnVizPreset = preset;
+  window.learnVizNumber = number;
 })();
