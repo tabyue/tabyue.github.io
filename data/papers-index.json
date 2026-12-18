@@ -1,6 +1,146 @@
 {
- "lastUpdated": "2026-12-17T08:40",
+ "lastUpdated": "2026-12-18T08:40",
  "papers": [
+  {
+   "id": "p537",
+   "title": "Cardea: Learning How Much Robot Policies Should Rely on Imagination",
+   "authors": "Xiuyu Yang, Haoyu Zhen, Yuncong Yang, Junyi Cao, Xueyang Yu, Chuang Gan",
+   "venue": "arXiv 2026（cs.RO, cs.CV）",
+   "date": "2026-12-16",
+   "arxiv": "https://arxiv.org/abs/2612.27229",
+   "github": "",
+   "tags": [
+    "Cardea",
+    "imagination gate",
+    "世界动作模型",
+    "RoboTwin 2.0",
+    "模型基与无模型"
+   ],
+   "category": "世界动作模型 / 自适应推理",
+   "difficulty": "高级",
+   "tldr": "联合视频—动作模型（世界动作模型，WAM）在出每个动作块时先生成一段想象的未来，动作 token 再去注意这段未来。已有做法只有两个端点：联合建模策略完全依赖想象，无视频策略完全不看想象；论文指出两者在不同任务上各有胜负，固定策略不可能是全局最优。Cardea 让策略逐状态学习「该依赖多少想象」：一个 imagination gate 只缩放动作 token 到想象未来的注意力，未来本身不变；门的两个端点精确复原两种固定策略，且只在端点训练就能在中间任意门值上给出合理动作。再由一个从任务成功信号学出来的轻量门策略（冻结主模型之上）在每个动作块前设门。RoboTwin 2.0 七项难任务成功率 63.8%，超过最佳端点策略 59.7% 与三选一固定门 oracle 61.3%；真机上 45% 对 25.0% 与 30.0%。学到的门还揭示了依赖程度如何随状态演化，代码与模型承诺发布。",
+   "keyInsights": [
+    "把「用不用世界模型想象」从架构二选一变成逐状态可学习的连续门控，两个端点精确复原已有两类策略",
+    "门只改动作到想象未来的注意力缩放，不改生成的未来，因此冻结主模型即可复用，训练成本落在轻量门策略",
+    "只在门的两个端点训练却能泛化到中间门值，说明端点之间是可插值的策略族而非互不相干的两套模型",
+    "63.8% 同时超过最佳固定端点 59.7% 与固定门 oracle 61.3%，把「自适应本身」而非「调到一个好常数」写成增益来源",
+    "门值随状态演化提供了可解释的观测：哪些阶段需要前瞻、哪些阶段直接读当前观测就够"
+   ],
+   "impact": "对学习中心的直接价值是给 reinforcement-learning 模块的 MDP 与 Bellman 方程章提供了一个现代接口样本：模型基规划与无模型价值估计之间不必二选一，可以在算子层面做连续插值，而门的端点恰好对应「用学习到的转移模型展开」与「直接用观测做策略」。与库内 p508 Real-Time VLAs with World Model Foresight、p501 What Memory Do World Models Need? 构成同一问题的三种答案：一个把前瞻写进实时链路、一个问记忆该存什么、Cardea 问前瞻该用多少。工程上要留意口径：RoboTwin 2.0 七项难任务与真机实验是两套评测，63.8% 与 45% 不可直接相减当作 sim-to-real 落差；oracle 是三选一固定门，不是穷举连续门值的上界，因此「超过 oracle」只说明自适应优于这三种常数，不说明优于任意门序列。",
+   "addedDate": "2026-12-18"
+  },
+  {
+   "id": "p538",
+   "title": "You Only Denoise Once: $L_1$ Fine-Tuning for One-Step Action Prediction in World Action Models",
+   "authors": "Haodong Li, Shaoteng Liu, Wei Huang, Tianyu Wang, Chongjian Ge, Shuai Yang, Chenzhi Liu, Zanyi Wang, Xi Chen, Xiaojuan Qi, Yukang Chen, Zhe Lin, Manmohan Chandraker",
+   "venue": "arXiv 2026（cs.RO, cs.CV）",
+   "date": "2026-12-16",
+   "arxiv": "https://arxiv.org/abs/2612.27170",
+   "github": "",
+   "tags": [
+    "L1FT",
+    "一步动作预测",
+    "L1 微调",
+    "推理加速",
+    "世界动作模型"
+   ],
+   "category": "推理效率 / 世界动作模型",
+   "difficulty": "高级",
+   "tldr": "WAM 已经把「想象未来」的推理时间压下来，但多数方法仍保留迭代式动作去噪，成为新的主要瓶颈；直接把去噪步数降到一步会明显掉成功率。L1FT（L1-based one-step fine-tuning）是一个后训练配方：只把一步去噪出的动作与示范动作块做 L1 损失监督，架构、任务条件与非动作训练目标全部保持不变，不需要教师蒸馏，也不需要额外的 critic 模型。在 FastWAM、ImageWAM、FasterWAM 三个「多步动作去噪占推理时间大头」的模型上评测，LIBERO 与 RoboTwin 2.0 上一步预测即可追平或超过原多步成功率；RoboTwin 2.0 相比各自原生一步去噪分别提升 22.2、57.4、24.6 个百分点，相对原多步策略有 3.3 至 4.3 倍加速，配合硬件加速进一步到 15.6 至 24.4 倍（不含 I/O）。FastWAM 的真机动态抓取结果也支持这一步替换不牺牲任务成功。",
+   "keyInsights": [
+    "把「一步出动作」当作后训练目标而非架构改造：只加 L1 监督，架构、任务条件与非动作目标都不动",
+    "不需要教师模型与 critic，蒸馏链路与额外前向开销都被省掉，配方可以直接套在既有 WAM 检查点上",
+    "L1 而非 L2 是关键选择：动作块的多模态分布下 L2 会趋向均值产生折中动作，L1 更接近中位数解",
+    "三个模型、两个基准上一致复现，说明瓶颈定位（迭代动作去噪）而非某个模型专属缺陷",
+    "3.3 至 4.3 倍纯软件加速与 15.6 至 24.4 倍硬件加速分开报，后者明确排除 I/O"
+   ],
+   "impact": "这条路线与库内 p508 的实时 VLA 前瞻、p533 Cosmos-Latent-Policy 用潜网关省掉像素合成、os153 一步生成策略工程化属于同一张「推理预算表」的不同科目：前者省未来预测，L1FT 省动作去噪。与 p539 LIBERO-Belt 把推理时延计费进仿真时间对照读尤其有价值：时延不是离线数字，会改变闭环排名。对学习中心 training-inference-optimization 模块，L1FT 提供了一个干净的可运行复现实验——固定随机噪声水平、固定动作块，比较 L1 与 L2 一步微调在双峰动作分布上的行为差异。口径提醒：三个加速倍数分别对应不同模型，15.6 至 24.4 倍是硬件加速且不含 I/O，不能与 3.3 至 4.3 倍相乘；成功率是相对各自原生一步去噪的百分点提升，不是绝对成功率。",
+   "addedDate": "2026-12-18"
+  },
+  {
+   "id": "p539",
+   "title": "LIBERO-Belt: Benchmarking Vision-Language-Action Models When the World Keeps Moving",
+   "authors": "Jinhyung Kim, Dowon Kim, Jung Min Lee, Gunhee Lee, Hyunmin Lee, Jisung Kim, Sihaeng Lee, Seung Hwan Kim",
+   "venue": "arXiv 2026（cs.RO, cs.CV, cs.LG）",
+   "date": "2026-12-16",
+   "arxiv": "https://arxiv.org/abs/2612.25945",
+   "github": "",
+   "tags": [
+    "LIBERO-Belt",
+    "动态操作",
+    "异步服务",
+    "推理时延计费",
+    "πΔ"
+   ],
+   "category": "评测基准 / 动态操作",
+   "difficulty": "中级",
+   "tldr": "真实部署中物体常在运动、同一任务会重复，而主流桌面 VLA 基准大多假设世界静止。LIBERO-Belt 沿两条时间轴扩展 LIBERO：物体或目标容器由传送带以可控速度带动，多实例场景要求在不说明次数的指令下重复循环；每个策略以异步服务器方式运行，并把实测推理时延计费进仿真时间。评测六个通用模型、两个双帧变体与两个专为运动物体设计的模型，得到三条结论：第二帧输入是其中三个模型里两项的最大单项提升；计费时延会改变模型排名；没有任何模型能在速度或重复深度两条留出轴上明显外推。作者把公开的 π0.5 用两路差分图像通道微调并在优化路径上服务，记为 πΔ，在十个评测设置上均值最高，比最强 VLA 基线（双帧 π0.5）高 13.7 分，且在留出速度与未见重复深度上差距最大；真实传送带上的五次部署里 πΔ 成功数也最多。",
+   "keyInsights": [
+    "把「物体在动」与「任务重复」拆成两条独立的时间轴留出，避免只测速度不测循环深度",
+    "推理时延按实测值计费进仿真时间，让服务效率成为评测变量而不是实现细节",
+    "第二帧输入是最大单项改进，指向短时历史而非更长记忆是动态操作的第一需求",
+    "计费时延会改变排名：离线成功率榜单不能外推到需要闭环跟踪的场景",
+    "πΔ 用两路差分图像通道与优化服务路径，在十个设置上均值比双帧 π0.5 高 13.7 分"
+   ],
+   "impact": "对本站的评测口径是一条硬约束：库内 os418 OlympicBench 用人类世界纪录校准运动能力、p525 用不受控伙伴的时序偏移测策略、p505 Robot Daily Exam 测自改进 Agent，LIBERO-Belt 补上了「世界持续运动 + 推理要花时间」这一格。它与 reinforcement-learning 模块的 $\\gamma$ 与有效时域讨论直接呼应：策略实际能看的步数由执行频率与推理时延共同决定，报告折扣因子却不报控制周期与推理时延，结论就不可比。工程实现上，异步服务器 + 时延计费是把离线基准变成闭环基准的最小改造，值得在 platform-engineering 模块的延迟分位数章节做对照。口径提醒：13.7 分是十个设置的均值差、不是单项成功率；「五次部署里成功数最多」是真实传送带的小样本结果，与仿真十个设置不是同一统计口径。",
+   "addedDate": "2026-12-18"
+  },
+  {
+   "id": "p540",
+   "title": "World-Model-Based System Identification and Adaptive Humanoid Control",
+   "authors": "Wenxi Chen, Vittorio Pastore, Alessandro Roncone, Mac Schwager",
+   "venue": "arXiv 2026（cs.RO, eess.SY）",
+   "date": "2026-12-16",
+   "arxiv": "https://arxiv.org/abs/2612.25700",
+   "github": "",
+   "tags": [
+    "WMsysID",
+    "可微世界模型",
+    "系统辨识",
+    "可辨识性",
+    "域随机化精化"
+   ],
+   "category": "系统辨识 / Sim-to-Real",
+   "difficulty": "高级",
+   "tldr": "高效可靠的系统辨识是弥合 sim-to-real 缺口与适应物理条件变化的前提。WMsysID 用可微世界模型同时服务模型基与无模型 RL：把动力学参数当作输入，优化它们使硬件 rollout 上的多步预测误差最小，从而不需要在仿真器里反复评估就能做基于梯度的辨识。方法跨人形、四足与机械臂多种形态，仿真中数秒内给出准确辨识；域随机化（DR）参数从 5 扩到 94 个时计算时间只温和增长，联合估计 65 个人形动力学参数时归一化辨识误差 0.073。论文用完整的可辨识性分析说明：校准后的损失曲率可以作为辨识不确定性的有意义度量，并用来检测不可靠的参数估计。人形硬件上，不确定性感知的 DR 精化支持 real-to-sim 迭代，把不期望的踏步从 24.9% 降到 5.9%；方法的高效率还支持在线负载辨识，把更新后的动力学参数估计作为特权观测喂给动力学条件策略，载物时停止后踏步从 32.2% 降到 19.0%。",
+   "keyInsights": [
+    "把动力学参数从仿真器超参改成世界模型的可微输入，梯度辨识绕开反复仿真评估的开销",
+    "优化目标是硬件 rollout 的多步预测误差，而非单步状态差，天然惩罚误差累积",
+    "从 5 到 94 个 DR 参数计算时间只温和增长，65 个人形参数联合估计归一化误差 0.073",
+    "校准后的损失曲率充当参数不确定性度量，能筛出「数据说了不算」的不可靠方向",
+    "同一套估计既做离线的 real-to-sim DR 精化，也做在线特权观测喂给动力学条件策略"
+   ],
+   "impact": "与库内 p521 RoboRAS 的统一标定与域随机化系统、os404 NablaPO 的可微仿真梯度属于同一脉络，但差别要写清：NablaPO 用环境梯度直接优化策略，WMsysID 用梯度辨识环境参数再用参数服务策略。对学习中心的价值很直接——probability-statistics 模块的高斯与 Fisher 信息、control-theory 模块的状态估计与可观测性，都能用「校准后的损失曲率 ↔ Fisher 信息 ↔ Cramér-Rao 下界」串成一条可讲的线：曲率小的方向估计不可信，即便训练损失很低。口径提醒：24.9%→5.9% 与 32.2%→19.0% 是两种不同干预（离线 DR 精化 / 在线负载辨识）在不同指标（不期望踏步 / 载物时停后踏步）上的结果，不能串成一条改进曲线；0.073 是归一化误差，量纲与绝对参数误差不同。",
+   "addedDate": "2026-12-18"
+  },
+  {
+   "id": "p541",
+   "title": "Mind the Cache: Agentic KV Memory Control for World Action Models",
+   "authors": "Junyan Wang, Zheyuan Liu, Bo Miao, Kangyi Ji, Qi Chen, Yang Bai, Bingzhang Hu, Xinyu Zhang, Feng Zheng, Anton van den Hengel, Dong Gong",
+   "venue": "arXiv 2026（cs.RO, cs.CV）",
+   "date": "2026-12-15",
+   "arxiv": "https://arxiv.org/abs/2612.24836",
+   "github": "",
+   "tags": [
+    "AMiND",
+    "KV cache",
+    "记忆依赖操作",
+    "任务模式 grounding",
+    "RMBench"
+   ],
+   "category": "具身记忆 / 世界动作模型",
+   "difficulty": "高级",
+   "tldr": "WAM 联合预测未来视频与动作，但多数只从当前观测或短历史出动作；在记忆依赖的操作任务里，后续步骤需要的信息在被使用前就离开视野。已有两条路线各有缺口：记忆增强 WAM 把过去帧的记忆放进 WAM 内部并从示范学习更新与推理；Agentic 方法则让 Agent 用语言、点或框指挥策略，但策略只经由指令接触过去，即使描述精确也难以还原诸如物体早先精确位姿这样的细粒度视觉细节。AMiND 提出 Agentic KV 记忆控制：VLM Agent 不再指挥策略，而是直接写入并操纵 WAM 的原生 KV 缓存（动作专家注意的那份记忆）。Agent 用文本维护长期任务状态，通过在每个 episode 中 grounding 任务模式决定记什么、通过验证步骤是否成功决定何时更新；每个动作块前据长期记忆写一份工作记忆进原生 KV，由三部分组成——文本编码出的进度、WAM 自己对过去帧的 KV 关键帧、当前帧 KV 上的区域标记。动作专家用自身注意力读这份工作记忆，与读当前观测一样。RMBench 平均成功率 95.8%、RoboTwin-MeM 92.1%。",
+   "keyInsights": [
+    "把 Agent 与策略的接口从「语言指令」换成「原生 KV 缓存」，绕开细粒度视觉细节经语言转述必然有损的问题",
+    "长期记忆用文本任务状态，工作记忆用 KV，三级内容（进度文本 / 过去帧 KV / 当前帧区域标记）粒度互补",
+    "任务模式 grounding 决定记什么，步骤成功验证决定何时更新，把记忆写入变成可判定事件而非每帧覆盖",
+    "动作专家以原有注意力机制读工作记忆，不新增专用记忆模块或改动作头",
+    "RMBench 95.8% 与 RoboTwin-MeM 92.1% 是记忆依赖任务上的平均分，与通用操作基准不是同一难度分布"
+   ],
+   "impact": "与库内 p501 What Memory Do World Models Need?、p520 BodyHarness、os419 StreamRUA 把「Agent 与执行层之间传什么」分成三档：文本/框指令、流式 DSL、原生 KV。对 embodied-agent 与 world-models-llm 模块，AMiND 是把「记忆架构」写成可核验接口的最好样本之一，可与 probability-statistics 模块 GMM/EM 里隐变量的显式化做方法论对照：EM 的隐变量是簇归属，AMiND 的隐变量是需要被记住的历史帧，二者都在回答「哪些信息必须显式保留才能被下游使用」。也要读出口径限制：95.8% / 92.1% 来自两个专门的记忆依赖基准，不代表通用操作；KV 写入量、缓存增长与长程时延论文摘要未给，工程落地前须自行测；与 p538 L1FT 省动作去噪、p537 Cardea 省前瞻，正好构成推理预算的三个不同科目。",
+   "addedDate": "2026-12-18"
+  },
   {
    "id": "p532",
    "title": "HWM-0 Technical Report: Scaling Robot Learning through Unified World Modeling",
@@ -14485,5 +14625,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 510
+ "totalItems": 515
 }

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TouchWAM：视觉—动作—触觉三流统一的灵巧操作世界动作模型，官方代码、权重与 1,106 小时数据集入口 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">TouchWAM：视觉—动作—触觉三流统一的灵巧操作世界动作模型，官方代码、权重与 1,106 小时数据集入口 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="touchwam-1106">TouchWAM：视觉—动作—触觉三流统一的灵巧操作世界动作模型，官方代码、权重与 1,106 小时数据集入口</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/PhanesAI/TouchWAM">https://github.com/PhanesAI/TouchWAM</a>  </p>
+<p><strong>Stars</strong>: 111 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-18  </p>
+<p><strong>组织</strong>: PhanesAI  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-18</p>
+</blockquote>
+<hr />
+<p>TouchWAM 是 PhanesAI 组织下的官方仓库，对应论文 TouchWAM: Unification Unlocks Scale for Tactile Dexterous World Action Models（arXiv 2612.09653），2026-12-01 创建、12-16 仍在推送，Apache-2.0，主体 Python，星标 111，README 标注 Python 3.10+ 与 PyTorch 2.7+。它面向的是灵巧操作里最琐碎也最阻碍规模化的问题：不同机器人、不同多指手、不同触觉传感器各说各话，导致触觉数据无法像视觉数据那样跨本体池化。仓库把答案写成三个「统一」接口，让异构来源落到同一套视觉—动作—触觉三流 WAM 里，并在 Hugging Face 上分别给出模型 collection 与数据集 collection（数据集标 1,106 小时）。README 提供 teaser 图、项目页与徽章入口，但没有轻量 CPU 复现路径，也不提供一键脚本跑通全部流程。</p>
+<hr />
+<p>README 明确列出三条统一接口。其一，<strong>统一触觉潜空间</strong>：一个冻结的 unified tactile encoder（touchwam/tactile_encoder/）把光学 gel RGB 图像、形变图与压力图等异质触觉信号映射到同一潜空间，冻结设计意味着新增传感器时只需学一个轻量投影而不必重训主干。其二，<strong>统一解剖手位</strong>：把多样的多指手对齐到每只手 24 个解剖关节槽，这些槽位与 67 个触觉区域直接对应，于是「第几根手指哪个区域受力」在不同手上有同一语义。其三，<strong>统一手臂运动帧</strong>：臂动作以 chunk-start 相对当前末端位姿的方式表示，避免绝对世界坐标把数据绑死在某台机器人上。三者共同把「跨本体池化」从口号变成可检查的张量契约；数据与权重分别放在两个 Hugging Face collection，便于只取需要的部分。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.09653">TouchWAM: Unification Unlocks Scale for Tactile Dexterous World Action Models</a></strong> — 本仓库对应论文，三条统一接口的方法与实验依据。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.13532">Touch in the Loop: Hierarchical Visuo-Tactile World Action Models for Contact-Rich Manipulation</a></strong> — 本轮 p535，层次化视触觉 WAM 的控制侧视角，与统一表示互补。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.27229">Cardea: Learning How Much Robot Policies Should Rely on Imagination</a></strong> — 本轮 p537，讨论动作对想象未来的依赖程度，可与三流输入的信息预算一起看。</li>
+</ul>
+<hr />
+<p>按 README 的层次走：先核对环境（Python 3.10+、PyTorch 2.7+、NVIDIA GPU），再从 Hugging Face 的模型 collection 取对应检查点、从数据集 collection 取需要的子集（1,106 小时全量不必先下）；接着读 touchwam/tactile_encoder/ 理解冻结触觉编码器的输入约定，确认自己的 gel RGB / 形变图 / 压力图能映射到同一潜空间；然后按 24 关节槽与 67 触觉区域的对应关系对齐自己手型，最后把臂轨迹转成相对当前末端位姿的块内表示再送入训练或推理。<strong>建议的最小验证</strong>：先只跑编码器前向，检查不同传感器输出的潜向量维度与数值范围一致，再去碰三流联合训练；README 未提供本地一键 CPU 复现，环境依赖与数据许可要逐项核对。</p>
+<hr />
+<p>仓库元数据与 README 能直接核验的是接口覆盖面与开放程度：三流统一（视觉 / 动作 / 触觉）、冻结统一触觉编码器、每手 24 个解剖关节槽与 67 个触觉区域、chunk-start 相对末端位姿的臂动作表示、数据集 1,106 小时、Apache-2.0、111 星标、12-16 仍有推送。<strong>摘要与 README 未给出统一的任务成功率、跨本体泛化分数或端到端推理时延</strong>，因此这里不填性能数字；把星标数与数据集时长当作模型能力指标是常见误读。要评估这条统一路线的实际收益，应设计同数据同算力的对照：固定动作专家与训练步数，只改「是否统一触觉潜空间 / 是否按解剖槽对齐」，在相同真机任务集上比较成功率，并单独报新增传感器时的适配成本。</p>
+<hr />
+<p>与库内 p535 Touch in the Loop 的层次化视触觉 WAM 相比，TouchWAM 的重心在<strong>数据侧的统一表示</strong>（让异质触觉能池化），前者在<strong>控制侧的时间尺度分层</strong>（慢中快三档反馈回路），两者解决不同层级的问题。与 os417 Being-H 的 H0.8 触觉 WAM 相比，后者是同一团队模型家族里的一条产品线，TouchWAM 给出了可检查的统一接口与数据集/权重入口，更适合复现实验。与 os420 同轮的 os421 Skydive-Humanoid（只用机载 RGB-D 与指尖力）对照，可以看出触觉进入具身模型的两种粒度：一种把 67 个区域编码进统一潜空间用于跨本体训练，一种把指尖三维力直接用作闭环抓取的电流控制判据。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

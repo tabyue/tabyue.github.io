@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skydive-Humanoid：浏览器直连真实 Unitree G1 与 MuJoCo Real2Sim 的全身操作任务，纯机载感知零外置相机 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Skydive-Humanoid：浏览器直连真实 Unitree G1 与 MuJoCo Real2Sim 的全身操作任务，纯机载感知零外置相机 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="skydive-humanoid-unitree-g1-mujoco-real2sim">Skydive-Humanoid：浏览器直连真实 Unitree G1 与 MuJoCo Real2Sim 的全身操作任务，纯机载感知零外置相机</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/ShengqianChen/Skydive-Humanoid">https://github.com/ShengqianChen/Skydive-Humanoid</a>  </p>
+<p><strong>Stars</strong>: 25 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-18  </p>
+<p><strong>组织</strong>: ShengqianChen  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-18</p>
+</blockquote>
+<hr />
+<p>Skydive-Humanoid 由 ShengqianChen 于 2026-12-15 创建、12-17 仍在推送，Apache-2.0，主体 Python，星标 25，附项目页、演示与 README.zh-CN.md 中文指南。它给 Skydive 增加一个浏览器任务：每次点击执行一个离散的全身操作原语，控制真实 Unitree G1 人形或 MuJoCo 中重建的 Real2Sim G1，配 Anchor 1 全身跟踪、灵巧手与 RGB-D 视图。仓库最值得读的不是某个新算法，而是把真机部署的观测条件写成了<strong>显式排除项</strong>：Onboard-Only，零外置相机、零动捕、零特权物体状态。这让它成为一个边界清晰的可复现实测台，而不是又一个演示视频集合。</p>
+<hr />
+<p>真机侧只吃三类机载信号：头部 Intel RealSense D455 / D435i 提供的第一人称 RGB 与非对齐原始度量深度（0.0—2.0 m）；<code>rt/lowstate</code> 的 29 自由度关节状态与 IMU 滚摆，在浏览器 HUD 中以 3D MuJoCo G1 正/侧视图实时呈现；双 BrainCo Revo2Touch 指尖三维力传感器，用于平行夹爪的触觉自适应电流抓取（README 给出轻柔与常规电流档位）。浏览器作为唯一交互面，把点击映射成离散全身操作原语，Anchor 1 负责全身跟踪，MuJoCo 侧提供 Real2Sim 对照环境。这样的分层把「Agent 输出什么粒度」「控制器接什么」「真机只允许看什么」三件事分开写，避免了从仿真特权状态直接迁到真机时常见的隐性依赖。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.18627">Lento 1.0: Unlocking Real-time Generalist Robot-Use Agents via Minimal-Complete Interfaces</a></strong> — 本轮库内 p522，Agent 与机器人之间最小完备接口的方法依据，可对照本仓库的离散原语粒度。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.24836">Mind the Cache: Agentic KV Memory Control for World Action Models</a></strong> — 本轮 p541，另一条把 Agent 推理直接接到 WAM 执行层的接口路线。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.25700">World-Model-Based System Identification and Adaptive Humanoid Control</a></strong> — 本轮 p540，Real2Sim 参数辨识与可辨识性分析，可对照本仓库 Real2Sim G1 的重建口径。</li>
+</ul>
+<hr />
+<p>按 README.zh-CN.md 与项目页的 Quick start / Controls 两节走：先只跑 MuJoCo Real2Sim G1 分支，用浏览器点击逐条执行离散原语，确认 Anchor 1 全身跟踪、灵巧手与 RGB-D 视图在仿真里能复现演示；再核对真机分支的硬件清单（Unitree G1、D455/D435i、双 Revo2Touch 指尖力传感器）与 <code>rt/lowstate</code> 话题权限；最后按 Onboard-Only 约束关闭一切外置相机、动捕与特权物体状态通道后，再尝试真机点击。<strong>最小可验证目标</strong>：同一个原语在 Real2Sim 与真机两侧的行为差异能被浏览器 HUD 的机载信号解释，而不是靠外部标注判断；仓库很新（创建两天、25 星），依赖与部署细节以项目页为准。</p>
+<hr />
+<p>README 与仓库元数据能核验的是部署约束与活跃度：Onboard-Only 的三条排除、D455/D435i 深度范围 0.0—2.0 m、29 自由度状态与 IMU、双指尖三维力与触觉自适应电流抓取档位、Anchor 1 全身跟踪、Apache-2.0、25 星标、12-17 仍有推送。<strong>仓库没有给出任务成功率、原语数量统计、端到端点击到动作时延或 Real2Sim 与真机的量化对齐误差</strong>，因此这里不填性能数字。要评估这套接口的实际价值，应固定同一组原语，在 Real2Sim 与真机两侧分别报成功率与首次动作时延，并把「不给外置相机/动捕/特权状态」写成对照组的共同条件，否则无法判断差距来自接口还是来自观测缺失。</p>
+<hr />
+<p>与库内 n1055 记录的 OpenAI Skydive 并行流式推理 Agent 是上下游关系：后者给持续感知与动作执行并行的动机，本仓库把它落成一个可点击的 G1 浏览器任务。与 p522 Lento 1.0 / os410 hiTool 的「最小完备接口 / 统一 MCP 工具层」相比，Skydive-Humanoid 的原语粒度更贴近本体动作，且把机载-only 写成硬约束而非配置选项。与同轮 os420 TouchWAM 的 67 触觉区域统一潜空间对照，可看清触觉的两种用法：一种为跨本体训练提供监督，一种为闭环抓取提供实时电流控制判据。与 os418 OlympicBench 的仿真赛事评测不同，本仓库不追求榜单可比性，重的是真机观测边界的真实性。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
