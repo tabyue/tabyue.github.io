@@ -2680,6 +2680,41 @@
           note: '排队系统接近饱和时平均值几乎不动，长尾柱先长起来，P99 与平均值的倍率迅速拉大。控制回路按平均值设超时一定会在生产环境踩到尾延迟，要按 P99/P999 定期限。'
         };
       }
+    },
+
+    /* 86 ─ 评测双层（动画 + 按钮）—— 模型分数与系统分数的串联放大 */
+    'eval-two-layer': {
+      title: '评测双层：模型分数与系统分数',
+      hint: '拖动恢复覆盖率，看同一个模型分数怎样对应两个完全不同的任务成功率。',
+      controls: [
+        { k: 'p', label: '模型单步成功率', min: 50, max: 99, step: 1, val: 95, unit: ' %' },
+        { k: 'r', label: '恢复覆盖率', min: 0, max: 95, step: 1, val: 0, unit: ' %' },
+        { k: 'n', label: '任务步数', min: 1, max: 20, step: 1, val: 10, unit: ' 步' }
+      ],
+      anim: { k: 'r', from: 0, to: 95, frames: 50, fps: 18 },
+      buttons: [{ label: '无恢复', patch: { r: 0 } }, { label: '部分恢复', patch: { r: 30 } },
+                { label: '强恢复', patch: { r: 80 } }],
+      draw: function (v) {
+        var p = v.p / 100, r = v.r / 100, n = Math.round(v.n);
+        var pe = p + (1 - p) * r;
+        var g = frame('任务步数', '成功率');
+        g += curve(function (k) { return Math.pow(p, k); }, 1, 20, 0, 1, P, 2);
+        g += curve(function (k) { return Math.pow(pe, k); }, 1, 20, 0, 1, S, 2);
+        var x = mx(n, 1, 20);
+        g += line(x, Y0, x, Y1, A, 1.5, '4 3');
+        g += dot(x, my(Math.pow(p, n), 0, 1), P, 4) + dot(x, my(Math.pow(pe, n), 0, 1), S, 4);
+        g += text(X0 + 8, Y0 + 12, '下线：无恢复（模型层口径）', P, null, 11) +
+             text(X0 + 8, Y0 + 26, '上线：带恢复（系统层口径）', S, null, 11);
+        var a = Math.pow(p, n), b = Math.pow(pe, n);
+        return { svg: g,
+          vals: [readout('模型单步成功率', fmt(p, 3)), readout('有效单步成功率', fmt(pe, 3)),
+                 readout('无恢复系统成功率', fmt(a, 3)), readout('带恢复系统成功率', fmt(b, 3))],
+          note: r < 0.05
+            ? '没有恢复层时，系统成功率约等于模型单步成功率的步数次方：模型 0.95、十步任务只剩约 0.60。模型评测给的是 p，Agent 评测给的是整条长程任务的成功率，两者不是同一件事。'
+            : '恢复覆盖率 ' + fmt(r * 100, 0) + '% 把有效单步成功率抬到 ' + fmt(pe, 3) +
+              '，十步任务差距被放大到 ' + fmt(b - a, 3) + '。这部分来自记忆、工具与 Harness，模型榜单测不到；系统跑崩时也要先做失败归因，别急着给权重定罪。'
+        };
+      }
     }
   };
 

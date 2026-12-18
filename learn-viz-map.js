@@ -3317,5 +3317,19 @@ window.LEARN_VIZ_MAP = {
   "ros-topic",
   "learning-curve",
   "concept-map"
+ ],
+ "embodied-agent/15": [
+  "eval-two-layer",
+  "error-waterfall",
+  "state-machine",
+  "radar-metrics",
+  "concept-map"
+ ],
+ "vla-models/27": [
+  "eval-two-layer",
+  "decision-matrix",
+  "learning-curve",
+  "radar-metrics",
+  "concept-map"
  ]
 };

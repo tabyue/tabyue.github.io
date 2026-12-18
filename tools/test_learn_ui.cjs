@@ -330,6 +330,50 @@ async function tests() {
     evidence.guide = { books: guide.books.length, chapters: total, chips, firstChapter: '/learn/ai-infra/1' };
   });
 
+  await runCase('eval-two-layer', '双层评测内容：Agent 评测与模型评测的章节、专题、导读与图解映射', async (page, evidence) => {
+    const news = readJSON('data/news.json');
+    const card = news.resources.find(r => r.id === 'r076');
+    assert.ok(card && card.category === '学习资源', '资源导航缺少双层评测专题 r076');
+    let linked = 0;
+    for (const item of card.items) {
+      if (!item.urls) continue;
+      for (const nm of item.list.split(/[、,，]/)) {
+        assert.ok(item.urls[nm.trim()], `r076 缺少链接：${nm}`);
+        linked++;
+      }
+    }
+    assert.ok(linked >= 20, '双层评测专题应给出足够的权威入口');
+    const guide = readJSON('data/book-guides.json');
+    const ch7 = guide.books.find(b => b.id === 'agent').chapters.find(c => c.no === '07');
+    assert.deepEqual(ch7.links.map(l => `${l.mod}/${l.sec}`),
+      ['embodied-agent/15', 'vla-models/27', 'platform-engineering/18'],
+      'Agent 第 7 章评估必须同时对照系统层、模型层与评测工程');
+    const src = fs.readFileSync(path.join(ROOT, 'learn-viz-map.js'), 'utf8');
+    const vmap = JSON.parse(src.slice(src.indexOf('window.LEARN_VIZ_MAP = ') + 'window.LEARN_VIZ_MAP = '.length).trim().replace(/;$/, ''));
+    for (const key of ['embodied-agent/15', 'vla-models/27']) {
+      assert.ok(vmap[key] && vmap[key].includes('eval-two-layer'), `${key} 缺少双层评测图解`);
+    }
+    for (const [mod, sec, title] of [['embodied-agent', 15, '具身 Agent 评测'], ['vla-models', 27, 'VLA 模型评测']]) {
+      const ix = readJSON(`data/learn-split/${mod}/_index.json`);
+      assert.ok(ix.sectionsMeta[sec].title.includes(title), `${mod}/${sec} 标题不符`);
+      assert.equal(ix.sectionsMeta[sec].lastUpdated, ix.lastUpdated, `${mod}/${sec} lastUpdated 未与模块同步`);
+      await goto(page, `/learn/${mod}/${sec + 1}`, mod, sec);
+      await reader(page, mod, sec);
+      const body = await page.locator('#secMdBody').innerText();
+      assert.ok(body.length > 3000, `${mod}/${sec} 正文应为教材级深度`);
+      assert.match(body, /配对|置信|归因|泛化/, `${mod}/${sec} 缺少统计或归因内容`);
+      assert.ok(await page.locator('#secMdBody .learn-viz').count() >= 3, `${mod}/${sec} 应铺开理解型图解`);
+      const box = page.locator('#secMdBody .learn-viz[data-viz="eval-two-layer"]');
+      assert.equal(await box.count(), 1, `${mod}/${sec} 应有双层评测交互图解`);
+      const before = await box.locator('.lv-readouts').innerText();
+      await box.locator('.lv-btn[data-i="2"]').click();
+      assert.notEqual(await box.locator('.lv-readouts').innerText(), before, '强恢复预设必须改变读数');
+      await cleanText(page);
+    }
+    evidence.eval = { linked, chapters: ['/learn/embodied-agent/16', '/learn/vla-models/28'],
+      guide: ch7.links.map(l => `${l.mod}/${l.sec}`) };
+  });
+
   for (const variant of [{ name: 'desktop-light', theme: 'light' }, { name: 'desktop-dark', theme: 'dark' }, { name: 'mobile-light', theme: 'light', mobile: true }]) {
     await runCase(`layout-${variant.name}`, '首页、VLA 大纲和 ROS2 正文响应式与主题', async (page, evidence) => {
       await goto(page, '/learn');
