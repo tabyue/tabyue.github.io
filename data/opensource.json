@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-18T08:40",
+ "lastUpdated": "2026-12-19T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os424",
+   "name": "PEAR-Go：把机器人使用 Agent 的训练成本压到 3000 B200 GPU·小时，原子任务训练 + 简洁推理的官方实现",
+   "github": "https://github.com/czg1225/PEAR-Go",
+   "organization": "National University of Singapore",
+   "org": "czg1225",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 52,
+   "description": "2026-12-16 创建、12-18 仍在推送，Apache-2.0，主体 Python，星标 52。仓库是 PEAR-Go: Learning to Use Robots Efficiently（arXiv 2612.29072，新加坡国立大学）的官方实现，12-17 同时放出论文、代码、模型与数据集。README 给出四条可核对的账：训练成本比 PEAR 低 80% 以上，从基座到最终模型约 3000 B200 GPU·小时，而 PEAR 约 33000 H100 GPU·小时；LIBERO 上每 episode 生成 token 数减少 78%，成功率反而 76.5% 对 73.4%；推理时可选短上下文把每轮上下文再削 42%—69% 且不需重训；只在 LIBERO 上训练，仍能超过 PEAR 在 LIBERO-PRO、LIBERO-Plus 与 RoboLab-120 上的表现。核心方法 Atomic-Task Training 把一条示范切成原子任务、从轨迹上若干状态出发训练，配一条命令装环境、一条命令训一个阶段、一条命令跑基准的复现路径，模型在 Hugging Face 的 Zigeng/PEAR-Go-27B-LIBERO，数据集在 Zigeng/LIBERO-Atomic，另有项目页。**对本站的价值**：与库内 os427 Neso 的「RL 训练 4B/27B 机器人使用 Agent」、p544 Native-RUA 的可执行子目标构成同一条 RUA 路线的三种成本结构，PEAR-Go 把「训练成本」与「推理 token 数」写进同一张对照表，可直接用于 ai-infra 的算力账章节。注意 3000 B200 与 33000 H100 是不同代 GPU 的 GPU·小时，README 未给统一换算口径，不能直接按 11 倍解读。",
+   "features": [
+    "原子任务训练：把示范切成原子任务并从轨迹上多个状态起步",
+    "训练成本比 PEAR 低 80% 以上，约 3000 B200 GPU·小时（PEAR 约 33000 H100 GPU·小时）",
+    "LIBERO 每 episode 生成 token 减少 78%，成功率 76.5% 对 PEAR 73.4%",
+    "推理可选短上下文，每轮上下文再削 42%—69% 且无需重训",
+    "仅 LIBERO 训练即泛化到 LIBERO-PRO / LIBERO-Plus / RoboLab-120；模型、数据集、项目页齐备"
+   ],
+   "tags": [
+    "PEAR-Go",
+    "机器人使用智能体",
+    "原子任务训练",
+    "推理效率",
+    "LIBERO"
+   ],
+   "addedDate": "2026-12-19"
+  },
+  {
+   "id": "os425",
+   "name": "Grove-G1：Unitree G1 的 ROS 2 Jazzy 全栈自主系统，仿真与真机共用 DDS 通道",
+   "github": "https://github.com/Adyansh04/grove-g1",
+   "organization": "Adyansh04（个人维护，含 canopy / NervROS 子模块）",
+   "org": "Adyansh04",
+   "category": "framework",
+   "language": "C++",
+   "license": "BSD-3-Clause",
+   "stars": 101,
+   "description": "2026-07-17 创建、12-18 仍在推送，BSD-3-Clause（README 徽章），主体 C++，星标 101，带 CI。仓库是面向 Unitree G1 人形机器人的 ROS 2 Jazzy 自主栈，明确「仿真优先」：unitree_mujoco 与真机说同一套 DDS 通道，硬件接口、导航与控制代码原样可上真机，迁移只是换 DDS domain 与网卡。学到的行走策略以 50 Hz 跑在 ros2_control 控制器里、经 rt/lowcmd 驱动 29 个身体电机，14 个手臂关节交给普通 JointTrajectoryController 供 MoveIt 规划；导航用 SLAM Toolbox 建图、AMCL 定位、Nav2 到点，里程计来自 Mid360 激光雷达上的 FAST-LIO2；操作侧 MoveIt 基于激光实时 octomap 做碰撞检查，双手为命名姿态的规划组（默认 Inspire RH56DFQ 或 Dex3-1），BehaviorTree.CPP 把导航与抓放串成任务树；感知把文本命名物体在头相机分割并对齐深度图放到 3D。两个子模块补全闭环：canopy 世界模型把房间、物体与相机覆盖记在 SLAM 图上，NervROS 把自然语言请求转成需人确认的任务并检查执行。旧 Humble 分支留在 humble-unitree。**对本站的价值**：与库内 ros2 模块的 DDS/QoS 章、mobile-robot-navigation 的语义导航章、embodied-agent 的工具调用章能串成一条从仿真到真机的完整工程链，且「换 DDS domain 即上真机」是少见的、可核查的 sim-to-real 契约。",
+   "features": [
+    "仿真与真机共用 DDS 通道，迁移只需切换 DDS domain 与网络接口",
+    "50 Hz ros2_control 学习行走策略驱动 29 个身体电机，14 臂关节交给 MoveIt",
+    "SLAM Toolbox + AMCL + Nav2 + FAST-LIO2 里程计的完整导航链",
+    "MoveIt 实时 octomap 碰撞检查 + BehaviorTree.CPP 任务树",
+    "canopy 世界模型与 NervROS 语言 Agent 子模块，支持按语义命名目标"
+   ],
+   "tags": [
+    "Grove-G1",
+    "ROS 2 Jazzy",
+    "Unitree G1",
+    "DDS",
+    "仿真优先"
+   ],
+   "addedDate": "2026-12-19"
+  },
+  {
+   "id": "os426",
+   "name": "MuseVLA：微软开源的自适应多模态感知 VLA，把热成像 / 声学 / 毫米波雷达当按需调用的工具",
+   "github": "https://github.com/microsoft/MuseVLA",
+   "organization": "Microsoft",
+   "org": "microsoft",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 3,
+   "description": "2026-05-18 创建、12-18 仍在推送，MIT，主体 Python，星标 3；ICLR 2027 论文官方实现，构建在微软 VITRA 之上，对应 arXiv 2606.17598，配套项目页、Hugging Face 模型 microsoft/MuseVLA 与数据集 microsoft/MuseVLA-dataset，SAM3 作为推理必需子模块。核心是把新传感器当作按需工具：模型用 `<None>`、`<thermal>`、`<radar>`、`<audio>` 传感器 token 按任务要求动态选择热成像、声学麦克风阵列、毫米波雷达或纯 RGB；Grounded Sensor Images 把传感器热力图叠加到 RGB 图像上形成统一表示；数据合成管线从已有 RGB 数据集生成多感官训练数据。README 报的平均成绩：热/声/雷达引导任务平均成功率 80.6%，显著优于纯 RGB 与多感官 VLA 基线；未见过的传感器引导任务平均 66.7%。环境要求 Python 3.10+、PyTorch 2.3+、CUDA 12.1+，安装为 pip install -e . 加 third_party/sam3 子模块，提供推理 API Server 与 huggingface-cli 下载权重的 Quick Start。**对本站的价值**：与库内 p546 FOCUS 的「策略观测里有没有动作相关信息」正好互补——MuseVLA 是在观测侧主动加模态，FOCUS 是在数据侧检查观测够不够；也可与多模态感知模块触觉伺服章、sensors-hardware 的传感器预算章一起讲「传感器选择的成本—收益」。注意星标仅 3，属新放出官方代码，80.6% 与 66.7% 为 README 自报，尚无第三方复现。",
+   "features": [
+    "传感器 token 按需选择 thermal / radar / audio / None",
+    "把传感器热力图叠加到 RGB 的 Grounded Sensor Images 统一表示",
+    "从已有 RGB 数据集生成多感官训练数据的合成管线",
+    "热/声/雷达引导任务平均 80.6%，未见传感器引导任务平均 66.7%",
+    "基于 VITRA，配项目页、Hugging Face 模型与数据集、推理 API Server"
+   ],
+   "tags": [
+    "MuseVLA",
+    "自适应多模态感知",
+    "传感器token",
+    "热成像",
+    "毫米波雷达"
+   ],
+   "addedDate": "2026-12-19"
+  },
+  {
+   "id": "os427",
+   "name": "Neso：用强化学习把通用 LLM 训成机器人使用 Agent，4B / 27B 开放权重与 18K 成功轨迹",
+   "github": "https://github.com/molinx-ai/Neso",
+   "organization": "MolinX Team",
+   "org": "molinx-ai",
+   "category": "ai-model",
+   "language": "Python",
+   "stars": 163,
+   "license": "",
+   "description": "2026-11-28 创建、12-18 仍在推送，主体 Python，星标 163，README 未标注许可证（仓库 license 字段为空，使用前须核对）。对应技术报告 arXiv 2612.02557，配套主页、Hugging Face collection 与演示视频。Neso 是面向闭环操作的 4B 与 27B 机器人使用 Agent 家族：从任务指令、RGB 观测与机器人状态直接输出末端执行器命令，并用反馈引导下一步。README 的三条可核验结论：Neso-27B 无需专家示范，在仿真里约 1000 H100 等效 GPU·小时后训练，LIBERO-Spatial 达 70.6%；只在单臂 Franka 上训练即零样本迁移到双臂 ARX X5 的 RoboDojo 与真机 OpenArm 任务；把 18K 条成功 rollout 蒸馏并继续 RL 得到 Neso-4B，LIBERO-Spatial 达 71.6% 且推理 token 更少。Neso-RL 的三段设计是进度监督（可验证的物理进展给部分完成任务提供学习信号）、树状课程（抓与放子任务达标后解锁完整任务）、分阶段退火（后期关闭上下文压缩、提前终止停滞 rollout、从轮次级转向轨迹级监督）。训练跑在 32 张 NVIDIA H20 上，H100 等效 GPU·小时按同精度理论峰值 TFLOPS 折算；模型表给出 Neso-4B 基于 Qwen3.5-4B、Neso-27B 基于 Qwen3.8-27B。**对本站的价值**：与 os424 PEAR-Go 的原子任务训练、p544 Native-RUA 的可执行子目标并列，构成「LLM 如何变成机器人使用 Agent」的三种训练成本结构；树状课程与进度监督可直接接入 reinforcement-learning 模块的奖励设计与课程章。注意 license 未标注、GPU·小时为等效折算值而非实测同卡时长。",
+   "features": [
+    "4B / 27B 开放权重机器人使用 Agent，直接输出末端执行器命令",
+    "Neso-27B 无专家示范，约 1000 H100 等效 GPU·小时 RL，LIBERO-Spatial 70.6%",
+    "单臂 Franka 训练零样本迁移到双臂 ARX X5 与真机 OpenArm",
+    "18K 成功 rollout 蒸馏 + 继续 RL 得 Neso-4B，LIBERO-Spatial 71.6%",
+    "进度监督 / 树状课程 / 分阶段退火三段 Neso-RL 设计；32 张 H20 训练"
+   ],
+   "tags": [
+    "Neso",
+    "机器人使用智能体",
+    "强化学习",
+    "课程学习",
+    "零样本跨本体"
+   ],
+   "addedDate": "2026-12-19"
+  },
   {
    "id": "os420",
    "name": "TouchWAM：视觉—动作—触觉三流统一的灵巧操作世界动作模型，官方代码、权重与 1,106 小时数据集入口",
@@ -10974,5 +11082,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 410
+ "totalItems": 414
 }

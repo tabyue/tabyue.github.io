@@ -1,6 +1,146 @@
 {
- "lastUpdated": "2026-12-18T08:40",
+ "lastUpdated": "2026-12-19T08:40",
  "papers": [
+  {
+   "id": "p542",
+   "title": "SpikeWAM: Spiking World-Action Model for Efficient Closed-Loop Planning",
+   "authors": "Zinan Liu, Zhaolin Men, Chengbo Yan, Qiutian Li, Yawei Li, Cheston Tan, Lin Wang",
+   "venue": "arXiv 2026（cs.RO, cs.LG, cs.NE）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.28804",
+   "github": "",
+   "tags": [
+    "SpikeWAM",
+    "脉冲世界动作模型",
+    "闭环规划",
+    "增量感知",
+    "能耗"
+   ],
+   "category": "世界动作模型 / 高效闭环规划",
+   "difficulty": "高级",
+   "tldr": "世界动作模型让机器人预判动作后果，但常规做法把闭环反馈拆成相互独立的步骤，每修正一次都要重新编码图像、重新优化轨迹，频繁纠偏的代价极高。SpikeWAM 借生物感觉运动控制中「感觉编码与内部预测耦合」的思路，提出耦合的脉冲前向—逆向架构：目标条件的逆向模块先给出初始动作序列，循环前向预测器用独立潜空间 rollout 评估候选；再用 Spike Population Search（SPS）以首次脉冲采样与比较驱动的膜电位更新，在收缩时域上以恒定搜索预算重优化未执行的计划。为压低开销，对冻结的视觉编码器做免训练 sigma-delta 转换，跨观测复用计算实现增量感知。四个 LeWM 目标到达任务上成功率 95.8%—100%，比默认 LeWM 规划器高 10.0—31.0 个百分点，同时想象转移次数减少 43.9 倍、建模能耗降低 581 倍（每 episode 13.4 mJ）；多目标 OGBench-Scene 上在目标变化状态比重训 LeWM 高 8.3 分且能耗低 443 倍；十步观测延迟下 PushT 与 Reacher 仍保持 92.8%—93.6% 成功率，无世界模型的对照最高仅 9.6% 与 50.8%。",
+   "keyInsights": [
+    "把闭环纠偏从「每步重编码 + 重优化」改成收缩时域上的恒定预算重优化，直接对准频繁修正的计算账",
+    "前向—逆向耦合：逆向模块提初始动作、循环前向预测器在独立潜空间 rollout 里评候选，感知与预测共享脉冲表示",
+    "SPS 用首次脉冲采样与比较驱动的膜电位更新实现搜索，预算不随剩余步数变化，是可核算的复杂度契约",
+    "冻结视觉编码器的免训练 sigma-delta 转换做增量感知，跨观测复用计算，不引入重训成本",
+    "能耗（581 倍、13.4 mJ）与想象转移次数（43.9 倍）是建模量而非整机功耗，十步延迟下的成功率才是闭环鲁棒性的直接证据"
+   ],
+   "impact": "对学习中心的价值是给 training-inference-optimization 与 world-models-llm 两个模块补上一个「闭环频率 × 单位纠偏成本」的完整样本：以往谈推理加速只看单步时延，SpikeWAM 把每 episode 的想象转移次数、建模能耗与观测延迟下的成功率一起报出来，才有条件讨论「频繁纠偏是否付得起」。与库内 p537 Cardea 形成互补：Cardea 用逐状态门控决定「该依赖多少想象」，SpikeWAM 决定「想象出来了怎么便宜地复用与重优化」；与 p538 L1FT 的一步动作预测则是两条不同的省算力路线。工程读法上要守住三个口径：43.9 倍是想象转移次数之比、581 倍是建模能耗之比（13.4 mJ 为每 episode 建模能耗，非整机），8.3 分是 OGBench-Scene 目标变化状态子集上的差距；四任务成功率区间 95.8%—100% 与十步延迟下的 92.8%—93.6% 来自不同实验设置，不能相减当作延迟代价。",
+   "addedDate": "2026-12-19"
+  },
+  {
+   "id": "p543",
+   "title": "DexLoop: A Scalable, Generalizable, Asynchronous Learning System for Real-World Robot Post-Training",
+   "authors": "Long Yang, Xiaohang Shi, Xianchi Deng, Chao Wang, Siyu Zhang, Biao Wang, Zhiyu Duan, Ze Yu, Botao Liu, Kangjun Guo, Jie Zhao, Kai Liu, Bin Xie, Tiancai Wang",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.29272",
+   "github": "",
+   "tags": [
+    "DexLoop",
+    "真机后训练",
+    "边云异步",
+    "HIL",
+    "系统可扩展性"
+   ],
+   "category": "机器人系统 / 真机后训练基础设施",
+   "difficulty": "高级",
+   "tldr": "从真实交互里得到高性能可部署策略，在时间、算力与人力上都昂贵。DexLoop 是一套面向真机策略后训练的异步边云基础设施，把机器人执行与云端学习解耦，使真实世界交互与策略改进可以异步并行。在 Dexmal Mirror 机器人上的单任务评测中，用 DexLoop 后训练的策略在 RoboChallenge Table30 V2 的 10 个任务上取得 95.0% 平均自主成功率，在覆盖长时程、可变形物体、接触丰富与开放集场景的 16 项挑战性操作任务上取得 93.1%；在线 HIL 工作流相对迭代式离线 SFT + HG-DAgger 把端到端后训练周转时间缩短 3.9—8.3 倍、操作员采集时间缩短 2 倍。系统评测还展示了 1—16 台物理机器人并发运行，以及在注入客户端故障时云端训练不中断。",
+   "keyInsights": [
+    "把「执行」与「学习」解耦成异步两侧，真机不必等待云端回合结束，直接针对后训练的周转时间做优化",
+    "95.0%（RoboChallenge Table30 V2 十任务）与 93.1%（十六项长时程/可变形/接触丰富/开放集任务）是两套任务集上的单任务评测，不是同一基准的两个切分",
+    "3.9—8.3 倍是端到端后训练周转时间缩短，2 倍是操作员采集时间缩短，对照基线明确为迭代式离线 SFT + HG-DAgger",
+    "1—16 台物理机器人并发与注入客户端故障下云端训练持续，属于系统可扩展性评测而非策略泛化证据",
+    "在线 HIL 是人在回路的工作流设计，与「全自主」并不矛盾：评测口径是平均自主成功率，人工介入发生在训练环节"
+   ],
+   "impact": "对平台的价值是把 ai-infra 模块的排队论、分层采样与可靠性章节落到真机后训练的具体账本上：异步解耦改变的是「真机等云」这一段排队时间，3.9—8.3 倍周转收益必须与成功率一起报，否则容易被误读为单纯吞吐优化。与库内 p543 同期的论文一起看，2026 年 12 月的研究重心明显从「模型再大一点」转向「数据—训练—评测闭环的工程契约」：p546 FOCUS 管输入数据的可观测性，DexLoop 管在线后训练的系统时序，p545 RoboForcing 管跨本体世界模型的生成接口。要注意口径纪律：并发 1—16 台是系统测试规模，不说明每加一台机器人成功率如何变化；注入客户端故障下云端训练继续是容错性质，不等于真机侧任务不中断；95.0% 与 93.1% 均为企业自有机器人与任务集上的结果，缺少跨实验室复现。",
+   "addedDate": "2026-12-19"
+  },
+  {
+   "id": "p544",
+   "title": "Native-RUA: Learning to Use Robots Beyond Action Policies",
+   "authors": "Zidong Wang, Bolun Wang, Zile Wang, Runjia Qian, Guanjie Chen, Fan Xie, Xiaoyang Tang, Yaokun Li, Yuhan Zhou, Xingyu Lai, Zeyu Lu, Xiangyuan Xue, Fan Wu, Yunyi Li, Zexiang Liu, Fei Kang, Mengyin An, Yaohui Wang, Wanli Ouyang, Yang Liu, Yangguang Li",
+   "venue": "arXiv 2026（cs.RO, cs.AI）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.28879",
+   "github": "",
+   "tags": [
+    "Native-RUA",
+    "机器人使用智能体",
+    "可执行子目标",
+    "3D锚点",
+    "状态版本记忆"
+   ],
+   "category": "具身 Agent / 机器人使用智能体",
+   "difficulty": "高级",
+   "tldr": "机器人操作既要精准运动，也要在场景变化或动作失败时修订计划；VLA 与世界动作模型学的是短时程动作，已有机器人使用智能体（RUA）把预训练 VLM 扩到多轮控制，却常把感知与抓取外包给外部模块，或只产出步级动作、难以使用标定后的 3D 几何。Native-RUA 是一个开放权重的 VLM 后训练模型，直接从 RGB 视图与机器人状态写出可执行的 Python 子目标：VLM 在 2D 中定位目标，再由标定相机几何把这些点提升为 3D 锚点用于物体相对运动；受保护执行在子目标完成或动作异常时返回新观测与结构化回执；状态版本化记忆携带仍可用的 3D 锚点，并在场景变化后把旧观测标记为需刷新。训练路径为机器人轨迹上的持续预训练、SFT 与带巩固 SFT 的迭代在线强化学习。Native-RUA-9B 在 RoboDojo 达 51.3%、仅用干净数据训练后在随机化 RoboTwin 2.0 场景达 55.6%、LIBERO / LIBERO-PRO / LIBERO-Plus 平均 84.4%，并给出已标定硬件上的双臂物理演示。",
+   "keyInsights": [
+    "把 RUA 的输出从「步级动作」改成「可执行的 Python 子目标」，让通用 VLM 的规划能力直接落到机器人原语上",
+    "2D 定位 + 标定相机几何提升为 3D 锚点，明确解决「外部模块代管感知」导致的几何信息缺失",
+    "受保护执行返回结构化回执，状态版本化记忆在场景变化后把旧锚点标记为需刷新，把失败检测写进运行时契约",
+    "训练是持续预训练 → SFT → 迭代在线 RL + 巩固 SFT 的流水线，不是单次 SFT",
+    "RoboDojo 51.3%、随机化 RoboTwin 2.0 55.6%、LIBERO 系列平均 84.4% 是三套不同难度口径，尤其前两者明显低于 LIBERO 系列，不能取平均当作总体成功率"
+   ],
+   "impact": "这条工作正好落在 12 月 18 日新增的「具身 Agent 系统评测 vs 具身模型评测」双层框架里：Native-RUA 评的是 Agent 系统层（子目标、回执、记忆版本、失败恢复），不是单个动作专家的输出误差。与库内 os419 StreamRUA 的逐行 SSE 机器人 DSL、os410 hiTool 的 MCP 能力契约、os427 Neso 的 RL 训练 LLM 机器人使用能力构成同一条「语言模型如何真正用机器人」的接口谱系，差别在于 Native-RUA 把标定 3D 几何与状态版本化记忆显式写进闭环。学习中心 embodied-agent 模块可直接用「2D 检测 → 3D 锚点 → 受保护执行 → 回执 → 记忆刷新」这条链讲清 Agent 状态与模型评测为什么必须分开统计。口径提醒：51.3% 与 55.6% 是随机化/开放集场景下的成绩，84.4% 是 LIBERO 系列均值，差异主要反映任务集难度而非模型不稳定；双臂物理演示未给成功率统计，属定性证据。",
+   "addedDate": "2026-12-19"
+  },
+  {
+   "id": "p545",
+   "title": "RoboForcing: Streaming Action-Conditioned World Models across Embodiments",
+   "authors": "Runjia Qian, Yunhan Zhou, Fan Wu, Jiaxing Li, Fan Xie, Zile Wang, Guanjie Chen, Kai Zou, Yaokun Li, Zidong Wang, Jihai Zhang, Yunyi Li, Xingyu Lai, Bolun Wang, Zexiang Liu, Yuzhong Wu, Fei Kang, Mengyin An, Hua Xue, Boyi Jiang, Yaohui Wang, Yang Liu, Yangguang Li",
+   "venue": "arXiv 2026（cs.CV）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.28590",
+   "github": "",
+   "tags": [
+    "RoboForcing",
+    "跨本体",
+    "流式生成",
+    "动作条件世界模型",
+    "一致性蒸馏"
+   ],
+   "category": "世界模型 / 跨本体视频生成",
+   "difficulty": "高级",
+   "tldr": "动作条件视频世界模型要服务策略学习、评测与规划，就得从多样来源的物理交互里学、忠实跟随给定动作、并高效生成未来观测，而来源间动作空间与相机配置的差异是主要障碍。RoboForcing 把人类与机器人动作统一表示为 2D 轨迹：用逐帧相机位姿把手部与夹爪关键点投影到图像平面；再在 7227 小时视频上训练总参数 30B、每 token 激活 2.9B 的 MoE 扩散 Transformer。为支持流式生成，组合块因果训练与一致性蒸馏，并以更高保真的双向模型作目标分布、在生成器自身 rollout 上继续优化。99 个留出的人与机器人交互案例上，蒸馏后的 4 步生成器中位 PSNR 比 40 步因果教师高 0.45 dB；在自有的第一人称人类视频生成基准上，相对 Cosmos3 Nano 与 Super 把中位手部关键点误差分别降低 67.4% 与 69.4%。",
+   "keyInsights": [
+    "用逐帧相机位姿把手/夹爪关键点投影到图像平面，把人与机器人动作统一成 2D 轨迹，绕开动作空间维度不一致",
+    "30B 总参数 / 2.9B 每 token 激活的 MoE 扩散 Transformer 训练在 7227 小时视频上，规模与激活量必须分开报",
+    "块因果训练 + 一致性蒸馏把 40 步教师压到 4 步流式生成器，并在自身 rollout 上以双向模型为目标分布继续优化",
+    "4 步蒸馏生成器中位 PSNR 反而比 40 步因果教师高 0.45 dB，说明蒸馏目标并非单纯逼近教师",
+    "动作可控性只在第一人称人类视频基准上测（手部关键点误差降低 67.4% / 69.4%），不能直接外推为机器人操控成功率"
+   ],
+   "impact": "对 world-models-llm 与 embodied-data-engineering 两个模块的价值在于把「跨本体」这个常被口号化的词写成可检查的三条工程契约：统一动作表示（2D 轨迹 + 逐帧相机位姿）、统一训练目标（块因果 + 一致性蒸馏）、统一评测口径（留出 99 例的 PSNR 与第一人称基准的手部关键点误差）。与库内 p524 Action-Conditioned Video World Model as a Generalist Robotic Data Platform、p533 Cosmos-Latent-Policy、os408 Echo-RoboWorld 构成同一条动作条件视频路线的不同切面，而且 RoboForcing 明确以 Cosmos3 为对照，可直接用来讲「生成质量指标」与「策略可用性指标」的区别。口径提醒：0.45 dB 是中位 PSNR 差而非逐案例一致改善，67.4% / 69.4% 是相对两个不同基线的关键点误差降幅，不能相加；30B 是总参数而每 token 只激活 2.9B，把它当 30B 稠密模型算推理成本会严重高估。",
+   "addedDate": "2026-12-19"
+  },
+  {
+   "id": "p546",
+   "title": "What Your Policy Cannot See: Robot Data Curation via Observability Estimation",
+   "authors": "Tian Gao, Zhengxu Yan, Anubha Mahajan, Rohan Tan Bhowmik, Joey Hejna, Dorsa Sadigh, Chelsea Finn",
+   "venue": "arXiv 2026（cs.RO, cs.AI）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.29411",
+   "github": "",
+   "tags": [
+    "FOCUS",
+    "可观测性",
+    "条件互信息",
+    "数据治理",
+    "模仿学习"
+   ],
+   "category": "具身数据 / 数据质量与筛选",
+   "difficulty": "高级",
+   "tldr": "模仿学习的表现高度依赖示范数据质量，而即便是成功示范也可能缺失与动作相关的信息——这正是现有机器人数据治理里被忽视的一维。论文提出 FOCUS，一个信息论框架来量化离线示范的可观测性：定义为策略观测中包含多少「决定合适动作所需」的动作相关信息。核心判据是检验辅助观测是否提供了超出策略观测所含的、关于示范动作的信息，用给定策略观测时辅助观测与动作之间的条件互信息来实例化。用得到的可观测性分数给示范排序、滤掉低分示范，再在保留数据上训练模仿学习策略。经验上，两个仿真与四个真机操作任务中该分数与人类可观测性判断基本一致；六项操作任务上只保留 60% 示范，闭环策略成功率相对在全量数据上训练平均提升 20.5 个百分点。",
+   "keyInsights": [
+    "把数据质量的维度从「示范是否成功/是否干净」推进到「策略观测里是否含有决定动作所需的信息」",
+    "可观测性用给定策略观测时辅助观测与动作的条件互信息实例化，是相对策略观测定义量而非数据的绝对属性",
+    "分数同时用于排序与过滤，两个仿真 + 四个真机任务上与人类判断基本一致，给出可解释性验证",
+    "只保留 60% 示范反而平均提升闭环成功率 20.5 个百分点，说明「更多示范」在部分情形下是有害的",
+    "结论依赖「有辅助观测可用」这一前提，工程上要单独核算辅助观测的采集与标注成本"
+   ],
+   "impact": "对 embodied-data-engineering 的数据闭环章与 probability-statistics 的信息论章都是一个可直接讲透的案例：条件互信息 $I(A; O_{aux} \\mid O_{policy})$ 把「策略看不见什么」变成可估计量，而不是靠人工看回放猜。与库内 p543 DexLoop 的在线后训练、os401 Motubrain 训练前数据体检、os407 Awesome Robot Data Engine 的来源地图合起来，2026 年 12 月的具身数据链条已经有「准入体检 → 可观测性筛选 → 在线回流 → 跨来源地图」四段可分工的工序。学习中心可据此强调：把 60% 保留率与 20.5 个百分点提升一起报才有意义，单看数据量减少或单看成功率提升都会误判；且这 20.5 个百分点是六项任务的平均值，不构成每项任务都改善的保证。另一个易错点是可观测性相对策略观测定义，换一套观测（例如加腕部相机）后分数要重新估计，不能跨策略配置复用同一套筛选结果。",
+   "addedDate": "2026-12-19"
+  },
   {
    "id": "p537",
    "title": "Cardea: Learning How Much Robot Policies Should Rely on Imagination",
@@ -14625,5 +14765,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 515
+ "totalItems": 520
 }

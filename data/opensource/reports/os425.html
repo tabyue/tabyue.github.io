@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grove-G1：Unitree G1 的 ROS 2 Jazzy 全栈自主系统，仿真与真机共用 DDS 通道 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Grove-G1：Unitree G1 的 ROS 2 Jazzy 全栈自主系统，仿真与真机共用 DDS 通道 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="grove-g1unitree-g1-ros-2-jazzy-dds">Grove-G1：Unitree G1 的 ROS 2 Jazzy 全栈自主系统，仿真与真机共用 DDS 通道</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Adyansh04/grove-g1">https://github.com/Adyansh04/grove-g1</a>  </p>
+<p><strong>Stars</strong>: 101 · <strong>License</strong>: BSD-3-Clause · <strong>收录日期</strong>: 2026-12-19  </p>
+<p><strong>组织</strong>: Adyansh04（个人维护，含 canopy / NervROS 子模块）  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-19</p>
+</blockquote>
+<hr />
+<p>Grove-G1 是面向 Unitree G1 人形机器人的 ROS 2 Jazzy 全栈自主系统，仓库 2026-07-17 创建、12-18 仍在推送，BSD-3-Clause（README 徽章标注），主体 C++，星标 101，带 GitHub Actions CI。维护方为个人开发者 Adyansh04，另有 canopy（世界模型）与 NervROS（语言 Agent）两个子模块随仓库一起检出。</p>
+<p>最值得记录的是它把 sim-to-real 写成一条<strong>可检查的通信契约</strong>：项目明确「仿真优先」，unitree_mujoco 与真机说同一套 DDS 通道，硬件接口、导航与控制代码在真机上原样运行，从仿真搬过去只是换 DDS domain 与网络接口。这比常见的「仿真里训完再迁移」更硬——它迁移的不是策略权重，而是整套控制与导航代码路径。README 还保留了旧的 Humble 分支（humble-unitree），那条线用宇树自带腿部控制器走路、本栈只加手臂，与新 Jazzy 主线是两套不同的分工。</p>
+<p><strong>对本站的价值</strong>：能一条链串起 ros2 模块的 DDS/QoS 章、mobile-robot-navigation 的建图定位与语义导航章、humanoid-fullstack 的全身控制章、embodied-agent 的语言任务编排章，而且是少见的把「换 DDS domain 即上真机」写成明文的工程样本。</p>
+<hr />
+<p>按 README 的 What it does 分六层看：</p>
+<ul>
+<li><strong>行走</strong>：学到的 locomotion policy 以 50 Hz 跑在 ros2_control 控制器里，经 rt/lowcmd 驱动腿部与腰部；一个 hardware component 独占全部 29 个身体电机。14 个手臂关节属于普通 JointTrajectoryController，因此 MoveIt 动手臂时行走策略仍在维持平衡——这是典型的「全身控制分层」而非单一策略接管。</li>
+<li><strong>导航</strong>：SLAM Toolbox 建图、AMCL 对已存地图定位、Nav2 到点，里程计来自 Mid360 激光雷达上的 FAST-LIO2。</li>
+<li><strong>操作</strong>：MoveIt 为单臂或双臂规划，用激光实时 octomap 做碰撞检查；每只手是一个带命名姿态的规划组（默认 Inspire RH56DFQ，可换 Dex3-1），抓放被封装成 action，BehaviorTree.CPP 把导航与抓放串成任务树（开到工作台、按实测物体补最后半米、抓球、跨楼搬运、放入盒子）。</li>
+<li><strong>感知</strong>：物体以纯文本命名，在头相机里分割，再用对齐的深度图放到 3D；不开 perception:=true 时位姿直接取自仿真器。</li>
+<li><strong>世界模型</strong>：canopy 子模块探索建筑直到相机看过每个房间，把房间、其中物体与相机覆盖记在 SLAM 图上，使任务能用「办公室里的垃圾桶」这类语义命名目标，而不必携带坐标。</li>
+<li><strong>语言 Agent</strong>：NervROS 看相机、问 canopy 物体在哪、把用户请求转成需人确认的任务；nervros_executor 用与手写任务树相同的技能检查并执行，支持排除房间与物体（Nav2 也绕开）、暂停恢复任务、让后续步骤使用先前步骤的发现。</li>
+</ul>
+<p>这里有个工程上很干净的对称：canopy 提供的是<strong>长期空间记忆</strong>，NervROS 提供的是<strong>任务编排</strong>，而底层 50 Hz 控制与 Nav2/MoveIt 完全不感知语言。三层各管一段时间尺度，与本站 ai-infra 的分层思想一致。</p>
+<hr />
+<ul>
+<li><strong>Grove-G1 主仓库 README</strong>：本条目的主要事实来源，含 50 Hz / 29 电机 / 14 臂关节、DDS domain 迁移契约与六个能力层说明。</li>
+<li><strong>canopy 子模块</strong>（Adyansh04/canopy）：世界模型侧，把房间、物体与相机覆盖记在 SLAM 图上；用于语义目标命名，不是视频生成式世界模型。</li>
+<li><strong>NervROS 子模块</strong>（Adyansh04/nervros）：语言 Agent 侧，把请求转成需确认的任务并检查执行；与 p544 Native-RUA 可作接口对照。</li>
+<li><strong>unitree_mujoco / ros2_control / Nav2 / MoveIt 2 / BehaviorTree.CPP / FAST-LIO2 / SLAM Toolbox</strong>：README 明确列出的上游组件，深入某一层时应读各自官方文档而非本仓库。</li>
+<li><strong>本站 ros2 模块 DDS 通信调优章、mobile-robot-navigation 语义导航章、humanoid-fullstack 全身运动控制章</strong>：站内对照阅读入口。</li>
+</ul>
+<hr />
+<p>README 建议的路径是「先在仿真里把整栈跑通，再换 DDS domain 和网卡上真机」。按层次落地：</p>
+<ol>
+<li>布置 ROS 2 Jazzy 环境与 unitree_mujoco；用 --recursive 一类方式把 canopy 与 NervROS 子模块一并检出，否则语义目标与语言任务两环缺失。</li>
+<li>先启动 ros2_control 的 50 Hz 行走控制器，检查 rt/lowcmd 上的 29 个身体电机指令；再单独启手臂 JointTrajectoryController 与 MoveIt，确认动手臂不干扰平衡。</li>
+<li>跑 SLAM Toolbox 建图 → 保存地图 → AMCL 定位 → Nav2 到点，并确认 FAST-LIO2 里程计在 Mid360 数据上稳定；这一串任何一环不稳，后面的任务树都会以奇怪的方式失败。</li>
+<li>打开 perception:=true，用文本命名物体做分割 + 对齐深度定位，对照关闭时取自仿真器的位姿，检查感知引入的误差量级。</li>
+<li>跑 BehaviorTree.CPP 的抓放任务树，再让 canopy 建完房间—物体—覆盖索引，最后用 NervROS 下发一条自然语言任务并人工确认。</li>
+</ol>
+<p><strong>最小验证</strong>：只做第 2 与第 5 步的对照——同一条任务分别用手写树和 NervROS 执行，检查两者调用的底层技能是否一致；这能验证「语言层不绕过安全与技能契约」这一设计主张。真机前务必确认 DDS domain 隔离，避免与同网段其他 G1 或仿真实例串话题；BSD-3-Clause 覆盖本仓库，两个子模块需分别核对许可。</p>
+<hr />
+<p>README 可直接核验的是<strong>结构参数</strong>而非成功率或时延基准：50 Hz 行走控制器、29 个身体电机、14 个手臂关节、ROS 2 Jazzy、SLAM Toolbox + AMCL + Nav2 + FAST-LIO2（Mid360）、MoveIt 实时 octomap、BehaviorTree.CPP 任务树、Inspire RH56DFQ 默认手 / Dex3-1 可选、perception 开关、CI 徽章、101 星标、BSD-3-Clause、12-18 仍有推送。</p>
+<p><strong>README 未给出统一的任务成功率、端到端时延、行走稳态误差或抓取成功率</strong>，因此这里不填性能数字。把 50 Hz 当控制精度、把 101 星标当可靠性证据都是误读。要评估这套栈，建议设计三类可测指标：其一，同一任务树在仿真与真机上的成功率差与失败模式分布，用来检验「换 DDS domain 即上真机」这条契约的边界；其二，50 Hz 控制器在 MoveIt 双臂规划并发时的指令抖动与里程计漂移；其三，canopy 覆盖度（已看房间数 / 总房间数）与 NervROS 语义任务成功率的关系曲线。</p>
+<p>另一条容易忽略的成本：perception:=true 时分割与深度对齐进入闭环，而关闭时位姿直接来自仿真器，两种模式的任务难度完全不同。任何跨仓库成功率比较都必须注明这个开关状态，否则等于拿仿真真值当感知结果。</p>
+<hr />
+<p>与库内 <strong>ros2 模块 DDS/QoS 章</strong> 直接对应：Grove-G1 把 DDS domain 当作仿真/真机的切换开关，是 QoS 与 domain 隔离在工程上最直观的例子。与 <strong>os410 hiTool</strong>（统一 MCP 工具层）相比，后者把本体能力收进同一套可调用契约但不管实时控制时序，Grove-G1 则把能力固化成 ROS 2 action 与 BehaviorTree 节点，实时性由 ros2_control 保证。</p>
+<p>与 <strong>p544 Native-RUA</strong> 的语言任务编排对照很有意思：Native-RUA 由 VLM 写可执行 Python 子目标并维护 3D 锚点版本，Grove-G1 由 NervROS 生成需人确认的任务、由 canopy 提供长期空间语义、由 nervros_executor 复用与手写树相同的技能。两者都在解决「语言到技能」的桥接，但前者把几何放进模型闭环，后者把几何放进 SLAM 地图与 ROS 接口。</p>
+<p>与库内 <strong>mobile-robot-navigation 语义导航章</strong> 相比，canopy 的做法把「语义目标」持久化在地图上而不是每次重新识别，适合长期重复运营的固定场所；代价是环境大改后覆盖索引要重建。旧 humble-unitree 分支保留的是「宇树自带腿部控制器 + 本栈只加手臂」的另一种分工，读源码时别与新 Jazzy 主线的 50 Hz 学习行走策略混为一谈。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

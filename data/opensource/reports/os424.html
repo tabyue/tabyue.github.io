@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PEAR-Go：把机器人使用 Agent 的训练成本压到 3000 B200 GPU·小时，原子任务训练 + 简洁推理的官方实现 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">PEAR-Go：把机器人使用 Agent 的训练成本压到 3000 B200 GPU·小时，原子任务训练 + 简洁推理的官方实现 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="pear-go-agent-3000-b200-gpu">PEAR-Go：把机器人使用 Agent 的训练成本压到 3000 B200 GPU·小时，原子任务训练 + 简洁推理的官方实现</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/czg1225/PEAR-Go">https://github.com/czg1225/PEAR-Go</a>  </p>
+<p><strong>Stars</strong>: 52 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-19  </p>
+<p><strong>组织</strong>: National University of Singapore  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-19</p>
+</blockquote>
+<hr />
+<p>PEAR-Go 是论文 PEAR-Go: Learning to Use Robots Efficiently（arXiv 2612.29072，新加坡国立大学 Zigeng Chen、Zhenxiong Tan、Ruonan Yu、Xinchao Wang）的官方实现，仓库 2026-12-16 创建、12-18 仍在推送，Apache-2.0，主体 Python，星标 52。README 的 Updates 明确 12 月 17 日论文、代码、模型与数据集同时放出：模型在 Hugging Face 的 Zigeng/PEAR-Go-27B-LIBERO，数据集在 Zigeng/LIBERO-Atomic，另有项目页与徽章入口。</p>
+<p>它面向的问题很具体：机器人使用 Agent（RUA）用通用大模型做多轮闭环控制，能力不错但训练与推理都很贵。PEAR-Go 把「效率」写成可核对的四条账，而不是一句口号：训练成本比 PEAR 低 80% 以上、从基座到最终模型约 3000 B200 GPU·小时（PEAR 约 33000 H100 GPU·小时）；LIBERO 上每 episode 生成 token 数减少 78%，成功率反而 76.5% 对 73.4%；推理时可选短上下文把每轮上下文再削 42%—69% 且不需重训；只在 LIBERO 上训练仍能超过 PEAR 在 LIBERO-PRO、LIBERO-Plus 与 RoboLab-120 上的表现。README 还承诺一条命令装环境、一条命令训一个阶段、一条命令跑基准的复现路径。</p>
+<p><strong>对本站的价值</strong>：与 os427 Neso、p544 Native-RUA 构成同一条 RUA 路线的三种成本结构，PEAR-Go 是唯一把训练 GPU·小时与推理 token 数写进同一张对照表的。学习中心 ai-infra 的算力账章可直接拿它讲「训练侧一次性投入」与「推理侧每 episode 经常性投入」为什么必须分开核算。</p>
+<hr />
+<p>核心方法叫 <strong>Atomic-Task Training（原子任务训练）</strong>。README 的示意图文字说明：把一条示范切成原子任务，并从轨迹上的若干状态出发训练这些原子任务（图中标注 1—5 多个起点）。这一步改变了训练信号的结构——完整示范只给「从初始状态做完整个任务」的一种上下文，而切成原子任务并从中间状态起步，等于让模型在大量不同的局部状态下学习「当前该下达什么原语」，同一条示范被复用成多个监督样本。</p>
+<p>由此可以解释 README 里三条效率账的来源，虽然仓库没有把因果链写成公式：原子任务更短，单样本 token 数下降且并行度上升，对应训练成本下降；模型学会的是局部决策而非背诵长轨迹，对应每 episode 生成 token 减少 78%；短上下文推理选项是推理期的独立开关，不需要重训，对应 42%—69% 的每轮上下文削减。三者是不同科目，不能相乘当作总加速比。</p>
+<p>仓库结构按「安装 → 训练阶段 → 基准」三段组织，模型与数据集分放在两个 Hugging Face 入口，便于只取需要的部分。要注意 README 给出的 3000 B200 GPU·小时与 33000 H100 GPU·小时是<strong>不同代 GPU</strong> 上的量，README 未给统一换算口径，把它按 11 倍解读或按 FLOPS 折算后与 Neso 的 1000 H100 等效 GPU·小时直接比较都不严谨；Neso 明确写了按同精度理论峰值 TFLOPS 折算，PEAR-Go 没写。</p>
+<hr />
+<ul>
+<li><strong>PEAR-Go: Learning to Use Robots Efficiently</strong>（arXiv 2612.29072）：本仓库对应论文，12-17 上线，README 徽章直链；四条效率账与原子任务训练方法均应以此为准。</li>
+<li><strong>PEAR</strong>（README 作为效率对照的前作）：README 给出约 33000 H100 GPU·小时与 LIBERO 73.4% 两个对照值，但未在仓库内附论文链接，引用前应自行核对原文口径。</li>
+<li><strong>p544 Native-RUA</strong>（arXiv 2612.28879，本站 12-19 收录）：机器人使用 Agent 的可执行子目标与状态版本化记忆路线，用于接口层级对照。</li>
+<li><strong>os427 Neso</strong>（arXiv 2612.02557，本站 12-19 收录）：RL 训练 4B/27B 机器人使用 Agent，用于训练成本结构对照。</li>
+<li><strong>LIBERO / LIBERO-PRO / LIBERO-Plus / RoboLab-120</strong>：README 用于训练与泛化评测的基准族；注意只有 LIBERO 用于训练，其余三套用于检验泛化，不能混为同一评测集。</li>
+</ul>
+<hr />
+<p>按 README 的层次走：先核对环境与依赖，用一条命令完成安装；再从 Hugging Face 的 Zigeng/PEAR-Go-27B-LIBERO 取检查点、从 Zigeng/LIBERO-Atomic 取原子任务数据集，不必先下全量；接着按 README 的训练阶段脚本逐阶段跑，每阶段一条命令，避免把「从基座到最终模型」当成一次性任务；最后用基准命令在 LIBERO 上复现 76.5% 这一数字，再切到 LIBERO-PRO / LIBERO-Plus / RoboLab-120 验证泛化主张。</p>
+<p><strong>建议的最小验证顺序</strong>：
+1. 只跑推理，先固定基座与检查点，统计每 episode 生成 token 数，确认与 78% 减少这一口径可比（要注明基座、任务集与解码参数）。
+2. 打开短上下文选项，记录每轮上下文长度前后差，确认落在 42%—69% 区间且确实未重训权重。
+3. 检查 LIBERO-Atomic 里一条示范被切成多少原子任务、分别对应轨迹上哪些起点，这是理解方法而非只跑脚本的关键一步。
+4. 再做训练阶段复现，并单独记录每阶段 GPU·小时，避免把评测开销算进训练成本。</p>
+<p><strong>环境提示</strong>：27B 模型不是轻量 CPU 教程，README 的复现路径面向有 B200/H100 级算力的环境；本站不提供替代的 CPU 一键复现。Apache-2.0 覆盖代码，模型权重与数据集的许可要看各自 Hugging Face 页面说明，不要默认与代码许可一致。</p>
+<hr />
+<p>README 直接可核验的量化条目：训练成本比 PEAR 低 80% 以上（约 3000 B200 GPU·小时 对 约 33000 H100 GPU·小时）；LIBERO 上每 episode 生成 token 减少 78%，成功率 76.5% 对 PEAR 73.4%（+3.1 个百分点）；推理短上下文选项每轮上下文再削 42%—69% 且不需重训；仅在 LIBERO 训练，在 LIBERO-PRO、LIBERO-Plus、RoboLab-120 上均超过 PEAR（README 未给这三项的逐项分数）。仓库层面另有 52 星标、Apache-2.0、12-16 创建 12-18 仍推送。</p>
+<p><strong>口径纪律</strong>：76.5% 与 73.4% 是同一 LIBERO 口径下的比较，可以相减；42%—69% 是上下文长度削减区间，不是成功率或延时改善；78% 是 token 数减少，不等于推理时延同比减少（还要看 KV Cache、批处理与解码实现）；「低 80% 以上训练成本」跨越两代 GPU，README 未给折算方法。星标数与创建时间只能说明仓库新鲜度和关注度，不能当能力指标。</p>
+<p>要评估这条原子任务路线的真实收益，应设计同基座、同总算力、同任务集的对照：只改「是否切原子任务 / 是否从轨迹中间状态起步」，并在同一解码参数下同时报成功率、每 episode token 数与端到端时延；再单独扫短上下文选项的上下文长度—成功率曲线，确认削上下文没有把长时程任务的表现悄悄换掉。</p>
+<hr />
+<p>与库内 <strong>os427 Neso</strong> 相比：Neso 用强化学习（进度监督 + 树状课程 + 分阶段退火）把 4B/27B 通用 LLM 训成机器人使用 Agent，约 1000 H100 等效 GPU·小时，LIBERO-Spatial 70.6%（4B 蒸馏版 71.6%）；PEAR-Go 走原子任务切分的示范驱动路线，约 3000 B200 GPU·小时，LIBERO 76.5%。两者任务集不同（LIBERO-Spatial 是 LIBERO 的一个子集类别口径）、GPU 代次不同、监督信号不同（RL vs 示范切分），<strong>不能直接比大小排高低</strong>，只能并列看作两条成本结构。</p>
+<p>与 <strong>p544 Native-RUA</strong> 相比：后者把 RUA 的输出定义成可执行 Python 子目标 + 3D 锚点 + 状态版本化记忆，评的是 Agent 系统层；PEAR-Go 的公开指标集中在训练/推理成本与 LIBERO 系成功率，属于模型与训练层。若要做跨仓库对照，需先把「每 episode 生成 token 数」与「每 episode 子目标数」统一成同一种交互轮次口径。</p>
+<p>与 <strong>os419 StreamRUA</strong> 的逐行 SSE 机器人 DSL、<strong>os410 hiTool</strong> 的 MCP 能力契约放在一起，可以看清 2026 年 12 月 RUA 的四类接口选择：流式 DSL、工具契约、可执行子目标、原子任务训练数据。库内 os424 是本轮唯一把「训练成本」写成一等指标的一条，适合作为 ai-infra 算力账章节的锚点。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
