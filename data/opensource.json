@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-19T08:40",
+ "lastUpdated": "2026-12-20T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os428",
+   "name": "DirectAct：动作专家单次调用直接出动作块，官方权重、多路线研究与 14 个检查点",
+   "github": "https://github.com/iPPLab/DirectAct",
+   "organization": "iPPLab",
+   "org": "iPPLab",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "未声明",
+   "stars": 13,
+   "description": "2026-12-18 创建并同日推送，主体 Python，星标 13，是 p551 DirectAct: Action Experts Can Just Predict the Action Chunk without Denoising（arXiv 2612.29037）的官方实现。README 把主张写得很具体：把投影后的动作内容嵌入置零，同一个动作专家用位置、图像、指令与机器人状态直接预测示范动作，主干与专家架构都不改，每段动作块只需一次专家调用，无噪声采样、无积分、无教师蒸馏。给出的四方法对照表：十步 FlowMatching 在 RoboTwin / LIBERO / 真机 Franka 分别 91.26 / 93.48 / 89.50，DirectAct 为 91.03 / 94.15 / 88.50；Endpoint FM 与 MeanFlow 在 RoboTwin 为 88.89 与 79.14。评测口径同时写明：RoboTwin 两条件平均、每方法 6600 episode，LIBERO 四套件平均、每方法 3000 episode，Franka 四任务、每方法 200 次试验。仓库还罕见地开放了「路线歧义」的五配方研究（multiroute/）与无需 GPU 的元数据复现命令，并给出 14 个 Hugging Face 检查点、约 8.8 GiB 的 RoboTwin 权重下载脚本。**对本站的价值**：与 p548 Spec-WAM（推理调度）、p538 L1FT（微调目标）构成「一步动作预测」三条可比路线；其 Recipe 4/5 对照正好把 p551 数学细节里条件动作分布多模态这一适用边界变成可跑的实验。**口径**：GitHub API 报告 license 为 NOASSERTION，但 README 末尾写明项目贡献部分采用 MIT、第三方代码与模型资产保留各自条款，本站按「未声明」记录并保留这一分层说明，不要当作纯 MIT 项目。",
+   "features": [
+    "动作内容嵌入置零 + 直接监督整段动作块，主干与动作专家架构不变",
+    "50 个 RoboTwin 任务上单次专家调用 91.03%，十步 FlowMatching 91.26%",
+    "动作专家加速 7.74—9.47 倍、整策略加速 1.19—1.98 倍",
+    "多路线研究 multiroute/：五配方揭示同一观测存在两条路线时确定性回归的掉点",
+    "14 个已发布检查点、无需 GPU 的 metadata 复现脚本与中文 README"
+   ],
+   "tags": [
+    "DirectAct",
+    "一步动作预测",
+    "流匹配",
+    "RoboTwin",
+    "多路线研究"
+   ],
+   "addedDate": "2026-12-20"
+  },
+  {
+   "id": "os429",
+   "name": "ForceLab：八个接触丰富操作任务、八项接触过程诊断与力感知 MoE 融合的官方基准",
+   "github": "https://github.com/Linqi-Han/ForceLab",
+   "organization": "Linqi Han 等（天津大学等）",
+   "org": "Linqi-Han",
+   "category": "simulation",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 1,
+   "description": "2026-12-14 创建、12-18 仍在推送，Apache-2.0，主体 Python，星标 1，是 p549 ForceLab: A Benchmark for Exploring Force Integration in Contact-Rich Manipulation（arXiv 2612.28978）的官方基准代码。README 给出可直接核对的目录与任务表：八个 Franka Panda 桌面环境按稳定握持、接触感知与调节、受限装配、持续滑移接触四类组织（Can Uprighting、Occluded Grasping、Stamping、Weight Sorting、Cylindrical Peg Insertion、USB Insertion、Planar Erasing、Curved-Surface Erasing），控制 20 Hz、仿真 100—400 Hz、horizon 240—420，每任务配一项接触过程诊断（如安全抬升率、最大插入深度 mm、损伤率）。Diffusion Policy 侧提供六种 --force-config 预设：no_force、mlp_encoding、temporal_encoding、contact_gating、single_step_moe、multi_step_moe；GR00T N1.7 侧提供 no_force / multi_step_moe 两变体与 H5 → LeRobot v2 的 6 维因果力视图转换脚本。另有专家示范采集 CLI、18 维 H5 转换器与 20 Hz 控制 + PhysX 子步接触遥测封装。**对本站的价值**：把「力反馈到底有没有用」从叙述变成六档可翻转的受控变量，与本站 12-19 深化的视触觉伺服章节、robot-dynamics 接触力学章节直接呼应。**口径**：原始代码 Apache-2.0，但 vendored 的 ManiSkill 资产为 CC BY-NC 4.0（非商业）、GR00T N1.7 权重受 NVIDIA Open Model License 约束，README 明确分层，商用前须逐层核对；Datasets 标注 Coming Soon，示范数据需自行采集。",
+   "features": [
+    "八任务 × 八项接触过程诊断，控制 20 Hz、仿真最高 400 Hz",
+    "Diffusion Policy 六种力编码/融合预设，含 TokenSparseMoEFusion 与 single/multi step 对照",
+    "GR00T N1.7 的 6 维因果力模态配置与 H5 → LeRobot v2 转换脚本",
+    "专家示范采集、阶段标注、轨迹分片合并到 18-D H5 的完整 CLI",
+    "分层许可证清单与第三方归属说明（NOTICE / THIRD_PARTY_LICENSES.md）"
+   ],
+   "tags": [
+    "ForceLab",
+    "力反馈",
+    "接触过程诊断",
+    "MoE融合",
+    "GR00T N1.7"
+   ],
+   "addedDate": "2026-12-20"
+  },
+  {
+   "id": "os430",
+   "name": "MIKASA-Robo-VLA：90 个记忆密集型桌面操作任务与 22,500 条示范轨迹的 VLA 基准",
+   "github": "https://github.com/CognitiveAISystems/MIKASA-Robo",
+   "organization": "Cognitive AI Systems",
+   "org": "CognitiveAISystems",
+   "category": "simulation",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 148,
+   "description": "2025-02-19 创建、2026-12-16 仍在推送，MIT，主体 Python，星标 148，仓库描述为 ICLR 2026 的机器人桌面操作记忆密集型任务基准；main 分支当前是面向 VLA 的 MIKASA-Robo-VLA 版本（对应 arXiv 2502.10550 的 RL 版扩展）。README 给出的可核对数字：任务集从 32 扩到 90 个注册环境、覆盖 10 类记忆（RL 版为 4 类），每个任务自带 LANGUAGE_INSTRUCTION，episode 按 Short / Medium / Long 三个时域分组；Hugging Face 放出 22,500 条 PPO / 运动规划 oracle 轨迹、共 600 万以上 transition，同时提供 RLDS 与 LeRobotDataset v3 两种格式，不必自行转换；稠密与归一化稠密奖励对全部任务做过校准，可同时支持离线模仿学习与在线 RL。示例任务含 RememberColor3、ShellGameShuffleColorLampTouch、BatteriesCheckerHard、BlinkCountButtonPress、InterceptFast、ChainOfColors7、TakeItBack 等。快速开始明确要求 gym.make 之后立刻套 apply_mikasa_vla_wrappers，否则观测与任务逻辑与已发布数据管线不一致；评测须先跑 eval_demo.py 的 dummy policy 冒烟测试。**对本站的价值**：给 embodied-agent 的具身记忆章节与 vla-models 的长程任务章节提供一个「必须记住过去才能做对」的可运行基准，与 p541 AMiND 的原生 KV 工作记忆、os429 ForceLab 的力密集基准构成三种不同的观测缺口。**口径**：90 任务与 22,500 条轨迹是 VLA 版 README 的数字，仓库描述里的 ICLR 2026 徽章对应原 32 任务 RL 版（在 mikasa-robo-rl 分支），引用时不要混用两套任务集。",
+   "features": [
+    "90 个注册环境 / 10 类记忆 / 每任务带自然语言指令 / Short-Medium-Long 三时域分组",
+    "22,500 条 oracle 轨迹、600 万+ transition，RLDS 与 LeRobotDataset v3 双格式",
+    "ManiSkill + Gymnasium 环境，apply_mikasa_vla_wrappers 对齐已发布数据管线",
+    "稠密与归一化稠密奖励逐任务校准，兼容离线 IL 与在线 RL",
+    "任务清单 mikasa_robo_vla_envs.csv、eval_demo.py 冒烟测试与完整文档站"
+   ],
+   "tags": [
+    "MIKASA-Robo",
+    "记忆密集",
+    "VLA基准",
+    "RLDS",
+    "LeRobot v3"
+   ],
+   "addedDate": "2026-12-20"
+  },
+  {
+   "id": "os431",
+   "name": "WM4VLA：用世界模型预测执行时刻的相机画面，把前瞻开销从 4.18 秒压到 31.3 毫秒",
+   "github": "https://github.com/ky-ji/WM4VLA",
+   "organization": "ky-ji（AAAI 2027）",
+   "org": "ky-ji",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 28,
+   "description": "2026-12-09 创建、12-16 仍在推送，Apache-2.0，主体 Python，星标 28，README 标注 AAAI 2027 录用、论文 arXiv 2612.17132、项目页 wm4vla.github.io。核心问题是异步动作分块的结构性偏差：机器人在执行当前块时并行推理下一块，但每个新块都是用推理开始前的那一帧规划的，等块真正开始执行时场景已经变了。WM4VLA 在冻结的 VLA 前插一个世界模型，用最新观测与已提交的动作前缀预测下一块开始执行时刻的相机画面，让 VLA 基于预测帧而非陈旧帧规划；预测处在每次 VLA 调用的关键路径上，所以仓库同时开源了独立的世界模型加速流水线——从 4.18 s 降到 31.3 ms（133.5 倍，单张 RTX 4090），由六项累积优化组成（含一步 DMD2 蒸馏与选择性解码），并放出 Cosmos-Predict2.5-2B、DreamDojo、LightVAE 与 π0.5 的预训练检查点。两种用法：免重训的 WM4VLA（把世界模型放到任意冻结 VLA 前）与 WM4VLA+（用混合时域离线前瞻微调策略）；骨干无关，已给 π0.5、GR00T-N1.6 与 Kinetix 流式策略的现成栈，世界模型与策略隔离在独立子进程。**对本站的价值**：与 p539 LIBERO-Belt（把推理时延计费进仿真时间）、p548 Spec-WAM（推测推理省延迟）、n1086 Atlas 的 50/5/0.33 Hz 分层是同一问题的四种处理——异步执行省下的是墙钟时间，代价是规划输入变陈旧。**口径**：31.3 ms 与 133.5 倍是单张 RTX 4090 上世界模型预测这一步的加速口径，不含 VLA 推理与控制周期；README 的 Results 与 Quick Start 细节以项目页和文档为准，本站未对加速比做独立复现。",
+   "features": [
+    "执行对齐调度：前瞻时域 h 同时覆盖世界模型与 VLA 的延迟",
+    "冻结 VLA 即可插拔的 WM4VLA 与混合时域微调的 WM4VLA+ 两档",
+    "世界模型加速流水线 4.18 s → 31.3 ms（133.5×，单 RTX 4090）",
+    "Cosmos-Predict2.5-2B / DreamDojo 双世界模型后端 + 领域适配 LightVAE",
+    "π0.5、GR00T-N1.6、Kinetix 现成栈，世界模型与策略进程隔离"
+   ],
+   "tags": [
+    "WM4VLA",
+    "异步执行",
+    "世界模型前瞻",
+    "DMD2",
+    "AAAI 2027"
+   ],
+   "addedDate": "2026-12-20"
+  },
   {
    "id": "os424",
    "name": "PEAR-Go：把机器人使用 Agent 的训练成本压到 3000 B200 GPU·小时，原子任务训练 + 简洁推理的官方实现",
@@ -11082,5 +11190,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 414
+ "totalItems": 418
 }

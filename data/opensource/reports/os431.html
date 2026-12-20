@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WM4VLA：用世界模型预测执行时刻的相机画面，把前瞻开销从 4.18 秒压到 31.3 毫秒 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">WM4VLA：用世界模型预测执行时刻的相机画面，把前瞻开销从 4.18 秒压到 31.3 毫秒 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="wm4vla-418-313">WM4VLA：用世界模型预测执行时刻的相机画面，把前瞻开销从 4.18 秒压到 31.3 毫秒</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/ky-ji/WM4VLA">https://github.com/ky-ji/WM4VLA</a>  </p>
+<p><strong>Stars</strong>: 28 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-20  </p>
+<p><strong>组织</strong>: ky-ji（AAAI 2027）  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-20</p>
+</blockquote>
+<hr />
+<h2 id="_2">定位与可核对事实</h2>
+<p>WM4VLA 仓库 2026-12-09 创建、12-16 推送，Apache-2.0，主体 Python，星标 28；README 标注 AAAI 2027 录用、论文 arXiv 2612.17132、项目页 wm4vla.github.io，12 月 11 日被 Hugging Face Daily Papers 与 RoboDaily 收录。标题式主张是一句话：<strong>Real-time asynchronous VLA control by forecasting execution-time observations in 31.3 ms</strong>。</p>
+<p>它解决的问题在异步动作分块里是结构性的：为了把 VLA 推理延迟藏起来，机器人在执行当前块时并行规划下一块，于是每个新块都从「推理开始前拍到的那一帧」算出，等块真正开始执行，场景已经变了。WM4VLA 在冻结 VLA 前放一个世界模型，预测下一块开始执行时刻的相机画面，让策略基于预测帧而不是陈旧帧规划。</p>
+<p>README 声明在 Meta-World MT50（π0.5 与 GR00T-N1.6 骨干）与 Kinetix 动态物理控制上持续优于 RTC、Training-Time RTC、VLASH、REMAC 等实时方法；本站未对这些结果做独立复现，引用时应注明是作者自报。</p>
+<hr />
+<h2 id="dit">执行对齐调度与一个 DiT 覆盖所有时域</h2>
+<p>设 VLA 从观测 $o_{t-h}$ 出发规划块 $U_t$，而 $U_t$ 在 $t$ 时刻开始执行；$h$ 为前瞻时域。WM4VLA 用最新观测与<strong>已提交的动作前缀</strong> $M_{t,h}$ 预测执行时刻视图 $\hat{o}<em>t$，再让 VLA 从 $\hat{o}_t$ 规划。README 明确 $h = d</em>{\text{WM}} + d$ 同时覆盖世界模型与 VLA 的延迟，使新块恰好在当前块结束时就绪——这叫 execution-aligned scheduling。</p>
+<p>世界模型侧的关键取舍是 <strong>One DiT for every horizon</strong>：
+- <strong>时域条件</strong>：归一化后的前瞻时域 $h$ 驱动 AdaLN 的 scale-and-shift，作用于自注意力、交叉注意力与 FFN 之前；
+- <strong>动作条件</strong>：已提交动作 $a_1 \dots a_h$ 补齐并 mask 到固定长度，经交叉注意力进入；
+- <strong>跳步动力学</strong>：直接一次预测目标帧，不在中间 rollout 上逐步递推，避免误差随中间步累积。</p>
+<p>系统实现上世界模型与策略<strong>隔离在独立子进程</strong>，给出 π0.5、GR00T-N1.6、Kinetix 流式策略的现成栈；两档用法分别是免重训的 WM4VLA（放在任意冻结 VLA 前）与 WM4VLA+（用混合时域离线前瞻微调策略，缩小真实帧与预测帧的差距）。</p>
+<hr />
+<ul>
+<li><strong>WM4VLA</strong>（arXiv 2612.17132，AAAI 2027）：本仓库对应论文，执行对齐调度、One DiT for every horizon 与 31.3 ms 加速流水线均以此为准；项目页 wm4vla.github.io。</li>
+<li><strong>RTC / Training-Time RTC / VLASH / REMAC</strong>（README 列为实时执行对照方法）：异步动作分块与实时执行的前作，用于理解「规划输入陈旧」这一问题谱系。</li>
+<li><strong>Cosmos-Predict2.5-2B / NVIDIA DreamDojo / LightVAE</strong>（Hugging Face 检查点）：两种世界模型后端与领域适配 tokenizer 的权重要来源。</li>
+<li><strong>p539 LIBERO-Belt</strong>（arXiv 2612.25945，本站 12-16 收录）：把推理时延计费进仿真时间的评测口径对照。</li>
+</ul>
+<hr />
+<h2 id="_3">建议的最小验证顺序</h2>
+<p>README 的 Highlights 与 Model Zoo 给出了可核对的入口，本站按复现成本排序建议：</p>
+<ol>
+<li>先跑独立的<strong>世界模型加速流水线</strong>并做逐阶段 profiling，确认 4.18 s → 31.3 ms 的六项累积优化（含一步 DMD2 蒸馏与选择性解码）在目标硬件上是否成立；posttrain_acceleration.py 与 benchmark_accelerated_metaworld_wm.py 是 README 点名的两个入口。</li>
+<li>用 <strong>WM4VLA</strong>（免重训档）把一个冻结 VLA 接上加速后的世界模型，在 Meta-World MT50 上先核对异步执行基线，再核对加入前瞻后的变化；这一步不需要策略微调。</li>
+<li>再跑 <strong>WM4VLA+</strong> 的混合时域离线前瞻微调，比较真实帧与预测帧的差距是否被压小。</li>
+<li>换骨干（π0.5 / GR00T-N1.6 / Kinetix 流策略）验证 backbone-agnostic 的主张，注意不同骨干的 VLA 延迟不同，$h$ 需要重新对齐。</li>
+<li>检查 Hugging Face 上 Cosmos-Predict2.5-2B、DreamDojo、LightVAE、π0.5 的检查点 SHA-256 校验值，再开始正式评测。</li>
+</ol>
+<p><strong>口径</strong>：31.3 ms 是世界模型预测这一步在单张 RTX 4090 上的耗时，不含 VLA 推理与控制周期；README 未在本站可见部分给出完整执行命令清单，具体命令以仓库文档与项目页为准，不要按其他项目的惯例臆造脚本名。</p>
+<hr />
+<h2 id="_4">已披露的量化条目</h2>
+<ul>
+<li><strong>世界模型加速</strong>：4.18 s → 31.3 ms，<strong>133.5 倍</strong>，单张 RTX 4090；由六项累积优化组成，含一步 DMD2 蒸馏与选择性解码，README 声明逐阶段 profiling 可查。</li>
+<li><strong>方法比较</strong>：在 Meta-World MT50（π0.5、GR00T-N1.6）与 Kinetix 动态物理控制上，持续优于 RTC、Training-Time RTC、VLASH、REMAC 等实时执行方法；作者自报，本站未复现。</li>
+<li><strong>开放资产</strong>：Cosmos-Predict2.5-2B 与 NVIDIA DreamDojo 两种世界模型后端，共享一个领域适配 LightVAE tokenizer；世界模型、LightVAE 与 π0.5 策略的预训练检查点均 SHA-256 校验。</li>
+<li><strong>会议与时间线</strong>：AAAI 2027 录用；2026-12-11 入选 Hugging Face Daily Papers 与 RoboDaily 第 6 位；arXiv 2612.17132。</li>
+</ul>
+<p><strong>口径纪律</strong>：133.5 = 4180 / 31.3，是同一预测任务的加速比，不是端到端控制频率提升倍数；把 31.3 ms 与 p548 Spec-WAM 的 147 ms、os428 DirectAct 的 72.79 ms 并列时必须写清各自测的是哪一段（世界模型预测 / 反馈到动作 / 整策略）。</p>
+<hr />
+<h2 id="_5">与库内实时执行相关条目的对照</h2>
+<p>与 <strong>p539 LIBERO-Belt</strong>（本站 12-16 收录）相比：LIBERO-Belt 把实测推理时延<strong>计费进仿真时间</strong>，让传送带持续运动并使模型排名改变，是评测侧的时延口径；WM4VLA 是系统侧的解决办法——用执行时刻的预测帧抵消陈旧观测。一个定义问题，一个缓解问题。</p>
+<p>与 <strong>p548 Spec-WAM</strong> 相比：Spec-WAM 用推测推理让去噪步在时间上重叠，减少的是等待时间；WM4VLA 承认等待时间存在，改为修正在等待期间变陈旧的规划输入。两者理论上互补，但没有组合实验。</p>
+<p>与 <strong>n1086 Atlas 工厂 POC</strong> 的分层频率（System 0 50 Hz、System 1 5 Hz、System 2 约 0.33 Hz）并读：WM4VLA 的 $h = d_{\text{WM}} + d$ 本质上就是把「高层推理慢、底层控制快」的时滞显式写进规划输入，属于同一类分层系统的工程化处理。</p>
+<p>与 <strong>os428 DirectAct</strong> 相比：DirectAct 压缩动作头内部的迭代开销，WM4VLA 修正控制环输入的时滞；一个在输出端，一个在输入端。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

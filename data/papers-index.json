@@ -1,6 +1,151 @@
 {
- "lastUpdated": "2026-12-19T08:40",
+ "lastUpdated": "2026-12-20T08:40",
  "papers": [
+  {
+   "id": "p547",
+   "title": "WAMology: What Matters in World Action Modeling",
+   "authors": "Elie Aljalbout, Moritz Reuss, Alperen Degirmenci, Jenai Xuning Yang, Yashraj Narang, Fabio Ramos",
+   "venue": "arXiv 2026（cs.RO, cs.AI, cs.CV, cs.LG）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.29375",
+   "github": "",
+   "tags": [
+    "WAMology",
+    "世界动作模型",
+    "设计消融",
+    "训练算力",
+    "视觉表征"
+   ],
+   "category": "世界动作模型 / 大规模设计消融",
+   "difficulty": "高级",
+   "tldr": "世界动作模型（WAM）联合预测未来视频与动作，训练代价高昂使大量设计选择长期未被系统检验，新模型往往直接沿用前作配置。本文做了迄今规模最大的一次受控消融：训练 200 多个策略、跑 300 万次闭环试验，覆盖 LIBERO 系列、RoboDojo、RoboLab、MolmoSpaces 四个基准，先把定义 WAM 的三件事拆开——视频预训练、联合视频损失、动作对预测未来的条件依赖。结论有明确的适用边界：去掉视频损失在 LIBERO 上几乎不影响结果，但用 DROID 训练时 RoboLab 成功率从 38% 掉到 3%；视频预训练在低数据且强视觉扰动时最关键，随数据规模扩大其相对重要性下降；对未来观测做条件化最影响泛化。视频与动作的耦合架构几乎不改变成功率却显著改变算力开销，而观测历史与冻结的视觉语言模型特征都能大幅提升成功率。视觉表征同样重要：视频编码器的重度空间压缩会掩盖更大骨干的收益，语义目标即使不做视频预训练也能训出强 WAM。综合这些发现，仅用 DROID 训练的 1.3B WAM 在 RoboLab 达 49.9%、MolmoSpaces 达 53.6%，双双排名第一且超过依赖机器人中期训练的更大策略，训练算力却比次优模型少 15 倍；在 RoboDojo 上同一配方在无机器人预训练的策略里排第一。",
+   "keyInsights": [
+    "把「WAM 为什么有效」拆成三个可独立开关的因子：视频预训练、联合视频损失、动作对预测未来的条件依赖，而不是把整套配方当成一个整体对比",
+    "38% → 3% 的巨大落差只发生在 DROID 训练 + RoboLab 评测这一组合，说明视频损失是跨本体泛化的支撑项而非 LIBERO 同分布任务的必需品",
+    "视频预训练的边际收益随数据规模递减，这条曲线比任何单点 SOTA 都更能指导算力预算怎么分配",
+    "耦合架构主要改变计算成本而非成功率；观测历史与冻结 VLM 特征反而对成功率贡献更大，属于低成本高回报的改动",
+    "语义预测目标可替代视频预训练，且重度空间压缩会掩盖大骨干收益——把「未来预测什么」与「预测得多细」分开谈",
+    "1.3B 仅用 DROID 且少 15 倍训练算力拿下两个榜首，是对「更大骨干 + 机器人中期训练」这一默认路径的直接反例"
+   ],
+   "impact": "对学习中心的价值是给 world-models-llm、training-inference-optimization 与 ai-infra 补上稀缺的「受控消融」样本：以往读 WAM 论文只能比较整配方，这里能看清每个部件的边际收益与数据规模依赖。与本站已收录的 p542 SpikeWAM（闭环纠偏的能耗账）、p548 Spec-WAM（推理延迟账）、p551 DirectAct（动作专家一步出块）形成互补——那三篇都在改某一笔账，WAMology 给出的是「该改哪笔账」的优先级。工程上最可直接落地的是低成本项：加观测历史、用冻结 VLM 特征、避免视频编码器过度空间压缩。",
+   "addedDate": "2026-12-20"
+  },
+  {
+   "id": "p548",
+   "title": "Spec-WAM: Efficient World-Action Models with Feedback-Grounded Speculative Inference",
+   "authors": "Siyuan Yang, Ping He, Soheil Kolouri, Zhengzhong Tu",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.29141",
+   "github": "",
+   "tags": [
+    "Spec-WAM",
+    "推测推理",
+    "免训练",
+    "反馈延迟",
+    "Franka-FR3"
+   ],
+   "category": "世界动作模型 / 推理加速",
+   "difficulty": "高级",
+   "tldr": "WAM 从视频生成先验里产生动作，但迭代去噪让每次对新观测的响应都被延迟。提前在动作执行期间计算可以摊掉延迟，问题是预测出的视频与动作可能和真正到来的观测不一致。Spec-WAM 提出免训练的推测推理框架：同一个预训练 WAM 在机器人执行当前动作块时，顺带起草下一段视频—动作轨迹；真实观测到达后，通过验证的草稿直接复用，被拒绝的草稿走一条并行运行的恢复路径。在单次决策内部，它把模型的干净动作估计外推成后续去噪状态的草稿，并用一次批量查询统一验证，使若干去噪步在一次串行调用里同时推进。RoboTwin 2.0 未见指令评测中，Spec-WAM 在三个 WAM 上保持原生推理的任务成功率；配合 Next Forcing 达到 93.2% 成功率、平均反馈到动作延迟 147 ms，约为 Faster-WAM 的一半，而后者需要重训模型以减少未来视频生成量。真机 Franka-FR3 机械臂上，Spec-WAM 把 OpenWAM 的平均延迟降低 1.78 倍。",
+   "keyInsights": [
+    "把推测解码从语言模型搬到视频—动作联合生成，验证对象同时包含视频状态与动作状态，而非只验证 token 序列",
+    "免训练是关键约束：不重训、不改架构，同一预训练 WAM 既当起草器又当验证器，可直接套在已有 WAM 上",
+    "把「跨控制决策的提前起草」与「单次决策内的去噪状态外推」分成两级并行，分别摊掉控制周期与去噪步串行化",
+    "恢复路径与验证并行执行，被拒绝草稿不会变成串行惩罚，这是能保住原生成功率的工程前提",
+    "147 ms 用的是反馈到动作延迟这一端到端口径，而不是单次前向耗时，更贴近闭环控制真正关心的量",
+    "与 Faster-WAM 的对照说明：靠推理调度省延迟，与靠重训减少生成量省延迟，是两条可以叠加也可以互相替代的路线"
+   ],
+   "impact": "对学习中心的 training-inference-optimization 模块是一份完整的「推测执行 + 验证回滚」案例，可与其 KV-Cache、动作分块、一步生成策略三章直接对照。与 p551 DirectAct 对照尤其有教学价值：DirectAct 从训练侧把动作专家改成单步前向，Spec-WAM 从系统侧让多步去噪在时间上重叠，二者省的是同一笔墙钟时间账的两面。需要提醒口径：93.2% 是 Next Forcing 配置下的 RoboTwin 2.0 未见指令成功率，1.78 倍是 Franka-FR3 上相对 OpenWAM 的延迟比，不能与 p551 的 7.74—9.47 倍动作专家加速直接相乘。",
+   "addedDate": "2026-12-20"
+  },
+  {
+   "id": "p549",
+   "title": "ForceLab: A Benchmark for Exploring Force Integration in Contact-Rich Manipulation",
+   "authors": "Linqi Han, Yifu Yuan, Yaoting Huang, Shuoheng Zhang, Xianze Yao, Jiarui He, Chengwen Li, Pengyi Li, Hongyao Tang, Yan Zheng, Jianye Hao",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.28978",
+   "github": "https://github.com/Linqi-Han/ForceLab",
+   "tags": [
+    "ForceLab",
+    "力/力矩反馈",
+    "接触丰富操作",
+    "基准",
+    "多步力输入"
+   ],
+   "category": "力控与触觉 / 评测基准",
+   "difficulty": "中级",
+   "tldr": "力/力矩反馈能补足视觉、帮助机器人调节接触，但各研究的观测空间与控制设置不一致，导致「策略到底会不会用力」几乎无法横向比较。ForceLab 给出八任务仿真基准，覆盖稳定握持、接触感知与调节、受限装配、持续滑移接触四类接触形态，并统一视觉、力/力矩与动作接口，配上匹配的示范、训练预算与评测流程。在此之上系统比较力的编码与融合架构以及力历史的作用：在四个代表任务上，力感知的混合专家（MoE）融合取得最高平均成功率与最好的接触过程指标；架构固定时，多步力输入相对单步力输入把八任务平均成功率提高 11.50 个百分点；对 Diffusion Policy（视觉—动作策略）与 GR00T N1.7（视觉语言动作模型），该设置分别比无力基线提高 24.38 与 23.50 个百分点。除了成功率，基准还报接触过程指标，让「用力是否平稳」成为可测量而非主观描述。",
+   "keyInsights": [
+    "把「力集成」做成可控变量：视觉/力/动作接口、示范、训练预算、评测口径全部对齐，才让架构比较有因果含义",
+    "八任务按接触形态分四类，避免用单一插入任务的成功率高来代表所有接触丰富操作",
+    "多步力输入比单步力输入高 11.50 个百分点，说明力的时间导数与接触历史信息量本身就是一笔可赚的收益",
+    "力感知 MoE 融合优于简单拼接/相加，指向「按接触阶段选择融合方式」而非一个固定融合算子",
+    "对 Diffusion Policy 与 GR00T N1.7 分别 +24.38 / +23.50 个百分点，说明增益不依赖特定策略家族",
+    "报接触过程指标而不只报成功率，为「成功但撞得厉害」这类伪成功提供可核查的补充量"
+   ],
+   "impact": "对学习中心的 robot-dynamics、multimodal-perception 与 sensors-hardware 三个模块是很实用的基准补充：之前讲力控多是推导阻抗/导纳控制律，缺少「数据驱动策略如何把力当观测」的对照实验。本站 12-19 刚深化过 multimodal-perception 的视触觉伺服一章，ForceLab 的 11.50 pp 与 24.38/23.50 pp 正好可作为「多步力历史」与「融合架构」两组可核查数字。同一轮新增的 os429 就是它的官方代码与基准入口，可直接用于练习设计。",
+   "addedDate": "2026-12-20"
+  },
+  {
+   "id": "p550",
+   "title": "URA: Universal Real-World Adaptation for Humanoid Motion Tracking in Minutes",
+   "authors": "Haozhe Jia, Yufan Zhou, Chunlin Peng, Youcheng Fan, Yuan Zhang, Boyu Yue, Haofei Lu, Chenghuai Lin, Yuxuan Ma, Xudong Xu, Jilong Wang, Li Yi, He Wang",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.29055",
+   "github": "",
+   "tags": [
+    "URA",
+    "真实世界适配",
+    "跨本体动力学先验",
+    "可微想象rollout",
+    "人形运动跟踪"
+   ],
+   "category": "人形全身控制 / 真实世界适配",
+   "difficulty": "高级",
+   "tldr": "仿真里训练的人形运动跟踪器到了真机上会因动力学失配掉精度，而反复调仿真器代价很高。URA 的做法是把跨多个本体学到的动力学知识保留成可复用的适配先验：先预训练一个无需特权信息的 World-Action-Value（WAV）transformer，覆盖 61 种人形机器人，用本体感受历史与机器人物理描述去推断动力学；再用有限的真机 rollout 校准这个世界模型，通过可微的想象 rollout 同时改进它自己的 actor 与独立训练出来的跟踪器（含 GEAR-SONIC 与 ScaleBFM）。在一台状态良好与一台老化的 Unitree-G1 上，5—10 分钟 rollout 使 12 种设置下留出运动的全局跟踪误差下降 5—21%；只在一次行走上做标定也能改善其他动作，说明物理经验能外溢到更广的运动库。一段高难度舞蹈专项用 4 分钟 rollout 让全局跟踪误差下降 69%。仿真里 URA 还能救回失败的空中技能、适配未见人形，并优于单机器人世界模型。",
+   "keyInsights": [
+    "把 sim-to-real 适配从「针对单台机器人调仿真参数」改成「跨 61 种本体预训练一个可校准的动力学推断器」",
+    "WAV transformer 的输入刻意限定为本体感受历史与物理描述，无特权信息意味着真机部署不需要额外的状态估计器",
+    "可微想象 rollout 让世界模型既当校准对象又当训练环境，省掉了返回物理仿真器重训跟踪器的循环",
+    "能改进独立训练的 GEAR-SONIC 与 ScaleBFM，说明适配先验不是绑定在某个跟踪器架构上的私有技巧",
+    "5—10 分钟真机数据、12 种设置 5—21% 误差下降，把适配成本压到「一次现场调试」的量级",
+    "单次行走标定能改善其他动作，是「学的是动力学而非记住某条轨迹」的关键证据；舞蹈专项 4 分钟降 69% 是极端案例而不是普遍幅度"
+   ],
+   "impact": "对学习中心的 sim-to-real、robot-dynamics 与 humanoid-fullstack 三个模块补上了「世界模型不只用来预测像素，还能当可微的动力学辨识器」这一用途，与本站 12-18 收录的 p540 WMsysID（用损失曲率筛掉不可辨识参数）构成一正一反：一个回答哪些参数数据说了算，一个回答几分钟数据能校准到什么程度。与 p547 WAMology 对照也有价值——同样是大规模跨配置训练，一个消融设计选择，一个沉淀可复用先验。口径提醒：5—21% 是 12 种设置下全局跟踪误差的相对下降区间，不是成功率提升。",
+   "addedDate": "2026-12-20"
+  },
+  {
+   "id": "p551",
+   "title": "DirectAct: Action Experts Can Just Predict the Action Chunk without Denoising",
+   "authors": "Yuanhao Guo, Junhao Tan, Hejun Zhang, Boxuan Dong, Bin Xiao, Junyi Hu, Zhenxiong Tan, Weihao Yu",
+   "venue": "arXiv 2026（cs.RO, cs.LG）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.29037",
+   "github": "https://github.com/iPPLab/DirectAct",
+   "tags": [
+    "DirectAct",
+    "一步动作预测",
+    "流匹配",
+    "动作专家",
+    "推理加速"
+   ],
+   "category": "动作生成 / 一步预测",
+   "difficulty": "高级",
+   "tldr": "流匹配动作专家在 WAM 与 VLA 里通常要迭代去噪才能生成动作块，本文问一个很直接的问题：直接回归能不能既省算力又保住控制性能。DirectAct 是确定性方法，完整保留条件主干与动作专家的架构，只把投影后的动作内容嵌入置零，用机器人示范直接监督整段动作块；单次前向即可，无噪声采样、无速度积分、无教师蒸馏。作者在 Fast-WAM 与基于 π0.5 的 π 风格 VLA 两个 Mixture-of-Transformers 模型上，在各设定内对齐训练数据与预算，并在 Fast-WAM 中保留视频预测目标。Fast-WAM/RoboTwin 上，常规流匹配的一步积分与 MeanFlow 都比十步基线低超过 12 个百分点，DirectAct 只低不到 0.25 个百分点；π 风格 VLA/LIBERO 上距最佳方法仅 0.5 个百分点；Fast-WAM 在四个真机 Franka 任务上与十步流匹配平均成功率相当，且在 RoboTwin 上更早达到高闭环成功率。每个场景只有一条示范路线的受控多路线测试中，DirectAct 闭环成功率不低于甚至高于十步流匹配。相对十步流匹配，动作专家加速 7.74—9.47 倍、整策略加速 1.19—1.98 倍，单次训练更新开销相近。",
+   "keyInsights": [
+    "把「动作内容嵌入置零 + 直接监督整段动作块」写成最小改动：主干与动作专家架构都不动，便于在已有 MoT 模型上直接验证",
+    "关键是「直接回归」与「一步积分」不是一回事：常规流匹配的一步积分和 MeanFlow 掉 12 个百分点以上，DirectAct 只掉不到 0.25 个百分点",
+    "在 Fast-WAM 里保留视频预测目标，说明去掉去噪并不等于放弃未来预测，动作头与视频头可以解耦",
+    "7.74—9.47 倍是动作专家加速、1.19—1.98 倍才是整策略加速，差额正说明主干与感知才是新的瓶颈",
+    "单路线示范场景下直接回归不劣于十步流匹配，指向多模态动作分布才是迭代去噪真正有用的地方",
+    "单次训练更新开销相近、且更早达到高闭环成功率，是学习效率而非纯推理侧的收益"
+   ],
+   "impact": "对学习中心的 training-inference-optimization 与 vla-models 是一篇能与本站 11-02 收录的 p538 L1FT（一步动作预测的 L1 微调）、12-19 收录的 p548 Spec-WAM 并列阅读的对照：L1FT 从微调目标入手、Spec-WAM 从推理调度入手、DirectAct 从监督形式入手，三条路线都在回答「流匹配动作头是否必须迭代去噪」。对工程读者最有价值的不是倍数，而是 0.25 与 0.5 个百分点这两个差距所依赖的条件——单路线示范、对齐训练预算、保留视频目标；换到多模态示范场景结论未必成立。官方实现见本轮新增的 os428。",
+   "addedDate": "2026-12-20"
+  },
   {
    "id": "p542",
    "title": "SpikeWAM: Spiking World-Action Model for Efficient Closed-Loop Planning",
@@ -14765,5 +14910,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 520
+ "totalItems": 525
 }

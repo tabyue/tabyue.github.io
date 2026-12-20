@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForceLab：八个接触丰富操作任务、八项接触过程诊断与力感知 MoE 融合的官方基准 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">ForceLab：八个接触丰富操作任务、八项接触过程诊断与力感知 MoE 融合的官方基准 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="forcelab-moe">ForceLab：八个接触丰富操作任务、八项接触过程诊断与力感知 MoE 融合的官方基准</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Linqi-Han/ForceLab">https://github.com/Linqi-Han/ForceLab</a>  </p>
+<p><strong>Stars</strong>: 1 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-20  </p>
+<p><strong>组织</strong>: Linqi Han 等（天津大学等）  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-20</p>
+</blockquote>
+<hr />
+<h2 id="_2">定位与可核对事实</h2>
+<p>ForceLab 是 arXiv 2612.28978 的官方基准代码（本站 p549），仓库 2026-12-14 创建、12-18 推送，Apache-2.0（仅原始代码），主体 Python，星标 1。README 开门见山列出四件交付物：8 个接触丰富操作环境、专家示范采集管线、Diffusion Policy（VA）与 GR00T N1.7（VLA）的训练/评测管线、8 项任务专属接触过程诊断。</p>
+<p>它的价值不在规模而在<strong>可控</strong>： configs/tasks_8.json 统一了任务规格、频率、horizon 与诊断项，dp_configs.json / gr00t_configs.json 固定共享协议与逐任务配置，使「有没有力、用几步力、怎么融合」成为可单独翻转的变量。这与多数力控研究同时改接口、示范与评测的做法形成对比。</p>
+<p><strong>许可证分层必须读</strong>：原始代码 Apache-2.0；vendored 的 ManiSkill 资产为 CC BY-NC 4.0（非商业）；Isaac-GR00T 代码 Apache-2.0，但单独下载的 GR00T N1.7 权重受 NVIDIA Open Model License 约束，Cosmos-Reason2-2B 还需接受 Hugging Face 门控条款；Diffusion Policy 与 maskrcnn-benchmark 的复用组件保留 MIT 声明。</p>
+<hr />
+<h2 id="_3">三层结构：任务、数据、策略</h2>
+<p><strong>任务层</strong> task_force/：共享 Franka Panda 桌面 base_env.py，八个环境各一文件；registry.py 提供统一注册入口 register_all_forcelab_tasks()。evaluation/diagnostics.py 定义接触过程诊断与成功聚合，telemetry.py 是 20 Hz 控制 + PhysX 子步接触遥测的封装——这一层保证了力信号与控制周期、仿真子步对齐。</p>
+<p><strong>数据层</strong> task_force/data_collection/：collect_demos.py 是统一 CLI（list / collect / merge-h5），convert_to_h5.py 把原始轨迹分片转成 18 维 H5，utils/ 里有共享 wrench recorder；weight_sorting 另有阶段标注与划分的 finalizer。README 标注 Datasets Coming Soon，因此示范数据需要自己采集。</p>
+<p><strong>策略层</strong> 分两栈：
+- ManiSkill/examples/baselines/diffusion_policy/train_rgb_force_ablation.py 支持六种 --force-config：no_force、mlp_encoding、temporal_encoding、contact_gating、single_step_moe、multi_step_moe；diffusion_policy/force/ 含力编码器、TokenSparseMoEFusion、wrapper 与 H5 数据加载器。
+- Isaac-GR00T/examples/ForceLab/ 含 task_specs.py、no_force 与 6 维因果力两种模态配置、convert_h5_to_gr00t.py（18-D H5 → LeRobot v2 与 6-D 因果力视图）、train_only.py（no_force / multi_step_moe 两变体）与闭环 ZMQ 评测器。</p>
+<p>八任务按四类接触形态组织，控制 20 Hz、仿真 100—400 Hz、horizon 240—420，诊断项分别是安全抬升率、抓举率、盖章完成率、分区选择准确率、约束环进度、最大插入深度（mm）、损伤率、安全擦除比例。</p>
+<hr />
+<ul>
+<li><strong>ForceLab: A Benchmark for Exploring Force Integration in Contact-Rich Manipulation</strong>（arXiv 2612.28978，本站 p549）：本仓库对应论文，11 位作者，八任务与三组效应量均以此为准。</li>
+<li><strong>ManiSkill</strong>（haosulab/ManiSkill）：仿真基座，Apache-2.0 代码 + CC BY-NC 4.0 资产，任务层与 Diffusion Policy 基线依赖它。</li>
+<li><strong>NVIDIA Isaac-GR00T</strong>（GR00T N1.7）：VLA 侧基座，权重受 NVIDIA Open Model License 约束，仓库内的修改文件带 Apache-2.0 §4(b) 声明。</li>
+<li><strong>Diffusion Policy</strong>（real-stanford/diffusion_policy，MIT）：ConditionalUnet1D 与 ForceConditionalUnet1D 的上游实现。</li>
+</ul>
+<hr />
+<h2 id="_4">从任务清单到两栈评测</h2>
+<p>README 的 Quickstart 分三段。先看专家示范采集（注意 PYTHONPATH 要同时包含仓库根与 ManiSkill）：</p>
+<pre><code class="language-bash">export PYTHONPATH=$(pwd):$(pwd)/ManiSkill
+python -m task_force.data_collection.collect_demos list
+python -m task_force.data_collection.collect_demos collect --task occluded_grasping -- --help
+python -m task_force.data_collection.collect_demos merge-h5 --task can_uprighting --input-dir /path/to/episode_shards
+</code></pre>
+<p>Diffusion Policy 训练与评测（把 multi_step_moe 换成 no_force 即得到无力基线）：</p>
+<pre><code class="language-bash">export PYTHONPATH=$(pwd):$(pwd)/ManiSkill:$(pwd)/ManiSkill/examples/baselines/diffusion_policy
+python ManiSkill/examples/baselines/diffusion_policy/train_rgb_force_ablation.py \
+  --env-id OccludedGrasping --force-config multi_step_moe --use-task-hyperparams \
+  --demo-path /path/to/occluded_grasping/trajectory_rgb.h5
+python ManiSkill/examples/baselines/diffusion_policy/evaluate_dp_forcelab.py \
+  --checkpoint /path/to/checkpoints/100000.pt --task occluded_grasping --output-dir /path/to/eval_out
+</code></pre>
+<p>GR00T N1.7 侧先做格式转换，再按 --variants no_force multi_step_moe 训练，最后用 run_evaluation.py 起闭环评测（命令见 README 第 3 节）。<strong>建议的最小验证顺序</strong>：先用 collect_demos list 与 configs/tasks_8.json 核对任务/horizon/诊断 → 在同一任务上只翻转 single_step_moe 与 multi_step_moe，核对 p549 的 11.50 pp → 再用 no_force 与 multi_step_moe 核对 24.38 / 23.50 pp。这样能把三组数字逐一归因，不必一次跑完八任务。</p>
+<hr />
+<h2 id="_5">与论文数字对齐的三组对照</h2>
+<p>本站 p549 报的可核查数字：架构固定时多步力输入相对单步把八任务平均成功率提高 11.50 个百分点；力感知 MoE 融合在四个代表任务上取得最高平均成功率与最好接触过程指标；对 Diffusion Policy 与 GR00T N1.7，该设置相对各自无力基线分别提高 24.38 与 23.50 个百分点。</p>
+<p>仓库里能直接对应这些数字的开关与度量：六种 --force-config 覆盖单步/多步与 MoE 融合；--variants no_force multi_step_moe 覆盖 VLA 侧两变体；evaluation/diagnostics.py 提供八项接触过程诊断，使「成功率相同但接触过程更差」可被区分。 configs/tasks_8.json 明确写了每任务的 Ctrl/Sim 频率与 horizon（例如 USB Insertion 为 20/400 Hz、horizon 320、诊断项为最大插入深度 mm；Stamping 为 20/100 Hz、horizon 240），这些是复现时的硬约束。</p>
+<p><strong>口径纪律</strong>：11.50 pp 是「多步 vs 单步」的差、24.38/23.50 pp 是「有力 vs 无力」的差，分母不同不能相加；四任务子集与八任务平均的统计范围也不同。仓库当前星标 1、数据集标注 Coming Soon，说明它是刚发布的基准代码而非成熟生态，跑通前应按 THIRD_PARTY_LICENSES.md 逐项核对依赖可用性。</p>
+<hr />
+<h2 id="_6">与库内基准与章节的关系</h2>
+<p>与 <strong>os430 MIKASA-Robo-VLA</strong> 相比：两者都是「把某种观测缺口标准化」的基准，但缺口不同——MIKASA 造的是记忆缺口（延迟、遮挡、多阶段交互），ForceLab 造的是力/接触缺口；前者用 90 个环境与 22,500 条现成轨迹降低入门成本，后者只给八任务但给了六档力编码配置与八项过程诊断来保证归因。规模与可控性各有取向，不宜按任务数排名。</p>
+<p>与 <strong>os418 OlympicBench</strong>（本站 12-17 收录）相比：OlympicBench 用 19 个奥运项目把成绩对齐人类世界纪录，评的是全身运动能力；ForceLab 评的是接触过程质量，指标是毫米级插入深度、损伤率这类过程量。</p>
+<p>对学习中心的落点：robot-dynamics 的接触力学与摩擦锥、multimodal-perception 的视触觉对齐、sensors-hardware 的力/力矩传感器与量化噪声三章，都能用 ForceLab 的 single/multi step 对照作为「为什么需要多步历史」的可运行证据；本站 12-19 深化的触觉伺服章节尤其适合直接引用 11.50 pp。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

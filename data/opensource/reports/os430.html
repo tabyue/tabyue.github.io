@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIKASA-Robo-VLA：90 个记忆密集型桌面操作任务与 22,500 条示范轨迹的 VLA 基准 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">MIKASA-Robo-VLA：90 个记忆密集型桌面操作任务与 22,500 条示范轨迹的 VLA 基准 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="mikasa-robo-vla90-22500-vla">MIKASA-Robo-VLA：90 个记忆密集型桌面操作任务与 22,500 条示范轨迹的 VLA 基准</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/CognitiveAISystems/MIKASA-Robo">https://github.com/CognitiveAISystems/MIKASA-Robo</a>  </p>
+<p><strong>Stars</strong>: 148 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-20  </p>
+<p><strong>组织</strong>: Cognitive AI Systems  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-20</p>
+</blockquote>
+<hr />
+<h2 id="_2">定位与版本口径</h2>
+<p>MIKASA-Robo 仓库 2025-02-19 创建、2026-12-16 仍在推送，MIT，主体 Python，星标 148，描述标注 ICLR 2026。当前 main 分支已经升级为 <strong>MIKASA-Robo-VLA</strong>：把原来的记忆密集型 RL 基准扩展到语言条件的 VLA 研究，用 ManiSkill/Gymnasium 桌面操作环境，要求智能体在延迟、遮挡、时序或多阶段交互中记住并使用信息。</p>
+<p>README 给出与旧版（mikasa-robo-rl 分支）的四条差异：任务从 32 → 90 个注册环境、记忆类型 4 → 10 类、每个任务自带 LANGUAGE_INSTRUCTION、episode 按 Short/Medium/Long 三个时域分组；另外放出 22,500 条 PPO / 运动规划 oracle 轨迹（600 万以上 transition），以 RLDS 与 LeRobotDataset v3 两种格式发布，且逐任务校准了稠密与归一化稠密奖励。</p>
+<p><strong>引用口径</strong>：ICLR 2026 徽章与 arXiv 2502.10550 对应原 32 任务 RL 版；90 任务、10 类记忆、22,500 条轨迹是 VLA 版 README 的数字。写论文或做对照时须写明用的是哪一套任务集。</p>
+<hr />
+<h2 id="_3">数据管线对齐是硬性要求</h2>
+<p>任务以 <code>*-VLA-v0</code> 形式注册（如 RememberColor3-VLA-v0、ShellGameShuffleColorLampTouch-VLA-v0、BatteriesCheckerHard-6-VLA-v0、TakeItBack-VLA-v0），完整清单在仓库根的 mikasa_robo_vla_envs.csv。README 的 Quick Start 强调：<strong>每个环境在 gym.make 之后必须立刻套 apply_mikasa_vla_wrappers</strong>，否则观测与任务逻辑跟已发布 VLA 数据管线不一致——这是数据驱动的记忆基准最容易踩的坑，包装器改变了观测模态与叠层，却不影响任务语义。</p>
+<p>任务设计围绕「当前帧不足以决定动作」：例如 RememberColor 需要先看到颜色再在遮挡后回忆，Shell Game 要跟踪被移动的目标，ChainOfColors 与 TakeItBack 涉及多阶段顺序记忆，InterceptFast 考验时序预测。这与本站 embodied-agent 模块 12-19 新增的具身 Agent 评测章节里「对象—指标—基准」的划分正好对应：这里的对象是记忆依赖型策略，指标是各任务成功率，基准是 90 环境 × 三时域分组。</p>
+<p>数据侧支持 NPZ 源 episode → RLDS/TFDS → LeRobotDataset v3 的链路；utils/convert_npz_to_rlds/ 是可选 submodule，<strong>只有自行采集并转换轨迹时才需要初始化</strong>，做评测或直接用已发布数据可跳过。</p>
+<hr />
+<ul>
+<li><strong>Memory, Benchmark &amp; Robots: A Benchmark for Solving Complex Tasks with Reinforcement Learning</strong>（arXiv 2502.10550，ICLR 2026，Cherepanov 等）：原 32 任务 RL 版的理论与基准出处，在 mikasa-robo-rl 分支。</li>
+<li><strong>MIKASA-Robo-VLA 文档站</strong>（egor-cherepanov.com/projects/mikasa-robo-vla/）：90 任务目录、数据格式、API、训练配方与评测协议的权威说明，README 明确把完整参考放在这里。</li>
+<li><strong>p541 Mind the Cache: Agentic KV Memory Control for World Action Models</strong>（arXiv 2612.24836，本站 12-16 收录）：记忆接口侧对照。</li>
+<li><strong>p549 ForceLab</strong>（arXiv 2612.28978，本站 12-20 收录）：另一类观测缺口的标准化基准，用于方法学对照。</li>
+</ul>
+<hr />
+<h2 id="_4">从环境到评测的最短路径</h2>
+<pre><code class="language-bash">git clone https://github.com/CognitiveAISystems/MIKASA-Robo.git
+cd MIKASA-Robo
+uv sync --frozen
+</code></pre>
+<p>需要自采轨迹时再执行 <code>git submodule update --init --recursive</code>。Python 侧最小循环（README 原文结构）：</p>
+<pre><code class="language-text">import gymnasium as gym
+import torch
+import mikasa_robo_suite.vla.memory_envs  # registers VLA env IDs
+from mikasa_robo_suite.vla.utils.apply_wrappers import apply_mikasa_vla_wrappers
+env = gym.make(&quot;RememberColor3-VLA-v0&quot;, num_envs=1, obs_mode=&quot;rgb&quot;,
+               control_mode=&quot;pd_ee_delta_pose&quot;, reward_mode=&quot;normalized_dense&quot;,
+               render_mode=&quot;all&quot;, sim_backend=&quot;gpu&quot;)
+env = apply_mikasa_vla_wrappers(env, include_overlays=False)
+obs, info = env.reset(seed=42)
+</code></pre>
+<p>评测先跑无检查点的 dummy policy 做管线冒烟测试：</p>
+<pre><code class="language-bash">uv run python examples/eval_demo.py --num-episodes 1 --sim-backend gpu --output-dir eval_results/dummy
+</code></pre>
+<p>取单个任务的 LeRobot 数据用 huggingface_hub 的 snapshot_download，指定 repo_id 为 mikasa-robo/mikasa-robo-vla-lerobot、repo_type 为 dataset、allow_patterns 为 remember_color_3_vla_v0 下的全部文件，注意 Hugging Face 里的目录名是规范化小写（RememberColor3-VLA-v0 → remember_color_3_vla_v0）。正式报数前须读文档的 Benchmarking 与 Evaluation Protocol 两页，那里定义了任务选择、种子、指标与结果文件。</p>
+<hr />
+<h2 id="_5">可核对的规模与口径</h2>
+<ul>
+<li><strong>90 个注册环境 / 10 类记忆 / 三时域分组（Short、Medium、Long）</strong>，每个任务带自然语言指令；旧 RL 版为 32 任务、4 类记忆。</li>
+<li><strong>22,500 条 PPO / 运动规划 oracle 轨迹、600 万以上 transition</strong>，同时提供 RLDS 与 LeRobotDataset v3，无需自行转换。</li>
+<li><strong>稠密与归一化稠密奖励逐任务校准</strong>，因此同一套数据既能做离线模仿学习也能做在线 RL。</li>
+<li><strong>配套资产</strong>：文档站（安装、90 任务目录、观测/动作契约、训练配方、数据集指南）、PyPI 包 mikasa-robo-suite、任务清单 CSV、eval_demo.py 冒烟脚本。</li>
+</ul>
+<p><strong>口径纪律</strong>：22,500 是轨迹条数、600 万+ 是 transition 数，量纲不同；90 是注册环境数，不等于独立任务族数（多个环境共享同一记忆机制与不同难度）。README 没有给出各基线的成功率表，本站不代为推断；想比较方法需按 Evaluation Protocol 自行跑并注明时域分组。仓库星标 148 与 2026-12-16 的推送时间是社区活跃度信号，不是性能证据。</p>
+<hr />
+<h2 id="_6">与库内记忆/评测类条目的对照</h2>
+<p>与 <strong>p541 AMiND / Mind the Cache</strong>（本站 12-16 收录）相比：AMiND 让 VLA Agent 直接写 WAM 的原生 KV 缓存，工作记忆由进度文本、过去帧 KV 与当前帧区域标记三段组成，是<strong>接口侧</strong>方案；MIKASA-Robo-VLA 是<strong>基准侧</strong>方案，用 90 个必须记住过去的环境把这类能力变成可测对象。RMBench / RoboTwin-MeM 与 MIKASA 的三时域分组属于不同任务集，不可直接比较分数。</p>
+<p>与 <strong>os429 ForceLab</strong> 相比：两者都在标准化「观测缺口」，一个补记忆、一个补力/接触；ForceLab 只有八任务但配置开关密集，MIKASA 有 90 环境且现成轨迹齐全。对学习中心而言，前者适合讲「多步历史为什么有用」，后者适合讲「长程任务里记忆是被低估的瓶颈」（本站 mobile-robot-navigation 的具身记忆章节）。</p>
+<p>与 <strong>os423 RoboFig</strong>（论文首页配图画廊）与 <strong>r020 评测体系专题</strong> 并读，可把「基准 / 资源索引 / 可视化索引」三类资源分清楚，避免把资源清单当成评测结论。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
