@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>open-π1：一个人用公开数据复建 π1 配方的开放实验室，七阶段逐条加想法并留白话说明 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">open-π1：一个人用公开数据复建 π1 配方的开放实验室，七阶段逐条加想法并留白话说明 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="open-1-1">open-π1：一个人用公开数据复建 π1 配方的开放实验室，七阶段逐条加想法并留白话说明</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/TarunTomar122/open-pi">https://github.com/TarunTomar122/open-pi</a>  </p>
+<p><strong>Stars</strong>: 11 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-21  </p>
+<p><strong>组织</strong>: TarunTomar122  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-21</p>
+</blockquote>
+<hr />
+<h2 id="_2">定位与可核对事实</h2>
+<p>TarunTomar122/open-pi 2026-12-20 创建并当日多次推送，Apache-2.0，主体 Python，星标 11，topics 含 flow-matching / imitation-learning / robot-learning / vla。README 的第一句就是问题本身：π1 是 Physical Intelligence 在 2026 年 12 月发布的机器人模型，一个人用公开数据和一个共享集群能复建多少配方？项目以「一人开放机器人实验室」的形式边建边公开，「我们」指 Tarat 与 Claude。</p>
+<p>声明边界写得很清楚：<strong>非官方</strong>，与 PI 自己的 openpi 仓库无关；π1 未发布权重、代码或数据，因此一切依据公开技术报告 pi1.pdf 与博客；报告没写怎么做的地方，项目自己选一种做法并记进 docs/decisions.md，注明来源是报告、抄自别的模型、还是自主选择，且明确「其他文件与 decisions 冲突时以 decisions 为准」。</p>
+<p>12-20 的变更把底座改成纯文本语言模型 Qwen3-1.7B-Base，经预训练 SigLIP 2 视觉编码器学与动作专家学行动，合计约 25 亿参数；阶段重新编号，每阶段只训一个模型，对照运行留到以后。</p>
+<hr />
+<h2 id="knowledge-insulation">四个部件与 knowledge insulation</h2>
+<ul>
+<li><strong>视觉编码器 + projector</strong>：SigLIP 2 把相机图像转成 64 个 token，与指令、机器人手部位置一起送进语言模型；视觉编码器随机器人动作一起微调。</li>
+<li><strong>语言模型</strong>：Qwen3-1.7B-Base 只读过文本，在训练中学会读图；后期还会写一条关于下一子目标的短便签。</li>
+<li><strong>动作专家</strong>：读语言模型内部状态，输出机械臂接下来几个小动作；训练时也被要求预测 1 秒与 2 秒后的相机画面，用来学「世界对动作的响应」。</li>
+<li><strong>价值模型</strong>：估计每段记录动作有多好，把分数作为 rank 在训练时给动作专家；运行时请求高 rank 的动作。</li>
+</ul>
+<p>动作专家与价值模型可以读语言模型的内部状态，但<strong>不允许改变它</strong>，这条规则叫 knowledge insulation；语言模型通过一个小输出预测文本化的粗略动作，间接学到运动。</p>
+<p>与 π1 的差异被逐条列出：π1 从零训视觉编码器、本项目微调预训练编码器；π1 看多相机与最后 5 秒、本项目单相机当前帧；π1 把 rank 喂给语言模型、本项目加到动作专家（因为在 knowledge insulation 下语言模型几乎学不到 rank）；π1 两速思考、本项目只写下一子目标。数据用 BridgeData V2 约 53,000 段短片与约 90 万图文样本，测试在与原机器人同构的仿真器，仓库不存数据。</p>
+<hr />
+<ul>
+<li><strong>π1 技术报告</strong>（pi.website/download/pi1.pdf）与 <strong>π1 博客</strong>（pi.website/blog/pi1）：open-π1 唯一的事实来源，权重/代码/数据均未发布。</li>
+<li><strong>BridgeData V2</strong>（rail-berkeley.github.io/bridgedata/）：约 53,000 段真实机器人短片，仓库不内嵌数据。</li>
+<li><strong>Qwen3-1.7B-Base / SigLIP 2</strong>：纯文本语言模型与预训练视觉编码器的组合，对应 π1 的 action-native 预训练思路在小规模上的近似。</li>
+<li><strong>p554 EgoCraft</strong>（arXiv 2612.29351，本站收录）：大规模第一人称数据配方的对照端点。</li>
+<li><strong>p552 GigaBrain-R0</strong>（arXiv 2612.26856，本站收录）：价值/actor-critic 在线更新思路的真机版对照。</li>
+</ul>
+<hr />
+<h2 id="_3">建议的验证顺序</h2>
+<ol>
+<li>先读 notes/00-the-big-picture.md 与 docs/decisions.md，把「报告写了什么 / 项目自己选了什么」分清；这是本项目最值得复用的部分。</li>
+<li>按 stage 0 检查数据与两个仿真器的搭法，重点看「复现某个公开模型已发表分数」这一步是否真的跑通；项目称内存与速度试跑已完成，同尺寸替身可在单张 48 GB 卡训练、11 GB 卡测试。</li>
+<li>跑 stage 1 的二维 flow matching 玩具与小型真实机器人数据策略，核对「从噪声到动作」的实现。</li>
+<li>后续 stage 2—6（底座模型、未来视频预测、写下一子目标、价值模型与练习、全检查点诚实评分卡）目前均未训练，只按 PLAN.md 的预算与风险清单读，不要当成已有结果引用。</li>
+<li>看 Results 表：当前为空，且 README 明确「其余数字多为估算」。评测分原仿真器与新版仿真器两列，二者绝不在同一列混用。</li>
+</ol>
+<p><strong>口径</strong>：项目页展示进度与当前训练运行；仓库没有可复现的 π1 权重或 π1 评测分数。</p>
+<hr />
+<h2 id="_4">已披露的量化条目（含大量估算）</h2>
+<ul>
+<li><strong>模型规模</strong>：Qwen3-1.7B-Base + SigLIP 2 + 动作专家，约 25 亿参数；projector 输出 64 token。</li>
+<li><strong>数据规模</strong>：BridgeData V2 约 53,000 段短片；stage 2 另用约 90 万图文样本（其中约一半是图中定位类问题）。</li>
+<li><strong>硬件试跑</strong>：同尺寸替身在单张 48 GB 卡训练、可在 11 GB 卡测试。</li>
+<li><strong>评测设计</strong>：四个标准任务跑原仿真器以便对齐已发表数字，其余跑新版仿真器，两类结果不混列；链式任务同时报完成数与已达成目标占比。</li>
+<li><strong>进度</strong>：stage 0 进行中、stage 1 玩具完成、其余未训练、Results 表为空。</li>
+</ul>
+<p><strong>口径纪律</strong>：以上除规模与试跑外多为计划或估算，README 自己写明「Nothing yet」。把它写进本站时，价值在「官方未开源时的诚实进度表」，不在任何成功率数字。</p>
+<hr />
+<h2 id="_5">与库内 π 系列与自进化条目的对照</h2>
+<p>与 <strong>n1091 SuperSONIC / os435</strong> 相比：NVIDIA 已发技术报告与演示、代码仍 Coming soon；open-π1 则是第三方按公开报告逐阶段复建，两者共同说明「报告公开」与「可复现」之间还隔着一整套数据与算力。</p>
+<p>与 <strong>p552 GigaBrain-R0 / n1089 Thinker-RSI</strong> 相比：那两条走经验回流与在线更新，open-π1 的 stage 5（练习、价值模型、按 rank 训练动作）是同一思路在小规模上的教学化拆解；但 stage 5 尚未训练，不能作为结果对照。</p>
+<p>与 <strong>p554 EgoCraft</strong> 相比：EgoCraft 用 10 万小时第一人称视频补数据规模，open-π1 用 53,000 段 BridgeData V2 短片把成本压到一人可做；两者是数据规模谱系的两端。</p>
+<p>与 <strong>os433 PhyAI</strong> 相比：一个解决「怎么把模型跑快」，一个解决「怎么把配方讲清」，恰好是开源生态里互补的两类贡献。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

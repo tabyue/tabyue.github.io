@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Awesome-SuperSONIC：为 NVIDIA SuperSONIC 建社区复现索引，把 64D 动作令牌与 32D 意图令牌讲成可测实验 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Awesome-SuperSONIC：为 NVIDIA SuperSONIC 建社区复现索引，把 64D 动作令牌与 32D 意图令牌讲成可测实验 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="awesome-supersonic-nvidia-supersonic-64d-32d">Awesome-SuperSONIC：为 NVIDIA SuperSONIC 建社区复现索引，把 64D 动作令牌与 32D 意图令牌讲成可测实验</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/LambdaHumanoid/Awesome-SuperSONIC">https://github.com/LambdaHumanoid/Awesome-SuperSONIC</a>  </p>
+<p><strong>Stars</strong>: 10 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-21  </p>
+<p><strong>组织</strong>: LambdaHumanoid  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-21</p>
+</blockquote>
+<hr />
+<h2 id="_2">定位与可核对事实</h2>
+<p>LambdaHumanoid/Awesome-SuperSONIC 2026-12-19 创建并推送，星标 10，无语言标注与许可证声明，中英双 README，topics 覆盖 gear-sonic / loco-manipulation / unitree-g1 / whole-body-control。定位是 NVIDIA SuperSONIC 的社区复现、实验与开放基线索引：顶部直接给官方技术报告 SuperSONIC_v0.pdf、项目页、交互 demo，并注明 12 月 19 日 NVIDIA 已发布报告与演示、<strong>项目页代码仍标 Coming soon、未找到官方检查点</strong>。</p>
+<p>这条状态声明很重要：n1091 的中文报道写「团队表示将开源」，本站不应提前把 SuperSONIC 当作已开源项目。索引自己也写明 Community reproductions 一栏「尚无经核实的直接复现」，并给出判定标准——作者指出具体实验、公开实现并给出结果才算，部分复现与阴性结果都欢迎。</p>
+<p>README 的中英双份、报告页码深链与短 commit ID 标注，都是「可核对」而非「收集链接」的写法。</p>
+<hr />
+<h2 id="_3">两种令牌与三层频率</h2>
+<p>System 0 统一全身控制器接收两类互补信号：
+- <strong>64D Motion Token</strong>：编码全身怎么动，含躯干、腿与臂的协同；
+- <strong>32D Intention Token</strong>：编码这次运动的物理目标，可指定夹爪状态、手部路径或身体链在一段时间内的目标位置。结合 n1091 的中文详版，意图编码器把 14 个身体部位、从当前到 0.9 秒后每 0.1 秒采样的目标位置压成 32 维。</p>
+<p>三层分工用一张表写清并附报告章节：System 2 在长任务里选下一个技能并给目标（§6）；System 1 感知策略按目标与观测预测两类令牌与夹爪宽度（§5）；System 0 把令牌与本体感受结合，以 50 Hz 更新 29 个关节目标（§4）。</p>
+<p>最有解释力的证据是消融：在 <strong>102 段开抽屉片段</strong>的仿真控制器测试里，扣掉手部轨迹后成功率从 <strong>94.1% 掉到 52.0%</strong>，而这些轨迹在抽屉训练期间一直存在。索引给出 Token definitions（§4.2）、Action dimensions（p.27）与 Ablation（Table 3）的 PDF 页码锚点，可直接跳转核对。</p>
+<hr />
+<ul>
+<li><strong>SuperSONIC 技术报告 v0</strong>（nvlabs.github.io/SuperSONIC/SuperSONIC_v0.pdf，2026-12-18）：Zhengyi Luo, Jinhyung Park, Fernando Castañeda 等，NVIDIA；§4 System 0、§5 System 1、§6 System 2、Table 3 消融、Table 11 retokenization。</li>
+<li><strong>SuperSONIC 项目页与交互 demo</strong>（nvlabs.github.io/SuperSONIC/）：代码 Coming soon 的状态来源。</li>
+<li><strong>GEAR-SONIC / GR00T-WholeBodyControl</strong>（github.com/NVlabs/GR00T-WholeBodyControl）：15 个相关开源项目的共同底座。</li>
+<li><strong>Perceptive SONIC / Depth Dodge / LeSONIC</strong>：索引里带短 commit ID 的三个感知与令牌预测起点。</li>
+<li><strong>n1091</strong>（本站 12-21 收录）：中文详版报道，给出中文口径的训练规模与真机成功率。</li>
+</ul>
+<hr />
+<h2 id="_4">建议的验证顺序</h2>
+<ol>
+<li>先读官方技术报告 §4—§6 与索引的「What does the Intention Token add」，把 64D/32D 令牌与三层频率的口径对齐，再看任何成功率数字。</li>
+<li>复现 Table 3 的手部轨迹消融（94.1%→52.0%），这是最小、最可核对的实验。</li>
+<li>从「三个值得复现的实验」里选一个做受控对照：新控制器能否复用旧示范（Table 11, p.61）、后训练是否减少接触（p.39）、跟踪误差是否掩盖跌倒（p.37）；每条都给了要控制的变量与要报的指标。</li>
+<li>做 retokenization 的配对实验：索引指出 Table 11 只有一条直接基线（30 个物体子集上 63.3%，两个目标控制器 fitted tokens 为 86.7% 与 96.7%），应在每个控制器上各做一次配对比较，才能隔离拟合令牌的效应。</li>
+<li>Related open projects 收录 15 个基于 GEAR-SONIC 栈的项目并标出检视过的短 commit ID（如 Perceptive SONIC 的 a109ea3、Depth Dodge 的 0df547b、LeSONIC 的 1e83de8）；索引声明只读过仓库、未实跑，引用时按「起点」而非「已验证结果」。</li>
+</ol>
+<p><strong>口径</strong>：官方代码与检查点尚未放出，以上均为复现提案，不是已完成复现。</p>
+<hr />
+<h2 id="_5">已披露的量化条目</h2>
+<ul>
+<li><strong>手部轨迹消融</strong>：102 段开抽屉片段的仿真控制器测试，94.1%→52.0%（扣掉手部轨迹），对应报告 Table 3。</li>
+<li><strong>retokenization</strong>：Table 11 在 30 个物体子集上直接重编码 63.3%，两个目标控制器上 fitted tokens 分别 86.7% 与 96.7%；索引指出只有一条直接基线。</li>
+<li><strong>三层频率</strong>：System 0 以 50 Hz 更新 29 个关节目标；System 1 一次规划 80 步（1.6 秒）。</li>
+<li><strong>官方状态</strong>：12-19 已发技术报告与演示，代码 Coming soon，无官方检查点；社区无经核实直接复现。</li>
+<li><strong>索引规模</strong>：15 个相关开源项目，README 约 16,841 字符，星标 10。</li>
+</ul>
+<p><strong>口径纪律</strong>：94.1%/52.0% 是仿真控制器测试，与 n1091 报的桌面抓取 94%、地面拾取 78%、开关门/柜/抽屉 78%（105 次试验）不是同一组实验，不要合并成一条成功率曲线。</p>
+<hr />
+<h2 id="_6">与库内统一策略与自进化条目的对照</h2>
+<p>与 <strong>n1091 SuperSONIC 中文详版</strong> 相比：报道给的是厂商自报的规模与真机成功率（524,288 并行仿真、8,827.9 小时仿真数据、桌面抓取 94%、陌生房间导航 97%），索引给的是报告页码、消融与「还没被复现」的清单。两者应一起引用。</p>
+<p>与 <strong>p552 GigaBrain-R0</strong> 相比：前者用 64D/32D 令牌统一行走与操作，后者用冻结 VLA + 轻量 actor-critic 做在线适配；一个在统一动作空间，一个在学习闭环，恰好对应「策略结构」与「经验更新」两个维度。</p>
+<p>与 <strong>os434 open-π1</strong> 相比：两者都是官方未放代码时的第三方工作，但一个是复现提案索引，一个是逐阶段实际训练；后者连 Results 表都如实留空，前者连「无经核实复现」都写进 README。</p>
+<p>与 <strong>p555 攻击方向库</strong> 相比：当策略把更多任务收进同一个动作空间，输入侧异常的波及面也随之变大，检测侧的零延迟约束就更硬。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

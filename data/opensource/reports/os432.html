@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Awesome Embodied RSI：把「经验→评估→更新→再部署」拆成 L0—L4 五级，285 星的人工审校自进化索引 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Awesome Embodied RSI：把「经验→评估→更新→再部署」拆成 L0—L4 五级，285 星的人工审校自进化索引 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="awesome-embodied-rsi-l0l4-285">Awesome Embodied RSI：把「经验→评估→更新→再部署」拆成 L0—L4 五级，285 星的人工审校自进化索引</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/cocacola-lab/awesome-embodied-rsi">https://github.com/cocacola-lab/awesome-embodied-rsi</a>  </p>
+<p><strong>Stars</strong>: 285 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-21  </p>
+<p><strong>组织</strong>: cocacola-lab  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-21</p>
+</blockquote>
+<hr />
+<h2 id="_2">定位与可核对事实</h2>
+<p>cocacola-lab/awesome-embodied-rsi 2026-08-17 创建、12-18 推送，MIT，主体为单份 113K 字符的 README 索引，星标 285、fork 5，标注人工审校（human reviewed）与每周更新。它研究的对象是 Embodied Recursive Self-Improvement：用与物理或仿真环境交互得来的经验，对模型、策略、记忆、技能、harness 乃至本体做持久改进，并在更高层级上改进改进本身；页面把循环写为「Experience → Evaluate → Update → Re-deploy」。</p>
+<p>对本站最直接的价值是<strong>分级口径</strong>：12 月这一波自进化发布（n1089 优必选 Thinker-RSI、p552 GigaBrain-R0、arXiv 2612.18668）标题里都带递归自我改进，但该索引把它们标为 L2 Self-Improving，即内环学习、外环固定。于是「递归」是框架命名，不是已达 L3 的证据。README 的 Latest Weekly Highlights 每条都带论文/项目/代码深链、开闭源与仿真/真机徽章及一句方法摘要，可直接核对。</p>
+<hr />
+<h2 id="l0l4">L0—L4 五级与内外环定义</h2>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>阶段</th>
+<th>变化了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>具身</td>
+<td>感知与行动，无持久改进</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>自适应</td>
+<td>任务内反思或重规划，跨任务不留存，内环固定</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>自改进</td>
+<td>自身经验产生持久能力变化，改进流程固定，内环学、外环冻结</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>递归</td>
+<td>改进流程也变化且可证明强化后续循环，内外环都学</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>开放式终身</td>
+<td>自主目标与长程能力累积</td>
+</tr>
+</tbody>
+</table>
+<p>README 把 inner loop 定义为「用经验更新模型、策略、记忆、技能、harness 等能力」，outer loop 定义为「决定如何采集经验、评估结果并做更新的程序」；fixed/freeze 指该环无持久更新，不排除任务内的临时反思或纠错。核心收录 L2—L4，L0—L1 仅在奠定重要基础或基准时纳入；N/A Digital Reference 标记只在数字 Agent 上验证的方法，明确不算具身 RSI 等级。</p>
+<p>目录层还有 12 类研究方向分类表，每类给出覆盖与首要分类判据，把「哪些工作算 RSI」变成可审校的规则而不是关键词匹配。</p>
+<hr />
+<ul>
+<li><strong>Embodied RSI 分级定义</strong>（本仓库 README）：L0—L4、inner/outer loop、N/A Digital Reference 标记，本站讨论自进化等级时以此为准。</li>
+<li><strong>GigaBrain-R0</strong>（arXiv 2612.26856，本站 p552）：L2、闭源、真机，冻结 VLA 只更新轻量 actor-critic。</li>
+<li><strong>Thinker-RSI</strong>（arXiv 2612.18668，项目页 thinkercosmos.ubtrobot.com/thinker-rsi/）：L2、闭源、仿真 + 真机，对应本站 n1089 的 12-20 发布。</li>
+<li><strong>Self-Shot In-Context Learning for Robot-Use Agents</strong>（arXiv 2612.20074，代码 ai-nuts/self-shot-code）：L2、开源，改的是上下文示范而非权重。</li>
+<li><strong>ARISE</strong>（arXiv 2612.24235）与 <strong>RehearseBot</strong>（arXiv 2612.24939）：分别是 L2 技能树修订与 L1 物理沙盒预演，用来看清 L1/L2 的分界。</li>
+</ul>
+<hr />
+<h2 id="_3">建议的阅读顺序</h2>
+<ol>
+<li>先读 What is Embodied RSI 与 Scope, Taxonomy &amp; RSI Levels，把 L2 与 L3 的界限记牢，再去看 Weekly Highlights，避免把厂商命名当成能力等级。</li>
+<li>从 Latest Weekly Highlights 的五条 12 月条目入手：GigaBrain-R0（2612.26856，L2、闭源、真机）、RehearseBot（2612.24939，L1）、ARISE（2612.24235，L2）、Self-Shot（2612.20074，L2、开源）、Thinker-RSI（2612.18668，L2、闭源）。每条的论文、项目、代码链接可直接跳。</li>
+<li>按徽章筛：开源/闭源、仿真/真机是两条独立维度，做复现计划时先按开源 + 真机交集缩小范围。</li>
+<li>再按 12 类研究方向表找同一问题谱系的工作，注意分类判据写在表内。</li>
+<li>遇到 N/A Digital Reference 条目，只当方法参考，不要写进具身能力对比表。</li>
+</ol>
+<p>仓库是索引而非可运行框架，没有安装命令与训练脚本；本站按「资源导航 + 分级口径」使用，不按代码库复现。</p>
+<hr />
+<h2 id="_4">可核对的规模与更新口径</h2>
+<ul>
+<li><strong>星标 285、fork 5、open issues 0</strong>，MIT，2026-08-17 创建、12-18 推送。</li>
+<li><strong>README 113,226 字符</strong>，人工审校徽章 + 每周更新徽章，Latest Weekly Highlights 有独立锚点与注释标记，便于自动化追加。</li>
+<li><strong>五级分级 + 12 类研究方向表</strong>，条目级论文/项目/代码深链与开闭源、仿真/真机徽章。</li>
+<li><strong>周报示例效应量</strong>：GigaBrain-R0 五个精密任务、在线运行首次达到十连胜在 27—49 episode；Self-Shot 在 42 个 RoboDojo 任务上平均进度 40.9→53.8（含初始尝试）；ARISE 三轮离线后 RoboTwin 2.0 Hard 上冻结策略成功率 +17.4 个百分点。</li>
+</ul>
+<p><strong>口径</strong>：星标是社区关注度而非方法质量；周报数字均为论文自报，索引只做整理不做独立复现；L2/L3 是人工审校分类，读具体论文时仍应核对其外环是否真的被更新。</p>
+<hr />
+<h2 id="_5">与库内自进化相关条目的对照</h2>
+<p>与 <strong>n1089 Thinker-RSI</strong> 相比：新闻给的是厂商侧三层架构与成功率提升（RoboDojo 29%→33%、Walker C1 真机 6%→44%），索引给的是该工作在整个谱系里的位置（L2、闭源、仿真 + 真机）。一个讲效果，一个讲边界。</p>
+<p>与 <strong>p552 GigaBrain-R0</strong> 相比：论文给在线 RL 的两阶段结构与样本效率，索引把它标为 L2 并注明闭源、真机；本站采纳该分级，不把标题里的 RSI 当成 L3 证据。</p>
+<p>与 <strong>p555 攻击方向库</strong>、<strong>p556 零步试跑</strong> 相比：前者补经验回流的防御侧，后者补执行前的验证侧，恰好是「自进化系统还缺什么」的两个具体答案；索引的 Harness / Evaluation 分类可用来归档这两类工作。</p>
+<p>与 <strong>os434 open-π1</strong> 相比：一个是自上而下的谱系整理，一个是自下而上的单点复建，配合读能同时看到全景与实测进度。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

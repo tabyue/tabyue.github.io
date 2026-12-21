@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-20T08:40",
+ "lastUpdated": "2026-12-21T08:40",
  "papers": [
+  {
+   "id": "p552",
+   "title": "GigaBrain-R0: Recursive Self-Improvement-Empowered Online RL for Precise Robotic Manipulation",
+   "authors": "GigaBrain Team, Angen Ye, Guan Huang, Hengyu Zhong, Kai Liu, Lv Feng, Pengfei Yi, Weijie Ke, Xiaofeng Wang, Xinze Chen, Yang Wang, Yifei Nie, Yun Ye, Zheng Zhu",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-16",
+   "arxiv": "https://arxiv.org/abs/2612.26856",
+   "github": "",
+   "tags": [
+    "在线强化学习",
+    "递归自我改进",
+    "精密操作",
+    "人在回路",
+    "实时分块"
+   ],
+   "category": "在线 RL / 自进化策略",
+   "difficulty": "高级",
+   "tldr": "精密操作要在部署中适应位姿、接触与执行误差，单纯模仿学习做不到。GigaBrain-R0 给出一套支持人在回路（HIL）与智能体在回路（AIL）的在线强化学习框架，AIL 分支即递归自我改进（RSI）：用固定的 GPT-6 Astra 监督器判定任务结果、复位场景与机械臂、处理异常状态，从而让经验采集与自主演化连续跑起来。两阶段设计：离线准备阶段用「动作 + 任务进度」联合监督建立操作先验、可复用任务特征与进度估计；在线学习阶段冻结 VLA 与进度分支，只用新交互更新一个轻量 actor-critic，并采用训练期实时分块（RTC）让后续动作生成以在线调整后已提交的命令为条件，使推理与执行重叠。实验覆盖 5 个精密操作任务与 AgileX PiPER、PiPER-X、Maker H01 多平台；所有在线运行都达到「末尾窗口 10 次连续成功」，首次到达在第 27—49 episode 之间，每项任务至少 10 次连续试验的成功率接近 100%。训练代码将发布。*本站判断*：与 n1089 Thinker-RSI 属同一技术谱系，但一个改 Harness/S1 技能、一个冻结 VLA 只训轻量 actor-critic；os432 的 RSI 分级把它标为 L2 自改进（内环学习、外环固定），不是 L3 递归。",
+   "keyInsights": [
+    "把 RSI 落到可复现的工程闭环：固定监督器负责结果判定、场景与机械臂复位、异常状态处理，这是「无人值守连续采集」真正的前置条件，比模型结构更关键。",
+    "离线联合监督给出进度估计，在线冻结 VLA 与进度分支只更新轻量 actor-critic，把昂贵的策略主干与快速在线适配解耦，是算力受限时更现实的 RSI 形态。",
+    "训练期 RTC 把在线调整后的已提交命令作为后续动作生成的条件，让推理与执行重叠；与库内 p548 Spec-WAM、os431 WM4VLA 的时延治理构成同一条工程脉络。",
+    "报告「首次达到末尾 10 次连续成功在第 27—49 episode」，比只报最终成功率更能反映样本效率，也更容易被独立复现检验。"
+   ],
+   "impact": "为「机器人靠自身经验改进」提供了明确的分层边界：内环学策略、外环靠固定监督器，而非宣称外环也在自我改进。对本站学习中心而言，它把在线 RL、进度估计、实时动作分块三块内容接到同一个真机闭环里；与 n1089 优必选 Thinker-RSI、os432 RSI 索引、os434 open-π 的 stage 5 value model 一起构成 12 月自进化主线的四个可对照样本。",
+   "addedDate": "2026-12-21"
+  },
+  {
+   "id": "p553",
+   "title": "Pelican-Sim 2.0: A Unified World Model Simulator for Open-World Embodied Interaction",
+   "authors": "Shilong Zou, Qinghua Xing, Guoze Sun, Shilin Zhang, Zeyuan Ding, Yi Zhang, Yuhang Huang, Lingfeng Tan, Junwei Liao, Zebin Huang, Wei Li, Ke Cheng, Han Dong, Yijie Tang, Yong Dai, Jian Tang, Xiaozhu Ju",
+   "venue": "arXiv 2026（cs.RO, cs.CV）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.28983",
+   "github": "",
+   "tags": [
+    "世界模型模拟器",
+    "开放世界",
+    "三流扩散变换器",
+    "可组合控制",
+    "关键帧记忆"
+   ],
+   "category": "世界模型 / 生成式仿真",
+   "difficulty": "高级",
+   "tldr": "扩展具身智能需要大量与物理世界交互，但真机采集与反复试错昂贵；生成式世界模型是互补路径，可一旦从局部操作扩到开放世界，就需要可组合控制、异质监督与持久场景上下文。Pelican-Sim 2.0 把全局移动与局部操作统一表示为可组合的视觉动作视频，用三流扩散变换器建模二者的耦合后果，一次性覆盖导航、自动驾驶、机器人操作与移动操作。三阶段训练：先把视觉动力学适配到通用与具身视频，再用跨域多任务监督学分解控制，最后用联合标注的移动操作轨迹建模耦合效应；Agentic Keyframe Memory（AKM）检索早先的相关场景与物体视角，把生成引导到最近观测窗口之外。结果在 WorldOracle（Core/Policy/Long 的 SV Score）、WorldSimProbe（RoboTwin T2/T3 的 RMFA）、HTEWorld（EWMScore）上排名第一，并领跑官方 TriWorldBench 三视图一致性（87.68）与任务对齐（87.65）；五个 WorldOracle 设置上 SV Score 比最佳基线高 5.53—10.53 分，EWMScore 64.50 比 WEM（Wan2.2）高 3.02 分。将发布训练代码与模型权重。*本站判断*：与 n1079 北京人形 Pelican-Unify 2.0 / Pelican-VL 3.0 属同一命名体系但对象不同，一个是世界模型模拟器、一个是具身大一统模型与 VLM，引用时不要混。",
+   "keyInsights": [
+    "把「走到哪里」与「怎么操作」压成同一种可组合视觉动作视频表示，是开放世界世界模型区别于桌面操作世界模型的关键一步。",
+    "三阶段训练对应三种能力来源：通用视频动力学、跨域分解控制、移动操作耦合效应，顺序本身就是一份可复用的训练课程设计。",
+    "AKM 用检索历史关键帧维持长期场景一致性，正面回应长程生成里的物体与场景遗忘，比单纯加大上下文窗口更省算力。",
+    "评测同时用 SV Score、RMFA、EWMScore 与 TriWorldBench 两类一致性指标，避免只靠视频观感打分；指标口径不同，跨基准分数不可直接相加。"
+   ],
+   "impact": "把「世界模型能不能当模拟器用」从桌面抓取推进到导航+移动操作的开放世界设定，与本站 p547 WAMology 的设计消融、p548 Spec-WAM 的推理调度、p555 HERON 的显式场景状态形成互补：一个学生成、一个省推理、一个把状态写成代码。对学习中心「世界模型与 LLM」模块，AKM 与三流 DiT 是把长上下文与可组合控制讲清楚的两个具体抓手。",
+   "addedDate": "2026-12-21"
+  },
+  {
+   "id": "p554",
+   "title": "EgoCraft: A Recipe for Turning Human Experience into Robot Skills",
+   "authors": "Yan Huang, Linqing Zhong, Yang Zhao, Yingqiao Wang, Xinyue Zhang, Yuan Xu, Ziyu Xiong, Jing Wu, Renxue Wan, Bingcheng Peng, Aogelijiang Niyazi, Daizhen Lv, Lianjin Ye, Zhiwen Hou, Bowen Jiang, Kunyu Yu, Guanghui Ren, Xuan Hu, Zhikai Cai, Geng Xi, Wenbo Ding, Maoqing Yao",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.29351",
+   "github": "",
+   "tags": [
+    "第一人称视频",
+    "VLA 预训练",
+    "动作标注",
+    "具身接地",
+    "消融研究"
+   ],
+   "category": "人类视频 / VLA 预训练",
+   "difficulty": "高级",
+   "tldr": "第一人称人类视频能以规模覆盖日常操作与环境上下文，但没有可靠动作标签，视角与末端运动学也和机器人遥操作数据不同，因此不能直接当 VLA 训练数据。EgoCraft 的做法是先建自动化数据处理流水线，把原始录像转成多维监督语料：刻画环境动力学的视觉序列、支撑语义理解与具身接地的多样化 VQA 对、以及表示操作行为的可靠动作轨迹；再用统一架构对异质数据做端到端的视觉动力学、语言接地与操作联合学习，在超过 10 万小时第一人称人类视频上预训练 VLA。评测覆盖零样本迁移、少样本适配、长程执行与灵巧操作：RoboCasa365 平均成功率 58.56%、RoboCasa GR1 Tabletop 87.08%。消融量化了视觉预测与具身接地的贡献，以及动作监督质量与表示粒度的影响，给出从监督设计到训练策略使用第一人称数据的经验准则。*本站判断*：10 万小时是数据规模口径，与 p553 的三阶段生成训练、p547 的受控消融同属「数据/监督设计比模型规模更值得报」的一类工作。",
+   "keyInsights": [
+    "把第一人称视频拆成视觉序列、VQA 对、动作轨迹三类监督，明确指出「缺动作标签」不等于「不能做动作学习」，关键是先补标签流水线。",
+    "统一架构联合学视觉动力学、语言接地与操作，避免把人类视频只当视觉预训练、动作另起炉灶的两段式错配。",
+    "消融同时检查动作监督质量与表示粒度，对复现者最实用：决定了标注成本该花在哪些维度。",
+    "零样本/少样本/长程/灵巧四类评测分开报，能看出 58.56% 与 87.08% 的难度差来自基准而非单一模型缺陷。"
+   ],
+   "impact": "为「用人类视频补机器人数据缺口」给出了可核对的完整配方，与 n1091 SuperSONIC 大量使用仿真导航示范、p555 HERON 完全不依赖示范形成三种数据来源对照。对学习中心「具身数据工程」「模仿学习」两模块，它是讲清「视角/运动学偏移 + 标签缺失」这两个 domain gap 的现成案例。",
+   "addedDate": "2026-12-21"
+  },
+  {
+   "id": "p555",
+   "title": "One Space, Dynamically Many Detectors: OOD and Few-Shot Detection of Adversarial Inputs to VLA Policies, Toward Self-Evolving Robot Defenses",
+   "authors": "Jonathan Brokman, Sindhu Padakandla, Roman Vainshtein",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.28459",
+   "github": "",
+   "tags": [
+    "VLA 安全",
+    "对抗输入",
+    "OOD 检测",
+    "激活空间",
+    "零延迟"
+   ],
+   "category": "具身安全 / 对抗防御",
+   "difficulty": "高级",
+   "tldr": "VLA 策略会受对抗贴片、像素扰动、恶意指令与后门触发影响，执行中途出现的攻击尤其危险，可能造成不可逆物理损伤。已有防御面临取舍：OOD 检测器能识别未见威胁，监督式检测器识别已知攻击但要标注数据、维护和部署延迟。本文提出在策略内部激活空间工作的统一检测框架，无需训练独立分类器即可即时适配新观察到的攻击。少样本方法基于一个机制性观察：在 OOD 敏感子空间里，干净执行时激活方向大致随机，而攻击起始会诱发跨 episode、跨任务一致的方向。据此把 OOD 检测动态升级成少样本监督检测：从已验证告警中识别并存储攻击诱导方向，构成可复用方向库，无需人工标注训练集。跨 VLA 策略与攻击类型的评测显示方向库显著优于初始 OOD 基线，检出率 82%—97%，且保持零执行延迟。*本站判断*：与 n1094 标准进入实机验证、os432 RSI 分级并读，属于「能力自进化同时必须给出验证/防御边界」这条线；检出率是作者自报，区间跨度大说明攻击类型间差异明显。",
+   "keyInsights": [
+    "防御放在内部激活空间而非输入或输出侧，是零执行延迟的前提：不增加推理步骤，也不改动控制环时序。",
+    "干净执行激活方向随机、攻击起始方向跨任务一致，这一机制性观察把「少样本」从经验技巧变成可检验的几何判据。",
+    "方向库由已验证告警自动构建，不依赖人工标注，与自进化系统的经验回流接口天然兼容。",
+    "82%—97% 的区间提示应按攻击类型分别报告，平均值会掩盖最危险类别的漏检。"
+   ],
+   "impact": "补上了本站 12 月自进化主线里一直缺的安全侧：当 n1089 Thinker-RSI、p552 GigaBrain-R0 让策略从经验中持续更新时，如何不把对抗输入也学进经验里。可与 p547 的受控消融、n1094 的风险可识别/行为可约束/责任可追溯三件套一起，构成具身评测与安全模块的新案例。",
+   "addedDate": "2026-12-21"
+  },
+  {
+   "id": "p556",
+   "title": "HERON-WorldRUA-Preview: Agentic Robots That Understand Their World Instead of Memorizing Tasks",
+   "authors": "Baorui Ma, Qihao Sun, Jiahui Yang, Zhiqiang Wang, Zheyuan Jiang, Chen Yu",
+   "venue": "arXiv 2026（cs.RO）",
+   "date": "2026-12-17",
+   "arxiv": "https://arxiv.org/abs/2612.29099",
+   "github": "",
+   "tags": [
+    "机器人使用智能体",
+    "显式世界状态",
+    "零步试跑",
+    "接触反射",
+    "RoboDojo"
+   ],
+   "category": "具身 Agent / 世界状态",
+   "difficulty": "高级",
+   "tldr": "把冻结的视觉语言模型放进控制环的具身 Agent 承诺「新任务只需新指令」，但主流 Agent 依赖逐任务程序、技能页与练习记忆，记住的是场景调过的执行细节，跨任务或新物体就失效。作者对已发布 Agent 的分析把瓶颈定位在执行而非推理：这些逐任务先验并非在长程规划上关键，而是在细粒度接触与零件配合处起作用，而多数 Agent 恰恰在这里失败。根因是把策略编码成代码、却不对物理环境建模——没有跟踪场景与被抓物体来在执行前验证运动，Agent 只能在后续观测里才发现意外接触或抓空，来不及恢复。WorldRUA 提出两层具身机器人：共享能力层把机器人本体、场景几何与被抓物体显式写成代码状态；每个 episode 内环从标定 RGB 视图写状态、执行前用零步试跑验证候选轨迹，并借腕部相机的手指开度感知与接触反射在线纠正状态；任务层规格缩减为成功判据与至多五条不含数值的文本提示。无练习、无逐任务程序、无深度输入下，RoboDojo 无提示 71.74%、有提示 74.44%，超过 68.87% 的官方榜首，并零样本迁移到 126 个未见 RoboVoLo 任务达 89.7%。代码将公开。",
+   "keyInsights": [
+    "把失败定位到「细粒度接触与零件配合」而非长程推理，纠正了具身 Agent 论文常见的归因偏差。",
+    "显式世界状态 + 执行前零步试跑，把恢复从事后观测前移到事前验证，是与控制环时序直接相关的设计。",
+    "腕部相机手指开度感知与接触反射用于在线纠正状态，说明纯 VLM 推理不足以覆盖接触动力学。",
+    "任务层规格不含数值、至多五条文本提示，等于主动限制「把答案写进提示词」式的评测泄漏。"
+   ],
+   "impact": "与本站 12-18 新增的「具身 Agent 评测与具身模型评测」两章直接呼应：它给出的是 Agent 层的执行可靠性证据，且明确不依赖练习记忆，可与 p552 靠经验更新策略、p555 靠激活空间做防御并读成「学什么、验什么、防什么」三件套。对学习中心具身 Agent 模块，零步试跑与显式状态是最容易改写成课堂示例的两处。",
+   "addedDate": "2026-12-21"
+  },
   {
    "id": "p547",
    "title": "WAMology: What Matters in World Action Modeling",
@@ -14910,5 +15045,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 525
+ "totalItems": 530
 }

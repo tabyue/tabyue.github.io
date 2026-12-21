@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-20T08:40",
+ "lastUpdated": "2026-12-21T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+  {
+   "id": "os432",
+   "name": "Awesome Embodied RSI：把「经验→评估→更新→再部署」拆成 L0—L4 五级，285 星的人工审校自进化索引",
+   "github": "https://github.com/cocacola-lab/awesome-embodied-rsi",
+   "organization": "cocacola-lab",
+   "org": "cocacola-lab",
+   "category": "ai-agent-framework",
+   "language": "Markdown",
+   "license": "MIT",
+   "stars": 285,
+   "description": "2026-08-17 创建、12-18 推送，MIT，主体为 README 索引，星标 285、fork 5；标注人工审校（human reviewed）与每周更新。核心是把 Embodied Recursive Self-Improvement 定义为「用与物理/仿真环境交互的经验，对模型、策略、记忆、技能、harness 乃至本体做持久改进，并在更高层级上改进改进本身」，用一张五级表给出分级口径：L0 具身（感知行动、无持久改进）、L1 自适应（任务内反思/重规划，内环固定）、L2 自改进（自身经验产生持久能力变化、改进流程固定，即内环学习外环冻结）、L3 递归（改进流程也变化且可证明强化后续循环，内外环都学）、L4 开放式终身（自主目标与长程能力累积）。明确 inner loop 指用经验更新能力，outer loop 指决定如何采集经验、评估结果并更新的程序；核心收录 L2—L4，L0—L1 仅在奠定基准时纳入；N/A Digital Reference 标记只在数字 Agent 上验证的方法，不算具身 RSI 等级。Latest Weekly Highlights 里可核对到本轮 p552 GigaBrain-R0（标 L2、Closed-source、Real-machine）、Thinker-RSI（arXiv 2612.18668，L2）、ARISE、Self-Shot、RehearseBot 等条目，每条带论文/项目/代码链接、开闭源与仿真/真机徽章及一句方法摘要。*对本站的价值*：n1089 优必选 Thinker-RSI 与 p552 的「RSI 到底到了哪一级」不再靠形容词，有可对照的分级定义。",
+   "features": [
+    "L0—L4 五级分级表 + inner/outer loop 明确定义",
+    "人工审校、每周更新的 Weekly Highlights",
+    "条目级开闭源 / 仿真 / 真机徽章与论文、项目、代码深链",
+    "12 类研究方向分类表与分类判据",
+    "明确排除数字 Agent 证据的 N/A 标记"
+   ],
+   "tags": [
+    "具身RSI",
+    "自进化",
+    "分级体系",
+    "awesome-list",
+    "机器人使用Agent"
+   ],
+   "addedDate": "2026-12-21"
+  },
+  {
+   "id": "os433",
+   "name": "PhyAI：延迟优先的 Physical AI 推理引擎，VLA/WAM 统一服务并实验性适配沐曦、海光、天数智芯与 AMD",
+   "github": "https://github.com/mingti-org/phyai",
+   "organization": "mingti-org",
+   "org": "mingti-org",
+   "category": "framework",
+   "language": "Python",
+   "license": "MIT",
+   "stars": 173,
+   "description": "2026-05-11 创建、12-18 推送，MIT，主体 Python，星标 173、fork 46、open issues 28。定位是 latency-first serving engine for Physical AI，面向策略与动作模型这类延迟关键的交互式负载：既跑在 NVIDIA Jetson 边缘设备，也用 DP/TP/CFG 并行扩到 GPU 集群，采用 FlashInfer 与 Humming 高性能核，支持 INT4/INT8/FP8/MXFP4/NVFP4 量化（PR 在审）。模型覆盖 VLA（π0、π0.5、GR00T N1.7、MiniCPM-Robot、MolmoAct2、LingBot V2）、WAM（Cosmos3-Nano-Policy-DROID、DreamZero、HumanWAM-Goal、VPP2）与基础模型（Cosmos3-Nano/Super、Qwen3.5、Qwen3-VL、Qwen-Image 2.1、小米 Robotics U0/U1 ScanAR）。12 月 News 给出可核对的国产卡适配：沐曦 MetaX C550 上 π0.5 在 LIBERO-Object 闭环 100 episode 成功 96 次、Engine.step 中位延迟 49.17 ms；海光 BW1000 上合成 BF16 π0.5 的 CUDA Graph replay 达 85 ms p50、较同卡 PyTorch eager 加速 4.9 倍；天数智芯 Iluvatar CoreX 实验性支持含归一化、RoPE、Gated DeltaNet、paged/cacheless ixinfer FMHA、ixmm MoE 与 K-padded GEMM 原生核；另有 AMD MI300X 实验性支持。安装给出 uv sync 与 nightly 两条路径，量化用一份 kernel policy YAML 控制层、精度与核。*对本站的价值*：n1090 国产 GPU 训练验证的工程侧对应物，把「适配」落实到具体核、延迟与闭环成功率。",
+   "features": [
+    "延迟优先服务引擎，Jetson 到 GPU 集群同源",
+    "DP/TP/CFG 并行 + FlashInfer/Humming 高性能核",
+    "VLA / WAM / 基础模型三类模型统一入口",
+    "沐曦 MACA、海光 DTK、天数智芯 CoreX、AMD ROCm 实验性后端",
+    "INT4/INT8/FP8/MXFP4/NVFP4 量化与 kernel policy YAML"
+   ],
+   "tags": [
+    "推理引擎",
+    "物理AI",
+    "国产算力",
+    "VLA部署",
+    "低延迟"
+   ],
+   "addedDate": "2026-12-21"
+  },
+  {
+   "id": "os434",
+   "name": "open-π1：一个人用公开数据复建 π1 配方的开放实验室，七阶段逐条加想法并留白话说明",
+   "github": "https://github.com/TarunTomar122/open-pi",
+   "organization": "TarunTomar122",
+   "org": "TarunTomar122",
+   "category": "ai-model",
+   "language": "Python",
+   "license": "Apache-2.0",
+   "stars": 11,
+   "description": "2026-12-20 创建并当日多次推送，Apache-2.0，主体 Python，星标 11，topics 含 flow-matching / imitation-learning / vla。README 开门见山：π1 是 Physical Intelligence 2026 年 12 月发布的机器人模型，本项目想验证一个人用公开数据和一个共享集群能复建多少配方，以「一人开放机器人实验室」形式边建边公开；明确声明是非官方项目，与 Physical Intelligence 自己的 openpi 仓库无关，且 π1 未放权重/代码/数据，一切依据公开技术报告 pi1.pdf 与博客，报告没写的地方就把选择记进 docs/decisions.md 并注明来源。12-20 变更把底座改成纯文本语言模型 Qwen3-1.7B-Base，经预训练 SigLIP 2 视觉编码器学与动作专家学行动，合计约 25 亿参数；架构含 64 token 的 projector、动作专家、价值模型，动作专家与价值模型可读语言模型内部状态但不能改它（knowledge insulation），语言模型通过预测文本化粗略动作的小输出间接学运动。差异公开列出：π1 从零训视觉编码器而本项目微调预训练编码器、π1 多相机与最后 5 秒而本项目单相机当前帧、π1 把 rank 喂给语言模型而本项目加到动作专家、π1 两速思考而本项目只写下一子目标。数据用 BridgeData V2 约 53,000 段短片与约 90 万图文样本，测试在与原机器人同构的仿真器。七阶段从数据/仿真器、flow matching 玩具、底座模型、未来视频预测、写下一子目标、价值模型与练习，到全检查点诚实评分卡；README 明确 stage 0 进行中、stage 1 玩具已完成、其余未训练、Results 表为空、多数数字是估算。*对本站的价值*：难得的「负空间诚实」样本，可与 p552 的自进化、n1089 Thinker-RSI 并读。",
+   "features": [
+    "七阶段增量复建，每阶段一个想法 + 白话说明 + 可跑代码",
+    "公开 decisions.md 记录报告未披露处的选择与来源",
+    "knowledge insulation：动作/价值专家只读语言模型状态",
+    "BridgeData V2 + 约 90 万图文，仿真器同构评测",
+    "Results 表如实留空，区分已跑与估算数字"
+   ],
+   "tags": [
+    "π1",
+    "开源复现",
+    "flow matching",
+    "知识隔离",
+    "开放实验室"
+   ],
+   "addedDate": "2026-12-21"
+  },
+  {
+   "id": "os435",
+   "name": "Awesome-SuperSONIC：为 NVIDIA SuperSONIC 建社区复现索引，把 64D 动作令牌与 32D 意图令牌讲成可测实验",
+   "github": "https://github.com/LambdaHumanoid/Awesome-SuperSONIC",
+   "organization": "LambdaHumanoid",
+   "org": "LambdaHumanoid",
+   "category": "framework",
+   "language": "Markdown",
+   "license": "未声明",
+   "stars": 10,
+   "description": "2026-12-19 创建并推送，星标 10，无语言标注与许可证声明，中英双 README，topics 覆盖 gear-sonic / loco-manipulation / unitree-g1 / whole-body-control。定位是 SuperSONIC 的社区复现、实验与开放基线索引：顶部直接给出官方技术报告 SuperSONIC_v0.pdf、项目页、交互 demo，并注明 12 月 19 日 NVIDIA 已发布报告与演示、项目页代码仍标 Coming soon、未找到官方检查点。核心解释「意图令牌多了什么」：System 0 收到 64D 动作令牌（躯干、腿、臂协同运动）与 32D 意图令牌（夹爪状态、手部路径、身体链目标位置），仿真控制器测试里 102 段开抽屉片段在扣掉手部轨迹后成功率从 94.1% 掉到 52.0%；三层表把 System 2 选技能与目标、System 1 预测两类令牌与夹爪宽度、System 0 以 50 Hz 更新 29 关节目标写成可查报告章节。Community reproductions 明确写「尚无经核实的直接复现」，并列出三个值得复现的受控对照（新控制器能否复用旧示范、后训练是否减少接触、跟踪误差是否掩盖跌倒），另指出 Table 11 只有一条直接基线、应在每个控制器上做配对实验以隔离 retokenization 效应；Related open projects 收录 15 个基于 GEAR-SONIC 栈的项目并标出检视过的短 commit ID，声明只读过仓库未跑过实验。*对本站的价值*：给 n1091 的厂商自报数字配上「哪些还没被复现、该怎么做受控对照」的清单。",
+   "features": [
+    "64D/32D 令牌定义与 94.1%→52.0% 消融可核对到 PDF 页码",
+    "三层 System 2/1/0 分工表与报告章节深链",
+    "三个带受控对照与报告项的复现提案",
+    "15 个相关开源项目 + 短 commit ID 标注",
+    "明确声明无官方检查点、无经核实复现、未实跑"
+   ],
+   "tags": [
+    "SuperSONIC",
+    "意图令牌",
+    "全身控制",
+    "社区复现",
+    "Unitree G1"
+   ],
+   "addedDate": "2026-12-21"
+  },
   {
    "id": "os428",
    "name": "DirectAct：动作专家单次调用直接出动作块，官方权重、多路线研究与 14 个检查点",
@@ -11190,5 +11298,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 418
+ "totalItems": 422
 }
