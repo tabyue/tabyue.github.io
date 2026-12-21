@@ -5,6 +5,7 @@ build_sitemap.py — 生成 sitemap.xml 和 robots.txt
   - 10 个一级板块路径
   - data/learning-path.json 中的 30 个学习模块
   - data/learn-split/<mod>/_index.json 中的 sectionsMeta（章节深链接）
+  - /study/ 初中互动馆落地页 + 各分站目录下的 html
 
 输出到仓库根目录的 sitemap.xml 和 robots.txt。
 """
@@ -85,8 +86,13 @@ def main():
                 out.append(url_entry(f'/learn/{mod}/{i}', sec_lastmod, 'weekly', '0.6'))
                 sec_count += 1
 
-    # 4) 初中互动馆：扫描各站目录下的 html（以文件修改日期作 lastmod）
+    # 4) 初中互动馆：独立落地页 + 扫描各站目录下的 html（以文件修改日期作 lastmod）
     study_count = 0
+    landing = os.path.join(ROOT, 'study', 'index.html')
+    if os.path.exists(landing):
+        lastmod = date.fromtimestamp(os.path.getmtime(landing)).isoformat()
+        out.append(url_entry('/study/', lastmod, 'weekly', '0.7'))
+        study_count += 1
     for site in STUDY_SITES:
         d = os.path.join(ROOT, site)
         if not os.path.isdir(d):
