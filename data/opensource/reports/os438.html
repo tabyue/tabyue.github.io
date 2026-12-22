@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnyMotion：一套声明式轨迹优化 IR 编译 504 个任务、跨 8 种本体生成 489 个特技，再用可微世界模型 BPTT 跟踪 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">AnyMotion：一套声明式轨迹优化 IR 编译 504 个任务、跨 8 种本体生成 489 个特技，再用可微世界模型 BPTT 跟踪 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="anymotion-ir-504-8-489-bptt">AnyMotion：一套声明式轨迹优化 IR 编译 504 个任务、跨 8 种本体生成 489 个特技，再用可微世界模型 BPTT 跟踪</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/fan-ziqi/anymotion">https://github.com/fan-ziqi/anymotion</a>  </p>
+<p><strong>Stars</strong>: 189 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-22  </p>
+<p><strong>组织</strong>: fan-ziqi  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-22</p>
+</blockquote>
+<hr />
+<h2 id="_2">一个编译器，三个包，一套二阶段范式</h2>
+<p>AnyMotion 是 flat-root monorepo：AnyTO、AnyFlip、AnyTask 三个 Python 包共享一个统一符号轨迹优化编译器 <code>anyto.unified</code> 与一套 Stage-2 闭环范式 BlinkMimic 2（基于 SuperMimic 可微世界模型 BPTT）。依赖严格单向：<code>anyto &lt;- {anyflip, anytask}</code>，<code>anyto</code> 不导入 anyflip / anytask / torch / mjlab，两个上层包互不导入，并由 <code>tests/test_boundaries.py</code> 自动守卫。每机器人只有一份硬件描述 <code>assets/&lt;robot&gt;/robot.json</code>（MJCF、限位、接触），上层 config 通过 <code>extends</code> 只加仿真、训练预算与任务列表。</p>
+<p>分工是：AnyTO 做机器人无关的 R³×SO(3) 多体多接触轨迹优化；AnyFlip 做 8 种机器人（6—29 DoF）的平地特技；AnyTask 做 15 个冷启动 3D 跑酷、器械体操与耦合多体任务（最高 58 DoF）。三者共用交互式 Three.js + MuJoCo WASM 门户与一份统一 LaTeX 手稿。</p>
+<h2 id="_3">本站为什么收录</h2>
+<p>robot-dynamics 的可微接触动力学、physics-simulation 的接触求解器、humanoid-fullstack 的全身控制章节都需要一个「数字密度足够高、命令可复核」的对照物。AnyMotion 的 BENCHMARK.md 把每个数字都配上产生它的命令，还列出工作站配置（9950X / 60 GiB / RTX 4090 / Ubuntu 22.04.5 / Python 3.13.15 / CasADi 3.8.2 / IPOPT 3.14.19 + MUMPS 5.8.2），这种可复现口径比一句「SOTA」有用得多。</p>
+<hr />
+<h2 id="anyto-ir">AnyTO：声明式 IR 与无量纲代价</h2>
+<p><code>MotionSpec</code> 是类型化的声明式 IR；<code>DimensionlessCostCfg()</code> 用 Froude 无量纲化统一不同尺寸本体的代价尺度，因此 504 个任务能以 <code>n_custom_constraints = 0</code> 全部编译通过。数值层包括四阶 body-frame Magnus SO(3) 积分、车轮/圆手接触斑滚动矩、自适应内点包络配点、参数化运行块编译（<code>NLP.params</code> + v5 auto-JIT）、平滑 SDF 与 IPOPT 求解；另有精确矢状镜像子空间约简与 28 个 SymPy 证明、33 个 Hypothesis 套件共 168 个测试守卫数学内核。</p>
+<h2 id="anyflip-anytask">AnyFlip 与 AnyTask：参考生成 + 可微跟踪</h2>
+<p>AnyFlip 用三词特技语法生成 489 个特技，再做 6-DoF 自由飞行投影、BlinkMimic 2 轴对称世界模型 BPTT 跟踪与浏览器 ONNX 部署。AnyTask 用同一 IR 编译 15 个 3D 任务，含 SDF 器械、多体耦合、原生隐式 <code>mjEQ_CONNECT</code> 双侧抓握与通用 <code>prop_latches</code>，Stage-2 是全场景世界模型 BPTT 与 CPU ONNX 审计。</p>
+<h2 id="_4">产物与工具链</h2>
+<p>所有生成文件落在 git-ignored 的 <code>outputs/</code>（含 C-JIT 缓存），不写 <code>~/.cache</code>；<code>scripts/anyto.sh</code>、<code>anyflip.sh</code>、<code>anytask.sh</code>、<code>web.sh</code>、<code>paper.sh</code> 是统一 CLI；<code>skills/anymotion/SKILL.md</code> 是可被编码智能体复用的 Agent Skill，让智能体用 <code>anyto.unified</code> 从零编写、求解、审计、导出并渲染新的全身轨迹。这一条与 p557 ResetBot 的 agentic reset synthesis、p561 ExecWorld 的代码合成世界属于同一波「智能体写工程产物」的方向。</p>
+<hr />
+<ul>
+<li><strong><a href="https://github.com/fan-ziqi/anymotion/blob/main/paper/main.tex">AnyMotion 统一手稿</a></strong> — 三个包的方法与实验同源出处，可通过 <code>scripts/paper.sh</code> 自行构建 PDF。</li>
+<li><strong><a href="https://fan-ziqi.github.io/anymotion/">AnyMotion 项目页</a></strong> — AnyTO / AnyFlip / AnyTask 的 Three.js + MuJoCo WASM 交互门户。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.30257">p560 STANCE</a></strong> — 本站同轮收录，讨论可微人形控制世界模型的结构先验，可与 BlinkMimic 2 并读。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.30626">p558 PhyRes</a></strong> — 同轮收录，讨论控制器命令层的预补偿残差。</li>
+<li><strong><a href="https://github.com/fan-ziqi/anymotion/blob/main/skills/anymotion/SKILL.md">AnyMotion Agent Skill</a></strong> — 编码智能体从零编写并审计全身轨迹的可复用技能说明。</li>
+</ul>
+<hr />
+<h2 id="cli">环境与三条 CLI 路径</h2>
+<pre><code class="language-bash">uv sync                       # Python 3.13 环境
+scripts/fetch_web_vendor.sh   # 门户所需 three.js / mujoco-wasm / onnxruntime-web
+
+scripts/anyto.sh demo          # 摆起、单足跳、耦合抛接
+scripts/anyto.sh bench         # CPU 基准
+
+scripts/anyflip.sh to     --robot l2w --ids Q2Q_back360 --out outputs/anyflip/to/l2w
+scripts/anyflip.sh export --robot l2w --to outputs/anyflip/to/l2w
+scripts/anyflip.sh train  --robot l2w
+scripts/anyflip.sh web    --run outputs/anyflip/mimic/l2w
+
+scripts/anytask.sh list
+scripts/anytask.sh run twinbar
+scripts/anytask.sh sweep poles --param friction --values 0.75,0.85,0.95 --solve
+scripts/anytask.sh mimic wallflip webster poles
+</code></pre>
+<p>验证套件用 <code>.venv/bin/python -m unittest discover -s tests -p "test_*.py"</code>，覆盖 SymPy 证明、Hypothesis 性质、504 任务统一编译器与依赖边界检查。门户构建与论文构建分别走 <code>scripts/web.sh build</code> 与 <code>scripts/paper.sh</code>。</p>
+<h2 id="_5">验收建议</h2>
+<ul>
+<li>先从 <code>anyto.sh demo</code> 与 <code>bench</code> 起，确认工作站与 README 基准环境差异；跨平台时 C RNEA 的 1.03 µs/call 不应被直接对比。</li>
+<li>每次改动后用 <code>test_boundaries.py</code> 守住单向依赖，避免上层包的便利函数反向污染编译器。</li>
+<li>复现 AnyFlip 的 489 个特技时，把冷启动求解、严格质量门槛、导出、Stage-2 跟踪四个通过率分开报，别只引 100% 那一项。</li>
+</ul>
+<hr />
+<h2 id="_6">三个包的可核对账单</h2>
+<p><strong>AnyTO</strong>：504/504 任务编译通过且 <code>n_custom_constraints = 0</code>；G1 上批量 C RNEA 1.03 µs/call、10 参数 CRBA 1.07 µs/call；向量化热路径加速 <code>sample_coupled_250hz</code> 36.7—45.7 倍、<code>export</code> 26.2—28.4 倍、<code>dense_check</code> 9.6 倍。</p>
+<p><strong>AnyFlip</strong>：489/489 冷启动 <code>Solve_Succeeded</code>（8.9 CPU·h，12 workers 下 64.7 min、2.12 倍 CPU 加速）；严格质量门槛 468/489（95.7%）；零 PMSM &gt;1.05 违例；489/489 导出；Stage-2 从零 BlinkMimic 2 在四象限 PMSM 裁剪与万向节折叠自碰撞下 481/489（98.4%）GPU、480/489（98.2%）纯 CPU FP32 ONNX 严格通过，486/489（99.4%）一致率，8 种机器人中 5 种 GPU 与 CPU 都 100%，耗 4.25 GPU·h。延时与压力：5 ms 97.8%、20 ms 98.0%、25 ms OOD 96.9%、椭圆扰动 94.5%、七轴组合压力 87.7% 严格 / 96.7% 完成，共 7,824 次 rollout。</p>
+<p><strong>AnyTask</strong>：15/15 冷启动 TO 收敛（13 个 <code>Solve_Succeeded</code> + trapeze 与 vault 第二段 2 个 <code>Solved_To_Acceptable_Level</code>，8.6 CPU·h，全部 250 Hz 审计并目视核验，最高 58 DoF）；15/15 从零 BlinkMimic 2 策略耗 10.60 GPU·h；14/15 GPU 与 13/15 CPU FP32 ONNX 达 100%；9 轴 CPU 域随机化 103/135（76.3%）；椭圆 12/15、七轴组合 12/15。</p>
+<h2 id="_7">读法</h2>
+<p>注意 100% 出现在不同口径：冷启动求解、导出、以及部分机器人在 Stage-2 的严格通过率，三者不是同一件事；压力条件下的 87.7% 严格 / 96.7% 完成才是部署相关的数字。</p>
+<hr />
+<h2 id="_8">与逐任务写优化脚本的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>逐任务脚本</th>
+<th>AnyMotion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务描述</td>
+<td>每个任务一份约束与代价代码</td>
+<td>一个 <code>MotionSpec</code> IR + 冻结 <code>DimensionlessCostCfg()</code>，504 任务零自定义约束</td>
+</tr>
+<tr>
+<td>跨本体</td>
+<td>按尺寸手工缩放</td>
+<td>Froude 无量纲化 + 每机器人一份 <code>robot.json</code></td>
+</tr>
+<tr>
+<td>Stage-2</td>
+<td>各自训练跟踪策略</td>
+<td>统一 BlinkMimic 2 可微世界模型 BPTT</td>
+</tr>
+<tr>
+<td>可复现性</td>
+<td>依赖作者习惯</td>
+<td>28 个 SymPy 证明、33 个 Hypothesis 套件、168 个测试、每个 BENCHMARK 数字附命令</td>
+</tr>
+</tbody>
+</table>
+<p>代价也清楚：CasADi + IPOPT + MUMPS 的工具链较重，Python 3.13 与单台 4090 工作站的基准口径不易在别处完全复现；声明式 IR 要求先接受它的问题建模方式。</p>
+<h2 id="_9">与同周论文的分工</h2>
+<p>p557 ResetBot 取消运动参考、p558 PhyRes 预补偿命令、p560 STANCE 约束可微模型的受力路由；AnyMotion 则把参考<strong>生成</strong>做到极致，再用可微世界模型跟踪。四种选择没有互相否定，恰好勾勒出「参考从哪来、命令怎么发、模型怎么可信」的设计空间。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

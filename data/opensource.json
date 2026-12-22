@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-21T08:40",
+ "lastUpdated": "2026-12-22T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+ {
+  "id": "os436",
+  "name": "Isaac LEAPP：把 NumPy 预处理、PyTorch 策略与 Warp 核一起导出成 ONNX / PT2 / ExecuTorch，再用 leapp-rt 部署",
+  "github": "https://github.com/nvidia-isaac/leapp",
+  "organization": "nvidia-isaac",
+  "org": "nvidia-isaac",
+  "category": "framework",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 41,
+  "description": "2026-04-24 创建、12-22 推送，Apache-2.0，Python，星标 41、fork 16，官方状态标注 alpha（exporter 0.9 / runtime 0.1）。LEAPP 全称 Lightweight Export Annotations for Policy Pipelines，解决的是「训练时能跑的整条策略管线，部署时却要手写 C++ 重写」这一漂移问题：在已有代码上用 annotate.input_tensors / output_tensors 标注输入输出，LEAPP 追踪其间的 PyTorch、NumPy、NVIDIA Warp、字符串与 tokenizer 操作，用 PyTorch 自带导出器（torch.onnx.export、torch.export、ExecuTorch）逐阶段导出，与 Python 输出逐节点校验后写出可由 leapp-rt 从 Python / C++ / Rust 运行的 bundle；已被 Isaac Lab、Isaac ROS Deploy 与 WBC-AGILE 使用。README 对捕获范围写得很诚实：LEAPP 记录的是执行过的张量路径，数据依赖分支保留被追踪的结果，形状默认固定（可用 leapp.Axis 声明变长），标量提取可能无警告地冻结数值；compile_graph 用最多 5 个捕获样本（max_cached_io）校验每个导出节点，不一致即抛错，因此必须捕获代表性输入并在目标机上测试。模型后端覆盖 ONNX（ORT CPU/CUDA、可选 TensorRT）、PT2（NativeRT + LibTorch）、ExecuTorch .pte（不走 leapp-rt）、TorchScript 与自带预编译 TensorRT engine；Warp 核与 CPU tokenizer 会成为 ONNX / PT2 模型内的算子。*对本站的价值*：把 training-inference-optimization 与 ai-infra 的推理部署章节里「导出契约」这一环落成了可读的官方实现。",
+  "features": [
+   "标注式捕获整条管线：NumPy 预处理、PyTorch 推理、动作裁剪与 tokenizer 作为一张图导出，不需包装模块或环境接口",
+   "compile_graph 用最多 5 个捕获样本逐节点与 Python 输出比对，不一致直接报错",
+   "多后端导出：ONNX / PT2 / ExecuTorch / TorchScript / 自带 TensorRT engine，逐节点由 export_with 选择",
+   "leapp-rt 提供 Python、C++、Rust 三种运行入口，目标 Linux x86-64 与 aarch64，GPU 后端需 CUDA 13",
+   "README 明确列出捕获语义局限：数据依赖分支、固定形状、标量冻结与验证样本代表性要求"
+  ],
+  "tags": [
+   "策略导出",
+   "ONNX",
+   "ExecuTorch",
+   "Isaac Lab",
+   "部署契约"
+  ],
+  "addedDate": "2026-12-22"
+ },
+ {
+  "id": "os437",
+  "name": "INTACT-JEPA：把「哪个动作实现这个意图」学成零搜索接口的同构 JEPA 世界模型，1 epoch / 95.61% / 3.9—4.8 ms",
+  "github": "https://github.com/zju3dv/INTACT-JEPA",
+  "organization": "zju3dv",
+  "org": "zju3dv",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 1443,
+  "description": "2026-07-28 创建、12-19 推送，MIT，Python，星标 1443、fork 246，来自浙江大学 CAD&CG 国重、清华 AIR、InSpatio 与 RoboParty Lab。核心问题很锋利：前向世界模型回答「执行这个动作会发生什么」，部署时却问「哪个动作实现这个意图」；CEM / MPPI 靠大量候选数值搜索补上这一步，结果往往只是「预测器 + 动作搜索器」，训练与推理之间没有学到语义对应。INTACT（INtent-To-ACTion）用一个端到端 JEPA 把动作标注、无奖励轨迹变成可直接部署的意图—动作接口：局部与目标运动意图调用共享同一个四槽输入语法与同一组参数（预测器图同构），两类意图族通过共享预测器诱导的动作律语义对应而非逐点潜变量相等（支持族同构），端到端动作梯度保留对动作有效的视觉信息并抑制无关扰动，条件均值本身就是零搜索控制器，采样只用于多样性或可选局部校验；无需冻结编码器、额外策略训练阶段或全局线性潜动力学。README 给出 1 epoch 训练、95.61% Direct macro、0 次搜索、3.9—4.8 ms 延迟，并诚实记录 2026-09-14 修复了 actor-backed 评测中重复插入 previous-action 的问题：修正因果历史协议后 E1 达 95.61±0.59%（可选 Guarded A 为 96.58±0.44%），另发布 history-free 检查点作消融；12-01 新闻说明四任务全 Flash shared-BatchNorm 训练下加 SADL 可把 mean Direct 从 28.2% 提到 95.6%（三随机种子），并明确下方 Math-SDPA INTACT 结果不使用 SADL。代码、检查点、方法笔记与中英双语社区入口齐备。*对本站的价值*：把 world-models-llm 的 JEPA 潜空间规划从「预测未来」补到「反解动作」。",
+  "features": [
+   "同构预测器图：局部与目标意图共用四槽输入语法与同一组参数，无额外策略训练阶段",
+   "条件均值直接作为零搜索控制器，推理延迟 3.9—4.8 ms，采样仅用于多样性或可选校验",
+   "端到端动作梯度保留动作有效的视觉信息，不需要冻结编码器或全局线性潜动力学假设",
+   "完整可复现资产：训练与评测代码、共享/任务专属编码器配置、Hugging Face 检查点、方法笔记与中文 README",
+   "历史问题与消融公开：修正 previous-action 重复插入、发布 no-previous-action 检查点、明确 SADL 增益不混入主结果"
+  ],
+  "tags": [
+   "JEPA",
+   "世界模型",
+   "零搜索控制",
+   "意图到动作",
+   "目标条件控制"
+  ],
+  "addedDate": "2026-12-22"
+ },
+ {
+  "id": "os438",
+  "name": "AnyMotion：一套声明式轨迹优化 IR 编译 504 个任务、跨 8 种本体生成 489 个特技，再用可微世界模型 BPTT 跟踪",
+  "github": "https://github.com/fan-ziqi/anymotion",
+  "organization": "fan-ziqi",
+  "org": "fan-ziqi",
+  "category": "locomotion",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 189,
+  "description": "2026-11-27 创建、12-16 推送，Apache-2.0，Python，星标 189、fork 10。三个包共享一个统一符号轨迹优化编译器（anyto.unified）与一套二阶段闭环范式（BlinkMimic 2，基于 SuperMimic 可微世界模型 BPTT）：AnyTO 是纯 Python + CasADi 的机器人无关 R³×SO(3) 多体多接触 TO 引擎，含类型化声明式 IR（MotionSpec）、Froude 无量纲化代价、四阶 body-frame Magnus SO(3) 积分、轮/圆手接触斑滚动矩、自适应内点包络配点、参数化运行块编译与精确矢状镜像子空间约简；AnyFlip 覆盖 8 种机器人（6—29 DoF）489 个平地特技并做 6-DoF 自由飞行投影、世界模型 BPTT 跟踪与浏览器 ONNX 部署；AnyTask 覆盖 15 个冷启动 3D 跑酷、器械体操与耦合多体任务（最高 58 DoF）。README 的可核对数字密度很高：504/504 任务以 n_custom_constraints=0 编译通过、G1 上批量 C RNEA 1.03 µs/call；AnyFlip 489/489 冷启动 Solve_Succeeded（8.9 CPU·h、12 worker 64.7 min）、严格质量门槛 468/489（95.7%）、BlinkMimic 2 从零训练 481/489 GPU 与 480/489 纯 CPU FP32 ONNX 严格通过（486/489 一致率、4.25 GPU·h）；延时鲁棒性给到 5 ms 97.8%、20 ms 98.0%、25 ms OOD 96.9%、七轴组合压力下 87.7% 严格 / 96.7% 完成（7,824 次 rollout）。AnyTask 15/15 冷启动收敛、15/15 从零 BlinkMimic 2 策略（10.60 GPU·h）、14/15 GPU 与 13/15 CPU ONNX 达 100%。依赖严格单向（anyto ← {anyflip, anytask}，由 tests/test_boundaries.py 守卫），28 个 SymPy 证明、33 个 Hypothesis 套件、168 个测试，基准统一在单台 9950X + 4090 工作站的 Ubuntu 22.04 环境。*对本站的价值*：把 robot-dynamics / physics-simulation 的可微仿真与全身控制章节从公式接到可复核的基准。",
+  "features": [
+   "一个 MotionSpec 声明式 IR + Froude 无量纲代价统一编译 504 个跨本体任务，零自定义约束",
+   "AnyFlip 489/489 冷启动求解、489/489 导出，二阶段 BlinkMimic 2 可微世界模型 BPTT 严格通过率 98.4% (GPU) / 98.2% (CPU ONNX)",
+   "AnyTask 15 个 3D 任务最高 58 DoF，含 SDF 器械、原生 mjEQ_CONNECT 双侧抓握与通用 prop_latches",
+   "延时与域随机化验收成表：5/20/25 ms、椭圆扰动、七轴组合压力共 7,824 次 rollout",
+   "单向依赖边界由测试强制，28 个 SymPy 证明 + 33 个 Hypothesis 套件，三条 CLI 与 Three.js + MuJoCo WASM 门户"
+  ],
+  "tags": [
+   "轨迹优化",
+   "全身控制",
+   "可微世界模型",
+   "跨本体",
+   "CasADi"
+  ],
+  "addedDate": "2026-12-22"
+ },
+ {
+  "id": "os439",
+  "name": "Awesome RUA & VLA & WAM：把机器人使用 Agent、VLA、WAM 三类范式与 8 组定义写成可检索的 1119 星索引",
+  "github": "https://github.com/DravenALG/awesome-rua-vla-wam",
+  "organization": "DravenALG",
+  "org": "DravenALG",
+  "category": "ai-agent-framework",
+  "language": "Markdown",
+  "license": "未声明",
+  "stars": 1119,
+  "description": "2026-02-06 创建、12-20 推送，主体为 README 索引，星标 1119、fork 64，仓库未声明许可证（language 字段 GitHub 返回 None，本站按 Markdown 记，license 填「未声明」不臆造）。价值不在代码而在术语边界：把 Robot-Use Agents（RUA，用通用基础模型经软件接口操作机器人，harness 提供观测与控制工具，可调用技能、发控制命令或生成并执行代码，再用反馈选下一步）、VLA（基于预训练 VLM 的机器人策略，术语由 RT-2 确立）、WAM（显式利用世界建模预测未来状态/表征以支持或联合进行动作预测，术语由 DreamZero 正式提出）并列为三条通用机器人控制范式，并明确 VLA 与 WAM 不互斥——建立在预训练 VLM 上的 WAM 可同时是两者。另给出 Policy（主要从机器人数据从零训练、不依赖预训练 VLM 或显式视觉生成预训练，代表 Diffusion Policy）、Locomotion（以平衡与稳定移动为目标、奖励相对显式、多用 RL）、LAM（Latent Action Models）、HAP（Human Action Pretraining）四组定义，避免把「策略」「运控」「潜动作」混作一类。资源分区含 Survey、Robotics Datasets、Ego Human Datasets、Benchmark/Environment、Physics Engine、Software、Hardware 七类；条目按 arXiv → Website → Code 顺序给出链接，带 [⭐️] 标记奠基工作，README 明确持续更新并欢迎 PR / Issue。*对本站的价值*：本站 vla-models、world-models-llm、embodied-agent 三个模块长期共用 VLA / WAM / Agent 词汇，这份索引提供了可引用的定义与边界口径，尤其适合与 p559 的 critic 执行口径、p561 的世界模型验证口径并读。",
+  "features": [
+   "RUA / VLA / WAM 三类范式并列给出定义、提出处与奠基工作，明确交叉关系",
+   "另附 Policy / Locomotion / LAM / HAP 四组定义，划清策略、运控、潜动作与人类动作预训练的边界",
+   "条目统一按 arXiv → 官网 → 代码顺序列链接，[⭐️] 标注奠基工作，便于从索引直查一手资料",
+   "七类资源分区覆盖综述、机器人数据集、第一人称人类数据、基准与环境、物理引擎、软件与硬件",
+   "持续更新并公开接受 PR / Issue，README 目录按范式与资源两条线组织"
+  ],
+  "tags": [
+   "RUA",
+   "VLA",
+   "WAM",
+   "术语边界",
+   "awesome-list"
+  ],
+  "addedDate": "2026-12-22"
+ },
   {
    "id": "os432",
    "name": "Awesome Embodied RSI：把「经验→评估→更新→再部署」拆成 L0—L4 五级，285 星的人工审校自进化索引",
@@ -11298,5 +11406,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 422
+ "totalItems": 426
 }

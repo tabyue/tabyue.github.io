@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isaac LEAPP：把 NumPy 预处理、PyTorch 策略与 Warp 核一起导出成 ONNX / PT2 / ExecuTorch，再用 leapp-rt 部署 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Isaac LEAPP：把 NumPy 预处理、PyTorch 策略与 Warp 核一起导出成 ONNX / PT2 / ExecuTorch，再用 leapp-rt 部署 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="isaac-leapp-numpy-pytorch-warp-onnx-pt2-executorch-leapp-rt">Isaac LEAPP：把 NumPy 预处理、PyTorch 策略与 Warp 核一起导出成 ONNX / PT2 / ExecuTorch，再用 leapp-rt 部署</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/nvidia-isaac/leapp">https://github.com/nvidia-isaac/leapp</a>  </p>
+<p><strong>Stars</strong>: 41 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-22  </p>
+<p><strong>组织</strong>: nvidia-isaac  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-22</p>
+</blockquote>
+<hr />
+<h2 id="_2">它解决的是部署侧最容易被略过的一环</h2>
+<p>训练时一条策略管线往往不是一个 nn.Module：观测先经 NumPy 裁剪与拼接，再进 PyTorch 网络，动作出来后做缩放、clamp，语言指令还要过一次 tokenizer，中间可能夹着 NVIDIA Warp 写的自定义核。部署时若手工用 C++ 重写这套前后处理，就得到两份语义相同但实现不同的代码，任何一侧改一点都会悄悄漂移。Isaac LEAPP（Lightweight Export Annotations for Policy Pipelines）的做法是：在<strong>已经能跑的 Python 代码</strong>上标注输入输出，追踪其间支持的张量操作，用 PyTorch 自带导出器逐阶段导出，与 Python 输出逐节点校验后写出一个 bundle，交 leapp-rt 从 Python / C++ / Rust 运行。</p>
+<p>项目状态写得很直白：alpha（exporter 0.9、runtime 0.1），leapp-rt 目标 Linux x86-64 与 aarch64，GPU 后端需要 CUDA 13（Jetson 上对应 JetPack 7 的 Orin / Thor）。已被 Isaac Lab、Isaac ROS Deploy 与 WBC-AGILE 使用，说明它不是概念验证而是实际部署链路的一环。</p>
+<h2 id="_3">本站为什么收录</h2>
+<p>本站 training-inference-optimization 与 ai-infra 两个模块长期讨论「推理引擎栈」「多机器人 Model Serving」，却少有把<strong>导出契约</strong>单独讲清楚的材料。LEAPP 把捕获范围、变长形状声明、标量冻结风险与校验样本数写成显式条款，正好可作为「部署前该核对什么」的官方参照；与 n1100 中联重科 Robot Ops 覆盖全生命周期、n1099 北京人形中试平台的柔性产线并读，可看出模型导出与产线交付其实是同一问题的两端。</p>
+<hr />
+<h2 id="_4">标注、追踪、导出、校验、运行</h2>
+<p><strong>标注</strong>：<code>leapp.start(name=...)</code> 开启捕获，<code>annotate.input_tensors</code> 声明入口张量，<code>annotate.output_tensors</code> 声明出口并指定 <code>export_with</code> 后端；每次迭代成为一个校验样本。图中节点是实际执行过的张量路径，不是静态解析出的函数集合。</p>
+<p><strong>追踪</strong>：支持 PyTorch、NumPy、NVIDIA Warp、字符串与 tokenizer 操作。Warp 核（连同编译模块）与 CPU 上的 Hugging Face fast tokenizer 会成为 ONNX / PT2 模型内部的算子；字符串操作一次只处理一个字符串，不支持 pair 或 offsets，tokenizer 需 <code>transformers&gt;=4.57,&lt;6</code>、<code>tokenizers&gt;=0.22,&lt;0.24</code>，导出期校验还要一次性 <code>leapp-build-operators tokenizer</code>（Rust 1.88+、C++20），leapp-rt 已内置该算子。</p>
+<p><strong>导出与校验</strong>：逐阶段调用 <code>torch.onnx.export</code>、<code>torch.export</code>、ExecuTorch 等；<code>compile_graph()</code> 用最多 5 个捕获样本（<code>max_cached_io</code>）比对每个导出节点与 Python 输出，不一致直接抛错，并把结果写进 <code>log.txt</code>。产物含 <code>control.onnx</code>、<code>robot_policy.yaml</code>、graph PNG 与日志。</p>
+<p><strong>运行</strong>：ONNX 走 leapp-rt 的 ONNX Runtime（CPU/CUDA，可选 TensorRT）或普通 ORT（无自定义算子时）；PT2 走 NativeRT + LibTorch；ExecuTorch .pte 走 ExecuTorch runtime 而非 leapp-rt；TorchScript 与自带预编译 TensorRT engine 也在支持表内。C++ 侧是 <code>lrt::runtime</code>，Rust 侧是 <code>lrt</code>，另有 conda-forge 与 Bazel 分发说明。</p>
+<h2 id="_5">捕获语义的四条限制</h2>
+<p>README 明确列出：数据依赖分支保留被追踪到的结果；形状默认固定，需用 <code>leapp.Axis</code> 声明变长（但不适用于 Warp、feedback 与 NumPy 形状读取）；<code>.item()</code> 与 NumPy 索引取到标量可能无警告冻结数值；因此必须捕获代表性输入并在目标机上测试。这不是缺陷清单，而是「导出图到底是什么」的定义。</p>
+<hr />
+<ul>
+<li><strong><a href="https://nvidia-isaac.github.io/leapp/">Isaac LEAPP 官方文档</a></strong> — 捕获语义、变长 Axis、PyTorch / NumPy / Warp 限制页与 runtime 指南，是核对导出契约的一手资料。</li>
+<li><strong><a href="https://isaac-sim.github.io/IsaacLab/main/source/policy_deployment/05_leapp/exporting_policies_with_leapp.html">Isaac Lab 策略部署：Exporting Policies with LEAPP</a></strong> — 从仿真训练策略到导出的完整路径。</li>
+<li><strong><a href="https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_deploy/index.html">Isaac ROS Deploy 文档</a></strong> — 机器人侧运行链路。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.30343">p559 Factored Q-Chunking</a></strong> — 本站同轮收录，讨论动作分块与 critic 评分口径，可作为「策略输出到底是什么」的对照读物。</li>
+</ul>
+<hr />
+<h2 id="_6">安装与最小示例</h2>
+<pre><code class="language-bash">pip install leapp 'leapp-rt[onnx]'
+</code></pre>
+<p>README 的快速开始把 NumPy 预处理、PyTorch 策略与动作裁剪导出成一张 ONNX 图，核心形状如下：</p>
+<pre><code class="language-text">import numpy as np, torch, leapp
+from leapp import annotate
+
+def make_observation(position, velocity):
+    return np.concatenate([np.clip(position, -1.0, 1.0), velocity * 0.1])
+
+policy = torch.nn.Sequential(torch.nn.Linear(12, 32), torch.nn.Tanh(), torch.nn.Linear(32, 6)).eval()
+leapp.start(name='robot_policy')
+for _ in range(3):
+    position, velocity = annotate.input_tensors('control', {
+        'position': np.random.randn(6).astype(np.float32),
+        'velocity': np.random.randn(6).astype(np.float32)})
+    with torch.no_grad():
+        observation = torch.from_numpy(make_observation(position, velocity))
+        targets = torch.clamp(policy(observation) * 0.25, -1.0, 1.0)
+    annotate.output_tensors('control', {'targets': targets}, export_with='onnx')
+leapp.stop()
+leapp.compile_graph()
+</code></pre>
+<p>产物写到 <code>robot_policy/</code>，运行时用 <code>lrt.Bundle.open</code> 与 <code>lrt.Session.open</code> 打开 yaml 并 <code>session.run</code> 传 <code>control/position</code>、<code>control/velocity</code>，返回值用 <code>np.from_dlpack</code> 取回。文本指令场景另需 <code>leapp.string(...)</code>、<code>leapp.Axis(size=(1,64))</code> 与 <code>lrt.pack_string</code> 打包字符串。</p>
+<h2 id="_7">验收建议</h2>
+<ul>
+<li>三次捕获样本要覆盖数值范围的两端与符号变化，不要用三次几乎相同的随机数。</li>
+<li>把 <code>log.txt</code> 的逐节点校验结果纳入 CI；节点数变化应视为部署契约变更。</li>
+<li>在目标 Jetson / x86 机器上用 leapp-rt 实跑一次，再对照 Python 输出算最大绝对误差；不要把导出期校验当成目标机验收。</li>
+</ul>
+<hr />
+<h2 id="_8">官方给出的可核对指标</h2>
+<p>README 没有发布吞吐或延迟基准，这类信息属于 alpha 阶段尚不适合横向比较的部分；本站不替它补数字。可核对的性能相关口径主要是<strong>校验成本与运行形态</strong>：<code>compile_graph</code> 最多比对 5 个捕获样本，<code>max_cached_io</code> 决定缓存多少组输入输出；tokenizer 成为模型内算子后在 CPU 上运行；Warp 核以编译模块形式随图导出；leapp-rt 默认 CPU，CUDA 需 CUDA 13。</p>
+<h2 id="_9">与本站内容的对照</h2>
+<p>本站 ai-infra 的推理引擎栈与多机器人 Model Serving 章节把「组批、排队、时延分位数」放在服务侧，LEAPP 则在<strong>导出侧</strong>划了一条线：图里到底包含哪些算子、形状是否固定、标量是否被冻结。二者拼起来才是完整的部署账本。若想在本站做实验，<code>training-inference-optimization</code> 的导出与量化章节可拿这段快速开始当基线，比较「只导 PyTorch 模块 + 手写前后处理」与「整条管线导出」在目标机上的最大绝对误差与维护成本。</p>
+<hr />
+<h2 id="_10">与相邻方案的边界</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>覆盖范围</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只导一个 PyTorch 模块</td>
+<td>单模块内的算子</td>
+<td>前后处理需在部署侧另行实现，容易与训练侧漂移</td>
+</tr>
+<tr>
+<td>手写 C++ 部署管线</td>
+<td>任意逻辑</td>
+<td>两份实现需同步维护，改动无自动校验</td>
+</tr>
+<tr>
+<td>LEAPP 整管线导出</td>
+<td>已执行过的 PyTorch / NumPy / Warp / 字符串 / tokenizer 路径</td>
+<td>捕获语义受限：分支、固定形状、标量冻结</td>
+</tr>
+<tr>
+<td>ExecuTorch .pte</td>
+<td>端侧模型</td>
+<td>不走 leapp-rt，管线编排需另做</td>
+</tr>
+</tbody>
+</table>
+<p>表格里的取舍要点是：LEAPP 的便利来自「记录执行过的路径」，其限制也全部来自这一点。若策略有强数据依赖分支或多变长形状，直接调导出器并自己写部署反而更清楚——README 也是这么建议的。</p>
+<h2 id="_11">与同周收录项目的分工</h2>
+<p>os439 给术语边界，os437 给零搜索控制接口，os438 给轨迹与跟踪基准，os436 给导出与运行契约；四者分别对应「怎么称呼、怎么决策、怎么动、怎么交付」。n1106 苏州峰会把「全产业链统一标准、接口互通」列为全体会议题，正是这四类契约在产业侧的诉求。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

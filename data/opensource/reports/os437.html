@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INTACT-JEPA：把「哪个动作实现这个意图」学成零搜索接口的同构 JEPA 世界模型，1 epoch / 95.61% / 3.9—4.8 ms — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">INTACT-JEPA：把「哪个动作实现这个意图」学成零搜索接口的同构 JEPA 世界模型，1 epoch / 95.61% / 3.9—4.8 ms — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="intact-jepa-jepa-1-epoch-9561-3948-ms">INTACT-JEPA：把「哪个动作实现这个意图」学成零搜索接口的同构 JEPA 世界模型，1 epoch / 95.61% / 3.9—4.8 ms</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/zju3dv/INTACT-JEPA">https://github.com/zju3dv/INTACT-JEPA</a>  </p>
+<p><strong>Stars</strong>: 1443 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-22  </p>
+<p><strong>组织</strong>: zju3dv  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-22</p>
+</blockquote>
+<hr />
+<h2 id="_2">前向世界模型与部署时问的不是同一个问题</h2>
+<p>前向世界模型回答「执行这个动作会发生什么」，而部署时真正要解的是「哪个动作实现这个意图」。CEM / MPPI 靠对大量候选做数值搜索来补这一步，于是系统退化成「一个预测器 + 一个动作搜索器」：训练阶段没有学到意图与动作的语义对应，推理阶段把算力花在反复试候选上。INTACT（INtent-To-ACTion）由浙江大学 CAD&amp;CG 国重、清华 AIR、InSpatio 与 RoboParty Lab 联合发布，主张用一个端到端 JEPA 把动作标注、无奖励的轨迹直接变成可部署的意图—动作接口。</p>
+<p>README 给出的四个数字很能说明定位：<strong>1 epoch 训练、95.61% Direct macro、0 次搜索、3.9—4.8 ms 延迟</strong>。条件均值本身就是零搜索控制器；采样只在需要多样性或可选局部校验时启用。不需要冻结编码器、额外策略训练阶段，也不假设潜空间动力学全局线性。</p>
+<h2 id="_3">本站为什么收录</h2>
+<p>world-models-llm 模块的 JEPA 潜空间世界动作模型章节讲「预测未来」，但少了「反解动作」这一半。INTACT 把同构预测器图、支持族对应与端到端动作梯度写成了可运行代码与检查点，还把评测协议的历史 bug 与消融公开记录，是难得的完整参照。</p>
+<hr />
+<h2 id="isomorphic-intact">四个 Isomorphic / Intact 结构</h2>
+<p>README 的 Why INTACT 小节用四句话定义结构，本站按工程口径重述：</p>
+<ul>
+<li><strong>预测器图同构</strong>：局部运动意图与目标运动意图调用同一个四槽输入语法与同一组参数，不存在「两个模型分别训练再对齐」。</li>
+<li><strong>支持族同构</strong>：两类意图族通过共享预测器诱导的动作律语义对应，而不是要求逐点潜变量相等——这一条把「同构」从向量空间搬到了动作律层面。</li>
+<li><strong>从 RGB 证据到潜意图信息不丢</strong>：端到端动作梯度保留对动作有效的视觉信息，抑制与运动意图无关的扰动，不需要冻结编码器。</li>
+<li><strong>从意图族到动作律族信息不丢</strong>：共享预测器把对应关系一直保持到直接动作读出。</li>
+</ul>
+<h2 id="_4">训练与评测资产</h2>
+<p>仓库提供训练与评测代码、任务专属与共享编码器两种配置、可复现性工具、模型文档、<code>docs/METHOD.md</code> 方法笔记、中文 README、Hugging Face 上的 <code>INTACT-JEPA/INTACT</code> 检查点（含单独的 <code>INTACT-no-previous-action</code> 消融），以及中英双语社区入口。项目页与论文为 arXiv 2607.26056。</p>
+<h2 id="bug">一段被公开记录的历史 bug</h2>
+<p>2026-09-14 的 News 明确写了：修复 actor-backed 评测中重复插入 previous-action 的问题；在修正后的因果历史协议下，任务专属 E1 INTACT 达到 95.61±0.59% Official Direct macro SR，加可选 Guarded A 为 96.58±0.44%，并另发布 history-free 检查点与结果作为消融。这类「评测协议修正 + 重发结果」的记录，比一个漂亮分数更能说明项目是否可复现。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2607.26056">INTACT 论文 arXiv 2607.26056</a></strong> — 同构意图—动作学习的方法与实验原始出处。</li>
+<li><strong><a href="https://zju3dv.github.io/INTACT-JEPA/">INTACT 项目页</a></strong> — 交互演示、结果表与社区入口。</li>
+<li><strong><a href="https://github.com/zju3dv/SADL">zju3dv/SADL</a></strong> — 2026-12-01 新闻指向的组合方法，含匹配 1-epoch 四任务实验与 28.2% → 95.6% 的对照。</li>
+<li><strong><a href="https://huggingface.co/INTACT-JEPA/INTACT">Hugging Face INTACT-JEPA/INTACT 检查点</a></strong> — 含 no-previous-action 消融。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.31059">p561 ExecWorld</a></strong> — 本站同轮收录，用任务执行反馈验证生成世界，可与本文的评测协议修正并读。</li>
+</ul>
+<hr />
+<h2 id="_5">上手路径</h2>
+<pre><code class="language-bash">git clone https://github.com/zju3dv/INTACT-JEPA.git
+cd INTACT-JEPA
+# 按 README 的 Installation 小节创建环境并安装依赖
+# 训练：见 Training 小节；评测：见 Evaluation 小节
+</code></pre>
+<p>README 的导航把 Installation、Training、Evaluation、Results 与 <code>docs/METHOD.md</code> 分开，检查点在 Hugging Face 的 <code>INTACT-JEPA/INTACT</code> 下；中文读者可直接看 <code>README_CN.md</code>，项目页 <code>zju3dv.github.io/INTACT-JEPA</code> 提供交互演示。</p>
+<h2 id="_6">复现时先固定三件事</h2>
+<ol>
+<li><strong>因果历史协议</strong>：是否包含 previous-action、是否重复插入，直接决定 95.61% 这个数字是否可比；先用 history-free 检查点跑一遍作对照。</li>
+<li><strong>是否使用 SADL</strong>：2026-12-01 新闻说明，四任务全 Flash shared-BatchNorm 训练下加 SADL 可把 mean Direct 从 28.2% 提到 95.6%（三随机种子），但下方 Math-SDPA 的 INTACT 结果（E1 95.61%、E5 91.22%）<strong>不使用 SADL</strong>。混用两个口径会导致结论完全错位。</li>
+<li><strong>Direct 与可选 Guarded A</strong>：95.61±0.59% 是 Official Direct macro，96.58±0.44% 带可选 Guarded A，报告时要写明。</li>
+</ol>
+<hr />
+<h2 id="_7">官方可核对数字</h2>
+<ul>
+<li>训练预算：<strong>1 epoch</strong>。</li>
+<li>官方 Direct macro：<strong>95.61±0.59%</strong>（E1，修正因果历史协议后）；可选 Guarded A 为 <strong>96.58±0.44%</strong>；E5 的 Math-SDPA INTACT 结果为 <strong>91.22%</strong>。</li>
+<li>推理：<strong>0 次搜索</strong>，延迟 <strong>3.9—4.8 ms</strong>。</li>
+<li>SADL 对照：四任务 all-Flash shared-BN 且带 SIGReg 的 1-epoch 训练里，加 SADL 把三随机种子上的 mean Direct 从 <strong>28.2% 提到 95.6%</strong>；该结论属于 <code>zju3dv/SADL</code> 仓库的匹配实验，不是本仓库主结果。</li>
+<li>项目节奏：2026-07-28 发布论文与项目页，08-06 开源训练与评测代码，09-14 评测与模型更新，12-01 发布 SADL 组合建议。</li>
+</ul>
+<h2 id="_8">读这些数字的两个提醒</h2>
+<p>其一，95.61% 是特定评测协议与任务集上的 Direct macro，不是跨本体泛化率；其二，3.9—4.8 ms 的延迟对应零搜索的条件均值读出，若启用采样或局部校验，延迟账要重算。本站 world-models-llm 的推理预算章节、embodied-agent 的测试时扩展章节都可拿这组数字做「搜索 vs 直读」的量化对照。</p>
+<hr />
+<h2 id="_9">三条路线的差别</h2>
+<table>
+<thead>
+<tr>
+<th>路线</th>
+<th>意图到动作怎么解</th>
+<th>推理开销</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>前向世界模型 + CEM / MPPI</td>
+<td>对大量动作候选做数值搜索</td>
+<td>与候选数、规划时域成正比</td>
+</tr>
+<tr>
+<td>蒸馏式 / 逐点潜变量对齐</td>
+<td>把执行态或潜变量当模仿目标</td>
+<td>一次前向，但对应关系靠额外训练阶段</td>
+</tr>
+<tr>
+<td>INTACT 同构 JEPA</td>
+<td>共享预测器的条件均值即零搜索控制器</td>
+<td>一次读出，3.9—4.8 ms</td>
+</tr>
+</tbody>
+</table>
+<p>关键差别不是「有没有搜索」而是<strong>对应关系是不是学出来的</strong>：CEM / MPPI 把对应交给优化器在线算，蒸馏类方法把对应交给另一个训练阶段，INTACT 让同一个条件算子同时映射观测到的物理变化与可部署的目标意图。</p>
+<h2 id="_10">与同周论文的分工</h2>
+<p>p560 STANCE 约束世界模型的受力路由，p561 ExecWorld 用执行反馈修世界模型，本文则改变世界模型被<strong>询问的方式</strong>；三篇合起来覆盖「结构、验证、接口」。os439 的 WAM 定义把本文归入显式利用世界建模的范式，但 README 的同构设计说明它更接近「世界模型本身就是控制器」。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
