@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fast-RUA：把 Qwen3.8-27B 后训练成亚秒级工具调用的机器人使用 Agent，5 个检查点、SFT/RL 代码与轨迹数据全开 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">Fast-RUA：把 Qwen3.8-27B 后训练成亚秒级工具调用的机器人使用 Agent，5 个检查点、SFT/RL 代码与轨迹数据全开 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="fast-rua-qwen38-27b-agent5-sftrl">Fast-RUA：把 Qwen3.8-27B 后训练成亚秒级工具调用的机器人使用 Agent，5 个检查点、SFT/RL 代码与轨迹数据全开</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/roboterax/Fast-RUA">https://github.com/roboterax/Fast-RUA</a>  </p>
+<p><strong>Stars</strong>: 950 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-23  </p>
+<p><strong>组织</strong>: roboterax  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-23</p>
+</blockquote>
+<hr />
+<h2 id="rua">它给的是「造一个 RUA」的完整管线，不只是一份权重</h2>
+<p>Fast-RUA 是 arXiv:2612.06021 的官方实现，创建于 2026-12-03、12-22 仍在推送，Apache-2.0，Python，星标 950。README 开头就把范围写清楚：GPT 教师轨迹、通用 VQA 协同训练数据、统一 harness、SFT 与 RL 代码、多尺寸检查点全部开放，目标是让人本地部署一个实时运行的 robot-use agent。</p>
+<p>方法上以 Qwen3.8-27B 为底座，把 3D 感知、精炼专家轨迹上的 SFT、仿真在线 RL 三件事串起来，换取亚秒级工具调用、高效后训练，以及对未见仿真任务和长程真机任务的零样本迁移。推荐资源写得务实：推理 RTX 4090 / 5090；4B / 9B 后训练需 2—4 节点 A100，27B 需 2—4 节点 H100。</p>
+<hr />
+<h2 id="_2">分层</h2>
+<ul>
+<li><strong>harness/</strong>：code-as-action 工具层 + 3D 感知工具（含 SAM3 服务），动作以可执行代码形式表达。</li>
+<li><strong>sft/</strong>：监督微调代码与统一的 episode-to-SFT 导出器 <code>sft/scripts/export_episodes_to_sft.py</code>。</li>
+<li><strong>rl/</strong>：在线强化学习代码，配合 pinned installer 里的 verl 与仿真运行时。</li>
+<li><strong>serving / examples</strong>：12 月 9 日起统一成一键 3D <code>rua_harness</code> 评测脚本，默认 <code>enable_thinking=false</code> 与 <code>SPEC_METHOD=dflash</code>（DFlash2 投机解码）。</li>
+</ul>
+<h2 id="_3">环境隔离</h2>
+<p>安装按 PEAR 风格用 <code>scripts/install.sh</code> 在共享 <code>WORK_DIR</code> 下建模块化的 pinned 环境（verl、server、libero_run、robolab、robodojo 等可选目标），<code>harness/scripts/setup/</code> 下另有独立 benchmark venv。README 对历史版本做了明确提示：12 月 9 日前克隆的仓库必须 git pull，旧 <code>examples/eval/</code> 是独立的 Ray/veRL 集群脚本、开 thinking 且无 DFlash2，会明显更慢，不代表当前评测口径。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.06021">Fast-RUA: Post-Training a Real-Time Robot-Use Agent</a></strong> — 本仓库官方论文，交代 3D 感知 + SFT + 仿真 RL 的方法与迁移结果。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.34811">LiveRUA: Towards Real-Time, Physically Interactive Robot-Use Agents</a></strong> — 把 Fast-RUA 一类回合制规划器作为冻结对象，讨论统一单模型的三条结构性矛盾。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.35350">Project MoMaInf</a></strong> — 仿真沙盒的共享规格与自动基准生成，可作为跑大规模 RUA 评测时的基础设施对照。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.34519">When Does Looking Help?</a></strong> — 提醒任何跨扰动成功率都要配盲地板，避免把数据配比收益误记为视觉能力。</li>
+</ul>
+<hr />
+<h2 id="_4">安装骨架</h2>
+<pre><code class="language-bash">pip install -r harness/requirements.txt
+export WORK_DIR=/path/to/fast-rua-work
+bash scripts/install.sh libero_run
+bash harness/scripts/setup/setup_libero.sh
+</code></pre>
+<p>完整目标表见 <code>docs/getting_started/installation.md</code>。</p>
+<h2 id="_5">数据与适配</h2>
+<ul>
+<li>仿真 Action SFT：<code>Fast-RUA-SFT-Action</code>，33,932 训练 + 255 验证条精炼决策回合，覆盖 LIBERO / LIBERO-PRO、RoboCasa、RoboTwin 2.0、RoboDojo；另有加入调用前简短推理的 <code>Fast-RUA-SFT-Action-Reasoning</code>（12-13 更新了数据质量）。</li>
+<li>VQA 协同训练：<code>Fast-RUA-SFT-VQA</code>，100,722 条 thinking 模式 VQA 回合，从 FineVision 与 LLaVA-OneVision-1.5 中按答案不超过 8,192 token 过滤，与动作数据按 50:50 配比。</li>
+<li>新本体接入：<code>docs/real_robot_adaptation.md</code> 覆盖单臂/双臂、相机标定，以及「用编码智能体写适配器 → 分阶段在自有硬件验证」的流程。</li>
+</ul>
+<p>权重与数据在 Hugging Face 的 <code>fast-rua</code> collection 与 ModelScope 的 <code>Fast-RUA</code> collection 双平台发布。</p>
+<hr />
+<h2 id="_6">检查点矩阵</h2>
+<table>
+<thead>
+<tr>
+<th>检查点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>27B-RL</td>
+<td>在线 RL 后</td>
+</tr>
+<tr>
+<td>27B-Real</td>
+<td>真机</td>
+</tr>
+<tr>
+<td>27B-SFT</td>
+<td>SFT 主基线</td>
+</tr>
+<tr>
+<td>9B-SFT / 4B-SFT</td>
+<td>轻量化尺寸</td>
+</tr>
+</tbody>
+</table>
+<p>README 的 News 段给出一条横向比较：<code>Fast-RUA-Qwen4-35B-A3B-SFT</code> 有更高 RoboLab 成功率，且中位推理延迟不到 <code>27B-SFT</code> 的一半；12-07 起开放的五个检查点覆盖上述尺寸。具体分数、推理硬件与基准版本请以项目页 https://roboterax.github.io/Fast-RUA/ 为准，本站不替它补数字。</p>
+<h2 id="_7">与本轮其他条目的位置关系</h2>
+<p>os442 LiveRUA 明确把 Fast-RUA 列为「回合制 RUA」的代表，并在其之上外挂监视器与抢占 harness 且不重训规划器；两者可直接对照阅读：一个把实时性做进后训练，一个把实时性做进运行时。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Fast-RUA（os440）</th>
+<th>ZDTaichu5.1-4B（os441）</th>
+<th>LiveRUA（os442）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主要产物</td>
+<td>后训练管线 + 5 检查点</td>
+<td>4B 基座 + SFT/RL 数据 + 4 套评测</td>
+<td>冻结规划器外挂的监视器与 harness</td>
+</tr>
+<tr>
+<td>底座</td>
+<td>Qwen3.8-27B（含 4B/9B 变体）</td>
+<td>Qwen3.5-4B + C-RADIOv4-H</td>
+<td>JoyAI-VL-Interaction 8B（仅 0.99% LoRA 可训）</td>
+</tr>
+<tr>
+<td>实时性来源</td>
+<td>精炼轨迹 SFT + 投机解码</td>
+<td>Code as Policy 与 PyRUA 执行接口</td>
+<td>异步三环 + 20—30 Hz 软制动</td>
+</tr>
+<tr>
+<td>复现门槛</td>
+<td>推理 4090/5090，后训练多节点</td>
+<td>4B 权重可下，训练管线完整</td>
+<td>单卡约 25 分钟训监视器</td>
+</tr>
+</tbody>
+</table>
+<p>三者不是替代关系：分别作用于后训练、基座与运行时，本轮把它们并列收录正是为了让这条分层看得见。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

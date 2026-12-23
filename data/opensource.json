@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-22T08:40",
+ "lastUpdated": "2026-12-23T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+ {
+  "id": "os440",
+  "name": "Fast-RUA：把 Qwen3.8-27B 后训练成亚秒级工具调用的机器人使用 Agent，5 个检查点、SFT/RL 代码与轨迹数据全开",
+  "github": "https://github.com/roboterax/Fast-RUA",
+  "organization": "roboterax",
+  "org": "roboterax",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 950,
+  "description": "2026-12-03 创建、12-22 推送，Apache-2.0，Python，星标 950。论文 arXiv:2612.06021 的官方实现，主张「自己造一个 RUA」的全开源管线：以 Qwen3.8-27B 为底座，结合 3D 感知、在精炼专家轨迹上做 SFT 与仿真在线 RL，换取亚秒级工具调用、高效后训练与对未见仿真任务和长程真机任务的零样本迁移。仓库含 GPT 教师轨迹、50:50 VQA 协同训练数据、统一 code-as-action 与 3D 感知工具的 harness、完整 SFT 与 RL 代码，以及 27B-RL / 27B-Real / 27B-SFT / 9B-SFT / 4B-SFT 五个检查点（Hugging Face 与 ModelScope 双发布）。数据侧给出 33,932 训练 + 255 验证的仿真动作 SFT 决策回合，覆盖 LIBERO/LIBERO-PRO、RoboCasa、RoboTwin 2.0 与 RoboDojo；100,722 条思考模式 VQA 回合按答案不超过 8,192 token 过滤。12 月 9 日起把 examples/eval 与 serving 统一成一键 3D rua_harness 评测，默认关闭 thinking 并启用 DFlash2 投机解码；12 月 11 日新增新本体适配指南，含单双臂、相机标定与用编码智能体做适配器的分阶段流程。推荐推理 RTX 4090/5090，4B/9B 后训练 2—4 节点 A100、27B 需 2—4 节点 H100，门槛写得很清楚。",
+  "features": [
+   "GPT 教师轨迹 + 精炼动作 SFT + 仿真在线 RL 的完整后训练管线，5 个尺寸检查点开放",
+   "统一 3D rua_harness：code-as-action 工具层与非思考模式、DFlash2 投机解码默认开启",
+   "多基准 SFT 数据统一导出器与 VQA 协同训练数据，含 33,932 动作回合与 100,722 VQA 回合",
+   "新本体适配指南覆盖单双臂、相机标定与分阶段验证",
+   "Hugging Face 与 ModelScope 双平台发布权重与数据"
+  ],
+  "tags": [
+   "Robot-Use Agent",
+   "后训练",
+   "code-as-action",
+   "Qwen3.8",
+   "DFlash2"
+  ],
+  "addedDate": "2026-12-23"
+ },
+ {
+  "id": "os441",
+  "name": "ZDTaichu5.1-4B：4B 多模态基座打通四大仿真套件与双臂真机，连 SFT/异步在线 RL 数据与评测 harness 一起开源",
+  "github": "https://github.com/Taichu-AI/ZDTaichu5.1-4B",
+  "organization": "Taichu-AI",
+  "org": "Taichu-AI",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 466,
+  "description": "2026-12-18 创建、12-20 推送，Apache-2.0，Python，星标 466。面向物理世界理解与长程具身动作的 4B 多模态基座：Qwen3.5-4B 混合注意力解码器（M-RoPE）+ 动态分辨率 C-RADIOv4-H 视觉编码器 + Pixel Shuffle 压缩与 MLP 投影，上下文最长 256K token，输入文本、单/多视角图像与视频，输出自然语言推理、结构化动作计划与可执行 Python 机器人控制程序。统一 PyRUA harness 让同一份 4B 权重既能调用 VLA 工具也能做 Direct EEF Control，横跨 LIBERO-PRO、RoboTwin 2.0、RoboCasa365、RoboDojo 四套仿真与带平行夹爪或灵巧手的双臂真机。开源范围罕见地完整：4B 权重、全参 SFT 与异步在线 RL 训练管线、4 套仿真评测 harness、24,607 条经轮次复核的 RUA SFT 轨迹与 11,891 条在线 RL 数据。README 报 LIBERO-PRO 85.00%（配 VLA）/ 83.10%（直接末端控制）、14 项通用与空间视觉基准均值 71.06、5 项具身模型基准均值 64.57 排第一、RoboDojo 38.77 分（34.17% 成功率）。技术四支柱包含 Code Policies 闭环重规划、从失败尝试挖掘恢复示范的经验驱动自改进等；分数为自报，宜与 os443 DeployBench 的独立口径对照阅读。",
+  "features": [
+   "Qwen3.5-4B + C-RADIOv4-H + M-RoPE，256K 上下文，单模型兼容多视角与视频",
+   "PyRUA 执行 harness 统一 VLA 工具调用与 Direct EEF Control",
+   "4 套仿真评测 harness 覆盖 LIBERO-PRO / RoboTwin 2.0 / RoboCasa365 / RoboDojo",
+   "24,607 条复核 SFT 轨迹与 11,891 条在线 RL 数据公开",
+   "保留通用多模态与 OCR 能力，14 项视觉基准均值 71.06"
+  ],
+  "tags": [
+   "多模态基座",
+   "PyRUA",
+   "Code as Policy",
+   "双臂控制",
+   "异步在线 RL"
+  ],
+  "addedDate": "2026-12-23"
+ },
+ {
+  "id": "os442",
+  "name": "LiveRUA：给冻结的 RUA 规划器外挂 0.99% 视觉 LoRA 监视器与 20—30 Hz 软制动 harness，不改一行规划器代码",
+  "github": "https://github.com/boss-server-ops/LiveRUA",
+  "organization": "boss-server-ops",
+  "org": "boss-server-ops",
+  "category": "ai-agent-framework",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 18,
+  "description": "2026-12-15 创建、12-22 推送，Apache-2.0，Python，星标 18；arXiv:2612.34811（p562）官方实现，带 CI、项目页、架构/训练配方/基准/可复现性/真机指南六份文档与 LoRA 权重。解决的问题很具体：Fast-RUA、PEAR 一类 RUA 是回合制，规划器发出 robot.goto 后机械臂要盲跑到轨迹结束，物体中途移动、旁人说话或用户改目标都会让过期计划跑到失败。LiveRUA 用三个并发环解耦：20—30 Hz 控制 harness、2 Hz 有界 8 帧流式监视器（KV 缓存恒定 O(W)）、按需调用且保留完整程序记忆 M 的冻结规划器。监视器在 JoyAI-VL-Interaction 8B 上冻结视觉塔与多模态投影器，仅训 r=32、α=64 的 LoRA（87.3M / 8.85B = 0.99%，单卡约 25 分钟），把 384×384 帧与 [EXEC_STATE] 遥测、[HUMAN] 话语配对，输出沉默 / 全双工回应 / 语义抢占三态语法；首个抢占令牌后 0.2 秒夹持锁定软保持、抓新帧、带变量保留回退过期调用。README 给出三条可迁移原则：自身运动解耦（遥测使未见偏移召回率 50.0%→87.5%）、频率—窗口耦合律（1/2/4 Hz 多速率训练把 4 Hz 误停降到 0/396）、14 槽课程抑制 reach-only 静态误报。",
+  "features": [
+   "异步三环：冻结规划器 + 0.99% 冻结视觉 LoRA 监视器 + 20—30 Hz 首触发软停机 harness",
+   "三态输出语法：沉默、全双工语音回应、带原因与引导的语义抢占",
+   "[EXEC_STATE] 遥测与 [HUMAN] 话语配对，区分自身运动与外界扰动",
+   "变量保留式回退，抢占后从程序中间状态继续而非从头重规划",
+   "架构、训练配方、基准、可复现性与真机指南六份文档齐备"
+  ],
+  "tags": [
+   "实时 RUA",
+   "流式监控",
+   "抢占式中断",
+   "LoRA",
+   "全双工交互"
+  ],
+  "addedDate": "2026-12-23"
+ },
+ {
+  "id": "os443",
+  "name": "DeployBench (Factory)：以「工单完成比例」而非成功率给 11 个模型打分，165 次尝试无一完成整张工单",
+  "github": "https://github.com/robotdeploybench/deploybench",
+  "organization": "robotdeploybench",
+  "org": "robotdeploybench",
+  "category": "simulation",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 8,
+  "description": "2026-12-17 创建、12-18 推送，MIT，Python，星标 8。评测问题被改写成生产率：一台双臂 YAM 机器人在 MuJoCo 或 Newton Steel 中处理五项工业任务，每张工单给出专家中位完成时间的 10 倍期限与固定零件供给，箱子掉出纸箱不计分、错过传送带工位耗时间。指标是 completion（工单平均完成比例），DeployBench Score 则相对脚本专家归一，100 分表示平均追平专家。五项工单分别是 10 个洋蓟茎朝下放入旋转去皮机、12 个盒子单层稳定装箱、9 枚螺钉按长度分三箱、从料架取 5 根凸轮轴放入移动传送带工位、在夹具中折一个纸质邮包并保持形状。公开榜单跨 165 次尝试、11 个模型，没有任何模型完成整张工单：Gemini 4 Neon 总完成 9.3%（装箱 38.9%、螺钉分选 7.4%）、GPT-6.3 Astra 7.4%（33.3% / 3.7%）、Opus 5.5 0.7%，其余 8 个模型 0%。仓库给出 PROTOCOL.md 工单与评分规则、可验证事件日志、LeRobot v3 示范数据接入、原生策略或 HTTP 端点接入、求解器选择与贡献新任务/仿真器的路径；uv sync 起手、无需 GPU 与 API key，deploybench verify 会核验摘要与事件日志一致。引用要求报告 commit、任务指纹、控制器、求解器、种子与时钟，是可复现契约最完整的一类基准。",
+  "features": [
+   "指标是工单完成比例与相对专家生产率，而非任务成功率",
+   "五项带期限、供给与失分规则的工业工单",
+   "165 次尝试 11 个模型公开榜单，含逐任务、时间与成本明细",
+   "事件日志可验证：deploybench verify 核对摘要与日志一致",
+   "引用要求固定 commit、任务指纹、控制器、求解器、种子与时钟"
+  ],
+  "tags": [
+   "机器人生产率",
+   "工业工单",
+   "MuJoCo",
+   "Newton Steel",
+   "可复现评测"
+  ],
+  "addedDate": "2026-12-23"
+ },
  {
   "id": "os436",
   "name": "Isaac LEAPP：把 NumPy 预处理、PyTorch 策略与 Warp 核一起导出成 ONNX / PT2 / ExecuTorch，再用 leapp-rt 部署",
@@ -11406,5 +11514,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 426
+ "totalItems": 430
 }

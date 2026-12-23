@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZDTaichu5.1-4B：4B 多模态基座打通四大仿真套件与双臂真机，连 SFT/异步在线 RL 数据与评测 harness 一起开源 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">ZDTaichu5.1-4B：4B 多模态基座打通四大仿真套件与双臂真机，连 SFT/异步在线 RL 数据与评测 harness 一起开源 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="zdtaichu51-4b4b-sft-rl-harness">ZDTaichu5.1-4B：4B 多模态基座打通四大仿真套件与双臂真机，连 SFT/异步在线 RL 数据与评测 harness 一起开源</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Taichu-AI/ZDTaichu5.1-4B">https://github.com/Taichu-AI/ZDTaichu5.1-4B</a>  </p>
+<p><strong>Stars</strong>: 466 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-23  </p>
+<p><strong>组织</strong>: Taichu-AI  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-23</p>
+</blockquote>
+<hr />
+<h2 id="4b">4B 做具身基座，且把训练栈一并交出来</h2>
+<p>ZDTaichu5.1-4B 创建于 2026-12-18、12-20 推送，Apache-2.0，星标 466。定位是面向物理世界理解与长程具身动作的多模态基础模型：输入文本、单/多视角图像与视频，输出自然语言推理、结构化动作计划与可执行 Python 机器人控制程序。</p>
+<p>开源范围罕见地完整：4B 权重、全参 SFT 与异步在线 RL 训练管线、4 套仿真评测 harness、24,607 条经轮次复核的 RUA SFT 轨迹、11,891 条在线 RL 数据条目，以及项目博客上的基准结果与真机演示。</p>
+<hr />
+<h2 id="_2">模型规格</h2>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>规格</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型类</td>
+<td><code>ZDTaichu5_1_ForConditionalGeneration</code>，4B 多模态因果 LM</td>
+</tr>
+<tr>
+<td>视觉编码器</td>
+<td>C-RADIOv4-H，动态分辨率 16×16 图块与 2 帧视频编码</td>
+</tr>
+<tr>
+<td>跨模态投影</td>
+<td>Pixel Shuffle 视觉 token 压缩 + MLP 投影到语言嵌入空间</td>
+</tr>
+<tr>
+<td>多模态解码器</td>
+<td>Qwen3.5-4B 混合注意力 + M-RoPE 联合建模时空位置、指令与工具</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td>最长 256K token</td>
+</tr>
+<tr>
+<td>执行接口</td>
+<td>PyRUA Harness，执行生成的 Python，可走 VLA 技能或 Direct EEF Control</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">四项技术支柱</h2>
+<ol>
+<li><strong>Code Policies 与闭环重规划</strong>：把子目标、动作序列与条件分支写成单轮可执行 Python，减少推理调用与输出 token；关键动作后检查视觉反馈，滑移则重估位姿再抓、插入受阻则回退重对位。</li>
+<li><strong>经验驱动自改进</strong>：在强前沿模型成功率不足 10% 的长尾任务上，把观测、代码与仿真状态在原子动作粒度对齐，从失败尝试里挖恢复示范（从错误态续跑或回滚重规划），只保留仿真验证完成的轨迹。</li>
+<li><strong>多视角空间推理</strong>：跨视角估计三维物体位姿并跟踪视频中的几何状态变化。</li>
+<li><strong>通用能力保持</strong>：视觉数学、图表理解、真实世界 VQA 与 OCR 不被具身训练抹掉。</li>
+</ol>
+<hr />
+<ul>
+<li><strong><a href="https://taichu-ai.github.io/ZDTaichu5.1-4B">ZDTaichu5.1-4B 项目博客</a></strong> — 方法、基准结果与真机演示的官方入口。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.35449">DexWLA</a></strong> — 同周讨论「通用 VLM 做语义 + 具身基座做反应式控制」的两级架构，可与 4B 单模型路线对照。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.34519">When Does Looking Help?</a></strong> — 多视角与视觉鲁棒性结论应配盲地板阅读。</li>
+<li><strong><a href="https://robotdeploybench.org/">DeployBench</a></strong> — 以工单完成比例测生产率的独立口径，用于校准自报成功率。</li>
+</ul>
+<hr />
+<h2 id="_4">可得资产</h2>
+<pre><code class="language-text">权重： https://huggingface.co/TaichuAI/ZDTaichu5.1-4B
+       https://modelscope.cn/models/TaichuAI/ZDTaichu5.1-4B
+SFT 数据： https://huggingface.co/datasets/TaichuAI/ZDTaichu5.1-RUA-SFT
+RL 数据：  https://huggingface.co/datasets/TaichuAI/ZDTaichu5.1-RUA-RL
+项目博客： https://taichu-ai.github.io/ZDTaichu5.1-4B
+</code></pre>
+<p>README 有英文与 README_CN.md 两份，含 Architecture、Benchmark Results、Real-World Demos、Open-Source Ecosystem、Quick Start 与 Citation 分节；中文读者可直接从 README_CN.md 起手。</p>
+<h2 id="_5">上手顺序建议</h2>
+<p>先按 Quick Start 载入 4B 权重跑一次多视角空间推理样例，再用 PyRUA harness 接 LIBERO-PRO 或 RoboDojo 的评测脚本核对自报分数，最后才动 SFT / 异步在线 RL 管线。直接跳到训练容易把 4 套仿真的口径差异误判成模型问题。</p>
+<hr />
+<h2 id="readme">README 自报分数</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>头部数字</th>
+<th>对照</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LIBERO-PRO 操作</td>
+<td>85.00%（配 VLA）/ 83.10%（Direct EEF Control）</td>
+<td>接近 GPT-6 Astra 88.00%；直接控制下超过其 82.00% 与 27B Fast-RUA 在全部 4 套的对应表现</td>
+</tr>
+<tr>
+<td>通用与空间视觉（14 基准）</td>
+<td>均值 71.06，空间项领先 15.63</td>
+<td>13/14 项超 Qwen3.5-4B，超过 Gemma-4-31B 66.13、ZDTaichu5.0-9B 69.36、GPT-6-Luna 69.27、Gemini-4-Hydrogen 70.02</td>
+</tr>
+<tr>
+<td>具身模型比较（5 基准）</td>
+<td>均值 64.57，第 1</td>
+<td>领先 Cosmos3 Nano 3.05 及 7B—8B 具身基座</td>
+</tr>
+<tr>
+<td>RoboDojo</td>
+<td>38.77 分（34.17% 成功率）</td>
+<td>领先 GPT-6 Astra 直接控制 9.80、SenseNova-RoboRSI-27B 4.07，接近 Opus 5.5 39.40；记忆 71.00、长程 36.13</td>
+</tr>
+</tbody>
+</table>
+<p>这些是自报结果，且 RoboDojo 的 34.17% 成功率与 os443 DeployBench 的工单完成比例是不同口径，不可横向相加或直接比较。</p>
+<hr />
+<p>与 os440 Fast-RUA 相比，ZDTaichu5.1-4B 把重心放在「一个更小的权重同时保住通用多模态与具身控制」，并把 SFT / RL 数据与 4 套评测 harness 一并开放；Fast-RUA 则从 27B 起步、以多尺寸检查点与投机解码换亚秒调用。与 os442 LiveRUA 相比，前者把闭环写进 Code Policies 的执行后检查，后者把闭环写进运行时监视器，两者对「谁负责发现失败」给出了不同答案。</p>
+<p>需要留意的是，4B 在 14 项视觉基准上的强势与在 RoboDojo 长程任务上的 36.13 分并不矛盾：通用表征能力与长程执行可靠性是两套指标。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
