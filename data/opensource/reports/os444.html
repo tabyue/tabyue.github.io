@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>facebookresearch/RoLT：用文本策略把机器人学习写成可读、可编辑的语言中间层，Meta 官方实现 12 月 17 日建仓、12 月 23 日仍在推送 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">facebookresearch/RoLT：用文本策略把机器人学习写成可读、可编辑的语言中间层，Meta 官方实现 12 月 17 日建仓、12 月 23 日仍在推送 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="facebookresearchroltmeta-12-17-12-23">facebookresearch/RoLT：用文本策略把机器人学习写成可读、可编辑的语言中间层，Meta 官方实现 12 月 17 日建仓、12 月 23 日仍在推送</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/facebookresearch/RoLT">https://github.com/facebookresearch/RoLT</a>  </p>
+<p><strong>Stars</strong>: 59 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-24  </p>
+<p><strong>组织</strong>: facebookresearch  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-24</p>
+</blockquote>
+<hr />
+<h2 id="_2">一句话定位</h2>
+<p>RoLT（Robot Learning with Text）是 Meta 官方开源实现，2026-12-17 建仓、12-23 仍在推送，Python，星标 59，仓库许可标为 NOASSERTION（本站按「未声明」收录，不代填 MIT 或 Apache）。它把语言放在机器人学习的<strong>中间表示</strong>位置：策略不再只以连续动作张量对外暴露，而是先形成可读、可编辑、可检索的文本策略，再落到动作层。</p>
+<h2 id="_3">为什么值得单列</h2>
+<p>2026 年底「把程序或语言放在冻结模型之上」已成一条清晰路线：n1120 宇树用 Code-as-Policy 把作业顺序、到位检查和重试条件写成可复用程序；p569 SHINE 用措辞、规划、验证、恢复四类角色化 agent 加共享时间索引场景记忆构成 harness；os440 Fast-RUA 用 code-as-action 工具层承载 3D 感知与动作。这些都把语言放在<strong>运行时</strong>，而 RoLT 把语言放在<strong>学习过程</strong>里：文本既承载训练信号，也承载可迁移的技能描述。</p>
+<p>对学习者的意义是，示教纠正、技能复用与失败归因都能先在文本空间完成一轮再落到动作，调试时看得见「策略以为自己在做什么」。这与本站 embodied-agent 的 Harness 层章节、ros2 的机器人运行时分层章节可直接对照。</p>
+<hr />
+<h2 id="topics">从 topics 读出的边界</h2>
+<p>仓库 topics 同时挂着 agents、large-language-models、robotics、vision-language-action、vision-language-model，说明定位在「语言模型 / 视觉语言模型」与「动作策略」之间的桥，而不是又一个 VLA 权重发布。按这一分层可把系统想成三段：</p>
+<ol>
+<li><strong>观测与语言层</strong>：把视觉与本体状态转成可命名的实体、关系与阶段描述；</li>
+<li><strong>文本策略层</strong>：可读的技能描述、条件与纠正在这里形成、检索和编辑；</li>
+<li><strong>动作层</strong>：把文本策略实例化成具体动作或技能调用，与真机/仿真接口对齐。</li>
+</ol>
+<h2 id="_4">与「文本直接当动作」的区别</h2>
+<p>Code-as-Policy 类方法把语言编译成可执行程序，输出即动作；文本策略层则保留一个<strong>可学习的中间对象</strong>：它既能被优化（用反馈改写描述），也能被复用（换本体时只改落地映射），还能被审计（失败时回看当时的策略文本）。代价是多一层抽象，需要保证文本与动作之间的一致性——这也是该路线最容易被质疑的地方。</p>
+<h2 id="_5">本站收录边界</h2>
+<p>仓库建仓仅一周，文档、检查点与基线分数仍在补齐。本站只记录已由 GitHub API 核实的元数据（创建/推送时间、语言、星标、许可、topics）与论文对应关系，不替它补未公布的成绩、不猜测模块划分细节。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.37610">Speak, Plan, Switch（arXiv:2612.37610）</a></strong> — 交互 harness 与双指标，展示语言层如何管理非重置任务切换。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.37738">Ordered Action Transport（arXiv:2612.37738）</a></strong> — 动作 token 表示层的结构化改造，与文本中间层是两条不同的表示路线。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.34811">LiveRUA（arXiv:2612.34811）</a></strong> — 冻结规划器外挂监视器的运行时分层，可对照语言层的职责边界。</li>
+</ul>
+<hr />
+<h2 id="_6">上手前的三项核对</h2>
+<pre><code class="language-bash">git clone https://github.com/facebookresearch/RoLT
+cd RoLT
+# 先读 README 与 LICENSE 再决定用法：仓库许可为 NOASSERTION
+git log -1 --format='%h %ad %s' --date=short
+</code></pre>
+<ol>
+<li><strong>许可</strong>：NOASSERTION 意味着 GitHub 未能自动识别 SPDX，商用或二次分发前必须看仓库 LICENSE 原文，不要按常见开源许可默认处理。</li>
+<li><strong>版本</strong>：12-17 建仓、12-23 仍在推送，README 与代码可能不同步，锁定 commit 再复现。</li>
+<li><strong>依赖</strong>：以仓库声明为准；若涉及 VLM/VLA 权重，先确认权重自身的许可与下载方式。</li>
+</ol>
+<h2 id="_7">建议的阅读顺序</h2>
+<p>先看论文《RoLT: Robot Learning with Text》明确「文本」在训练目标里扮演什么角色，再看仓库里文本策略如何表示与落地，最后对照 p569 SHINE 的 harness 与 n1120 的 Code-as-Policy，判断三种语言化方案各自吃掉了哪一段复杂度。</p>
+<hr />
+<h2 id="_8">可核实的规模指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+<th>来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>59</td>
+<td>GitHub API，2026-12-24</td>
+</tr>
+<tr>
+<td>创建时间</td>
+<td>2026-12-17</td>
+<td>GitHub API</td>
+</tr>
+<tr>
+<td>最后推送</td>
+<td>2026-12-23</td>
+<td>GitHub API</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+<td>GitHub API</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>未声明（NOASSERTION）</td>
+<td>GitHub API</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">不替它补数字</h2>
+<p>建仓一周的项目通常还没有稳定的基准表与复现脚本；把 LIBERO 或 RoboTwin 上的常见分数挂到它名下属于臆测。本站的做法是等官方发布后再补，并把「已核实元数据」与「待官方公布」分开写清楚。若需要当前可用的策略性能口径，可先看 p567 PipeKV 的 π0.5 / Fast-WAM 两组数字，或 os445 LIBERO-MAX 的配对式评测入口。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>RoLT（os444）</th>
+<th>Fast-RUA（os440）</th>
+<th>SHINE（p569）</th>
+<th>宇树 Code Agent（n1120）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>语言放在哪</td>
+<td>学习表示层</td>
+<td>工具调用层</td>
+<td>交互 harness 层</td>
+<td>现场流程编排层</td>
+</tr>
+<tr>
+<td>主要产物</td>
+<td>文本策略中间表示</td>
+<td>后训练管线 + 5 检查点</td>
+<td>四角色 agent + 时间索引记忆</td>
+<td>可复用作业程序</td>
+</tr>
+<tr>
+<td>冻结什么</td>
+<td>视觉语言骨干（论文路线）</td>
+<td>无（自造 RUA，全管线可训）</td>
+<td>VLA 执行器不重训</td>
+<td>具身模型按现场调用</td>
+</tr>
+<tr>
+<td>可审计性</td>
+<td>高（策略文本可读）</td>
+<td>中（轨迹与代码可回放）</td>
+<td>高（角色提示与记忆时间索引）</td>
+<td>高（到位检查与重试条件显式）</td>
+</tr>
+<tr>
+<td>换产/换本体成本</td>
+<td>改落地映射与文本策略</td>
+<td>补采关键动作数据</td>
+<td>改角色提示与记忆结构</td>
+<td>只补关键动作数据</td>
+</tr>
+</tbody>
+</table>
+<p>四者并不互斥：文本策略可编译成 code-as-action 程序，harness 可管理这些程序的生命周期，而运行时加速（p567 PipeKV）负责让整条链跟上控制频率。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

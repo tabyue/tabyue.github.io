@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIBERO-MAX：ICLR 2027 配对式机器人策略鲁棒性基准，用执行期受控变化把「泛化」拆成可归因的对照组 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">LIBERO-MAX：ICLR 2027 配对式机器人策略鲁棒性基准，用执行期受控变化把「泛化」拆成可归因的对照组 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="libero-maxiclr-2027">LIBERO-MAX：ICLR 2027 配对式机器人策略鲁棒性基准，用执行期受控变化把「泛化」拆成可归因的对照组</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/liberomax/LIBERO-MAX">https://github.com/liberomax/LIBERO-MAX</a>  </p>
+<p><strong>Stars</strong>: 309 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-24  </p>
+<p><strong>组织</strong>: liberomax  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-24</p>
+</blockquote>
+<hr />
+<h2 id="_2">配对式基准，不是又一批任务</h2>
+<p>LIBERO-MAX 是 ICLR 2027 投稿基准，2026-08-05 创建、12-22 推送，Python，星标 309，项目页 https://liberomax.github.io/ ，topics 为 benchmark / libero / robotics / robustness，仓库未声明 SPDX 许可（本站按「未声明」收录）。自我描述是 a paired benchmark for robot-policy robustness to controlled changes introduced during execution：不靠堆新任务，而是在既有 LIBERO 任务<strong>执行过程中</strong>引入受控变化，为同一策略构造成对的对照条件。</p>
+<h2 id="_3">为什么这个设计重要</h2>
+<p>「分布外泛化」是个大帽子：光照变了、背景变了、物体位置偏了、执行中途被打断了，都被算成 OOD，成功率一掉就说泛化不足。配对设计把其中一种变化固定成唯一自变量，其余条件保持一致，于是成功率差可归因到具体扰动类型。这正是本轮几篇工作需要的口径：</p>
+<ul>
+<li>p567 PipeKV 在 LIBERO 报 96.45% 且推理时间降 27.9%，讲的是条件时序改变后成功率可比；</li>
+<li>p568 AT-RoPE 在 LIBERO-Pro / LIBERO-Plus 上报零样本鲁棒性改善，讲的是表示改造带来的抗扰动；</li>
+<li>p571 PARIS 的 247/250 无教师成功，讲的是精度关键阶段的纠错。</li>
+</ul>
+<p>三者都在回答「某种变化下还能不能干成活」，但变化的类型不同。用配对式基准把重叠收益拆开，才不会把时序收益、表示收益与数据收益记到同一笔账上。</p>
+<hr />
+<h2 id="_4">三层结构（按仓库定位推断，不含未公布细节）</h2>
+<ol>
+<li><strong>任务与变化规格</strong>：描述在哪个任务的哪个执行阶段、对哪个变量施加多大变化；这是配对成立的前提，变化必须可重放。</li>
+<li><strong>评测运行时</strong>：在策略执行期按规格注入变化，记录变化前后的观测、动作与成功标志；同一随机种子下跑成对条件。</li>
+<li><strong>归因报告</strong>：按变化类型分组给出成功率与差异，而不是只输出一个总分。</li>
+</ol>
+<h2 id="libero">与 LIBERO 生态的关系</h2>
+<p>在既有 LIBERO 任务内工作，意味着大量已发表的 VLA 基线可以直接拿来跑，无需重训或改接口；这一点对复现友好度远高于全新任务集。代价是变化空间受原任务定义限制，涉及长程记忆、多地点移动或语音交互的变化不在其覆盖内——那部分要看 p570 CoMeBench、p569 Talk2Switch 与 os446 RoboMME。</p>
+<h2 id="_5">可核对的元数据</h2>
+<p>ICLR 2027 标注来自仓库标题；项目页、创建/推送时间、星标、语言与 topics 均经 GitHub API 核实。具体榜单、变化类型清单与基线分数以项目页和仓库文档为准，本站不代填。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.37657">PipeKV（arXiv:2612.37657）</a></strong> — LIBERO 上 96.45% 且推理时间降 27.9%，适合用受控变化复核其可比性主张。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.37738">Ordered Action Transport（arXiv:2612.37738）</a></strong> — 在 LIBERO-Pro / LIBERO-Plus 报零样本鲁棒性改善。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.36576">CoMeBench（arXiv:2612.36576）</a></strong> — 契约式归因，与配对式归因互补。</li>
+</ul>
+<hr />
+<h2 id="_6">最小复现骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/liberomax/LIBERO-MAX
+cd LIBERO-MAX
+# 先看 README 与项目页确认变化规格、依赖与评测入口
+# https://liberomax.github.io/
+</code></pre>
+<p>复现一条配对结论的最小步骤：</p>
+<ol>
+<li>固定策略检查点、随机种子与任务集合；</li>
+<li>跑原条件与受控变化条件各一遍，确认除自变量外配置完全一致；</li>
+<li>记录两组成功率与逐阶段失败点，用差值而非绝对值做归因；</li>
+<li>换一个变化类型重复，检查收益是否只集中在某类扰动上。</li>
+</ol>
+<h2 id="_7">一个统计提醒</h2>
+<p>若每组只有 10 次试验，成功率 $p=0.6$ 时标准误约 0.155（见 p570 的数学细节），因此配对差值小于 15 个百分点时不宜直接下结论。配对设计的优势恰恰在于可以用<strong>同一批种子的差</strong>做配对检验，方差通常比两组独立比较更小；报告时应当把这个口径写清楚。</p>
+<hr />
+<h2 id="_8">本站可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>309</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-08-05 / 2026-12-22</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>未声明</td>
+</tr>
+<tr>
+<td>项目页</td>
+<td>https://liberomax.github.io/</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">分数以官方为准</h2>
+<p>基准类仓库的价值在规格与脚本，不在自报榜单。本站不把其他工作的 LIBERO 数字搬来当 LIBERO-MAX 的成绩，也不据星标推断评测规模。要核对某篇论文的鲁棒性主张，正确做法是用同一组受控变化重跑其官方检查点，并把变化类型、种子数与配对差一并报出。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>LIBERO-MAX（os445）</th>
+<th>RoboMME（os446）</th>
+<th>CoMeBench（p570）</th>
+<th>dex-skydive（os447）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主要变量</td>
+<td>执行期受控变化</td>
+<td>记忆是否被决策使用</td>
+<td>技能契约与历史依赖</td>
+<td>58 自由度双臂本体</td>
+</tr>
+<tr>
+<td>评测对象</td>
+<td>VLA / 通用策略鲁棒性</td>
+<td>记忆增强通用策略</td>
+<td>13 个 VLA / WAM，Unitree G1</td>
+<td>双臂灵巧操作基准</td>
+</tr>
+<tr>
+<td>归因方式</td>
+<td>配对差值</td>
+<td>历史依赖决策单独计分</td>
+<td>契约违反点</td>
+<td>本体统一的驾驶舱与指标</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>未声明</td>
+<td>Apache-2.0</td>
+<td>论文 / 基准</td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table>
+<p>四个项目合起来覆盖「扰动—记忆—长程契约—高维本体」四个正交维度，是 2026 年底评测基础设施成形的直接证据。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

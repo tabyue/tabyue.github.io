@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoboMME：面向记忆增强通用机器人策略的基准，把「决策是否真的用到历史」变成可测维度 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">RoboMME：面向记忆增强通用机器人策略的基准，把「决策是否真的用到历史」变成可测维度 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="robomme">RoboMME：面向记忆增强通用机器人策略的基准，把「决策是否真的用到历史」变成可测维度</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/RoboMME/robomme_benchmark">https://github.com/RoboMME/robomme_benchmark</a>  </p>
+<p><strong>Stars</strong>: 206 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-24  </p>
+<p><strong>组织</strong>: RoboMME  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-24</p>
+</blockquote>
+<hr />
+<h2 id="_2">它测的是「用没用历史」，不是「有没有记忆模块」</h2>
+<p>RoboMME 的仓库描述只有一句：Benchmarking memory-augmented robotic generalist policies。2026-02-02 创建、12-21 推送，Apache-2.0，Python，星标 206，项目页 https://robomme.github.io/ 。给它挂检索模块、加一段历史摘要、把上下文窗口拉长，都能自称「带记忆」，但决策是否真的依赖历史，需要专门构造的评测才能看出来。RoboMME 的做法就是把需要历史信息的决策单独拎出来计分，让「有没有模块」与「用没用到」分开。</p>
+<h2 id="_3">与同周三份工作的对读</h2>
+<ul>
+<li><strong>p570 CoMeBench</strong> 记录「首个历史依赖决策」，从人形移动操作的技能契约切入；</li>
+<li><strong>p569 SHINE</strong> 用时间索引场景记忆承接非重置的任务切换，从交互 harness 切入；</li>
+<li><strong>os446 RoboMME</strong> 从通用策略的记忆增强切入。</li>
+</ul>
+<p>三条线在 2026 年 12 月同时收敛到「信息依赖」这一层：评测必须声明某个决策依赖哪些信息，而不是笼统报长程成功率。这也解释了为什么 os445 LIBERO-MAX 的配对式受控变化、os447 dex-skydive 的统一本体同期出现——单靠一个分数已经无法定位失败。</p>
+<hr />
+<h2 id="_4">可推断的评测分层</h2>
+<p>按「记忆增强通用机器人策略」这一定位，一个可复用的基准至少要分三层：</p>
+<ol>
+<li><strong>历史无关任务</strong>：当前观测足以决策，用来确认记忆模块不会帮倒忙；</li>
+<li><strong>历史依赖任务</strong>：正确动作取决于先前观测（例如物体曾放进哪个容器、某扇门是否已被打开）；</li>
+<li><strong>干扰性历史</strong>：历史存在但与当前决策无关，用来测策略是否被无关记忆带偏。</li>
+</ol>
+<p>第三层常被省略，却是区分「真用记忆」与「把上下文塞满」的关键。把这些层与 os445 的受控变化正交组合，就能做出「变化类型 × 信息依赖」的二维归因表。</p>
+<h2 id="_5">元数据均已核实</h2>
+<p>Apache-2.0 许可、创建/推送时间、星标、语言与项目页均经 GitHub API 核对。具体任务数、策略清单与榜单分数以项目页为准，本站不补未公布数字。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.36576">CoMeBench（arXiv:2612.36576）</a></strong> — 把信息依赖写成技能契约，与本库的历史依赖决策指标直接互补。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.37610">Speak, Plan, Switch（arXiv:2612.37610）</a></strong> — 时间索引场景记忆与双指标，展示记忆在非重置切换中的承接作用。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.34830">PARIS（arXiv:2612.34830）</a></strong> — 任务记忆随执行对齐接口更新，是训练期记忆写入的一种工程形态。</li>
+</ul>
+<hr />
+<h2 id="_6">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/RoboMME/robomme_benchmark
+cd robomme_benchmark
+# Apache-2.0；先看 README 与项目页确认任务规格与评测入口
+# https://robomme.github.io/
+</code></pre>
+<h2 id="_7">自建对照实验的最小清单</h2>
+<ol>
+<li>同一个策略分别跑「有记忆」与「无记忆」两个配置，其他超参完全一致；</li>
+<li>在历史无关任务上确认两者差异不显著（否则记忆模块引入了偏置）；</li>
+<li>在历史依赖任务上记录增益，并单独报出首个历史依赖决策的正确率；</li>
+<li>加入干扰性历史，检查增益是否来自「恰好存了有用信息」而不是上下文长度带来的通用改善。</li>
+</ol>
+<p>这四步与 p569 的 Instr. SR / Inter. SR 双指标、p570 的技能契约日志是同一套思路：把能力拆成可分别证伪的层。</p>
+<hr />
+<h2 id="_8">可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>206</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-02-02 / 2026-12-21</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>项目页</td>
+<td>https://robomme.github.io/</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">不搬别人的分数</h2>
+<p>p570 CoMeBench 的 2.8k 轨迹 / 40+ 小时 / 20 任务、p569 的 +63.83% 与 +41.19% 都属于各自基准，不能当作 RoboMME 的成绩。本站只把 RoboMME 作为「记忆维度」的评测入口收录，具体榜单以项目页为准。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>RoboMME（os446）</th>
+<th>CoMeBench（p570）</th>
+<th>SHINE（p569）</th>
+<th>LIBERO-MAX（os445）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>记忆的形态</td>
+<td>记忆增强策略</td>
+<td>任务图中的信息依赖</td>
+<td>时间索引场景记忆</td>
+<td>无（变化规格）</td>
+</tr>
+<tr>
+<td>核心指标</td>
+<td>历史依赖决策正确率</td>
+<td>首个历史依赖决策</td>
+<td>Instr. SR / Inter. SR</td>
+<td>配对成功率差</td>
+</tr>
+<tr>
+<td>是否换本体</td>
+<td>通用策略</td>
+<td>Unitree G1 / G1-Dex1</td>
+<td>LIBERO 执行器</td>
+<td>LIBERO 生态</td>
+</tr>
+<tr>
+<td>是否可自动归因</td>
+<td>部分</td>
+<td>是（契约违反点）</td>
+<td>部分（角色日志）</td>
+<td>是（变化类型）</td>
+</tr>
+</tbody>
+</table>
+<p>把四者拼起来，可以得到一条从「记忆表示 → 决策依赖 → 交互承接 → 扰动鲁棒」的完整验收链。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

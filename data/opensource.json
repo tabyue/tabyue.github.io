@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-23T08:40",
+ "lastUpdated": "2026-12-24T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,114 @@
   }
  ],
  "projects": [
+ {
+  "id": "os444",
+  "name": "facebookresearch/RoLT：用文本策略把机器人学习写成可读、可编辑的语言中间层，Meta 官方实现 12 月 17 日建仓、12 月 23 日仍在推送",
+  "github": "https://github.com/facebookresearch/RoLT",
+  "organization": "facebookresearch",
+  "org": "facebookresearch",
+  "category": "ai-agent-framework",
+  "language": "Python",
+  "license": "未声明",
+  "stars": 59,
+  "description": "2026-12-17 创建、12-23 推送，Python，星标 59，仓库许可标注为 NOASSERTION（本站按「未声明」处理，不代填 MIT/Apache）。Meta 官方实现，论文《RoLT: Robot Learning with Text》，topics 覆盖 agents、large-language-models、robotics、vision-language-action、vision-language-model。核心主张是把语言当作机器人学习的中间表示：策略不再只以连续动作张量对外暴露，而是先形成可读、可编辑、可检索的文本策略，再落到动作层，从而让示教纠正、技能复用与失败归因都能在文本空间完成一轮。这条路线与 p569 SHINE 的角色化 harness、n1120 宇树 Code-as-Policy 属于同一族「把程序/语言放在冻结模型之上」的工程选择，但 RoLT 关注的是学习过程本身的文本化：文本既承载训练信号，也承载可迁移的技能描述。仓库建仓仅一周，文档与检查点仍在补齐，本站只收录已核实的仓库元数据与论文对应关系，不替它补充未公布的成绩。适合与 os445 LIBERO-MAX 的受控扰动评测、p568 的动作 token 位置编码对照阅读，判断「文本中间层」与「动作序列建模」各自解决哪一段泛化问题。",
+  "features": [
+   "Meta 官方实现，对应论文《RoLT: Robot Learning with Text》，2026 年 12 月 17 日建仓",
+   "以文本策略作为可读、可编辑的中间表示，把示教纠正与技能复用前移到语言层",
+   "topics 同时覆盖 VLA、VLM、LLM、agents 与 robotics，定位在语言与动作之间的桥",
+   "Python 实现，12 月 23 日仍有推送，处于活跃补齐期",
+   "可与 Code-as-Policy、角色化 Agent harness 等语言化运行时方案直接对照"
+  ],
+  "tags": [
+   "RoLT",
+   "Robot Learning with Text",
+   "文本策略",
+   "Meta",
+   "语言中间层"
+  ],
+  "addedDate": "2026-12-24"
+ },
+ {
+  "id": "os445",
+  "name": "LIBERO-MAX：ICLR 2027 配对式机器人策略鲁棒性基准，用执行期受控变化把「泛化」拆成可归因的对照组",
+  "github": "https://github.com/liberomax/LIBERO-MAX",
+  "organization": "liberomax",
+  "org": "liberomax",
+  "category": "data-tools",
+  "language": "Python",
+  "license": "未声明",
+  "stars": 309,
+  "description": "2026-08-05 创建、12-22 推送，Python，星标 309，项目页 https://liberomax.github.io/ ，topics 为 benchmark / libero / robotics / robustness，仓库未声明 SPDX 许可（按「未声明」收录）。标题标注 ICLR 2027，定位是「配对基准」（paired benchmark）：不是再攒一批新任务，而是在既有 LIBERO 任务执行过程中引入受控变化，为同一策略构造可配对的对照条件，从而把成功率差异归因到某一种具体扰动，而不是混在「分布外泛化」的大帽子里。这对本轮几篇工作特别有用：p567 PipeKV 在 LIBERO 上报 96.45% 且推理时间降 27.9%，p568 AT-RoPE 在 LIBERO-Pro / LIBERO-Plus 上报零样本鲁棒性改善，p571 PARIS 的 247/250 无教师成功则属于精度关键阶段；三者都在讲「某种变化下还能不能干成活」，正好需要配对式口径把重叠收益拆开。仓库以基准与评测脚本为主，本站按「数据与工具」类收录，与 os446 RoboMME 的记忆增强评测、os447 dex-skydive 的双臂灵巧基准共同构成本轮「评测契约」四件套中偏鲁棒性的一角。",
+  "features": [
+   "配对式设计：执行期引入受控变化，构造同一策略的对照条件",
+   "ICLR 2027 投稿基准，带独立项目页与 benchmark 脚本",
+   "在 LIBERO 生态内工作，便于与现有 VLA / WAM 基线直接比",
+   "topics 明确标注 robustness，评测目标是归因而非刷新最高分",
+   "可用于复核 PipeKV、AT-RoPE 等工作的鲁棒性主张"
+  ],
+  "tags": [
+   "LIBERO-MAX",
+   "配对基准",
+   "鲁棒性",
+   "受控扰动",
+   "ICLR2027"
+  ],
+  "addedDate": "2026-12-24"
+ },
+ {
+  "id": "os446",
+  "name": "RoboMME：面向记忆增强通用机器人策略的基准，把「决策是否真的用到历史」变成可测维度",
+  "github": "https://github.com/RoboMME/robomme_benchmark",
+  "organization": "RoboMME",
+  "org": "RoboMME",
+  "category": "data-tools",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 206,
+  "description": "2026-02-02 创建、12-21 推送，Apache-2.0，Python，星标 206，项目页 https://robomme.github.io/ 。仓库描述直截了当：Benchmarking memory-augmented robotic generalist policies，即为「带记忆的通用机器人策略」提供评测基准。记忆类策略的常见漏洞是模型里挂了检索模块，但决策其实并未依赖历史；RoboMME 的做法是把需要历史信息的决策单独构造出来，让「有没有记忆模块」与「记忆是否被调用」分开计分，与 p570 CoMeBench 记录「首个历史依赖决策」的思路高度一致，只是一个从人形移动操作的技能契约切入、一个从通用策略的记忆增强切入。本站按「数据与工具」类收录，作为本轮评测契约专题里记忆维度的代表；与 os445 LIBERO-MAX（执行期受控变化）、os447 dex-skydive（双臂灵巧本体）、p569 SHINE（时间索引场景记忆）并读，能看清 2026 年底「长程/记忆/交互」这三条线正在收敛到同一套「对象—前置条件—信息依赖—归因」的验收语言。仓库许可、星标与推送时间均经 GitHub API 核实，具体榜单分数以项目页为准。",
+  "features": [
+   "专门评测记忆增强型通用机器人策略，把历史依赖做成可测维度",
+   "Apache-2.0 许可，带独立项目页，便于第三方复现与扩展",
+   "与 CoMeBench 的契约式归因、SHINE 的时间索引场景记忆形成记忆评测三视角",
+   "Python 基准实现，2026 年 12 月 21 日仍有推送",
+   "可用来检验「挂了检索模块」是否真的改善了历史依赖决策"
+  ],
+  "tags": [
+   "RoboMME",
+   "记忆增强",
+   "通用策略",
+   "基准",
+   "历史依赖"
+  ],
+  "addedDate": "2026-12-24"
+ },
+ {
+  "id": "os447",
+  "name": "dex-skydive：Unitree H2 + 双 Sharpa Wave（58 自由度）双臂灵巧操作基准与驾驶舱，跨 Isaac Lab 2.3 RTX 与 MuJoCo 3.5",
+  "github": "https://github.com/wxx7777/dex-skydive",
+  "organization": "wxx7777",
+  "org": "wxx7777",
+  "category": "simulation",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 35,
+  "description": "2026-12-22 创建、12-23 推送，MIT，Python，星标 35，是本轮最年轻但本体规格最具体的开源项目。定位为「双臂灵巧操作基准 + cockpit（驾驶舱）」：以 Unitree H2 人形平台加双 Sharpa Wave 灵巧手共 58 自由度为对象，跨 NVIDIA Isaac Lab 2.3 RTX 与 MuJoCo 3.5 两套仿真栈，topics 覆盖 bimanual-manipulation、dexterous-manipulation、graspqp、humanoid、isaac-lab、mujoco、rgbd、sharpa-wave、unitree-h2。价值在于把「双臂 + 多指」的高维动作空间连同遥操作/评测驾驶舱一起开放，使抓取优化（GraspQP）、RGB-D 感知与 sim-to-real 对照有共同本体，而不是每篇论文各自定义一套手与坐标系。与 p570 CoMeBench 的 G1-Dex1 三相机遥操作数据、p571 PARIS 的精度关键阶段、n1120 宇树 G1-D 汽配产线并读，可看清「灵巧操作」从真机数据、基准契约到仿真本体的三层基础设施正在同时成形。本站按「仿真平台」类收录，元数据经 GitHub API 核实；仓库刚建仓一天，文档与基线分数以项目后续发布为准。",
+  "features": [
+   "Unitree H2 + 双 Sharpa Wave 共 58 自由度双臂灵巧本体",
+   "跨 Isaac Lab 2.3 RTX 与 MuJoCo 3.5 双仿真栈的基准与驾驶舱",
+   "topics 含 GraspQP、RGB-D、遥操作评测，覆盖抓取优化与感知",
+   "MIT 许可，2026 年 12 月 22 日建仓、23 日仍在推送",
+   "为高维双臂多指动作空间提供统一坐标系与评测入口"
+  ],
+  "tags": [
+   "dex-skydive",
+   "双臂灵巧",
+   "Unitree H2",
+   "Sharpa Wave",
+   "Isaac Lab"
+  ],
+  "addedDate": "2026-12-24"
+ },
  {
   "id": "os440",
   "name": "Fast-RUA：把 Qwen3.8-27B 后训练成亚秒级工具调用的机器人使用 Agent，5 个检查点、SFT/RL 代码与轨迹数据全开",
@@ -11514,5 +11622,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 430
+ "totalItems": 434
 }
