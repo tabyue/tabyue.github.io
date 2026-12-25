@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RUA-Leaderboards：把机器人使用 Agent 判成逐样本结果、Agent 轨迹与 3D 回放的榜单 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">RUA-Leaderboards：把机器人使用 Agent 判成逐样本结果、Agent 轨迹与 3D 回放的榜单 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="rua-leaderboards-agent-agent-3d">RUA-Leaderboards：把机器人使用 Agent 判成逐样本结果、Agent 轨迹与 3D 回放的榜单</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/Littleor/RUA-Leaderboards">https://github.com/Littleor/RUA-Leaderboards</a>  </p>
+<p><strong>Stars</strong>: 16 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-25  </p>
+<p><strong>组织</strong>: Littleor  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-25</p>
+</blockquote>
+<hr />
+<h2 id="_2">一个总成功率不够用</h2>
+<p>当 robot-use agent 靠世界模型排练、靠 harness 调度控制器时，一次失败可能来自认证失败、主动查证没触发、工具调用超时或场景记忆过期，成因完全不同。RUA-Leaderboards 把评测粒度改成 sample by sample：per-sample results、agent traces 与 3D replays。</p>
+<h2 id="_3">元数据</h2>
+<p>2026-12-23 创建、12-24 推送，Python，星标 16，未声明 SPDX 许可（按「未声明」收录），项目页 https://littleor.github.io/RUA-Leaderboards/ ，topics 含 embodied-ai、leaderboard、libero-benchmark、robot-learning、robot-use-agents、rua。建仓一天，榜单条目以项目后续发布为准。</p>
+<hr />
+<h2 id="_4">三层记录，对应三类归因</h2>
+<ol>
+<li><strong>逐样本结果</strong>：把成功率拆成可回放的单个 episode，支持按任务、按扰动档位重新聚合；</li>
+<li><strong>Agent 轨迹</strong>：记录模型调用、工具调用与控制器下发的时序，用来区分「想错」与「执行错」；</li>
+<li><strong>3D 回放</strong>：把状态与动作还原成空间轨迹，用来判断失败是几何问题还是策略问题。</li>
+</ol>
+<p>这与 p575 WorldRUA 同时报模型调用与环境步数、p572 NUDGE 同时报成功率与动作抖动，属于同一种克制：指标必须能指向具体成因。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.38306">WorldRUA（arXiv:2612.38306）</a></strong> — plan sufficiency、主动感知与场景记忆，需要逐样本轨迹才能验证。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.38661">What Makes a Good Harness for Robot-Use Agents?（arXiv:2612.38661）</a></strong> — Robo-Pi harness 在 481 个 EFE 核心任务上省 48.8% 输入 token。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.36576">CoMeBench（arXiv:2612.36576）</a></strong> — 契约式任务图记录首个历史依赖决策。</li>
+<li><strong><a href="https://github.com/xwzhang221/RUA-Arena">RUA-Arena</a></strong> — 面向 RUA 递归自改进的基准，可与逐样本榜单互相校验。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/Littleor/RUA-Leaderboards
+cd RUA-Leaderboards
+# 许可未声明：商用前先向项目方确认授权范围
+# 项目页 https://littleor.github.io/RUA-Leaderboards/ 可直接看榜单
+</code></pre>
+<h2 id="_6">推荐的验证顺序</h2>
+<ol>
+<li>先在项目页确认榜单条目与 LIBERO 任务集的对应关系；</li>
+<li>下载一个 episode 的逐样本结果，核对聚合后的成功率与榜单总分一致；</li>
+<li>打开 Agent 轨迹，标出认证失败与主动查证的时刻；</li>
+<li>用 3D 回看失败片段，判断是否需要按几何条件重新分档。</li>
+</ol>
+<hr />
+<h2 id="_7">可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>16</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-23 / 2026-12-24</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>未声明</td>
+</tr>
+<tr>
+<td>Fork / 未关闭 issue</td>
+<td>5 / 2</td>
+</tr>
+<tr>
+<td>项目页</td>
+<td>littleor.github.io/RUA-Leaderboards/</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">榜单数据待观察</h2>
+<p>本站不代填参赛方法名称与分数。建仓一天就给完整榜单反而不可信；后续核对时应连同 Agent 模型版本、harness 配置与试验次数一并记录。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>RUA-Leaderboards（os451）</th>
+<th>LIBERO-MAX（os445）</th>
+<th>RoboMME（os446）</th>
+<th>DeployBench（os443）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>评测对象</td>
+<td>机器人使用 Agent</td>
+<td>策略鲁棒性</td>
+<td>记忆增强通用策略</td>
+<td>部署工单完成能力</td>
+</tr>
+<tr>
+<td>记录粒度</td>
+<td>逐样本 + 轨迹 + 3D 回放</td>
+<td>配对受控变化</td>
+<td>历史依赖决策</td>
+<td>工单完成比例与事件日志</td>
+</tr>
+<tr>
+<td>主要变量</td>
+<td>认证与工具调用时序</td>
+<td>执行期扰动</td>
+<td>记忆是否被调用</td>
+<td>期限与供给约束</td>
+</tr>
+</tbody>
+</table>
+<p>四者构成本轮评测契约专题：从「一个成功率」到「可归因的执行记录」。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-24T08:40",
+ "lastUpdated": "2026-12-25T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,110 @@
   }
  ],
  "projects": [
+ {
+  "id": "os448",
+  "name": "adobe-research/ASimpleWAM：把一步动作预测写成公开实现，A Simple World Action Model 与 You Only Denoise Once 的官方代码",
+  "github": "https://github.com/adobe-research/ASimpleWAM",
+  "organization": "adobe-research",
+  "org": "adobe-research",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "未声明",
+  "stars": 55,
+  "description": "2026-12-04 创建、12-20 推送，Python，星标 55，许可标注 NOASSERTION（本站按「未声明」处理，不代填 MIT/Apache），Adobe Research 官方仓库。仓库描述直接给出两篇工作的官方实现：《A Simple World Action Model》与《You Only Denoise Once: L₁ Fine-Tuning for One-Step Action Prediction in World Action Models》。这两条正好落在本轮 p573 OneFlow 打开的口子上：当动作生成被压到单次前向，剩下的问题就变成「预训练权重怎样被微调到一步可用」，前者给基座、后者给 $L_1$ 微调配方。与 p576 的局部低秩响应几何并读，可以看出本轮世界动作模型的三条提速路径分别作用于运行时流水线、训练后的一步化、以及转移算子本身的秩。仓库建仓约三周、文档与检查点仍在补齐，本站只收录经 GitHub API 核实的元数据与仓库描述明示的论文对应关系，不替它补未经发布的基准分数。",
+  "features": [
+   "Adobe Research 官方实现，对应 A Simple World Action Model 与 You Only Denoise Once 两项工作",
+   "把一步动作预测的 $L_1$ 微调配方公开，与运行时并行去噪路线互补",
+   "Python 实现，2026-12-04 建仓、12-20 仍推送，处于补齐期",
+   "许可为 NOASSERTION，本站按「未声明」收录"
+  ],
+  "tags": [
+   "ASimpleWAM",
+   "一步动作预测",
+   "L1微调",
+   "World Action Model",
+   "Adobe Research"
+  ],
+  "addedDate": "2026-12-25"
+ },
+ {
+  "id": "os449",
+  "name": "DexWAM：从第一视角人类数据学习通用灵巧世界动作模型，官方代码 12 月 22 日仍在推送",
+  "github": "https://github.com/zhaorw02/DexWAM",
+  "organization": "zhaorw02",
+  "org": "zhaorw02",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 122,
+  "description": "2026-11-27 创建、12-22 推送，MIT，Python，星标 122。仓库描述为 DexWAM: Learning General Dexterous World Action Model from Egocentric Human Data 的官方代码，topics 覆盖 dexterous-hand、dexterous-manipulation、egocentric-video、embodied-ai、generalist-robot-policies、world-action-models 与 world-models。它把本轮两条线接在一起：一边是 p574 TacSpace 用正运动学与三轴指尖触觉把接触几何写进策略，另一边是同期 Ego2Dex 等工作从人类第一视角视频抽取共享的人-手潜变量；DexWAM 选择从第一视角人类数据出发学通用的灵巧世界动作模型，绕开灵巧手真机数据稀缺的瓶颈。本站收录的边界是 GitHub API 已核实的元数据与 topics 明示的能力范围，不补仓库未公布的基线分数与检查点清单；适合与 os450 xense-openpi 的触觉双臂台架、p575 WorldRUA 的场景记忆对照阅读，判断「数据来源」与「世界模型用途」各自解决哪一段泛化问题。",
+  "features": [
+   "论文 DexWAM 官方代码，从第一视角人类数据学习通用灵巧世界动作模型",
+   "MIT 许可、Python 实现，2026-11-27 建仓、12-22 仍推送",
+   "topics 同时覆盖灵巧手、第一视角视频、通用机器人策略与世界动作模型",
+   "与触觉几何融合、场景记忆两类实现形成数据来源对照"
+  ],
+  "tags": [
+   "DexWAM",
+   "灵巧操作",
+   "第一视角人类数据",
+   "世界动作模型",
+   "MIT"
+  ],
+  "addedDate": "2026-12-25"
+ },
+ {
+  "id": "os450",
+  "name": "xense-openpi：把 π0 / π0-FAST / π0.5 适配到带触觉的双臂台架，12 月 24 日仍在推送",
+  "github": "https://github.com/XenseRobotics-AI/xense-openpi",
+  "organization": "XenseRobotics-AI",
+  "org": "XenseRobotics-AI",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 23,
+  "description": "2025-09-30 创建、12-24 推送，Apache-2.0，Python，星标 23，仓库体量约 54 MB。仓库描述写明：把 π₀ / π₀-FAST / π₀.₅ 视觉语言动作模型适配到 Xense 平台，覆盖 BiARX5、BiFlexiv 与 XTac-UMI 双臂台架的微调和真机部署；topics 含 tactile-sensing、visuotactile、pi0、openpi、imitation-learning、robot-learning、jax 与 vla。这个仓库的价值不在模型结构，而在给出「同一套开源 VLA 权重 + 明确本体 + 触觉传感器」的完整可复现组合：p574 TacSpace 强调触觉与视觉必须共享 3D 锚点，而 xense-openpi 提供了带触觉采集能力的真实双臂硬件侧对应物。与 os449 DexWAM 的人类第一视角数据路线相比，它是本体数据路线；两者恰好构成本轮灵巧操作数据来源的两个端点。本站按 GitHub API 核实的元数据与 topics 收录，不猜目录结构与未发布的成功率。",
+  "features": [
+   "π₀ / π₀-FAST / π₀.₅ 在 Xense 平台上的微调与真机部署适配",
+   "明确给出 BiARX5、BiFlexiv、XTac-UMI 三套双臂台架",
+   "topics 明确含 tactile-sensing 与 visuotactile，是视触觉融合的硬件侧锚点",
+   "Apache-2.0，2026-12-24 仍在推送"
+  ],
+  "tags": [
+   "xense-openpi",
+   "视触觉",
+   "π0",
+   "双臂台架",
+   "Apache-2.0"
+  ],
+  "addedDate": "2026-12-25"
+ },
+ {
+  "id": "os451",
+  "name": "RUA-Leaderboards：把机器人使用 Agent 判成逐样本结果、Agent 轨迹与 3D 回放的榜单",
+  "github": "https://github.com/Littleor/RUA-Leaderboards",
+  "organization": "Littleor",
+  "org": "Littleor",
+  "category": "data-tools",
+  "language": "Python",
+  "license": "未声明",
+  "stars": 16,
+  "description": "2026-12-23 创建、12-24 推送，Python，星标 16，未声明 SPDX 许可（本站按「未声明」处理），项目页 https://littleor.github.io/RUA-Leaderboards/ ，topics 含 embodied-ai、leaderboard、libero-benchmark、robot-learning、robot-use-agents、rua。仓库描述把定位写得很具体：Leaderboard of Robot-use Agents，judged sample by sample，给出 per-sample results、agent traces 与 3D replays。这正是本轮 p575 WorldRUA 与同期 What Makes a Good Harness 所缺的评测侧对应物：当 Agent 靠世界模型排练、靠 harness 调度控制器，一个总成功率已无法区分「哪一步认证失败」「哪次主动查证起作用」。逐样本结果加轨迹与回放，把失败归因变成可核对的对象。与 os445 LIBERO-MAX 的配对扰动、os446 RoboMME 的记忆维度、os443 DeployBench 的工单完成比例并读，可看清评测契约从「成功率」向「可归因记录」的迁移。建仓仅一天，榜单条目与基线以项目后续发布为准。",
+  "features": [
+   "逐样本判定（per-sample）而非只报一个总成功率",
+   "同时提供 Agent 轨迹与 3D 回放，支持失败归因",
+   "带项目页，topics 覆盖 robot-use-agents 与 libero-benchmark",
+   "2026-12-23 建仓、12-24 推送，处于快速迭代期"
+  ],
+  "tags": [
+   "RUA-Leaderboards",
+   "逐样本评测",
+   "Agent轨迹",
+   "3D回放",
+   "LIBERO"
+  ],
+  "addedDate": "2026-12-25"
+ },
  {
   "id": "os444",
   "name": "facebookresearch/RoLT：用文本策略把机器人学习写成可读、可编辑的语言中间层，Meta 官方实现 12 月 17 日建仓、12 月 23 日仍在推送",
@@ -11622,5 +11726,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 434
+ "totalItems": 438
 }

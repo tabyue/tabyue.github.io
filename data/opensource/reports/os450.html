@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>xense-openpi：把 π0 / π0-FAST / π0.5 适配到带触觉的双臂台架，12 月 24 日仍在推送 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">xense-openpi：把 π0 / π0-FAST / π0.5 适配到带触觉的双臂台架，12 月 24 日仍在推送 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="xense-openpi-0-0-fast-05-12-24">xense-openpi：把 π0 / π0-FAST / π0.5 适配到带触觉的双臂台架，12 月 24 日仍在推送</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/XenseRobotics-AI/xense-openpi">https://github.com/XenseRobotics-AI/xense-openpi</a>  </p>
+<p><strong>Stars</strong>: 23 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-25  </p>
+<p><strong>组织</strong>: XenseRobotics-AI  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-25</p>
+</blockquote>
+<hr />
+<h2 id="_2">同一套权重，落到明确本体</h2>
+<p>π₀ 系模型是开源 VLA 里最常被复现的一支，但「在哪个本体上、用哪些传感器、怎么微调」通常散落在各家论文附录里。xense-openpi 把这件事写成一个仓库：π₀ / π₀-FAST / π₀.₅ 视觉语言动作模型在 Xense 平台的微调与真机部署，覆盖 BiARX5、BiFlexiv 与 XTac-UMI 三套双臂台架。</p>
+<h2 id="tactile-visuotactile">关键在 tactile 与 visuotactile</h2>
+<p>topics 明确含 tactile-sensing、visuotactile、pi0、openpi、imitation-learning、robot-learning、jax 与 vla。这使 p574 TacSpace 的「视触觉共享 3D 锚点」不再只是策略设计：XTac-UMI 这类带触觉的采集装置，正是产生对齐信号的上游。</p>
+<hr />
+<h2 id="_3">三层可推断结构</h2>
+<ol>
+<li><strong>基座层</strong>：π₀ / π₀-FAST / π₀.₅ 三套权重的加载与动作 token 接口；</li>
+<li><strong>适配层</strong>：把观测与动作空间映射到 Xense 各台架的关节定义、相机与触觉通道；</li>
+<li><strong>部署层</strong>：微调脚本与真机部署路径。</li>
+</ol>
+<h2 id="_4">本站收录边界</h2>
+<p>仓库约 54 MB、fork 9、未关闭 issue 1，2026-12-24 仍有推送。本站只记录经 GitHub API 核实的元数据与 topics/描述明示的能力范围，不猜目录结构、不补未公布的真机成功率。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.39639">TacSpace（arXiv:2612.39639）</a></strong> — 视触觉共同 3D 锚点与门控残差，可在本仓库带触觉台架上做对照。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.38437">NUDGE（arXiv:2612.38437）</a></strong> — 冻结 VLA 外挂有界动作修正器，适配层无需改动。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.37079">Parallelizing Flows for One-Pass Action Generation（arXiv:2612.37079）</a></strong> — 单次前向的动作生成运行时，可与微调后部署对照。</li>
+<li><strong><a href="https://huggingface.co/papers/date/2026-12-24">Touch-AoE（HF Daily Papers 12-24）</a></strong> — 第一视角手部操作的触觉与几何联合建模方向。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/XenseRobotics-AI/xense-openpi
+cd xense-openpi
+# Apache-2.0；约 54 MB，先按 README 核对 JAX 环境与台架配置
+</code></pre>
+<h2 id="_6">推荐的验证顺序</h2>
+<ol>
+<li>先选定一套台架（建议从 XTac-UMI 开始，因其带触觉通道），核对关节顺序与相机内外参；</li>
+<li>用公开权重跑一次零样本前向，确认动作空间维度和归一化口径；</li>
+<li>采一小段双臂示教做微调，记录触觉通道开启前后的动作差异；</li>
+<li>若要把触觉特征送进策略，先按 p574 的做法建立共同基座坐标系，再谈融合算子。</li>
+</ol>
+<hr />
+<h2 id="_7">可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>23</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2025-09-30 / 2026-12-24</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>仓库体量</td>
+<td>约 54 MB</td>
+</tr>
+<tr>
+<td>Fork / 未关闭 issue</td>
+<td>9 / 1</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">成绩待官方发布</h2>
+<p>仓库描述给出适配范围与台架名称，未公布各台架的任务成功率或微调数据量。本站不代填成绩；官方发布后应连同基座版本、台架型号与试验次数一并核对。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>xense-openpi（os450）</th>
+<th>dex-skydive（os447）</th>
+<th>Fast-RUA（os440）</th>
+<th>DexWAM（os449）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>提供什么</td>
+<td>VLA 权重到触觉双臂台架的适配</td>
+<td>58 自由度双臂基准与驾驶舱</td>
+<td>亚秒级工具调用的 RUA 全开源管线</td>
+<td>第一视角数据的灵巧世界动作模型</td>
+</tr>
+<tr>
+<td>本体</td>
+<td>BiARX5 / BiFlexiv / XTac-UMI</td>
+<td>Unitree H2 + 双 Sharpa Wave</td>
+<td>多本体 harness</td>
+<td>灵巧手</td>
+</tr>
+<tr>
+<td>触觉</td>
+<td>明确含</td>
+<td>未强调</td>
+<td>未强调</td>
+<td>以视觉为主</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>Apache-2.0</td>
+<td>MIT</td>
+<td>Apache-2.0</td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table>
+<p>四者分别站在模型适配、基准本体、Agent 运行时与数据来源四个位置。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

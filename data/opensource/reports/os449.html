@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DexWAM：从第一视角人类数据学习通用灵巧世界动作模型，官方代码 12 月 22 日仍在推送 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">DexWAM：从第一视角人类数据学习通用灵巧世界动作模型，官方代码 12 月 22 日仍在推送 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="dexwam-12-22">DexWAM：从第一视角人类数据学习通用灵巧世界动作模型，官方代码 12 月 22 日仍在推送</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/zhaorw02/DexWAM">https://github.com/zhaorw02/DexWAM</a>  </p>
+<p><strong>Stars</strong>: 122 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-25  </p>
+<p><strong>组织</strong>: zhaorw02  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-25</p>
+</blockquote>
+<hr />
+<h2 id="_2">灵巧操作的数据瓶颈</h2>
+<p>多指灵巧手的真机示教昂贵且覆盖度低，而人类第一视角视频天然包含大量手部与物体的交互。DexWAM 的定位是 Learning General Dexterous World Action Model from Egocentric Human Data：从第一视角人类数据学习通用的灵巧世界动作模型。官方代码于 2026-11-27 建仓、12-22 推送，MIT，Python，星标 122。</p>
+<h2 id="_3">它站在本轮的哪一侧</h2>
+<p>p574 TacSpace 用手部正运动学与三轴指尖触觉把接触几何写进策略，解决的是「信号对齐」；os450 xense-openpi 给出带触觉的真实双臂台架，解决的是「本体与传感器」；DexWAM 解决的是「训练数据从哪来」。三者分别对应策略侧、硬件侧、数据侧，恰好拼出灵巧操作的一条完整链。</p>
+<hr />
+<h2 id="topics">从 topics 能读出的结构边界</h2>
+<p>topics 覆盖 dexterous-hand、dexterous-manipulation、egocentric-video、embodied-ai、generalist-robot-policies、world-action-models、world-models。可以确定的分工是：第一视角视频作为数据来源，世界动作模型作为建模对象，通用策略与灵巧手作为落地目标。</p>
+<h2 id="_4">本站不做结构猜测</h2>
+<p>仓库体量约 4.6 MB、fork 2、未关闭 issue 2，属于活跃但早期的官方实现。本站只记录经 GitHub API 核实的元数据与 topics 明示的能力范围，不推断网络层数、潜变量维度或重定向细节；这些应以仓库 README 与后续论文为准。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.39639">TacSpace（arXiv:2612.39639）</a></strong> — 用正运动学建立视触觉共同 3D 锚点，六项真机任务 77.8% 平均成功率。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.39252">Ego2Dex（arXiv:2612.39252）</a></strong> — 从共享人-手潜变量学习灵巧操作，与第一视角数据路线直接相关。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.38306">WorldRUA（arXiv:2612.38306）</a></strong> — 世界模型作为可持久、可认证的场景记忆，提供另一类世界模型用途。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.39633">The Geometry of Action-Induced Change in World Models（arXiv:2612.39633）</a></strong> — 局部低秩响应子空间的探针与 L2WM 实现。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/zhaorw02/DexWAM
+cd DexWAM
+# MIT；先按 README 核对第一视角数据格式、预处理脚本与检查点
+</code></pre>
+<h2 id="_6">推荐的验证顺序</h2>
+<ol>
+<li>先确认第一视角数据的标注格式与人体手部姿态表示；</li>
+<li>跑通一个最小灵巧任务的数据加载与前向，核对动作空间维度；</li>
+<li>与 os450 的 XTac-UMI 双臂台架对齐关节命名与坐标系；</li>
+<li>最后比对第一视角预训练相对从零训练的数据效率，避免把本体差异算进方法收益。</li>
+</ol>
+<hr />
+<h2 id="_7">可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>122</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-11-27 / 2026-12-22</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Fork / 未关闭 issue</td>
+<td>2 / 2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">成绩待官方发布</h2>
+<p>仓库描述未给出基准分数、任务列表与检查点清单。本站不把其他灵巧世界动作模型的成绩挂到该项目名下；官方发布后应连同第一视角数据规模、任务集与试验次数一并核对。</p>
+<hr />
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>DexWAM（os449）</th>
+<th>TacSpace（p574）</th>
+<th>xense-openpi（os450）</th>
+<th>Ego2Dex（arXiv:2612.39252）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主要贡献</td>
+<td>第一视角数据驱动的世界动作模型</td>
+<td>视触觉共同 3D 锚点</td>
+<td>触觉双臂台架的 VLA 适配</td>
+<td>人-手共享潜变量</td>
+</tr>
+<tr>
+<td>数据来源</td>
+<td>人类第一视角视频</td>
+<td>真机视触觉</td>
+<td>真机双臂示教</td>
+<td>人类手部数据</td>
+</tr>
+<tr>
+<td>侧重点</td>
+<td>建模与泛化</td>
+<td>信号对齐</td>
+<td>本体与部署</td>
+<td>表征迁移</td>
+</tr>
+</tbody>
+</table>
+<p>四者不是竞品，而是灵巧操作链条上四个不同位置的开放接口。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
