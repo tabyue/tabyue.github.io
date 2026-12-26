@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>worldEngineDev/WEDex-Harness：让前沿模型用工具调用控制双手五指真机的统一 harness — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">worldEngineDev/WEDex-Harness：让前沿模型用工具调用控制双手五指真机的统一 harness — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="worldenginedevwedex-harness-harness">worldEngineDev/WEDex-Harness：让前沿模型用工具调用控制双手五指真机的统一 harness</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/worldEngineDev/WEDex-Harness">https://github.com/worldEngineDev/WEDex-Harness</a>  </p>
+<p><strong>Stars</strong>: 11 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-26  </p>
+<p><strong>组织</strong>: worldEngineDev  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-26</p>
+</blockquote>
+<hr />
+<h2 id="harness">harness 本身成为可消融的自变量</h2>
+<p>worldEngineDev/WEDex-Harness 是 p580 WEDex 基准背后的官方实现：让 GPT、Claude、Gemini 等前沿模型在真实硬件或 MuJoCo 中控制带两只五指手的双臂机器人。它的价值不在模型，而在把「三路相机 + 文本状态报告 + 工具调用」这套接口固定下来，使七个模型、33 个任务、4305 次试验的比较成立。</p>
+<h2 id="_2">元数据</h2>
+<p>2026-12-21 创建、12-25 推送，Python，星标 11，MIT 许可，项目页 https://worldengine.ai/wedex/ ，topics 含 bimanual-manipulation、dexterous-manipulation、embodied-ai、mujoco、robot-manipulation、vision-language-models。本站只收录经 GitHub API 核实的元数据与论文明示的接口描述。</p>
+<hr />
+<h2 id="_3">决策契约</h2>
+<p>$$ (\text{三路相机图像},\ \text{文本状态报告},\ \text{工具集}) \xrightarrow{\text{模型}} \text{工具调用} \xrightarrow{\text{harness}} \text{机器人指令}. $$
+工具调用用于定位点、移动手臂与 shaping 手型。固定相机数量、状态报告格式与工具集之后，模型间差异才可被归因；否则各自带不同外设与提示工程，任何排名都无法解释。</p>
+<h2 id="_4">可替换的组件</h2>
+<p>基准在 19 个核心任务上做了逐项消融：去掉深度感知、再去掉标定、去掉手型库。结果显示去掉深度感知并未降低成功率，再去掉标定下降 10.8 个百分点，去掉手型库平均下降 6.8 个百分点（对最好的模型不成立）。这让 harness 从「评测脚手架」变成可拆的实验变量。</p>
+<h2 id="_5">逐步量规与重复试验</h2>
+<p>33 个任务由人类评审按步骤量规给每次试验打分，并重复十次。于是「至少成功一次」与「十次全成」可以同时报：最好的模型前者 22 个任务、后者仅 5 个；超 40% 的完整 harness 试验连一个量规步骤都没完成，走得更远的试验多数卡在被持物体要作用于另一物体（如钥匙插入锁孔）的环节。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.40532">WEDex: Can Frontier Models Control Two Dexterous Hands in the Real World?</a></strong> — 本仓库对应论文，33 任务 4305 次试验与组件消融的完整结果。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.37610">Speak, Plan, Switch: Interactive Agent Harness for Evolving User Intent</a></strong> — p569，另一类以交互 harness 为核心的智能体基准。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40954">From Policies to Systems: EmbodiedPerf</a></strong> — p579，把接口契约推广到时延与能耗维度。</li>
+</ul>
+<hr />
+<h2 id="_6">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/worldEngineDev/WEDex-Harness
+cd WEDex-Harness
+# 项目页：https://worldengine.ai/wedex/
+# 论文：https://arxiv.org/abs/2612.40532
+# 许可 MIT，先按仓库说明选择真机或 MuJoCo 后端
+</code></pre>
+<h2 id="_7">推荐的复核顺序</h2>
+<ol>
+<li>先在 MuJoCo 后端跑通一次完整决策循环，确认三路相机与状态报告的格式；</li>
+<li>逐个调用定位点、移动手臂、shaping 手型三类工具，记录每次调用的往返时延；</li>
+<li>按量规给一个 episode 逐步打分，复现「零步骤占比」与「卡在某一步」的区分；</li>
+<li>对同一任务重复十次，比较至少成功一次与十次全成的落差；</li>
+<li>依次关闭深度感知、标定、手型库，检查百分点变化是否与论文一致。</li>
+</ol>
+<hr />
+<h2 id="_8">可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>11</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-21 / 2026-12-25</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>对应论文</td>
+<td>arXiv 2612.40532</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">论文给出的结果（需自行复现）</h2>
+<p>完整 harness 下最佳模型 45.2%、最弱 4.8%；宣布完成时 Claude Opus 5.5 在 33 个任务里错 14 次，Gemini 4 Neon 与 GPT-6.3 Astra 为 3% 与 5%；三个模型另跑 1045 次低/高推理档对照，最高档中有两个把大部分试验时间花在等回复上、成功率反而更低。</p>
+<hr />
+<h2 id="_10">与邻近工作的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>WEDex-Harness</th>
+<th>一般 VLA 评测</th>
+<th>模型榜单</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>被测对象</td>
+<td>前沿通用模型 + 固定工具集</td>
+<td>冻结策略权重</td>
+<td>数字任务分数</td>
+</tr>
+<tr>
+<td>观测</td>
+<td>三路相机 + 文本状态</td>
+<td>常为单/双路图像</td>
+<td>无物理观测</td>
+</tr>
+<tr>
+<td>评分</td>
+<td>逐步量规 + 十次重复</td>
+<td>多为二值成功率</td>
+<td>单次通过率</td>
+</tr>
+<tr>
+<td>消融</td>
+<td>harness 组件</td>
+<td>模型组件</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_11">读法建议</h2>
+<p>与 p577 把骨干和数据钉死、p579 把测量契约钉死并读，可以看到「受控实验」在三种层的共同结构。本站 embodied-agent 的失败感知与自主恢复章、probability-statistics 的 Wilson 区间章提供设计与统计工具。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>robbyant-research/DreamTamer：把动作条件世界模型的采样种子方差做成可训练、可验收的目标 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">robbyant-research/DreamTamer：把动作条件世界模型的采样种子方差做成可训练、可验收的目标 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="robbyant-researchdreamtamer">robbyant-research/DreamTamer：把动作条件世界模型的采样种子方差做成可训练、可验收的目标</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/robbyant-research/DreamTamer">https://github.com/robbyant-research/DreamTamer</a>  </p>
+<p><strong>Stars</strong>: 26 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-26  </p>
+<p><strong>组织</strong>: robbyant-research  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-26</p>
+</blockquote>
+<hr />
+<h2 id="_2">把「幸运样本」变成可验收的预测</h2>
+<p>动作条件世界模型被用来替代真实交互做策略学习、规划与评测时，一条预测有用当且仅当它忠实反映给定动作的后果。robbyant-research/DreamTamer 是 p578 的官方实现，针对的正是「观测与动作完全相同、仅换采样种子就改变交互结果」这一漏洞。论文声明训练与评测代码及模型检查点全部公开。</p>
+<h2 id="_3">元数据</h2>
+<p>2026-12-23 创建、12-25 推送，Python，星标 26，MIT 许可。建仓两天，本站只收录经 GitHub API 核实的元数据与论文明示的开源范围，不推断未发布的基准分数。</p>
+<hr />
+<h2 id="_4">在哪学</h2>
+<p>分叉去噪轨迹发现变异主要来自决定交互结果的<strong>早期去噪步</strong>，后期步主要影响视觉细节。RL 后训练因此把优化集中在前若干步，避免在数十步上摊薄稀疏的结果信号。设去噪链 $x_K \to \cdots \to x_0$，只在窗口 $S={K,\dots,K-m+1}$ 上回传策略梯度。</p>
+<h2 id="_5">学什么</h2>
+<p>只用图像相似度奖励会被投机：模型学会抑制难预测的机械臂运动，相似度升高却与给定动作矛盾。奖励改为
+$$ r = r_{\text{img}} + \beta\, r_{\text{motion}} - \gamma\, \mathbb{1}[\text{low-quality sample}], $$
+其中运动奖励约束臂的运动与动作一致，低质量样本惩罚堵住「用模糊换相似度」的捷径。</p>
+<h2 id="_6">验收口径</h2>
+<p>评测同时报均值、worst-of-four 与跨种子方差，并在 RoboArena 真机轨迹上用 success recall 核对预测是否保住真实执行结果。组内多次采样既是训练信号的基线，也是尾部指标的来源，训练与验收共用一套样本。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.39173">DreamTamer: From Lucky Samples to Reliable Futures in Action Conditioned World Models</a></strong> — 本仓库对应论文，早期步聚焦与奖励规格漏洞的完整论证。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40954">From Policies to Systems: EmbodiedPerf</a></strong> — p579，把 P99 而非均值写成效率验收契约。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40964">MoRA-World: A World Robots Can Practice In</a></strong> — p581，用显式 3D 引导从架构侧约束动作后果。</li>
+</ul>
+<hr />
+<h2 id="_7">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/robbyant-research/DreamTamer
+cd DreamTamer
+# 论文：https://arxiv.org/abs/2612.39173
+# 许可 MIT，检查点与评测数据按仓库说明获取
+</code></pre>
+<h2 id="_8">推荐的复核顺序</h2>
+<ol>
+<li>先固定观测与动作，只换采样种子，复现「交互结果会变」这一基线现象；</li>
+<li>在不同去噪步分叉轨迹，定位结果主要由早期步决定；</li>
+<li>只加载早期步聚焦与运动奖励中的一项，看均值与 worst-of-four 各自怎么动；</li>
+<li>在 Ctrl-World、DreamDojo、Genie Envisioner 三个基座上重复，确认结论不依赖单一基座；</li>
+<li>最后用 RoboArena 真机轨迹核对 success recall 是否接近 90.6%。</li>
+</ol>
+<hr />
+<h2 id="_9">可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>26</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-23 / 2026-12-25</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>对应论文</td>
+<td>arXiv 2612.39173</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_10">论文给出的结果（需自行复现）</h2>
+<p>均值与 worst-of-four 同时改善、跨种子方差显著下降；优于 Flow-GRPO-fast 且训练步更少；RoboArena 真机轨迹 success recall 90.6%，对照 Ctrl-World 72.7% 与 PersistWorld 81.3%。</p>
+<hr />
+<h2 id="_11">与邻近工作的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>DreamTamer</th>
+<th>一般视频世界模型后训练</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>优化位置</td>
+<td>早期去噪步</td>
+<td>全链路摊薄</td>
+</tr>
+<tr>
+<td>奖励</td>
+<td>图像相似度 + 运动 + 质量惩罚</td>
+<td>常仅图像相似度</td>
+</tr>
+<tr>
+<td>报告口径</td>
+<td>均值、worst-of-four、方差、success recall</td>
+<td>常仅 FVD 类均值</td>
+</tr>
+<tr>
+<td>动作因果</td>
+<td>显式约束预测服从给定动作</td>
+<td>常被视觉真实度掩盖</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_12">读法建议</h2>
+<p>与 p579 的 P99 契约、p580 的十次重复试验并读，可以看出「拒绝只看均值」这一纪律在世界模型、运行时与真机基准三层的不同写法；本站 probability-statistics 的置信区间章与 reinforcement-learning 的策略梯度章提供对应的数学工具。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

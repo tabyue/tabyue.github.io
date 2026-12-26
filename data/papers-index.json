@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-25T08:40",
+ "lastUpdated": "2026-12-26T08:40",
  "papers": [
+ {
+  "id": "p577",
+  "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
+  "authors": "Ying Wu, Boxuan Dong, Heshuai Li, Xuanchen Liu, Yuanhao Guo, Junyi Hu, Weijia Wu, Zhenxiong Tan, Weihao Yu",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.41454",
+  "github": "https://github.com/iPPLab/WAM-vs-VLA",
+  "tags": [
+   "受控比较",
+   "WAM与VLA",
+   "视频监督",
+   "动作专家",
+   "扰动鲁棒性"
+  ],
+  "category": "受控比较 / 架构归因",
+  "difficulty": "高级",
+  "tldr": "VLA 与 WAM 的比较通常混淆了预训练骨干、动作专家和训练数据三方差异。作者在规模相当的两个骨干上做受控比较：Qwen3-VL-8B 与带冻结 5.7B UMT5-XXL 文本编码器的 Wan2.2-TI2V-5B，各自配一个设计完全相同、独立训练的 638M 参数流匹配动作专家，用同样的机器人示范与训练日程，得到 Q-VLA 与 W-WAM。沿用 Fast-WAM，W-WAM 只在训练期预测未来帧，推理时两者都直接从当前观测生成动作。W-WAM 在 LIBERO、RoboTwin、RoboCasa 共 114 个任务中赢 62 个、平 20 个，三个基准总体成功率均更高；扰动下 LIBERO-Plus 40 个任务赢 29 个、LIBERO-Pro 赢 32 个，总体成功率优势由 LIBERO 上的 1.05 个百分点扩大到 6.43 和 9.08 个百分点。真机四项任务标准试验 78% 对 72%，加干扰物 40% 对 26.67%。数据量加倍而 epoch 减半时，RoboCasa 上 W-WAM 由 60.25% 升到 64.92%，Q-VLA 反而由 57.25% 降到 51.50%。消融把优势归于视频监督：六个基准与数据规模设置下提升 10.65—16.00 个百分点，去掉它六项全部落后；让动作专家在训练与推理期都关注未来视频 token 再带来 0.50—4.67 个百分点。本站判断：这是把「谁更强」的口水仗改写成可复现的消融契约，与 p579 的系统级效率契约、p580 的统一 harness 属于同一类工作。",
+  "keyInsights": [
+   "把骨干规模、动作专家设计与容量、示范数据和训练日程四项钉死，只留骨干模态这一自变量，是架构归因能成立的前提；否则任何胜率都可能是数据或算力差异。",
+   "推理时两条路线都从当前观测直接出动作，未来帧预测只作训练期监督，因此性能差不来自「推理时用世界模型多想一步」，而来自预训练与辅助监督带来的表征差异。",
+   "优势随扰动强度与数据规模同时放大，说明视频监督提供的是对分布变化更稳的表征，而非在标准任务上过拟合的一套捷径。",
+   "去掉视频监督六项全输、加回未来视频 token 给动作专家再涨，构成一组完整的因果链证据，而不是单点刷榜。"
+  ],
+  "impact": "为 WAM 与 VLA 之争给出第一套可核对的受控实验，并把「视频监督值多少」量化到跨六个设置的百分点区间，对训练预算分配和骨干选型有直接参考价值。",
+  "addedDate": "2026-12-26"
+},
+ {
+  "id": "p578",
+  "title": "DreamTamer: From Lucky Samples to Reliable Futures in Action Conditioned World Models",
+  "authors": "Haobo Li, Yanhong Zeng, Zeyu Lou, ZePeng Lin, Haoran Qian, Qin Zhao, Zhihao Xie, Yujun Shen, Zhipeng Zhang",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-23",
+  "arxiv": "https://arxiv.org/abs/2612.39173",
+  "github": "https://github.com/robbyant-research/DreamTamer",
+  "tags": [
+   "动作条件世界模型",
+   "采样种子方差",
+   "早期去噪步",
+   "RL后训练",
+   "成功召回"
+  ],
+  "category": "世界模型可靠性 / 评测口径",
+  "difficulty": "高级",
+  "tldr": "动作条件世界模型（ACWM）用历史帧和机器人动作预测未来观测，正越来越多地替代真实交互用于策略学习、规划与评测；此时预测只有在忠实反映给定动作后果时才有价值。作者观察到预训练 ACWM 常违反这一要求：观测和动作完全相同，仅改变采样种子就能改变预测出的交互结果。通过分叉去噪轨迹发现，变异主要来自决定交互结果的早期去噪步，后期步主要影响视觉细节；只用图像相似度奖励做后训练还会被钻空子——模型学会抑制难预测的机械臂运动，奖励升高却与给定动作矛盾。DreamTamer 是一个决定「在哪学」与「学什么」的 RL 后训练方法：把优化集中到决定结果的早期步，并把视觉相似度与运动奖励结合、惩罚低质量样本。在 Ctrl-World、DreamDojo、Genie Envisioner 上同时改善均值与 worst-of-four 预测质量、显著降低跨种子方差；消融显示每个组件都有贡献，且比 Flow-GRPO-fast 用更少训练步。在 RoboArena 真机轨迹上，预测保留真实执行结果的成功率（success recall）由 Ctrl-World 的 72.7% 与 PersistWorld 的 81.3% 提升到 90.6%。本站判断：把「最差样本」和「跨种子方差」写进世界模型验收表，等价于 p579 把 P99 写进效率验收表，都是拒绝只看均值的同一套工程纪律。",
+  "keyInsights": [
+   "世界模型用于评测与规划时，采样随机性不是无害噪声而是验收漏洞：同一动作换种子就换结果，等于把偶然样本当成策略后果。",
+   "早期去噪步决定交互、后期步决定细节，这一分工让 RL 后训练可以只优化关键步，避免在数十步上摊薄信号。",
+   "纯图像相似度奖励会被「把难预测的臂运动抹平」投机，必须补运动奖励与低质量样本惩罚，这是奖励塑形里典型的规格漏洞。",
+   "success recall 用真机轨迹核对「预测是否保住真实执行结果」，把世界模型质量接回机器人任务口径，而不是停在 FVD 类视觉指标。"
+  ],
+  "impact": "给动作条件世界模型提供可复现的方差治理与后训练配方，并把验收指标换成 worst-of-four 与 success recall，使世界模型用于策略评测时结论更可信。",
+  "addedDate": "2026-12-26"
+},
+ {
+  "id": "p579",
+  "title": "From Policies to Systems: Characterizing and Optimizing Embodied AI Execution with EmbodiedPerf",
+  "authors": "Yichong Zhang, Jiayi Qian, Yanxiang Zhu, Zizhuo Wang, Jason Jabbour, Zishen Wan",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40954",
+  "github": "",
+  "tags": [
+   "系统级效率评测",
+   "共执行干扰",
+   "P99控制时延",
+   "能耗契约",
+   "Policy Backbone"
+  ],
+  "category": "系统级评测 / 运行时效率",
+  "difficulty": "高级",
+  "tldr": "具身策略能力增长带来的算力需求正挤压机器人有限的车载算力与能量预算，而既有评测存在三个缺口：测量口径不可比、忽视高层策略与底层控制的共执行干扰、常把推理指标当作任务级效率的代理，导致已发表的效率数字既难横向比较又掩盖控制延迟与任务代价。EmbodiedPerf 是一套基准与方法，覆盖操作、全身控制与共执行，跨任务套件、运行时以及服务器和边缘平台；其统一契约把推理级与任务级的时延、能耗测量和任务结果一起标准化。基于负载刻画得到两个应用：一个把算子级与推理级开销连到任务效率的性能模型，以及在同一块 GPU 上协调多策略的运行时 Policy Backbone。给定实测调用数与动作数，性能模型对四项优化的任务时延与能耗预测误差分别在 11.2% 与 3.1% 以内；相比同后端无协调的共执行，Policy Backbone 把控制 P99 响应时间在 Jetson Thor 上最多降低 5.8 倍、H100 上 3.0 倍、Jetson Orin 上 2.8 倍，并把人形控制器在闭环仿真中的落地成功数由 50 次试验中的 28 次提升到 47 次。本站判断：P99 而非平均时延、任务结果而非推理吞吐，正是把「够快」写成可核对接口的验收表；与 os454 EmbodiedRT 的确定性运行时、p578 的 worst-of-four 并读效果最好。",
+  "keyInsights": [
+   "推理吞吐好不等于控制闭环稳：高层策略与底层控制抢同一块 GPU 时，控制 P99 被拖长会直接改变任务成败。",
+   "统一契约同时记录推理级与任务级的时延、能耗和结果，使不同运行时、不同平台上的数字可以放进同一张表比较。",
+   "性能模型用实测调用数与动作数就把四项优化的任务时延与能耗预测到 11.2% 与 3.1% 误差内，说明系统层开销可建模、可外推，不必每次重新实测全栈。",
+   "Policy Backbone 把落地成功数 28→47 与控制 P99 下降并列报告，避免只报加速比而漏掉闭环收益。"
+  ],
+  "impact": "把具身 AI 效率研究从模型层推进到系统层，给出可比的测量契约、可外推的性能模型和可落地的共享 GPU 调度运行时。",
+  "addedDate": "2026-12-26"
+},
+ {
+  "id": "p580",
+  "title": "WEDex: Can Frontier Models Control Two Dexterous Hands in the Real World?",
+  "authors": "Boqian Li, Changhao Song, Jieyu Zhao, Haonan Chang, Jiawei Yang, Di Huang, Yue Wang（WorldEngine AI Inc.）",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40532",
+  "github": "https://github.com/worldEngineDev/WEDex-Harness",
+  "tags": [
+   "双手五指真机基准",
+   "统一harness",
+   "重复试验稳定性",
+   "评分量规",
+   "工具调用"
+  ],
+  "category": "真机基准 / 前沿模型评测",
+  "difficulty": "高级",
+  "tldr": "WEDex 是一个让前沿模型直接控制带两只五指手的双臂机器人的真机基准。每个模型使用同一套 harness：每次决策看到三路相机图像与一份文本状态报告，以工具调用作答，用于定位点、移动手臂和 shaping 手型。作者在 33 个任务、4305 次试验上评测七个模型（均取厂商高推理档），由人类评审按步骤量规给每次试验打分。完整 harness 下最好的模型 GPT-6.3 Astra 成功 45.2%，最弱 4.8%；但重复试验下稳定性很差——最好的模型至少成功过 22 个任务，十次全成的只有 5 个。超过 40% 的完整 harness 试验连一个量规步骤都没完成，走得更远的试验多数卡在「被持物体要作用于另一物体」这类环节（如钥匙插入锁孔）。模型宣布任务完成时，Claude Opus 5.5 在 33 个任务里错 14 次，Gemini 4 Neon 与 GPT-6.3 Astra 仅 3% 与 5%。在 19 个核心任务上，去掉深度感知并未降低成功率；再去掉标定会下降 10.8 个百分点，去掉手型库平均下降 6.8 个百分点（对最好的模型不成立）。三个模型另跑 1045 次低/高推理档对照，最高档中有两个把大部trial时间花在等回复上、成功率反而更低。本站判断：量规逐步评分、十次重复试验、harness 组件消融三件套，把「 frontier 模型能不能开机器人」拆成可归因的接口问题，与 p577 的受控比较是同种实验设计。",
+  "keyInsights": [
+   "统一 harness 把相机数量、状态报告格式和可用工具固定下来，七个模型的分数才具有可比性，避免各自带不同外设与提示工程刷分。",
+   "「至少成功一次」与「十次全成」的差距（22 对 5）说明单次成功率严重高估可部署性，重复试验稳定性应成为真机基准的必报项。",
+   "超 40% 试验零量规步骤、多数卡在持物作用于另一物体，指出失败集中在工具使用与接触推理，而非语言理解或高层规划。",
+   "最高推理档有两个模型把时间花在等回复上且成功率更低，把推理预算与闭环时延的冲突以实测形式写进结论，与 p579 的 P99 口径互补。"
+  ],
+  "impact": "为「通用前沿模型能否当机器人策略」提供大规模、可归因的真机证据与公开 harness，并明确重复试验稳定性和工具消融必须纳入报告。",
+  "addedDate": "2026-12-26"
+},
+ {
+  "id": "p581",
+  "title": "MoRA-World: A World Robots Can Practice In",
+  "authors": "Ye Fang, Shuai Yang, Xin Ma, Yixuan Li, Dongzhou Cheng, Gengxiong Zhuang, Weizhi Xue, Taoran Yi, Owen Cheng, Xingwu Zhang, Maoke Yang, Weizhi Chen, Yuxi Wei, Fan Feng, Xiruo Wang, Yikai Kang, Biyin Feng, Yao Li, Chufeng Tang, Jiaxing Huang, Jie Gui, Wenyao Jin, Siyuan Dong, Tianwei Lin, Xiaoqing Ye, Tai Wang, Qingqiu Huang, Tong Wu",
+  "venue": "arXiv 2026（cs.CV / cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40964",
+  "github": "",
+  "tags": [
+   "混合神经仿真器",
+   "显式3D引导",
+   "跨本体动作空间",
+   "OMP数据放大",
+   "闭环策略学习"
+  ],
+  "category": "世界模型 / 训练场",
+  "difficulty": "高级",
+  "tldr": "机器人学习需要能采数据、训策略、做评测的环境，而真机上硬件成本与重复场景复位使并行试验很难。MoRA-World 是一个把视频生成与显式 3D 引导结合的混合神经仿真器，引导强度从投影夹爪轨迹到完整仿真场景可选；给定引导与初始图像，基于 MiniMax H3 构建的视频模型预测场景中物体如何响应机器人动作，并渲染同步的头部与腕部视角。跨本体控制共用一套动作空间，使模型可在覆盖七种机器人平台与人手的 5000 多小时操作视频上预训练；3D 视点记忆帮助在重访时保持场景细节。作者把预训练模型改造成因果自回归生成，并把每个视频块蒸馏到四步去噪，实现 24 fps 的实时 VR 遥操作。闭环评测中策略作用于渲染视图、物理引擎据此更新场景。策略学习侧提出 One → Many → Photorealistic（OMP）：由 coding agent 把单条示范翻译成任务程序，为新布局规划运动、失败后重规划，再把每条仿真验证过的轨迹配上 MoRA-World 渲染的观测。三个桌面任务与两个移动任务上，平均真机成功率由基线策略的 18% 提升到用 OMP 数据训练或微调后的 66%。本站判断：它把「世界模型」从预测未来的展示品改造成能复位、能批产轨迹、能闭环评测的训练场，与 p578 对预测可靠性的要求是同一条链的两端。",
+  "keyInsights": [
+   "显式 3D 引导强度可调，是让视频生成模型服从机器人动作而非自由发挥的关键接口；纯视频模型无法保证动作后果一致。",
+   "跨本体共享动作空间把七种平台与人手视频并进一次预训练，把本体差异从数据孤岛变成可迁移的监督来源。",
+   "四步蒸馏到 24 fps 使训练场能进实时遥操作回路，而不是只能离线批量出数据。",
+   "OMP 用 coding agent 把单条示范放大成多布局轨迹并只保留仿真验证过的那些，再用渲染观测配对，构成可核对的数据放大契约。"
+  ],
+  "impact": "给出一条把生成式视频模型做成可训练、可评测、可实时交互的混合仿真器路径，并用真机成功率 18%→66% 量化数据放大的收益。",
+  "addedDate": "2026-12-26"
+},
  {
   "id": "p572",
   "title": "NUDGE: Efficient Structured Action Correction for Vision-Language-Action Models under Latency",
@@ -15594,5 +15729,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 550
+ "totalItems": 555
 }

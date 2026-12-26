@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wikieden/EmbodiedRT：Rust 优先的确定性推理引擎与运行时，把 VLA / WAM / GR00T 放进同一套优化器 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">wikieden/EmbodiedRT：Rust 优先的确定性推理引擎与运行时，把 VLA / WAM / GR00T 放进同一套优化器 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="wikiedenembodiedrtrust-vla-wam-gr00t">wikieden/EmbodiedRT：Rust 优先的确定性推理引擎与运行时，把 VLA / WAM / GR00T 放进同一套优化器</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/wikieden/EmbodiedRT">https://github.com/wikieden/EmbodiedRT</a>  </p>
+<p><strong>Stars</strong>: 198 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-26  </p>
+<p><strong>组织</strong>: wikieden  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-26</p>
+</blockquote>
+<hr />
+<h2 id="_2">运行时侧的另一半答案</h2>
+<p>p579 EmbodiedPerf 指出系统层效率的三个测量缺口，并给出统一契约与性能模型；wikieden/EmbodiedRT 从运行时侧作答：用 Rust 优先的确定性推理引擎、运行时与优化器，把 VLA、WAM、GR00T 与 Motus 2.0 四类策略负载放进同一套执行框架。</p>
+<h2 id="_3">元数据</h2>
+<p>2026-12-20 创建、12-25 推送，Rust，星标 198，许可标注 NOASSERTION（本站按「未声明」收录，不代填 MIT/Apache），topics 含 cuda、embodied-ai、inference-engine、jetson、robotics、rust、vla。建仓仅五天且许可未声明，商用前需向项目方确认授权范围；本站只收录经 GitHub API 核实的元数据与仓库自述定位，不推断未发布的性能数字。</p>
+<hr />
+<h2 id="_4">三层合一的定位</h2>
+<ol>
+<li><strong>推理引擎</strong>：面向具身策略的算子与图执行，topics 明确含 cuda；</li>
+<li><strong>运行时</strong>：在边缘设备上协调策略调用与底层控制回路，topics 明确含 jetson；</li>
+<li><strong>优化器</strong>：把量化、图优化与调度放进同一套框架，而非外挂脚本。</li>
+</ol>
+<h2 id="_5">为什么确定性比峰值吞吐重要</h2>
+<p>闭环控制的容忍阈值是硬截止：均值时延好看但偶发被大批次推理饿死，接触丰富的任务就会失败。M/M/1 排队下 $T_{99} = \ln 100 / (\mu(1-\rho))$，当利用率 $\rho \to 1$ 时 P99 发散。因此运行时应当约束 $P(T &gt; T_{\text{deadline}})$，而不是只优化平均吞吐；这正是 p579 把控制 P99 与任务结果同报的原因。</p>
+<h2 id="_6">与本站已有资源的关系</h2>
+<p>ai-infra 的推理引擎栈章给出 KV-Cache 与流水线排队推导，training-inference-optimization 的端侧推理部署章给出量化与算子开销口径，os436 Isaac LEAPP 给出策略导出契约；三者合起来可作为阅读该仓库设计取舍的参照系。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.40954">From Policies to Systems: EmbodiedPerf</a></strong> — p579，统一测量契约、性能模型与 Policy Backbone 的完整结果。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.37657">PipeKV: Low-Latency Inference for Flow-Matching Robot Policies</a></strong> — p567，推理侧渐进 KV 刷新的低时延路线。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.41454">WAM Beats VLA on Most Tasks in a Controlled Comparison</a></strong> — p577，说明模型侧差异也必须在系统契约固定后比较。</li>
+</ul>
+<hr />
+<h2 id="_7">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/wikieden/EmbodiedRT
+cd EmbodiedRT
+# 许可未声明：商用前先向项目方确认授权范围
+# 建议先看仓库 README 确认 Rust 工具链、CUDA/Jetson 支持矩阵与示例入口
+</code></pre>
+<h2 id="_8">推荐的验证顺序</h2>
+<ol>
+<li>核对自述覆盖的四类策略负载是否都有可运行示例，别只看 README 列表；</li>
+<li>在同一块 Jetson 上分别跑「策略单独推理」与「策略与控制器共执行」，记录均值与 P99；</li>
+<li>用 p579 的统一契约同时记任务级时延、能耗与任务结果，检查控制 P99 下降是否真的带来闭环收益；</li>
+<li>换 H100 或 Orin 重复，确认瓶颈位置随硬件变化的判断是否成立。</li>
+</ol>
+<hr />
+<h2 id="_9">可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>198</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-20 / 2026-12-25</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Rust</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>未声明（NOASSERTION）</td>
+</tr>
+<tr>
+<td>topics</td>
+<td>cuda、embodied-ai、inference-engine、jetson、robotics、rust、vla</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_10">可参照的外部对照</h2>
+<p>p579 报告的 Policy Backbone 在 Jetson Thor、H100、Jetson Orin 上把控制 P99 最多降低 5.8 倍、3.0 倍、2.8 倍，并把闭环仿真落地成功数由 28 提升到 47（共 50 次）。这是另一项工作的数字，用于理解量级，不是本仓库的自报成绩。</p>
+<hr />
+<h2 id="_11">与邻近工作的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>EmbodiedRT</th>
+<th>通用推理引擎</th>
+<th>评测型基准</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目标</td>
+<td>确定性执行与调度</td>
+<td>峰值吞吐</td>
+<td>可比的测量口径</td>
+</tr>
+<tr>
+<td>负载</td>
+<td>VLA / WAM / GR00T / Motus 2.0</td>
+<td>通用 Transformer</td>
+<td>操作、全身控制、共执行</td>
+</tr>
+<tr>
+<td>实现语言</td>
+<td>Rust</td>
+<td>多为 C++/Python</td>
+<td>多为 Python</td>
+</tr>
+<tr>
+<td>部署侧</td>
+<td>Jetson 等边缘</td>
+<td>服务器为主</td>
+<td>服务器与边缘都覆盖</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_12">读法建议</h2>
+<p>把它与 p579 的性能模型一起读：模型告诉你系统层开销可以外推，运行时告诉你开销从哪些排队与调度决策里来；只有两边都成立，才谈得上把「够快」写成可核对接口。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

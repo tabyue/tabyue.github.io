@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iPPLab/WAM-vs-VLA：把「WAM 还是 VLA」写成受控实验，JAX 训练与闭环评测全公开 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">iPPLab/WAM-vs-VLA：把「WAM 还是 VLA」写成受控实验，JAX 训练与闭环评测全公开 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="ipplabwam-vs-vlawam-vlajax">iPPLab/WAM-vs-VLA：把「WAM 还是 VLA」写成受控实验，JAX 训练与闭环评测全公开</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/iPPLab/WAM-vs-VLA">https://github.com/iPPLab/WAM-vs-VLA</a>  </p>
+<p><strong>Stars</strong>: 16 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-26  </p>
+<p><strong>组织</strong>: iPPLab  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-26</p>
+</blockquote>
+<hr />
+<h2 id="_2">一个可复核的比较，比一个新模型更稀缺</h2>
+<p>VLA 与 WAM 孰强孰弱的争论长期无法收敛，因为多数对比同时改变了骨干、动作专家、训练数据和日程。iPPLab/WAM-vs-VLA 是 p577《WAM Beats VLA on Most Tasks in a Controlled Comparison》的官方实现，把这四个不变量写进 JAX 训练与闭环评测代码，让结论可被第三方逐项复核。</p>
+<h2 id="_3">元数据</h2>
+<p>2026-12-22 创建、12-25 推送，Python，星标 16，MIT 许可，项目主页指向 arXiv 2612.41454。仓库描述明确为 JAX training and closed-loop evaluation for W-WAM and Q-VLA。建仓仅三天，文档与检查点仍在补齐，本站只收录经 GitHub API 核实的元数据与论文明确给出的对应关系。</p>
+<hr />
+<h2 id="_4">四项不变量</h2>
+<ol>
+<li><strong>骨干规模相当</strong>：Qwen3-VL-8B 与带冻结 5.7B UMT5-XXL 文本编码器的 Wan2.2-TI2V-5B；</li>
+<li><strong>动作专家同构</strong>：各自一个 638M 参数流匹配动作专家，设计完全相同、独立训练；</li>
+<li><strong>示范相同</strong>：同一批机器人示范；</li>
+<li><strong>日程相同</strong>：同一套训练日程。</li>
+</ol>
+<h2 id="_5">推理接口对齐</h2>
+<p>沿用 Fast-WAM，W-WAM 只在训练期预测未来帧；推理时两条策略都直接从当前观测生成动作。因此推理链长度、动作块格式与闭环频率在两个分支上一致，比较的只剩训练信号与骨干表征。这一设计让「视频监督值多少」成为可消融的单一自变量，而不是与推理期规划纠缠在一起。</p>
+<h2 id="_6">与本站已有资源的关系</h2>
+<p>os448 ASimpleWAM 给出一步动作预测的公开实现，p573 OneFlow 把顺序去噪摊到重规划步，p577 与本站 linear-algebra 二次型章、training-inference-optimization 训练基础章相接；合起来构成「生成侧加速」与「架构侧归因」两条互补线索。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.41454">WAM Beats VLA on Most Tasks in a Controlled Comparison</a></strong> — 本仓库对应论文，受控比较与视频监督消融的完整结果。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.37079">Parallelizing Flows for One-Pass Action Generation</a></strong> — p573，生成侧把顺序去噪并行化的另一条加速路线。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.29375">WAMology: What Matters in World Action Modeling</a></strong> — p547，系统梳理世界动作建模里真正起作用的设计变量。</li>
+</ul>
+<hr />
+<h2 id="_7">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/iPPLab/WAM-vs-VLA
+cd WAM-vs-VLA
+# 论文：https://arxiv.org/abs/2612.41454
+# 许可 MIT，克隆后先读仓库 README 确认依赖与检查点获取方式
+</code></pre>
+<h2 id="_8">推荐的复核顺序</h2>
+<ol>
+<li>先核对两个分支的动作专家配置是否只有骨干不同，确认 638M 参数与流匹配目标一致；</li>
+<li>核对训练脚本里示范路径、epoch 与 batch 日程是否共用同一配置；</li>
+<li>用同一随机种子各跑一条闭环评测，确认推理时都不调用未来帧预测；</li>
+<li>打开/关闭视频监督做消融，看六个基准与数据规模设置下的百分点差是否落在 10.65—16.00 区间；</li>
+<li>再尝试让动作专家也关注未来视频 token，检查 0.50—4.67 个百分点的附加增益。</li>
+</ol>
+<hr />
+<h2 id="_9">可核实的指标</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>16</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-22 / 2026-12-25</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>对应论文</td>
+<td>arXiv 2612.41454</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_10">论文给出的结果（需自行复现）</h2>
+<p>114 任务赢 62 平 20；LIBERO-Plus 与 LIBERO-Pro 上总体优势 6.43 与 9.08 个百分点；真机加干扰物 40% 对 26.67%；去掉视频监督六项全输。这些是论文数字，不是仓库自报的排行榜分数，本站不代为背书。</p>
+<hr />
+<h2 id="_11">与邻近工作的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>WAM-vs-VLA</th>
+<th>常见 VLA/WAM 对比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自变量</td>
+<td>仅骨干模态</td>
+<td>骨干、专家、数据、日程同时变</td>
+</tr>
+<tr>
+<td>推理链</td>
+<td>两分支完全对齐</td>
+<td>一侧常额外做未来预测或规划</td>
+</tr>
+<tr>
+<td>消融</td>
+<td>视频监督六设置逐项</td>
+<td>通常只报最终总分</td>
+</tr>
+<tr>
+<td>代码</td>
+<td>JAX 训练 + 闭环评测公开</td>
+<td>常只放权重或推理 demo</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_12">读法建议</h2>
+<p>把它当作「实验协议」而非「新 SOTA」来读：仓库最大的价值是把可复核性写进代码结构，因此对本站 embodied-agent 的评测章、platform-engineering 的策略评测基础设施章都有直接参考意义。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
