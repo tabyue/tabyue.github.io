@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-26T08:40",
+ "lastUpdated": "2026-12-27T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,110 @@
   }
  ],
  "projects": [
+ {
+  "id": "os456",
+  "name": "LostXine/MWMs：把运动、深度与未来 RGB 平铺进同一帧，官方开源 Motion World Models",
+  "github": "https://github.com/LostXine/MWMs",
+  "organization": "LostXine",
+  "org": "LostXine",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 7,
+  "description": "2026-11-13 创建、12-25 推送，Python，星标 7，MIT 许可，仓库描述直接标注为 p582《Motion World Models for Robot Control》的官方实现。项目主页指向 lostxine.github.io/MWMs/。方法上把预训练图文到视频扩散模型改造成 Motion Dreamer，用 view tiling 在每帧里同时平铺多相机视角与未来 RGB 帧、稠密像素运动、相对深度三种模态，再由 transformer Action Expert 一次前向把内部特征映射成动作块。联合训练只需有限数据与适度微调，且联合预测运动与深度反过来改善 RGB 帧质量。相对只预测 RGB 的世界模型，这个仓库把「控制条件的语义」显式写进了模型输出契约，是本周把世界模型接进控制回路最直接的复核入口；本站只收录经 GitHub API 核实的元数据与论文给出的对应关系，不替仓库补未发布的权重链接或基准分数。",
+  "features": [
+   "p582 官方实现，MIT 许可，代码与模型按论文声明发布",
+   "view tiling 把多视角与 RGB/像素运动/相对深度三模态放进同一帧",
+   "Action Expert 单次前向读内部特征产出动作块，避免推理时反复解码视频",
+   "联合预测运动与深度对 RGB 帧质量也有正反馈"
+  ],
+  "tags": [
+   "MWMs",
+   "Motion Dreamer",
+   "view tiling",
+   "Action Expert",
+   "LostXine"
+  ],
+  "addedDate": "2026-12-27"
+},
+ {
+  "id": "os457",
+  "name": "microsoft/CogACT2：面向通用机器人操作的简洁 VLA 官方实现",
+  "github": "https://github.com/microsoft/CogACT2",
+  "organization": "microsoft",
+  "org": "microsoft",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 36,
+  "description": "2026-09-22 创建、12-22 推送，Python，星标 36，MIT 许可，官方描述为 CogACT2（a simple VLA model for generalist robot manipulation）的实现。CogACT 系列的核心取向是把视觉语言骨干与动作生成模块拆开，用尽量少的附加结构完成通用操作；CogACT2 延续这一路线并保持工程可读，适合作为「动作专家如何挂载在冻结骨干上」的教学样本。放在本轮里，它与 p586 的 MF-OPD 形成一组对照：后者讨论的是流匹配动作专家产生动作块之后如何做在策略蒸馏，前者给出了一个真实可下载的动作专家底座；p582 的 MWMs 则是把骨干换成预测运动与深度的视频扩散模型后，动作专家接口仍保持同构。三个仓库合起来可以回答「动作块是谁产生的、条件是什么、后训练怎么改」这一条完整链路。",
+  "features": [
+   "微软官方实现，MIT 许可，Python 代码",
+   "简洁 VLA 架构，便于教学与二次改造",
+   "可作为流匹配/扩散动作专家后训练实验的起点",
+   "与 p586 MF-OPD 的后训练目标、p582 MWMs 的动作专家接口形成对照"
+  ],
+  "tags": [
+   "CogACT2",
+   "VLA",
+   "动作专家",
+   "microsoft",
+   "通用操作"
+  ],
+  "addedDate": "2026-12-27"
+},
+ {
+  "id": "os458",
+  "name": "isLinXu/Kinesis：实时全双工世界模型 Robot-Using Agent",
+  "github": "https://github.com/isLinXu/Kinesis",
+  "organization": "isLinXu",
+  "org": "isLinXu",
+  "category": "ai-agent-framework",
+  "language": "HTML",
+  "license": "Apache-2.0",
+  "stars": 9,
+  "description": "2026-12-18 创建、12-25 推送，主语言 HTML（含项目页与说明资源），星标 9，Apache-2.0 许可，仓库描述为 Real-Time Full-Duplex World-Model Robot-Using Agent。全双工针对的是常见单向流水线：感知、规划、执行排队走完一轮才更新，而世界模型与动作流在两侧同时推进，允许预测未落地时执行器继续按已有计划动作、新观测到达时再修正。这条路线与 p585 的异步视觉语言编排加固定精度兜底、p583 的固定尺寸循环状态在动作块边界更新属于同一类「把频率分层写进接口」的工作；也与本周 n1152 的 VTA 计划记忆互补，后者用一份压缩记忆避免反复读视频特征。仓库较新、星标不高，本站按 GitHub API 核实的元数据和仓库自述收录，不推断尚未发布的基准成绩。",
+  "features": [
+   "实时全双工世界模型与 Robot-Using Agent 架构",
+   "Apache-2.0 许可，2026-12-18 建仓、12-25 仍在推送",
+   "把预测与执行解成两条可并行推进的流",
+   "与 p585 频率分层、p583 动作块边界记忆更新形成对照"
+  ],
+  "tags": [
+   "Kinesis",
+   "全双工",
+   "世界模型",
+   "Robot-Using Agent",
+   "实时"
+  ],
+  "addedDate": "2026-12-27"
+},
+ {
+  "id": "os459",
+  "name": "HybridRobotics/supersafe：约束强化学习下的安全人形全身控制",
+  "github": "https://github.com/HybridRobotics/supersafe",
+  "organization": "HybridRobotics",
+  "org": "HybridRobotics",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 14,
+  "description": "2026-12-23 创建、12-26 推送，Python，星标 14，Apache-2.0 许可，仓库描述为 SuperSafe: Safe Humanoid Whole-Body Control via Constrained Reinforcement Learning。约束 RL 的难点是把安全约束既写进训练目标又保证策略部署后仍不越界，SuperSafe 提供的是全身控制层面的实现与验证入口。放在本轮的安全契约线索里：p584 在动作块执行前用可微成本评论家精修，p585 在运行时外侧用无除法控制屏障屏蔽冻结策略，而 SuperSafe 从训练期就把约束纳入全身控制策略，三者分别对应「策略内」「运行时外」「训练期」三个不同的约束落点。仓库刚建、星标偏少，本站只记录经 GitHub API 核实的事实，不替作者补未发布的成功率或权重地址。",
+  "features": [
+   "SuperSafe 官方实现：约束强化学习的人形全身控制",
+   "Apache-2.0 许可，2026-12-23 建仓、12-26 仍在推送",
+   "把安全约束放进修练期策略而非仅靠运行时兜底",
+   "与 p584 推理时精修、p585 控制屏障构成三层约束落点对照"
+  ],
+  "tags": [
+   "SuperSafe",
+   "约束强化学习",
+   "全身控制",
+   "人形",
+   "HybridRobotics"
+  ],
+  "addedDate": "2026-12-27"
+},
  {
   "id": "os452",
   "name": "iPPLab/WAM-vs-VLA：把「WAM 还是 VLA」写成受控实验，JAX 训练与闭环评测全公开",
@@ -11830,5 +11934,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 442
+ "totalItems": 446
 }

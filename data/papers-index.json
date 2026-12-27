@@ -1,6 +1,141 @@
 {
- "lastUpdated": "2026-12-26T08:40",
+ "lastUpdated": "2026-12-27T08:40",
  "papers": [
+ {
+  "id": "p582",
+  "title": "Motion World Models for Robot Control",
+  "authors": "Xiang Li, Yichi Zhang, Kanchana Ranasinghe, Ryan Burgert, Michael S. Ryoo",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.41448",
+  "github": "https://github.com/LostXine/MWMs",
+  "tags": [
+   "运动世界模型",
+   "稠密像素运动",
+   "相对深度",
+   "动作专家",
+   "视图平铺"
+  ],
+  "category": "世界模型 / 控制条件",
+  "difficulty": "高级",
+  "tldr": "纯 RGB 条件的世界模型把未来的场景变化藏在像素里，控制器要自己再解一次「什么在动、离多远」。MWMs 把预训练图文到视频扩散模型改造成 Motion Dreamer，用 view tiling 在每一帧里同时平铺多相机视角与三种模态：未来 RGB 帧、稠密像素运动、相对深度；随后一个 transformer Action Expert 用单次前向把 Motion Dreamer 的内部特征映射成动作块。联合训练让预训练扩散模型只需有限数据与适度微调即可适配，而联合预测运动与深度反过来也改善了 RGB 帧质量。在多个机器人学习基准上，MWMs 的任务成功率高于包括 RGB-only 世界模型在内的强基线。本轮 os456 是其官方实现；与 n1152 的 VTA 视频计划相比，MWMs 走的是「把运动与几何做成预测目标」而不是「把整段视频压成计划记忆」的路线。",
+  "keyInsights": [
+   "把运动与深度从隐含在 RGB 里的线索显式化为预测目标，控制侧拿到的条件不再是「下一帧长什么样」而是「哪些像素在动、相对距离多少」，这是成功率差异的主要来源。",
+   "view tiling 让多视角与多模态在同一帧内并排，避免为每个相机或每种模态单独跑一次扩散，把推理开销固定在一次视频生成里。",
+   "Action Expert 单次前向直接读 Motion Dreamer 的内部特征产出动作块，不在推理时反复解码整段视频，绕开了世界模型类方法常见的复读开销。",
+   "联合预测运动与深度会改善 RGB 帧质量，说明三个目标是互补监督而非互相争夺容量；这与 p583 指出的「动作去噪监督不足以学出记忆」属于同一类监督设计问题。"
+  ],
+  "impact": "为「世界模型如何真正接到控制回路」给出一条可复现的构造路径：预测目标从像素扩展到运动与几何，且动作读取的是内部特征而非渲染结果。对做低时延策略与动作块的团队，其价值在于把条件接口的带宽与语义同时钉死。",
+  "addedDate": "2026-12-27"
+},
+ {
+  "id": "p583",
+  "title": "R3M-WAM: Rethinking End-to-End Memory Supervision for History-Dependent Robotic Manipulation",
+  "authors": "Yiqi Deng, Jiafeng Xu, Haoming Xu, Xiaowen Chang, Xiurui Guo, Yaqing Xu, Hao Dong",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40741",
+  "github": "",
+  "tags": [
+   "历史依赖",
+   "记忆适配",
+   "非去噪辅助监督",
+   "固定尺寸循环状态",
+   "动作块边界"
+  ],
+  "category": "记忆 / 后训练",
+  "difficulty": "高级",
+  "tldr": "操作天然是部分可观测的：相似观测可能因交互历史不同而需要不同动作。现有 VLA/WAM 主要靠动作去噪目标（扩散或流匹配）训练，记忆增强版本端到端微调时往往沿用该目标，于是策略可能只拟合「相似观测对应动作的聚合分布」，没有真正学会提取、保留与使用决策相关的历史，作者称之为监督错配。R3M-WAM 是一个轻量记忆适配框架，用非去噪的辅助监督强化预训练 VLA/WAM 的记忆学习，具体实现为潜动作预测与未来特征预测；固定尺寸的循环状态在动作块边界做在线更新，辅助分支从当前观测与累积记忆预测目标。设计上可即插即用地并入预训练策略的单阶段下游后训练或任务微调，仿真与真机实验都显示记忆依赖决策与操作性能提升。",
+  "keyInsights": [
+   "把「记忆学不出来」归因为监督信号错配而非容量不足：动作去噪目标在相似观测上给出的是动作分布的均值型信号，无法区分历史决定的多峰动作选择。",
+   "辅助监督刻意选非去噪形式（潜动作预测、未来特征预测），让记忆状态必须对「接下来会发生什么」负责，而不只是对当前动作负责。",
+   "固定尺寸循环状态只在动作块边界更新，把记忆写入频率与策略的重规划频率对齐，避免每个控制步都写状态带来的漂移与开销。",
+   "以单阶段后训练接入预训练 VLA/WAM，不必重训基座；这与 p586 的 MF-OPD 在学生轨迹上做后训练、n1151 的跨本体长程编排共享同一工程前提。"
+  ],
+  "impact": "给历史依赖操作提供了一个可复用的诊断口径：先看监督目标能否分辨历史，再谈记忆模块结构。对已有大模型权重、只想补长程任务能力的团队，这是比堆上下文长度更省的一条路。",
+  "addedDate": "2026-12-27"
+},
+ {
+  "id": "p584",
+  "title": "Constrained Chunking: Online Policy Optimization for Contact-Rich Manipulation via Inference-Time Refinement",
+  "authors": "Yuxing Qin, Shuai Tian, Yuhui Chen, Yupeng Zheng, Mingcai Zhou, Zhengtao Zhang, Haoran Li, Dongbin Zhao",
+  "venue": "IEEE RA-L（arXiv 2026，cs.RO/cs.AI）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40531",
+  "github": "",
+  "tags": [
+   "接触丰富操作",
+   "动作块",
+   "推理时精修",
+   "可微成本评论家",
+   "在线RL"
+  ],
+  "category": "在线学习 / 安全约束",
+  "difficulty": "高级",
+  "tldr": "接触丰富操作里微小的位姿误差会被接触动力学放大成很大的交互力，模仿学习依赖专家数据且有分布偏移，风险中性 RL 可能产生损毁硬件的力，安全 RL 在非凸接触约束下又容易不稳定或过度保守。CC 把奖励最大化与推理时的成本感知动作精理解耦：用动作分块做高效时序建模，由一个可微成本评论家在执行前对预测累积成本高的动作块做精修。四项真机任务上，CC 降低预测成本边界越界次数与峰值接触力，同时保持任务成功率，收敛比当前最佳基线快约 1.5 倍；把精修后的动作存回策略更新，策略会从不完美的示范中逐步内化低成本的交互行为。论文 8 页 4 图，已被 IEEE Robotics and Automation Letters 接收。",
+  "keyInsights": [
+   "把安全约束放在推理时的动作块精修层，而不是塞进奖励函数，避免了安全 RL 在非凸接触约束下的不稳定与过度保守两难。",
+   "成本评论家必须可微才能对整块动作做梯度式精修；精修发生在执行之前，因此约束是预防性的而不是靠失败后的恢复。",
+   "精修后的动作被回存用于策略更新，形成「外部精修→内部内化」的渐进转移，长期看会降低推理时的精修开销。",
+   "与 p585 的控制屏障、p582 的动作块接口构成同一层设计：动作块是策略与运行时之间最自然的约束落点，本轮深化章节 desktop-arm-project#10 也以动作块与重规划为主轴。"
+  ],
+  "impact": "把「接触任务能在线学且不撞坏硬件」写成可执行的分层契约，对从仿真走向真机的团队有直接参考价值；1.5 倍收敛加速与峰值力下降是同一套精修机制的两个可测面。",
+  "addedDate": "2026-12-27"
+},
+ {
+  "id": "p585",
+  "title": "PhysBarrier-WM: Division-Free Polytope Control Barriers, Stateless Antithetic Dithering, and Structure-Preserving Online World Models",
+  "authors": "Lngel Kyo",
+  "venue": "arXiv 2026（cs.LG/cs.RO/eess.SY）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.41052",
+  "github": "",
+  "tags": [
+   "控制屏障",
+   "无除法QP",
+   "1kHz",
+   "在线世界模型",
+   "量化抖动"
+  ],
+  "category": "运行时 / 安全屏障",
+  "difficulty": "高级",
+  "tldr": "GPU 并行控制器在接触丰富操作上有三个耦合失效：规划器利用确定性 4-bit 量化阶梯虚报奖励、QP 滤波器因除法与 warp divergence 卡住、固定模型屏障在接触力变化时锁死。PhysBarrier-WM 提出三层控制与安全屏障架构：无状态减法式对偶抖动消除 4-bit 偏置而不引入可变 RNG 状态；无除法的 Primal-KKT 多面体离散控制屏障滤波器在单个 Triton kernel 内完成，经 40 万个 HiGHS 审计多面体验证零除法、零 FP64 假阴性，比 torch.compile 的 PGD-64 快 15.03—15.19 倍、比 GPU IPM QP 快 11.3 倍、比 8 核 C OSQP 快 47.7—171.0 倍。ROCm 与 CUDA 上 1 kHz 图在 B=1 时 p99 为 0.075—0.115 ms；因果顺应世界模型在线适配接触残差，同时保持单步物体-控制雅可比恒为零。ManiSkill3 留出集上 OOD 安全成功率 82.3%、穿透率 0.39%，OOD 插销十种子审计 76.6% 入孔、67.3% 安全成功（对比无适配 10.3%），且无需重训即可屏蔽冻结的扩散与流匹配策略。",
+  "keyInsights": [
+   "把量化偏置、QP 求解 stalls、屏障模型失配三个失效当作耦合问题统一处理，而不是分别打补丁；这也是为什么架构分三层而不是只换一个求解器。",
+   "无除法 Primal-KKT 滤波器的价值不只在加速，更在消除除法与 warp divergence 带来的不确定性，使 1 kHz 图的 p99 可预测。",
+   "在线世界模型保留物体-控制雅可比恒为零的结构约束，意味着适配接触残差不会把不该有的控制梯度偷偷注入屏障判定。",
+   "对冻结的扩散/流匹配策略免重训即提供屏障，与 p584 的执行前精修形成互补：一个在策略内改动作块，一个在运行时外侧兜底。"
+  ],
+  "impact": "把安全屏障从「算法正确性」推到「可测的运行时预算」：40 万审计多面体、跨 ROCm/CUDA 的 p99 与免重训屏蔽共同构成可复核的验收表，适合作为低时延部署章节的工程案例。",
+  "addedDate": "2026-12-27"
+},
+ {
+  "id": "p586",
+  "title": "MF-OPD: On-Policy Distillation for Multi-Task Flow VLAs",
+  "authors": "Yifan Chang, Jiangnan Shao, Xiaofeng Wang, Guosheng Zhao, Xinyu Zhou, Hengtao Li, Boyuan Wang, Guan Huang, Zheng Zhu, Xingang Wang",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.41128",
+  "github": "",
+  "tags": [
+   "在策略蒸馏",
+   "流匹配VLA",
+   "多任务后训练",
+   "离线观测缓冲",
+   "教师置信度加权"
+  ],
+  "category": "后训练 / 蒸馏",
+  "difficulty": "高级",
+  "tldr": "VLA 经大规模预训练后靠监督微调与 RL 精修，但现有后训练主要优化单个操作任务，难以扩展到多任务；在策略蒸馏（OPD）能从学生自身轨迹持续改进，却尚未适配流匹配类 VLA。MF-OPD 是首个面向 flow-based VLA 的 OPD 框架：基于 ReinFlow 形式把确定性流采样改写为随机采样，推导出连续动作块上逐步的在策略蒸馏目标；为避免昂贵的在线教师交互，引入离线观测缓冲，累积学生 rollout 的观测来保持监督的 on-policy 性质；再用教师置信度加权缓解分布外观测下的不可靠监督。仿真与真机多任务基准上平均提升分别为 19.3% 与 36.7%，且保持真机部署的实用性。",
+  "keyInsights": [
+   "确定性流采样没有可写的逐步似然，OPD 目标必须先改写成随机采样才有定义；这是把 ReinFlow 引入蒸馏而非直接用 KL 的原因。",
+   "离线观测缓冲把「在策略」从「教师在线陪跑」降级为「观测来自学生轨迹」，显著削减在线教师推理成本而不丢 on-policy 性质。",
+   "教师置信度加权针对的是分布外观测上教师也会给错监督这一具体问题，与 p583 所说的监督错配是同一类诊断。",
+   "与 os457 的 CogACT2、p582 的 MWMs 一起构成「动作块是谁产生的、又如何被后训练改写」的完整链条，适合作为训练推理优化章节的收尾案例。"
+  ],
+  "impact": "给出多任务流匹配 VLA 后训练的第一套可落地配方，把教师成本与分布外监督两个工程瓶颈同时处理；仿真 19.3%、真机 36.7% 的差距也提示真机数据分布更利于在策略改进。",
+  "addedDate": "2026-12-27"
+},
  {
   "id": "p577",
   "title": "WAM Beats VLA on Most Tasks in a Controlled Comparison",
@@ -15729,5 +15864,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 555
+ "totalItems": 560
 }

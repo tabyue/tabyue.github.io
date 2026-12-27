@@ -1,0 +1,8 @@
+{
+  "overview": "## 训练期就把约束写进全身控制\nHybridRobotics/supersafe 是 SuperSafe: Safe Humanoid Whole-Body Control via Constrained Reinforcement Learning 的官方实现，Apache-2.0 许可，2026-12-23 创建、12-26 推送，Python，星标 14。\n\n约束 RL 的难点是让安全约束既进入训练目标、又保证策略部署后仍不越界。SuperSafe 提供的是全身控制层面的实现与验证入口。本轮把它与 p584、p585 并列：三者分别对应约束落在「策略内推理时精修」「运行时外侧屏障」「训练期策略」三个不同位置，是一张很干净的安全契约分工表。",
+  "architecture": "## 三层约束落点对照\n1. **训练期（SuperSafe）**：约束参与策略优化，学到的行为本身偏向安全。\n2. **策略内（p584 Constrained Chunking）**：执行前用可微成本评论家精修动作块，精修结果回存参与策略更新。\n3. **运行时外（p585 PhysBarrier-WM）**：无除法控制屏障屏蔽冻结策略，免重训即可生效。\n\n三层并不互相替代：训练期约束无法覆盖分布外接触力突变，运行时屏障可能过度保守，策略内精修依赖成本评论家的校准。本站按仓库自述记录定位，不补未发布的成功率或权重地址。",
+  "quickStart": "## 上手骨架\n```bash\ngit clone https://github.com/HybridRobotics/supersafe\ncd supersafe\n# 许可 Apache-2.0，克隆后先读 README 确认仿真环境、训练脚本与依赖\n```\n\n## 建议的验收顺序\n1. 先确认约束项的形式与拉格朗日乘子或等价机制如何更新；\n2. 在同一组分布外扰动下同时报越界次数、任务成功率与控制周期 p99；\n3. 与运行时屏障方案做对照，看两层叠加是否带来过度保守。",
+  "performance": "## 可核实的元数据\n| 指标 | 数值 |\n|---|---|\n| 星标 | 14 |\n| 创建 / 最后推送 | 2026-12-23 / 2026-12-26 |\n| 主语言 | Python |\n| 许可 | Apache-2.0 |\n\n仓库描述未给出基准数值，本站不补数字；安全类方法的性能必须连同越界口径一起报，单独的成功率没有意义。",
+  "comparison": "## 与邻近方案的差别\n| 维度 | SuperSafe | Constrained Chunking | PhysBarrier-WM |\n|---|---|---|---|\n| 约束落点 | 训练期策略 | 执行前动作块精修 | 运行时外侧屏障 |\n| 是否需重训 | 需要 | 在线更新策略 | 免重训 |\n| 分布外鲁棒性 | 依赖训练覆盖 | 依赖成本评论家校准 | 依赖在线残差适配 |\n| 过度保守风险 | 中 | 中 | 较高",
+  "keyPapers": "- **[Constrained Chunking](https://arxiv.org/abs/2612.40531)** — 执行前动作块精修，与本仓库的训练期约束形成对照。\n- **[PhysBarrier-WM](https://arxiv.org/abs/2612.41052)** — 免重训的运行时控制屏障与 p99 预算。\n- **[SteerWBC: Precise and Steerable Whole-Body Control for Humanoids](https://arxiv.org/abs/2612.40660)** — 同周人形全身控制的另一条路线。"
+}

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>isLinXu/Kinesis：实时全双工世界模型 Robot-Using Agent — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">isLinXu/Kinesis：实时全双工世界模型 Robot-Using Agent — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="islinxukinesis-robot-using-agent">isLinXu/Kinesis：实时全双工世界模型 Robot-Using Agent</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/isLinXu/Kinesis">https://github.com/isLinXu/Kinesis</a>  </p>
+<p><strong>Stars</strong>: 9 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-27  </p>
+<p><strong>组织</strong>: isLinXu  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-27</p>
+</blockquote>
+<hr />
+<h2 id="_2">全双工：把预测流与执行流解开</h2>
+<p>isLinXu/Kinesis 的仓库自述是 Real-Time Full-Duplex World-Model Robot-Using Agent，Apache-2.0 许可，2026-12-18 创建、12-25 推送，主语言 HTML（含项目页与说明资源），星标 9。</p>
+<p>常见单向流水线要等感知、规划、执行排队走完一轮才更新；全双工架构让世界模型预测与动作执行在两条流上同时推进，预测未落地时执行器按已有计划继续动作，新观测到达时再修正。这条路线与 p585 的异步视觉语言编排加固定精度兜底、p583 的动作块边界记忆更新同属「把频率分层写进接口」的工作。仓库很新，本站只记录经 GitHub API 核实的元数据与自述，不推断尚未发布的基准成绩。</p>
+<hr />
+<h2 id="_3">两条并行流</h2>
+<ol>
+<li><strong>世界模型流</strong>：按较低频率生成或更新对未来的预测，供规划与纠错使用。</li>
+<li><strong>执行流</strong>：按控制频率持续输出动作，不等预测完成。</li>
+<li><strong>同步点</strong>：新观测到达时在动作块边界做修正，避免逐控制步抢锁。</li>
+</ol>
+<p>这种分工与 n1152 的 VTA 计划记忆互补：后者用一份压缩记忆避免动作专家反复读视频特征，前者则直接把频率差写进系统结构。两者都在回答同一个工程问题——预测的 latency 不该变成执行的空转。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.40741">R3M-WAM</a></strong> — 固定尺寸循环状态在动作块边界更新，可作为同步点设计的参照。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.41052">PhysBarrier-WM</a></strong> — 1 kHz 图与 p99 预算，说明频率分层必须配可测的运行时指标。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.39578">WorldVerse: Any Views To Compose, One World To Traverse</a></strong> — 重访视角时的空间记忆与几何一致性。</li>
+</ul>
+<hr />
+<h2 id="_4">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/isLinXu/Kinesis
+cd Kinesis
+# 许可 Apache-2.0，仓库较新，先读 README 与项目页确认运行方式
+</code></pre>
+<h2 id="_5">复核清单</h2>
+<ol>
+<li>确认两条流的实际更新频率与同步点是否落在动作块边界；</li>
+<li>记录预测未完成期间执行器依据的是哪份计划、能持续多久；</li>
+<li>测新观测到达后的修正延迟与任务成功率，而不是只报平均帧率。</li>
+</ol>
+<hr />
+<h2 id="_6">可核实的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>9</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-18 / 2026-12-25</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>HTML</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<p>仓库未提供可引用的基准成绩或控制频率实测值，本站不补数字；全双工收益必须在自己的本体与控制周期上实测。</p>
+<hr />
+<h2 id="_7">与邻近架构的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Kinesis 全双工</th>
+<th>单向流水线</th>
+<th>计划记忆类</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预测与执行</td>
+<td>并行推进</td>
+<td>串行排队</td>
+<td>生成一次、执行期参考</td>
+</tr>
+<tr>
+<td>同步点</td>
+<td>动作块边界</td>
+<td>每轮结束</td>
+<td>子任务边界</td>
+</tr>
+<tr>
+<td>主要收益</td>
+<td>消除预测空转</td>
+<td>实现简单</td>
+<td>减少视频特征复读</td>
+</tr>
+<tr>
+<td>主要风险</td>
+<td>两侧状态不一致</td>
+<td>时延堆积</td>
+<td>计划过期难纠偏</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

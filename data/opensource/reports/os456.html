@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LostXine/MWMs：把运动、深度与未来 RGB 平铺进同一帧，官方开源 Motion World Models — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">LostXine/MWMs：把运动、深度与未来 RGB 平铺进同一帧，官方开源 Motion World Models — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="lostxinemwms-rgb-motion-world-models">LostXine/MWMs：把运动、深度与未来 RGB 平铺进同一帧，官方开源 Motion World Models</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/LostXine/MWMs">https://github.com/LostXine/MWMs</a>  </p>
+<p><strong>Stars</strong>: 7 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-27  </p>
+<p><strong>组织</strong>: LostXine  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-27</p>
+</blockquote>
+<hr />
+<h2 id="_2">一份可直接复核的「运动条件化」实现</h2>
+<p>iPPLab 式的受控比较之外，本周更稀缺的是把世界模型的预测目标写进代码的官方实现。LostXine/MWMs 是 p582《Motion World Models for Robot Control》的官方仓库，MIT 许可，2026-11-13 创建、12-25 仍在推送，星标 7，主语言 Python。仓库自述与论文主页 lostxine.github.io/MWMs/ 对应。</p>
+<p>它回答的问题很具体：纯 RGB 条件的世界模型把运动与几何藏在像素里，控制器要自己再解一次；MWMs 把未来 RGB 帧、稠密像素运动与相对深度一起做成预测目标，动作专家读的是扩散模型内部特征而非渲染结果。对做低时延策略的团队，这个仓库可以直接用来核对「预测目标的语义」与「动作接口的带宽」两件事。</p>
+<hr />
+<h2 id="_3">四层结构</h2>
+<ol>
+<li><strong>输入</strong>：当前 RGB 观测与语言指令，多相机视角。</li>
+<li><strong>Motion Dreamer</strong>：由预训练图文到视频扩散模型改造，用 view tiling 把多视角与三模态平铺进每一帧。</li>
+<li><strong>联合预测头</strong>：同时输出未来 RGB、稠密像素运动、相对深度，联合训练时三者互为监督。</li>
+<li><strong>Action Expert</strong>：transformer 结构，一次前向把内部特征映射成动作块。</li>
+</ol>
+<h2 id="_4">接口上的两个关键性质</h2>
+<p>一是扩散骨干的调用次数与动作块长度 $T_a$ 无关，动作块变长只放大输出头；二是多相机与多模态在同一次生成里完成，不随相机数线性增加推理次数。这两条决定了它能不能被放进接近实时的控制回路。本站按仓库自述与论文摘要记录结构，不替仓库补未发布的模块文件名。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.41448">Motion World Models for Robot Control</a></strong> — 本仓库对应论文，view tiling、联合预测与 Action Expert 的完整方法。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40741">R3M-WAM: Rethinking End-to-End Memory Supervision</a></strong> — 讨论动作去噪监督与记忆学习的错配，可作为条件接口设计的对照。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.41128">MF-OPD: On-Policy Distillation for Multi-Task Flow VLAs</a></strong> — 动作块产生之后的后训练配方。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/LostXine/MWMs
+cd MWMs
+# 论文：https://arxiv.org/abs/2612.41448
+# 项目页：https://lostxine.github.io/MWMs/
+# 许可 MIT，克隆后先读 README 确认依赖、数据与检查点获取方式
+</code></pre>
+<h2 id="_6">推荐复核顺序</h2>
+<ol>
+<li>先找到 view tiling 的帧内布局，确认三模态与多视角如何排列；</li>
+<li>核对 Action Expert 的输入究竟取自哪一层内部特征；</li>
+<li>在相同动作专家容量下跑 RGB-only 对照，看运动与深度分支的增益；</li>
+<li>记录单次生成的耗时与动作块长度的对应关系，评估是否满足自己的控制频率。</li>
+</ol>
+<p>仓库较新、星标偏少，本站只收录经 GitHub API 核实的元数据与论文明确给出的对应关系。</p>
+<hr />
+<h2 id="_7">可核实的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>7</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-11-13 / 2026-12-25</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>对应论文</td>
+<td>arXiv 2612.41448</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">论文给出的结论（需自行复现）</h2>
+<p>MWMs 在多个机器人学习基准上的任务成功率高于强基线，包含 RGB-only 世界模型对照；联合预测运动与深度也改善预测 RGB 帧质量。摘要未给出逐任务成功率数值，本站不补数字；仓库也未提供可引用的独立基准表。</p>
+<hr />
+<h2 id="_9">与邻近路线的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>MWMs</th>
+<th>纯 RGB 世界模型</th>
+<th>视频计划类路线</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预测目标</td>
+<td>RGB 加像素运动加相对深度</td>
+<td>仅未来 RGB 帧</td>
+<td>一次完整子任务的视觉计划</td>
+</tr>
+<tr>
+<td>动作条件</td>
+<td>扩散内部特征</td>
+<td>解码后的未来帧</td>
+<td>压缩的计划记忆</td>
+</tr>
+<tr>
+<td>推理开销</td>
+<td>一次生成读一次特征</td>
+<td>常需反复解码视频</td>
+<td>生成一次、执行期反复参考</td>
+</tr>
+<tr>
+<td>适配成本</td>
+<td>有限数据与适度微调</td>
+<td>视骨干而定</td>
+<td>需两阶段训练与 IDM</td>
+</tr>
+</tbody>
+</table>
+<p>与 n1152 的 VTA 对照最有价值：两者都认为「把视频纳入核心思考」有用，但 MWMs 把增益押在预测目标的语义上，VTA 押在计划作为中间表征的复用上。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
