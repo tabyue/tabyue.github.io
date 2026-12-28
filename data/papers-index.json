@@ -1,6 +1,138 @@
 {
- "lastUpdated": "2026-12-27T08:40",
+ "lastUpdated": "2026-12-28T08:40",
  "papers": [
+ {
+  "id": "p587",
+  "title": "ORIGIN-0: Embracing Action-Centric Physical AI Pretraining",
+  "authors": "Zikang Zhou, Chantong Wang, Hongxin Chen, Liang Zhong, Yangxin Wu, Yiming Wan, et al.",
+  "venue": "arXiv 2026（cs.AI / cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40796",
+  "github": null,
+  "tags": [
+   "动作中心预训练",
+   "RAW 学习",
+   "World Transformer",
+   "JEPA",
+   "统一数据引擎"
+  ],
+  "category": "基座模型 / 预训练目标",
+  "difficulty": "高级",
+  "tldr": "在潜空间做下一潜变量预测却只解码动作、不生成像素，把表征学习、世界建模与策略预训练收进同一个自监督目标；1B 参数、28000 小时跨领域数据、单阶段从零训练，不做蒸馏。",
+  "keyInsights": [
+   "把语言模型的 next-token prediction 类比迁移到物理智能，提出 next-latent prediction + 只解码动作的 RAW（Representation-Action-World）学习，统一表征、世界模型与策略预训练",
+   "World Transformer（WoT）骨干原生 4D 时空动作建模、无 ViT 的多模态潜变量融合、可输出任意维度与可变长度动作块以适配异构本体",
+   "用统一数据引擎汇合 28000 小时驾驶、操作、导航与第一人称数据；1B 参数、端到端单阶段从零训练、无知识蒸馏，在自动驾驶与具身多域非玩具基准上达到前沿 JEPA 表现"
+  ],
+  "impact": "给「预训练目标该是什么」提供了可对照的公理化答案：目标统一后，VLA / WAM / 动作条件世界模型三条碎片路线可以共享同一套数据与骨干，也把 p588 的算力账、p591 的数据预算放到同一条生产线上。",
+  "addedDate": "2026-12-28"
+ },
+ {
+  "id": "p588",
+  "title": "Phycoder: Physical Coding Model via Efficient Reinforcement Learning for Generalizable and Native Robot-Use",
+  "authors": "Xvyuan Liu, Honglin Zhang, Zhiheng Zheng, Zhaolu Wang, Zhuohang Li, et al.",
+  "venue": "arXiv 2026（cs.RO / cs.LG）",
+  "date": "2026-12-09",
+  "arxiv": "https://arxiv.org/abs/2612.15470",
+  "github": "https://github.com/manifoldai-research/phycoder",
+  "tags": [
+   "训练算力",
+   "SPARK",
+   "原生 RUA",
+   "状态对齐信用分配",
+   "常量马尔可夫状态"
+  ],
+  "category": "强化学习 / 训练效率",
+  "difficulty": "高级",
+  "tldr": "把端到端 RL 的两处根因拆开——把每轮思考深度误当成跨轮 transcript 长度、把单状态文本 RL 用在分叉物理轨迹上；SPARK 用常量状态与状态对齐信用分配，把 LIBERO 训练从 3.3 万卡时压到 3.1 千卡时。",
+  "keyInsights": [
+   "诊断现有端到端 RL 管线把历史帧与思考全拼进增长式 transcript，导致 256k 上下文上限与 3.3 万 H100 卡时开销；区分 per-turn deliberation depth 与 cross-turn transcript length",
+   "在「实时 RGB 视图 + 已验证物理回执」构成的常量马尔可夫状态里，模型把场景理解编译成可执行 6-DoF 运动块，同时保留原生 think 推理",
+   "SPARK 用状态对齐信用分配、均衡的动作-思考梯度与 frontier self-replay，做到零示范、零 3D 工具、零人工课程；40 项 LIBERO 任务从 Step 0 训练，3.1k 卡时达 75.0%（PEAR 74.4% / 33k 卡时），交互轮数少 6.8 倍且无上下文溢出",
+   "LIBERO-Plus 零样本 72.5%，整体领先 PEAR 10.3 个百分点，初始状态鲁棒性翻倍到 80.0%"
+  ],
+  "impact": "把「训练得出来」写成可核对的算力契约：同样基座与任务，十倍算力差来自状态表示与信用分配而非模型规模，为端侧与国产算力条件下的具身后训练提供可复现基线。",
+  "addedDate": "2026-12-28"
+ },
+ {
+  "id": "p589",
+  "title": "What Should a Planner Tell an Action Model? An Empirical Study of Context Conditioning in Vision-Language-Action Models",
+  "authors": "Shuai Liu, Jiawei Gu, Li Siyao, Lingdong Kong, Jingkang Yang, Ziwei Liu",
+  "venue": "arXiv 2026（cs.CV / cs.RO）",
+  "date": "2026-12-14",
+  "arxiv": "https://arxiv.org/abs/2612.23105",
+  "github": "https://github.com/choiszt/context-for-vla",
+  "tags": [
+   "跨层接口",
+   "上下文条件化",
+   "受控实验",
+   "规划器-执行器",
+   "逐层探针"
+  ],
+  "category": "VLA / 分层系统",
+  "difficulty": "高级",
+  "tldr": "把 VLM 规划器能说的话拆成感知、知识、记忆、预测四层并逐项受控，六个 VLA 家族、453 个策略后结论是：只传策略看不见、推不出的信息，并让训练期上下文与部署期严格一致。",
+  "keyInsights": [
+   "把跨层上下文按 four levels（perception / knowledge / memory / prediction）拆解，固定执行器训练配方、示范轨迹与动作标签，每次只改一个因素，累计训练评估 453 个策略",
+   "可见细节无效、不可观测信息才有效：免后训练直接提示最多 +3.1 个百分点，配到轨迹上后训练最高 +57.0 个百分点；逐层探针显示零增益文本仍被编码进动作预测",
+   "冗余上下文不免费：长改写与替代格式无一致增益，但去掉后成功率最多掉 91 个百分点，说明部署期上下文必须与训练期契约一致",
+   "七个 RoboMME 任务上用 9B / 27B 规划器完整输出训练 VLA，比只给指令高 15—35 个百分点；媒体解读补充 RoboMME 八项任务里历史线索 22.2%、排列指令 40.1%、直接位移 80.9%"
+  ],
+  "impact": "给 System 2 与 System 1 之间「该传什么」提供了实验口径，避免把规划器能力不足误判为 VLA  capacity 不足；与 p590 的 harness 分工、n1166 的结构化执行接口可串成同一张接口表。",
+  "addedDate": "2026-12-28"
+ },
+ {
+  "id": "p590",
+  "title": "What Makes a Good Harness for Robot-Use Agents?",
+  "authors": "Hengyi Liu, Jiawei Gu, Linjie Li, Benlin Liu, Kangrui Wang, et al.",
+  "venue": "arXiv 2026（cs.RO / cs.AI）",
+  "date": "2026-12-23",
+  "arxiv": "https://arxiv.org/abs/2612.38661",
+  "github": null,
+  "tags": [
+   "Harness",
+   "Robo-Pi",
+   "持久化 Python 会话",
+   "不可撤销动作",
+   "输入 token 预算"
+  ],
+  "category": "具身 Agent / 运行时",
+  "difficulty": "高级",
+  "tldr": "判断标准不是工具多不多，而是程序能否在模型下一次回复之前完成纠错、能否在机器人移动之前检查难以撤销的动作；Robo-Pi 用持久化 Python 工作区与深度图碰撞校验，把输入 token 降 48.8% 且成功率逼近 Codex。",
+  "keyInsights": [
+   "提出 harness 设计的两条判据：程序应接管等不到模型下一次回复的纠正；对难以撤销的动作，模型应先用程序检查计划再发运动指令",
+   "Robo-Pi 在持久化 Python 工作区里运行模型生成的代码，核心可调度控制器在模型推理期间读传感器并调整指令；运动前用保存的深度图与相机标定检查路径碰撞，纯文本技能指导检查项，学习到的控制策略可作为工具调用",
+   "GPT-6.1 Sol 高推理强度下，在 EFE Standard 全部 481 项核心任务上成功率紧贴 Codex，同时每次试验少用 48.8% 输入 token；模块化实现为 harness 研究提供公共基线"
+  ],
+  "impact": "把「模型写代码控机器人」从提示词工程转成可验收的运行时契约：时间尺度分工、可逆性检查与工具边界，正好是 os461（OpenRUA 的 ROS 2 harness）与 os460（上下文契约）的工程落点。",
+  "addedDate": "2026-12-28"
+ },
+ {
+  "id": "p591",
+  "title": "What Should We Collect Next? Budget-Aware Data Mixture Allocation for Policy Hill Climbing",
+  "authors": "Xinyuan Liu, Ransalu Senanayake",
+  "venue": "arXiv 2026（cs.RO / cs.LG）",
+  "date": "2026-12-23",
+  "arxiv": "https://arxiv.org/abs/2612.39999",
+  "github": null,
+  "tags": [
+   "数据配比",
+   "BudgetMix",
+   "演示采集成本",
+   "爬山式迭代",
+   "Unitree G1"
+  ],
+  "category": "数据工程 / 采集预算",
+  "difficulty": "高级",
+  "tldr": "把每一轮 hill climbing 的采集预算写成带成本约束的配比优化：用代理模型预测候选演示混合对各任务成功率的影响，随观测到的成功率更新配比，在达成全部任务目标的前提下把累计采集成本最多砍一半。",
+  "keyInsights": [
+   "指出均匀采集的低效来源：演示源在任务类型、操作者熟练度、仿真/真实环境与单位采集成本上都不同，各任务提升速率与平台期也不同",
+   "BudgetMix 用代理模型主动预测候选演示混合如何影响跨任务成功率，在每步采集预算约束下按源特定成本自适应调整混合配比，并随任务成功率可观测地更新代理",
+   "在五个仿真设置与一台 Unitree G1 人形真机上，覆盖行为克隆、扩散策略与 VLA 三类策略；达成所有任务成功率目标的同时，累计数据采集成本最多降低一半"
+  ],
+  "impact": "把「数据飞轮」从口号变成带预算与停止条件的优化问题，直接对应 n1163 的融资回落与 n1160 的 99% 数据缺口：钱变少时，下一笔该采哪类数据必须可算。",
+  "addedDate": "2026-12-28"
+ },
  {
   "id": "p582",
   "title": "Motion World Models for Robot Control",
@@ -15864,5 +15996,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 560
+ "totalItems": 565
 }

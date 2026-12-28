@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WayneJin0918/LatentLab：把「为什么是 JEPA、JEPA 到底是什么」写成开放可复现基准与工具箱 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">WayneJin0918/LatentLab：把「为什么是 JEPA、JEPA 到底是什么」写成开放可复现基准与工具箱 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="waynejin0918latentlab-jepajepa">WayneJin0918/LatentLab：把「为什么是 JEPA、JEPA 到底是什么」写成开放可复现基准与工具箱</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/WayneJin0918/LatentLab">https://github.com/WayneJin0918/LatentLab</a>  </p>
+<p><strong>Stars</strong>: 54 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-28  </p>
+<p><strong>组织</strong>: WayneJin0918  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-28</p>
+</blockquote>
+<hr />
+<h2 id="jepa">把 JEPA 的口号变成可跑的基准</h2>
+<p>WayneJin0918/LatentLab 自述为 Why JEPA, What JEPA: an open, reproducible benchmark &amp; toolbox for JEPA，Apache-2.0 许可，2026-12-18 创建、12-27 推送，Python，星标 54，主页 waynejin0918.github.io/LatentLab/。它把联合嵌入预测架构的训练目标、消融维度与评测协议做成开放可复现的基准与工具箱。</p>
+<p>本轮把它与 p587 ORIGIN-0 放在一起的理由很直接：ORIGIN-0 声称是首个在非玩具、多域 Physical AI 基准上达到前沿表现的端到端 JEPA，用 next-latent prediction 只解码动作把表征、世界模型与策略预训练统一起来。<strong>主张越统一，越需要统一评测口径</strong>，否则「首个」「前沿」都无法核对。LatentLab 提供的正是这类对照基础设施。</p>
+<hr />
+<h2 id="_2">评测工具箱要固定的三件事</h2>
+<ol>
+<li><strong>目标</strong>：预测在潜空间进行还是像素空间重建、是否同时解码动作，以及预测器与编码器的非对称更新方式；</li>
+<li><strong>消融维度</strong>：潜维度、预测步长、正则项、数据量与传感器组合，逐项单变量变化；</li>
+<li><strong>协议</strong>：跨域任务划分、留出设置、动作误差与任务成功率的联合口径，以及是否报上下文/算力预算。</li>
+</ol>
+<p>这与 p589 受控实验的方法论同源：接口与目标类研究最怕同时改上下游，测到的只是联合系统的方差。对 JEPA 类目标还要额外防一个退化——若目标允许编码器自由收缩，把所有潜变量压到同一常数即可让预测误差为零，因此方差/协方差正则与停止梯度必须写进协议。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.40796">ORIGIN-0: Embracing Action-Centric Physical AI Pretraining</a></strong> — RAW 学习与 World Transformer，本仓库最直接的对照主张。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.37438">Roll-JEPA: Compressing the World Without Losing Control</a></strong> — 潜空间压缩与控制保留的取舍。</li>
+<li><strong><a href="https://waynejin0918.github.io/LatentLab/">Why JEPA, What JEPA</a></strong> — 本仓库项目主页与基准说明。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.39159">LatentBFM: A Latent-Predictive Behavioral Foundation Model</a></strong> — 潜预测用于人形全身控制的另一条路线。</li>
+</ul>
+<hr />
+<h2 id="_3">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/WayneJin0918/LatentLab
+cd LatentLab
+# Apache-2.0；克隆后先读 README 与主页确认
+# 基准任务清单、依赖版本与消融脚本入口
+</code></pre>
+<h2 id="_4">建议的验收顺序</h2>
+<ol>
+<li>先跑一次基线目标并核对评测协议，把动作误差与任务成功率同时记录；</li>
+<li>做「next-latent 换成像素重建」和「只解码动作换成同时解码像素」两组消融，检验 p587 的核心假设；</li>
+<li>把潜维度与数据量各扫一轮，看结论是否只在某个容量区间成立；</li>
+<li>报告里附上算力与上下文预算，避免把容量差异误读成目标优势。</li>
+</ol>
+<hr />
+<h2 id="_5">可核实的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>54</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-18 / 2026-12-27</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table>
+<p>仓库描述未给榜单数值，本站不补排名。可对照的论文侧口径是 p587 的 1B 参数、28000 小时统一数据引擎与端到端单阶段从零训练；那是 ORIGIN-0 的数字，不是本基准的评测结果。</p>
+<hr />
+<h2 id="_6">与邻近资源的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>LatentLab</th>
+<th>ORIGIN-0（p587）</th>
+<th>Roll-JEPA（arXiv 2612.37438）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>定位</td>
+<td>开放基准与工具箱</td>
+<td>物理原生基座模型与训练制度</td>
+<td>压缩世界表示而不丢控制</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>消融协议与评测脚本</td>
+<td>模型与跨域迁移结论</td>
+<td>方法论文</td>
+</tr>
+<tr>
+<td>可复现性</td>
+<td>直接提供</td>
+<td>需按论文重建</td>
+<td>需按论文重建</td>
+</tr>
+</tbody>
+</table>
+<p>对学习者，建议先在本仓库跑通最小消融，再读 ORIGIN-0 的 RAW 学习推导，这样「为什么不做像素生成」不再是一句口号。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

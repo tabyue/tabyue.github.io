@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-27T08:40",
+ "lastUpdated": "2026-12-28T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,110 @@
   }
  ],
  "projects": [
+ {
+  "id": "os460",
+  "name": "choiszt/context-for-vla：453 个策略的跨层上下文受控实验，规划器权重、标注与训练曲线全公开",
+  "github": "https://github.com/choiszt/context-for-vla",
+  "organization": "choiszt",
+  "org": "choiszt",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 9,
+  "description": "2026-12-03 创建、12-23 推送，Python，星标 9，Apache-2.0 许可，仓库描述直接标注为 p589《What Should a Planner Tell an Action Model?》的官方实现，项目主页 choiszt.github.io/context-for-vla/。研究把 VLM 规划器能传给 VLA 的上下文拆成感知、知识、记忆、预测四层，在六个 VLA 家族与 LIBERO / RoboMME / RoboCasa365 / LIBERO-Mem 上固定执行器训练配方、每次只动一个上下文因素，累计 453 个策略，并开源 9B 与 27B 规划器权重、上下文标注数据以及全部实验的评测结果与训练曲线。结论是只有策略不可观测的信息值得传，且训练期与部署期的上下文契约必须一致；删掉冗余上下文成功率最多掉 91 个百分点。",
+  "features": [
+   "四层上下文（perception / knowledge / memory / prediction）与指代精度、长度、结构三维度受控变量",
+   "六个 VLA 家族、453 个策略的训练脚本与评测结果",
+   "9B / 27B 规划器权重与上下文标注数据",
+   "逐层探针、完整训练曲线与项目主页可视化"
+  ],
+  "tags": [
+   "跨层接口",
+   "上下文条件化",
+   "受控实验",
+   "VLA",
+   "官方实现"
+  ],
+  "addedDate": "2026-12-28"
+ },
+ {
+  "id": "os461",
+  "name": "terminalworld/OpenRUA：ICLR 2027 的 ROS 2 Robot-Use Agent Harness，不开 VLA、不训练也能把机器人变成编码项目",
+  "github": "https://github.com/terminalworld/OpenRUA",
+  "organization": "terminalworld",
+  "org": "terminalworld",
+  "category": "ai-agent-framework",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 246,
+  "description": "2026-09-01 创建、12-27 仍在推送，Python，星标 246，Apache-2.0 许可，仓库自述为 ICLR 2027 的 OpenRUA: Robot-Use Agent Harness via ROS 2，主页 openrua.sh。定位是首个 vibe roboting 项目：不依赖 VLA 权重、不需要训练，把机器人能力以 ROS 2 工具与代码工作区的形式暴露给前沿模型，开箱即可用模型写代码驱动真机。与 p590《What Makes a Good Harness for Robot-Use Agents?》提出的判据互为工程参照——harness 应让程序在模型调用之间完成纠错，并提供模型自己写代码难以替代的工具；本仓库把持久化会话、控制器调度与工具边界落到 ROS 2 的具体节点与话题上。",
+  "features": [
+   "ROS 2 原生的机器人能力暴露层与工具注册",
+   "面向前沿模型的持久化代码工作区与 harness 运行时",
+   "零 VLA 权重、零训练的入门路径与开箱示例",
+   "ICLR 2027 论文配套实现与 openrua.sh 文档站"
+  ],
+  "tags": [
+   "Robot-Use Agent",
+   "Harness",
+   "ROS 2",
+   "ICLR 2027",
+   "官方实现"
+  ],
+  "addedDate": "2026-12-28"
+ },
+ {
+  "id": "os462",
+  "name": "WayneJin0918/LatentLab：把「为什么是 JEPA、JEPA 到底是什么」写成开放可复现基准与工具箱",
+  "github": "https://github.com/WayneJin0918/LatentLab",
+  "organization": "WayneJin0918",
+  "org": "WayneJin0918",
+  "category": "framework",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 54,
+  "description": "2026-12-18 创建、12-27 推送，Python，星标 54，Apache-2.0 许可，主页 waynejin0918.github.io/LatentLab/，自述为 Why JEPA, What JEPA: an open, reproducible benchmark & toolbox for JEPA。它把联合嵌入预测架构的训练目标、消融维度与评测协议做成可复跑的基准，正好为 p587 ORIGIN-0 的 RAW（Representation-Action-World）学习提供对照组：ORIGIN-0 声称是首个在非玩具、多域 Physical AI 基准上达到前沿表现的端到端 JEPA，而验证这类主张需要的正是可控的潜空间预测目标与统一评测口径。",
+  "features": [
+   "JEPA 目标的开放式可复现基准",
+   "训练与消融工具箱、统一评测协议",
+   "12-18 建仓、12-27 持续推送的活跃实现",
+   "与动作中心预训练、世界模型章节可直接对照阅读"
+  ],
+  "tags": [
+   "JEPA",
+   "可复现基准",
+   "潜空间预测",
+   "世界模型",
+   "工具箱"
+  ],
+  "addedDate": "2026-12-28"
+ },
+ {
+  "id": "os463",
+  "name": "bennidict23/Datum-4B：4B 原生 Robot-Use Agent 的强基线，SFT 与 RL 检查点、LIBERO 评测一起放出",
+  "github": "https://github.com/bennidict23/Datum-4B",
+  "organization": "bennidict23",
+  "org": "bennidict23",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 44,
+  "description": "2026-12-14 创建、12-25 推送，Python，星标 44，Apache-2.0 许可，主页 bennidict23.github.io/Datum-4B/。Datum 用仿真里的脚本化演示微调 Qwen3.5-4B，给出 A Simple yet Surprisingly Strong Baseline for Native Robot-Use Agents 的开源复现：包含 LIBERO 评测、SFT 与 RL 检查点以及复现脚本。机器之心在解读 Phycoder 时提到 Datum 把 p588 归入「用文本生成运动路点、无需外部辅助工具与示范监督微调、用强化学习训练」的原生 RUA 一类；把它与 27B 的 Phycoder 放在一起，就是同一路线上「4B 基线 + 27B 高效 RL」的算力与容量对照。",
+  "features": [
+   "Qwen3.5-4B 脚本化演示微调与复现脚本",
+   "LIBERO 评测、SFT 与 RL 检查点",
+   "轻量原生 RUA 基线，便于在消费级算力复跑",
+   "与 27B 级 Phycoder 构成容量对照"
+  ],
+  "tags": [
+   "Datum",
+   "原生 RUA",
+   "4B 基线",
+   "LIBERO",
+   "开源权重"
+  ],
+  "addedDate": "2026-12-28"
+ },
  {
   "id": "os456",
   "name": "LostXine/MWMs：把运动、深度与未来 RGB 平铺进同一帧，官方开源 Motion World Models",
@@ -11934,5 +12038,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 446
+ "totalItems": 450
 }

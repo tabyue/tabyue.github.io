@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>choiszt/context-for-vla：453 个策略的跨层上下文受控实验，规划器权重、标注与训练曲线全公开 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">choiszt/context-for-vla：453 个策略的跨层上下文受控实验，规划器权重、标注与训练曲线全公开 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="choisztcontext-for-vla453">choiszt/context-for-vla：453 个策略的跨层上下文受控实验，规划器权重、标注与训练曲线全公开</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/choiszt/context-for-vla">https://github.com/choiszt/context-for-vla</a>  </p>
+<p><strong>Stars</strong>: 9 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-28  </p>
+<p><strong>组织</strong>: choiszt  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-28</p>
+</blockquote>
+<hr />
+<h2 id="_2">把「该传什么」做成可复跑的实验</h2>
+<p>choiszt/context-for-vla 是 p589《What Should a Planner Tell an Action Model?》的官方实现，Apache-2.0 许可，2026-12-03 创建、12-23 推送，Python，星标 9，项目主页 choiszt.github.io/context-for-vla/。仓库自述与 arXiv 2612.23105 对齐：在 VLM 规划器把 VLA 当工具调用的分层系统里，把上下文按感知、知识、记忆、预测四层拆开，固定执行器训练配方与动作标签，每次只改一项条件，累计训练评估 453 个策略。</p>
+<p>它开源的不只是脚本：9B 与 27B 规划器权重、上下文标注数据、全部实验的评测结果与训练曲线一并放出。对想复现「只有不可观测信息有效」这条结论的人，这比读论文表格更有用——你可以逐条改指代精度、长度与结构格式，看同一家族 VLA 的响应。</p>
+<hr />
+<h2 id="_3">四层内容 × 三个改写维度</h2>
+<table>
+<thead>
+<tr>
+<th>内容层级</th>
+<th>例子</th>
+<th>是否可观测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>感知</td>
+<td>「杯子」「最左边的杯子」、区域或像素坐标</td>
+<td>当前画面可见</td>
+</tr>
+<tr>
+<td>知识</td>
+<td>任务相关的常识与物体属性</td>
+<td>部分可推</td>
+</tr>
+<tr>
+<td>记忆</td>
+<td>「红块刚才在左边」、进度与历史观测</td>
+<td>不可观测</td>
+</tr>
+<tr>
+<td>预测</td>
+<td>「夹爪往哪移、移几厘米」</td>
+<td>不可观测</td>
+</tr>
+</tbody>
+</table>
+<p>在这四层之上，仓库按精度、长度、结构三个维度做单变量改写：精度从泛指到坐标，长度扩写 2 倍 / 4 倍或加入无关但真实的信息，结构在自然语言、JSON 与代码之间切换。前三项发现用规则生成的准确文字隔离规划器自身错误，第四项再接入真实微调的 Qwen3.5-9B / 27B 规划器检验闭环。</p>
+<h2 id="_4">逐层探针</h2>
+<p>论文用 layer-wise probing 显示：即便某类文本对成功率零增益，VLA 仍把它编码进动作预测。这意味着「没用」不等于「没被读」——部署时撤掉这类上下文会改变输入分布，这正是去掉冗余上下文后成功率最多掉 91 个百分点的原因。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.23105">What Should a Planner Tell an Action Model?</a></strong> — 本仓库配套论文，四层上下文与 453 个策略的受控实验。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.38661">What Makes a Good Harness for Robot-Use Agents?</a></strong> — 运行时分工的判据，与本仓库的文本契约互补。</li>
+<li><strong><a href="https://arxiv.org/abs/2611.40244">QuadArm-VLA</a></strong> — 把接口写成臂座滚转俯仰与底盘速度的结构化中间层。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.39037">Selection, Not Compression: Adaptive Context Management for Embodied Agents</a></strong> — 长程操作里上下文该选什么而非压什么，可与四层拆分对照。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/choiszt/context-for-vla
+cd context-for-vla
+# Apache-2.0；克隆后先读 README 与项目主页确认六个 VLA 家族的
+# 权重路径、标注数据下载方式与评测脚本入口
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>先复现最小一组：固定一个 VLA 家族与一个基准，只切换可见/不可观测两类上下文，确认 +3.1 与 +57.0 个百分点这两个方向性结论；</li>
+<li>再做「训练给全上下文、部署删掉某字段」的错配实验，记录成功率掉幅，而不是只看平均值；</li>
+<li>最后接 9B / 27B 规划器做闭环，统计判断错一步后下一轮继续出错的比例，与论文约 95% 的口径对照；</li>
+<li>跨家族比较时务必固定示范轨迹与动作标签，否则测到的是训练配方差异。</li>
+</ol>
+<hr />
+<h2 id="_7">可核实的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>9</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-03 / 2026-12-23</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>实验规模</td>
+<td>6 个 VLA 家族、453 个策略</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">论文侧的关键数字</h2>
+<p>免后训练直接提示最多 +3.1 个百分点；配到示范轨迹上后训练最高 +57.0 个百分点；主比较里 9B / 27B 规划器完整输出训练 VLA 比只给指令高 15—35 个百分点；RoboMME 八项任务中历史线索 22.2%、排列指令 40.1%、直接位移 80.9%。这些是论文口径，本站不替仓库补未发布的复现结果。</p>
+<hr />
+<h2 id="_9">与邻近条目的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>context-for-vla</th>
+<th>p590 Robo-Pi</th>
+<th>n1166 QuadArm-VLA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>研究对象</td>
+<td>规划器传给策略的文本内容</td>
+<td>程序与模型之间的运行时分工</td>
+<td>高层 VLA 与底层控制器的动作接口</td>
+</tr>
+<tr>
+<td>变量控制</td>
+<td>四层内容 + 三维度单变量</td>
+<td>时间尺度与可逆性两条判据</td>
+<td>结构化中间接口 vs 末端位姿</td>
+</tr>
+<tr>
+<td>与训练的关系</td>
+<td>训练期与部署期上下文必须一致</td>
+<td>不改模型、只改 harness</td>
+<td>接口改变后需重训上层策略</td>
+</tr>
+<tr>
+<td>典型读数</td>
+<td>成功率百分点</td>
+<td>输入 token 与越界次数</td>
+<td>分阶段任务进度</td>
+</tr>
+</tbody>
+</table>
+<p>三者合起来是一张接口表：传什么信息、由谁在什么时候纠错、指令以什么粒度落到控制器。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

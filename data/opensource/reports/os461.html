@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>terminalworld/OpenRUA：ICLR 2027 的 ROS 2 Robot-Use Agent Harness，不开 VLA、不训练也能把机器人变成编码项目 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">terminalworld/OpenRUA：ICLR 2027 的 ROS 2 Robot-Use Agent Harness，不开 VLA、不训练也能把机器人变成编码项目 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="terminalworldopenruaiclr-2027-ros-2-robot-use-agent-harness-vla">terminalworld/OpenRUA：ICLR 2027 的 ROS 2 Robot-Use Agent Harness，不开 VLA、不训练也能把机器人变成编码项目</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/terminalworld/OpenRUA">https://github.com/terminalworld/OpenRUA</a>  </p>
+<p><strong>Stars</strong>: 246 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-28  </p>
+<p><strong>组织</strong>: terminalworld  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-28</p>
+</blockquote>
+<hr />
+<h2 id="vla">不训练 VLA 也能让前沿模型控机器人</h2>
+<p>terminalworld/OpenRUA 是 ICLR 2027 的 OpenRUA: Robot-Use Agent Harness via ROS 2 官方实现，Apache-2.0 许可，2026-09-01 创建、12-27 仍在推送，Python，星标 246，主页 openrua.sh。仓库自述为首个 vibe roboting 项目：把机器人变成一个编码项目，不依赖 VLA 权重、不需要训练，开箱即可用前沿模型写代码驱动真机。</p>
+<p>这条路线与 p590《What Makes a Good Harness for Robot-Use Agents?》是一体两面：论文给出「程序应接管等不到下轮回复的纠正、难撤销动作先检查」的判据，本仓库把持久化会话、控制器调度与工具边界落到 ROS 2 的具体节点、话题和服务上。对没有训练算力、但想先把具身 Agent 闭环跑起来的团队，这是最省事的一类入口。</p>
+<hr />
+<h2 id="_2">四层运行时分工</h2>
+<ol>
+<li><strong>能力暴露层</strong>：把 ROS 2 的话题、服务、动作与参数整理成模型可发现、可调用的工具，避免每个模型 × 每种机器人写一套集成（从 N×M 降到 N+M）。</li>
+<li><strong>持久化代码工作区</strong>：模型生成的代码在同一个会话里运行，中间变量跨环境步保留；传感器读数由程序持有，不必每步塞回模型上下文。</li>
+<li><strong>控制器调度</strong>：在模型推理期间由程序读取传感器并调整指令，处理 $\Delta_c \ll \Delta_m$ 时间尺度上的纠偏。</li>
+<li><strong>前置检查与技能</strong>：运动指令发出前用已保存的深度图与标定做碰撞校验，纯文本技能指导检查项选择，学习到的控制策略可作为工具被调用。</li>
+</ol>
+<p>第 2、3 层正是 os460 的上下文契约与 p588 的常量状态在 ROS 2 侧的工程化：把状态留在程序里，而不是搬进上下文。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.38661">What Makes a Good Harness for Robot-Use Agents?</a></strong> — harness 两条判据与 Robo-Pi，本仓库的判据参照。</li>
+<li><strong><a href="https://openrua.sh">OpenRUA: Robot-Use Agent Harness via ROS 2</a></strong> — 项目主页与 ICLR 2027 配套说明。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.23105">What Should a Planner Tell an Action Model?</a></strong> — 跨层上下文契约，解释为何状态应留在程序里。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.35350">Project MoMaInf: Towards Scaling and Standardizing Sandbox Infrastructure for Embodied Agents</a></strong> — 沙盒基础设施的规格化，可与 ROS 2 工具暴露层对照。</li>
+</ul>
+<hr />
+<h2 id="_3">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/terminalworld/OpenRUA
+cd OpenRUA
+# Apache-2.0；克隆后先读 README 与 openrua.sh 确认
+# ROS 2 发行版、真机/仿真启动顺序与模型密钥配置
+ros2 launch &lt;openrua_bringup&gt; &lt;your_robot&gt;.launch.py
+</code></pre>
+<h2 id="_4">建议的验收顺序</h2>
+<ol>
+<li>先在仿真里列出全部已注册工具并逐个调用，确认越界参数返回结构化错误而不是执行；</li>
+<li>注入一次传感器漂移，比较「程序内控制器纠偏」与「等模型下一轮回复」的越界次数；</li>
+<li>同时报成功率、输入 token、控制周期 p99 与碰撞/越界次数四项，缺一项都无法判断 harness 是否真的更好；</li>
+<li>再上真机，把难撤销动作的前置检查单独开关做消融。</li>
+</ol>
+<hr />
+<h2 id="_5">可核实的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>246</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-09-01 / 2026-12-27</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>论文状态</td>
+<td>ICLR 2027</td>
+</tr>
+</tbody>
+</table>
+<p>仓库描述未给基准分数，本站不补数字。可对照的论文侧口径是 p590 的 EFE Standard 481 项核心任务与每次试验少 48.8% 输入 token；那是 Robo-Pi 的数字，不能记到本仓库头上。</p>
+<hr />
+<h2 id="harness">与邻近 harness 路线的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>OpenRUA</th>
+<th>Robo-Pi（p590）</th>
+<th>Fast-RUA（os440）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>底座</td>
+<td>ROS 2 原生工具与节点</td>
+<td>持久化 Python 工作区</td>
+<td>后训练的亚秒级工具调用模型</td>
+</tr>
+<tr>
+<td>是否需要训练</td>
+<td>不需要</td>
+<td>不需要</td>
+<td>需要后训练</td>
+</tr>
+<tr>
+<td>主要卖点</td>
+<td>开箱即用、零 VLA 权重</td>
+<td>harness 判据的公共基线</td>
+<td>调用时延与吞吐</td>
+</tr>
+<tr>
+<td>适合验证</td>
+<td>工具治理与运行时分工</td>
+<td>可逆性检查与 token 预算</td>
+<td>策略侧推理预算</td>
+</tr>
+</tbody>
+</table>
+<p>三者不互斥：OpenRUA 提供 ROS 2 落点，Robo-Pi 提供判据，Fast-RUA 提供把规划器本身压快的路线。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
