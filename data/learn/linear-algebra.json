@@ -1,7 +1,7 @@
 {
   "id": "linear-algebra",
   "name": "线性代数",
-  "lastUpdated": "2026-12-26T08:40",
+  "lastUpdated": "2026-12-28T14:47",
   "stage": "阶段一：数学与编程基础",
   "importance": "核心",
   "estimatedHours": 60,
@@ -17,10 +17,91 @@
     "解释 SVD 与伪逆的用途，用旋转矩阵和齐次变换计算坐标变换及其逆变换。"
   ],
   "studyGuide": [
-    "首次阅读 [线性代数的数学基础](/learn/linear-algebra/1)，先解释向量空间、线性组合、基和线性映射；SVD 找核空间的代码先看输入输出，积分内积和谱定理练习留待回访。",
-    "结合 [向量运算的几何应用](/learn/linear-algebra/2)、[矩阵运算](/learn/linear-algebra/3) 和 [线性方程组](/learn/linear-algebra/4)，完成点积、叉积、矩阵连乘和方程组求解；逐项标出数组 shape，并给出几何解释。",
-    "学习 [正交性与 QR](/learn/linear-algebra/7)、[最小二乘](/learn/linear-algebra/8)、[特征值](/learn/linear-algebra/9) 和 [SVD](/learn/linear-algebra/10)；用同一组带噪数据比较拟合残差，再按 [数值稳定性](/learn/linear-algebra/14) 检查病态矩阵的敏感性。",
-    "完成 [旋转表示](/learn/linear-algebra/15) 与 [齐次坐标](/learn/linear-algebra/16) 的变换实验；验收时验证旋转矩阵的正交性、变换与逆变换的复合结果，并解释变换顺序。"
+    "按单元一先读 [线性代数的数学基础](/learn/linear-algebra/1)，只做数学：向量空间、基、线性映射；多项式积分内积与谱定理练习留待回访。再看 [向量运算的几何应用](/learn/linear-algebra/2) 建立几何直觉。",
+    "单元二按 [矩阵运算](/learn/linear-algebra/3) → [线性方程组](/learn/linear-algebra/4) → [行列式完整理论](/learn/linear-algebra/6) 阅读；第 4 章先用 Cramer 法则、第 6 章补严格定义，是刻意的两遍读法，不是重复。",
+    "单元三把 [四个基本子空间](/learn/linear-algebra/5)、[正交性与 QR](/learn/linear-algebra/7)、[最小二乘](/learn/linear-algebra/8) 放在同一组带噪数据上对照，逐项标出数组 shape 并画 Strang 图。",
+    "单元四从 [特征值](/learn/linear-algebra/9)、[SVD](/learn/linear-algebra/10) 读到 [Jordan 标准形](/learn/linear-algebra/13) 与 [数值稳定性](/learn/linear-algebra/14)；[正定矩阵与二次型](/learn/linear-algebra/11) 是概览，[二次型完整理论](/learn/linear-algebra/12) 是同一主题的完整推导，同样按两遍读法处理。",
+    "单元五完成 [旋转表示](/learn/linear-algebra/15) 与 [齐次坐标](/learn/linear-algebra/16) 的变换实验，再按兴趣选读 [张量分解](/learn/linear-algebra/17) 与 [三大应用](/learn/linear-algebra/18)；验收时验证旋转矩阵的正交性、变换与逆变换的复合结果，并解释变换顺序。"
+  ],
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "向量空间与线性映射",
+      "goal": "先只做数学，不碰机器人：用二维例子说清线性组合、张成、线性无关、基与线性映射，并解释为什么矩阵乘法顺序不能交换；再用点积与叉积把长度、角度、投影、法向量接回几何。",
+      "prerequisites": [
+        "能解二元一次方程，理解函数、坐标与基本三角函数；第一遍不要求抽象代数。",
+        "运行代码前能创建数组、查看 shape 并做矩阵乘法；可补学 [NumPy 科学计算](/learn/python-scientific-computing/7)。"
+      ],
+      "sections": [
+        1,
+        2
+      ],
+      "checkpoint": "不查公式，说明 2×2 矩阵的两列为什么是基向量经线性映射后的像；并分别用点积、叉积求出一个向量在给定方向上的投影和一个平面的法向量。"
+    },
+    {
+      "id": "unit-02",
+      "title": "矩阵、方程组与消元",
+      "goal": "把「矩阵是算子」落到可手算的算法上：分块与初等变换、LU 分解、Gauss 消元与 RREF、解的结构定理；最后用行列式的七条公理，把前面已经用过一次的 Cramer 法则补上严格定义。",
+      "prerequisites": [
+        "完成单元一；知道矩阵乘法对应线性映射的复合。",
+        "能写出增广矩阵，并用手算完成二元、三元方程组的消元。"
+      ],
+      "sections": [
+        3,
+        4,
+        6
+      ],
+      "checkpoint": "对一个 3×4 增广矩阵手算 RREF，写出通解并判断属于唯一解、无穷多解还是无解；从七条公理推出 2×2 行列式公式，说明 Cramer 法则为什么理论价值大于计算价值。"
+    },
+    {
+      "id": "unit-03",
+      "title": "四个子空间、正交与最小二乘",
+      "goal": "用 Strang 图把秩-零化度、四个子空间及其正交关系统一成一张图；再用 Gram-Schmidt 与 QR 建立正交投影，由此推出正规方程，并比较正规方程、QR 与 SVD 三条最小二乘路径。",
+      "prerequisites": [
+        "完成单元二；会用 RREF 求秩与零空间的基。",
+        "理解行列式的几何意义是体积缩放因子。"
+      ],
+      "sections": [
+        5,
+        7,
+        8
+      ],
+      "checkpoint": "对同一个 3×4 矩阵列出四个子空间的基与维数，画出 Strang 图；用一组带噪数据分别以正规方程和 QR 求解，比较残差与数值稳定性。"
+    },
+    {
+      "id": "unit-04",
+      "title": "谱分解、二次型与数值稳定性",
+      "goal": "从特征值、对角化与谱定理走到 SVD、伪逆与最优低秩近似；把正定矩阵、二次型、Cholesky 与 Jordan 标准形串成谱理论的一体两面，最后用范数与条件数回答「纸上的结论在计算机里还成立吗」。其中第 11 章是概览、第 12 章是同一主题的完整理论，按两遍读法处理，不要当成两个新知识点。",
+      "prerequisites": [
+        "完成单元三；理解正交投影与 QR 分解。",
+        "能说出对称矩阵与普通矩阵在特征值问题上的差别。"
+      ],
+      "sections": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "checkpoint": "用 SVD 对同一矩阵做最优低秩近似并求伪逆，说明 Eckart-Young-Mirsky 定理给出的误差；用 Sylvester 判据与 Cholesky 判断同一个二次型是否正定；用条件数解释为什么病态最小二乘要用 QR 或 SVD 而不是正规方程。"
+    },
+    {
+      "id": "unit-05",
+      "title": "机器人几何与前沿专题",
+      "goal": "把线性代数交回机器人：用旋转矩阵与齐次变换完成坐标变换及其逆变换，再通过张量分解、差分方程、马尔可夫链与图拉普拉斯，看线性代数在更大问题上的形态；最后两章是前沿专题，可按兴趣选读。",
+      "prerequisites": [
+        "完成单元四；能验证旋转矩阵的正交性与变换的复合顺序。",
+        "想深入刚体运动时，可转入 [旋转表示的完整理论](/learn/robot-kinematics/1) 与 [齐次变换与刚体运动](/learn/robot-kinematics/2)。"
+      ],
+      "sections": [
+        15,
+        16,
+        17,
+        18
+      ],
+      "checkpoint": "对一组连续刚体变换验证旋转矩阵的正交性、写出齐次变换的逆，并解释变换顺序为什么不能交换；任选一个专题，说明它用到的矩阵分解是哪一种。"
+    }
   ],
   "sections": [
     {
@@ -255,7 +336,7 @@
       "description": "MIT 经典公开课，35讲完整录像。Strang 教授讲解清晰，是线性代数课程的黄金标准。"
     }
   ],
-  "weeklyPlan": "**第1周**：向量空间、矩阵运算、行列式（MIT 18.06 Lec 1-6 + 3Blue1Brown Ep 1-5）\n**第2周**：线性方程组、高斯消元、LU分解（MIT 18.06 Lec 7-12）\n**第3周**：特征值、对角化、正定矩阵（MIT 18.06 Lec 13-18）\n**第4周**：SVD、最小二乘、伪逆（MIT 18.06 Lec 19-24）\n**第5-6周**：旋转矩阵、四元数、齐次变换（Modern Robotics Ch3 + 大量编程练习）",
+  "weeklyPlan": "**第 1 周 · 单元一**：向量空间与线性映射。读 [线性代数的数学基础](/learn/linear-algebra/1)、[向量运算的几何应用](/learn/linear-algebra/2)，配 MIT 18.06 Lec 1-6 与 3Blue1Brown Ep 1-5。\n**第 2 周 · 单元二**：矩阵、方程组与消元。按 [矩阵运算](/learn/linear-algebra/3) → [线性方程组](/learn/linear-algebra/4) → [行列式完整理论](/learn/linear-algebra/6) 的顺序读，把先看应用的 Cramer 法则补成严格定义。\n**第 3 周 · 单元三**：[四个基本子空间](/learn/linear-algebra/5)、[正交性与 QR](/learn/linear-algebra/7)、[最小二乘](/learn/linear-algebra/8)，配同一组带噪数据的拟合实验。\n**第 4-5 周 · 单元四**：从 [特征值](/learn/linear-algebra/9) 到 [数值稳定性](/learn/linear-algebra/14)，六章按谱理论一条线读；第 11 章概览、第 12 章完整推导。\n**第 6 周 · 单元五**：[旋转表示](/learn/linear-algebra/15)、[齐次坐标](/learn/linear-algebra/16) 的变换实验（Modern Robotics Ch3），[张量分解](/learn/linear-algebra/17) 与 [三大应用](/learn/linear-algebra/18) 按兴趣选读。",
   "maturity": "comprehensive",
   "sectionOrderVersion": 2
 }

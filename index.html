@@ -433,6 +433,27 @@ html[data-theme="light"] .modal-overlay{background:rgba(15,17,21,.45)}
 .lm-block-h{font-size:.72rem;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
 .lm-prereq{display:flex;gap:8px;flex-wrap:wrap}
 .lm-prereq span{font-size:.8rem;padding:6px 13px;border-radius:8px;background:var(--bg3);border:1px solid var(--bd);color:var(--t2)}
+.lt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.lt-unit{border:1px solid var(--bd);border-radius:12px;background:var(--bg2);overflow:hidden}
+.lt-h{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:11px 14px;border-bottom:1px solid var(--bd);cursor:pointer;list-style:none}
+.lt-h::-webkit-details-marker{display:none}
+.lt-h::after{content:'▾';font-size:.72rem;color:var(--t3);margin-left:auto}
+.lt-unit:not([open]) .lt-h::after{content:'▸'}
+.lt-unit[open] .lt-h{border-bottom:1px solid var(--bd)}
+.lt-unit:not([open]) .lt-h{border-bottom:0}
+.lt-n{font-size:.72rem;color:var(--p);background:var(--accent-subtle);border-radius:6px;padding:3px 8px;font-variant-numeric:tabular-nums;flex-shrink:0}
+.lt-title{font-size:.9rem;font-weight:600;color:var(--t1);flex:1;min-width:0}
+.lt-ch{font-size:.72rem;color:var(--t3);flex-shrink:0}
+.lt-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.lt-row{font-size:.82rem;color:var(--t2);line-height:1.7}
+.lt-lab{color:var(--t3);font-size:.72rem;margin-right:6px}
+.lt-pre-i{display:block}
+.lt-secs{display:flex;flex-direction:column;gap:6px}
+.lt-sec{display:flex;gap:9px;align-items:baseline;padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg3);color:var(--t1);font-size:.8rem;text-decoration:none}
+.lt-sec:hover{border-color:var(--card-hover-border)}
+.lt-sec.done{border-left:3px solid var(--gn)}
+.lt-sec-n{color:var(--t3);font-variant-numeric:tabular-nums;flex-shrink:0;min-width:18px}
+.lt-check{font-size:.8rem;color:var(--t2);line-height:1.7;background:var(--accent-subtle);border-radius:8px;padding:9px 11px}
 .lm-tier{margin-bottom:24px}
 .lm-tier-h{display:flex;align-items:center;gap:9px;margin-bottom:11px}
 .lm-tier-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
@@ -2119,6 +2140,36 @@ function _renderModuleOverview(modId, d, opts){
         h+=`<div class="lm-block"><div class="lm-block-h">前置要求</div><div class="lm-prereq">`;
         pre.forEach(p=>{h+=`<span>${renderMd(p)}</span>`});
         h+=`</div></div>`;
+    }
+
+    // 学习路线：按先修依赖串成线性单元，章节号引用，不改变章节顺序与进度
+    const track=Array.isArray(d.learningTrack)?d.learningTrack:(Array.isArray(meta.learningTrack)?meta.learningTrack:[]);
+    if(track.length){
+        h+=`<section class="lm-block"><h2 class="lm-block-h">学习路线</h2>`;
+        h+=`<p class="learn-note">按先修依赖排列的 ${track.length} 个单元，单元内按下列顺序阅读。</p><ol class="lt-list">`;
+        const resumeUnit=resumeLearnSection(modId,prog,secs.length);
+        const active=track.findIndex(u=>(Array.isArray(u.sections)?u.sections:[]).some(n=>n-1===resumeUnit));
+        track.forEach((u,k)=>{
+            const nums=Array.isArray(u.sections)?u.sections.filter(n=>Number.isInteger(n)&&n>=1&&n<=secs.length):[];
+            const done=nums.filter(n=>read.has(n-1)).length;
+            h+=`<li><details class="lt-unit"${k===active?' open':''}><summary class="lt-h"><span class="lt-n">${String(k+1).padStart(2,'0')}</span>`;
+            h+=`<span class="lt-title">${learnEsc(u.title||'')}</span>`;
+            h+=`<span class="lt-ch">${nums.length} 章${done?' · 已完成 '+done+'/'+nums.length:''}</span></summary><div class="lt-body">`;
+            if(u.goal)h+=`<div class="lt-row"><span class="lt-lab">目标</span>${renderMd(String(u.goal))}</div>`;
+            const ups=learnStrings(u.prerequisites);
+            if(ups.length)h+=`<div class="lt-row"><span class="lt-lab">前置</span>${ups.map(x=>'<span class="lt-pre-i">'+renderMd(x)+'</span>').join('')}</div>`;
+            if(nums.length){
+                h+=`<div class="lt-secs">`;
+                nums.forEach(n=>{
+                    const sm=secs[n-1]||{};
+                    h+=`<a class="lt-sec${read.has(n-1)?' done':''}" data-spa="1" href="${learnPath(modId,n-1)}"><span class="lt-sec-n">${String(n).padStart(2,'0')}</span><span>${learnEsc(String(sm.title||('第 '+n+' 章')))}</span></a>`;
+                });
+                h+=`</div>`;
+            }
+            if(u.checkpoint)h+=`<div class="lt-check"><span class="lt-lab">验收自测</span>${renderMd(String(u.checkpoint))}</div>`;
+            h+=`</div></details></li>`;
+        });
+        h+=`</ol></section>`;
     }
 
     // 按 tier 分组的章节大纲

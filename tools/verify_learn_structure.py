@@ -11,6 +11,7 @@
   7. 内链 /learn/<mod>/<idx> 不得越界
   8. learn 与 learn-split 分片数量、元数据一致
  11. 正文 [viz:id] 必须独占一行、位于代码块外、且已在 learn-viz.js 注册
+ 12. learningTrack（可选）结构、章节号范围、全覆盖与分片同步
 
 用法：python tools/verify_learn_structure.py
 退出码 1 表示有必修问题。
@@ -266,6 +267,46 @@ def main():
         fails.append('交互图解引用问题 %s' % viz_bad[:5])
     else:
         print('     已注册组件 %d，正文引用 %d' % (len(viz_ids), viz_count))
+
+    # --- 12 学习路线（可选字段；存在即校验，单元测试沙箱无该字段时跳过） ---
+    track_bad = []
+    for mid, d in mods.items():
+        tr = d.get('learningTrack')
+        if tr is None:
+            continue
+        ipath = os.path.join(SPLIT, mid, '_index.json')
+        ixtr = read_json(ipath) if os.path.exists(ipath) else {}
+        if ixtr.get('learningTrack') != tr:
+            track_bad.append(mid + ': learningTrack 未同步到分片（跑 sync_learn_split.py）')
+        if not isinstance(tr, list) or not tr:
+            track_bad.append(mid + ': learningTrack 必须是非空数组')
+            continue
+        covered, ids = [], set()
+        total = len(d.get('sections', []))
+        for k, u in enumerate(tr, 1):
+            if not isinstance(u, dict):
+                track_bad.append('%s/unit-%d: 单元必须是对象' % (mid, k))
+                continue
+            for key in ('id', 'title', 'goal', 'prerequisites', 'sections', 'checkpoint'):
+                if u.get(key) in (None, '', []):
+                    track_bad.append('%s/unit-%d: 缺 %s' % (mid, k, key))
+            uid = u.get('id')
+            if uid in ids:
+                track_bad.append('%s/unit-%d: 单元 id 重复' % (mid, k))
+            ids.add(uid)
+            nums = u.get('sections')
+            if not isinstance(nums, list):
+                continue
+            for n in nums:
+                if not isinstance(n, int) or isinstance(n, bool) or not (1 <= n <= total):
+                    track_bad.append('%s/unit-%d: 章节号越界 %r' % (mid, k, n))
+                else:
+                    covered.append(n)
+        if sorted(covered) != list(range(1, total + 1)):
+            track_bad.append(mid + ': 学习路线必须恰好覆盖全部章节一次')
+    print('[12] 学习路线问题: %d %s' % (len(track_bad), track_bad[:5]))
+    if track_bad:
+        fails.append('学习路线问题 %s' % track_bad[:5])
 
     print('\n' + '=' * 60)
     for w in warns:
