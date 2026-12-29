@@ -1,7 +1,7 @@
 {
   "id": "linear-algebra",
   "name": "线性代数",
-  "lastUpdated": "2026-12-28T15:04",
+  "lastUpdated": "2026-12-29T09:20",
   "stage": "阶段一：数学与编程基础",
   "importance": "核心",
   "estimatedHours": 60,
@@ -18,9 +18,9 @@
   ],
   "studyGuide": [
     "按单元一先读 [线性代数的数学基础](/learn/linear-algebra/1)，只做数学：向量空间、基、线性映射；多项式积分内积与谱定理练习留待回访。再看 [向量运算的几何应用](/learn/linear-algebra/2) 建立几何直觉。",
-    "单元二按 [矩阵运算](/learn/linear-algebra/3) → [线性方程组](/learn/linear-algebra/4) → [行列式完整理论](/learn/linear-algebra/5) 阅读；第 4 章先用 Cramer 法则、第 6 章补严格定义，是刻意的两遍读法，不是重复。",
+    "单元二按 [矩阵运算](/learn/linear-algebra/3) → [线性方程组](/learn/linear-algebra/4) → [行列式完整理论](/learn/linear-algebra/5) 阅读；第 4 章先用 Cramer 法则、第 5 章补严格定义，是刻意的两遍读法，不是重复。",
     "单元三把 [四个基本子空间](/learn/linear-algebra/6)、[正交性与 QR](/learn/linear-algebra/7)、[最小二乘](/learn/linear-algebra/8) 放在同一组带噪数据上对照，逐项标出数组 shape 并画 Strang 图。",
-    "单元四从 [特征值](/learn/linear-algebra/9)、[SVD](/learn/linear-algebra/12) 读到 [Jordan 标准形](/learn/linear-algebra/13) 与 [数值稳定性](/learn/linear-algebra/14)；[正定矩阵与二次型](/learn/linear-algebra/10) 是概览，[二次型完整理论](/learn/linear-algebra/11) 是同一主题的完整推导，同样按两遍读法处理。",
+    "按 [特征值](/learn/linear-algebra/9) → [正定矩阵](/learn/linear-algebra/10) → [二次型证明](/learn/linear-algebra/11) → [SVD](/learn/linear-algebra/12) 阅读。Jordan 标准形是不可对角化的分支，最后用条件数回看之前的求解方法。",
     "单元五完成 [旋转表示](/learn/linear-algebra/15) 与 [齐次坐标](/learn/linear-algebra/16) 的变换实验，再按兴趣选读 [张量分解](/learn/linear-algebra/17) 与 [三大应用](/learn/linear-algebra/18)；验收时验证旋转矩阵的正交性、变换与逆变换的复合结果，并解释变换顺序。"
   ],
   "learningTrack": [
@@ -41,17 +41,17 @@
     {
       "id": "unit-02",
       "title": "矩阵、方程组与消元",
-      "goal": "把「矩阵是算子」落到可手算的算法上：分块与初等变换、LU 分解、Gauss 消元与 RREF、解的结构定理；最后用行列式的七条公理，把前面已经用过一次的 Cramer 法则补上严格定义。",
+      "goal": "从矩阵乘法、分块与初等变换进入消元，再用归一化、交替性、多重线性三条公理定义行列式，回头解释方阵的 Cramer 法则。",
       "prerequisites": [
         "完成单元一；知道矩阵乘法对应线性映射的复合。",
-        "能写出增广矩阵，并用手算完成二元、三元方程组的消元。"
+        "能将一个二元一次方程组的系数与右端分别列出；消元本身是本单元要学的内容。"
       ],
       "sections": [
         3,
         4,
         5
       ],
-      "checkpoint": "对一个 3×4 增广矩阵手算 RREF，写出通解并判断属于唯一解、无穷多解还是无解；从七条公理推出 2×2 行列式公式，说明 Cramer 法则为什么理论价值大于计算价值。"
+      "checkpoint": "对一个 3×4 增广矩阵手算 RREF，写出通解并判断属于唯一解、无穷多解还是无解；从三条定义公理推出 2×2 行列式公式，说明 Cramer 法则为什么理论价值大于计算价值。"
     },
     {
       "id": "unit-03",
@@ -71,10 +71,10 @@
     {
       "id": "unit-04",
       "title": "谱分解、二次型与数值稳定性",
-      "goal": "从特征值、对角化与谱定理走到 SVD、伪逆与最优低秩近似；把正定矩阵、二次型、Cholesky 与 Jordan 标准形串成谱理论的一体两面，最后用范数与条件数回答「纸上的结论在计算机里还成立吗」。其中第 11 章是概览、第 12 章是同一主题的完整理论，按两遍读法处理，不要当成两个新知识点。",
+      "goal": "从对称矩阵的谱定理出发，第 10 章用二次型认识正定性，第 11 章用惯性定理与判据证明它。第 12 章将正交分解推广到矩形矩阵的 SVD，第 13 章处理不可对角化的方阵，第 14 章解释这些运算对误差有多敏感。",
       "prerequisites": [
         "完成单元三；理解正交投影与 QR 分解。",
-        "能说出对称矩阵与普通矩阵在特征值问题上的差别。"
+        "会计算矩阵作用于向量的结果；特征值与谱定理从本单元开始学习。"
       ],
       "sections": [
         9,
@@ -91,7 +91,7 @@
       "title": "机器人几何与前沿专题",
       "goal": "把线性代数交回机器人：用旋转矩阵与齐次变换完成坐标变换及其逆变换，再通过张量分解、差分方程、马尔可夫链与图拉普拉斯，看线性代数在更大问题上的形态；最后两章是前沿专题，可按兴趣选读。",
       "prerequisites": [
-        "完成单元四；能验证旋转矩阵的正交性与变换的复合顺序。",
+        "能计算矩阵乘积，识别正交矩阵；本单元才把它们用于刚体变换。",
         "想深入刚体运动时，可转入 [旋转表示的完整理论](/learn/robot-kinematics/1) 与 [齐次变换与刚体运动](/learn/robot-kinematics/2)。"
       ],
       "sections": [
@@ -153,22 +153,23 @@
       "description": "MIT 经典公开课，35讲完整录像。Strang 教授讲解清晰，是线性代数课程的黄金标准。"
     }
   ],
-  "weeklyPlan": "**第 1 周 · 单元一**：向量空间与线性映射。读 [线性代数的数学基础](/learn/linear-algebra/1)、[向量运算的几何应用](/learn/linear-algebra/2)，配 MIT 18.06 Lec 1-6 与 3Blue1Brown Ep 1-5。\n**第 2 周 · 单元二**：矩阵、方程组与消元。按 [矩阵运算](/learn/linear-algebra/3) → [线性方程组](/learn/linear-algebra/4) → [行列式完整理论](/learn/linear-algebra/5) 的顺序读，把先看应用的 Cramer 法则补成严格定义。\n**第 3 周 · 单元三**：[四个基本子空间](/learn/linear-algebra/6)、[正交性与 QR](/learn/linear-algebra/7)、[最小二乘](/learn/linear-algebra/8)，配同一组带噪数据的拟合实验。\n**第 4-5 周 · 单元四**：从 [特征值](/learn/linear-algebra/9) 到 [数值稳定性](/learn/linear-algebra/14)，六章按谱理论一条线读；第 11 章概览、第 12 章完整推导。\n**第 6 周 · 单元五**：[旋转表示](/learn/linear-algebra/15)、[齐次坐标](/learn/linear-algebra/16) 的变换实验（Modern Robotics Ch3），[张量分解](/learn/linear-algebra/17) 与 [三大应用](/learn/linear-algebra/18) 按兴趣选读。",
+  "weeklyPlan": "**第 1 周 · 单元一**：向量空间与线性映射。读 [线性代数的数学基础](/learn/linear-algebra/1)、[向量运算的几何应用](/learn/linear-algebra/2)，配 MIT 18.06 Lec 1-6 与 3Blue1Brown Ep 1-5。\n**第 2 周 · 单元二**：矩阵、方程组与消元。按 [矩阵运算](/learn/linear-algebra/3) → [线性方程组](/learn/linear-algebra/4) → [行列式完整理论](/learn/linear-algebra/5) 的顺序读，把先看应用的 Cramer 法则补成严格定义。\n**第 3 周 · 单元三**：[四个基本子空间](/learn/linear-algebra/6)、[正交性与 QR](/learn/linear-algebra/7)、[最小二乘](/learn/linear-algebra/8)，配同一组带噪数据的拟合实验。\n**第 4-5 周 · 单元四**：从 [特征值](/learn/linear-algebra/9) 到 [数值稳定性](/learn/linear-algebra/14)，六章按谱理论一条线读；第 10 章概览、第 11 章完整推导，第 12 章转入 SVD。\n**第 6 周 · 单元五**：[旋转表示](/learn/linear-algebra/15)、[齐次坐标](/learn/linear-algebra/16) 的变换实验（Modern Robotics Ch3），[张量分解](/learn/linear-algebra/17) 与 [三大应用](/learn/linear-algebra/18) 按兴趣选读。",
   "maturity": "comprehensive",
   "sectionOrderVersion": 2,
   "sectionsMeta": [
     {
       "id": "sec-01",
       "title": "线性代数的数学基础：从向量空间到线性映射",
-      "lastUpdated": "2026-04-28T14:47",
-      "chars": 11343,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 11732,
       "shortTitle": "线性代数的数学基础",
       "difficulty": "入门",
       "estimatedMinutes": 12,
       "tier": 0,
-      "readingMinutes": 12,
+      "readingMinutes": 13,
       "headings": [
-        "为什么要先学数学，再看机器人",
+        "先动手：知道两个方向，就能预测整个平面吗？",
+        "为什么把这个例子推广到向量空间",
         "一、向量空间：不止是“带箭头的东西”",
         "二、线性组合、张成、线性无关、基",
         "三、线性映射：线性代数研究的真正对象",
@@ -182,13 +183,13 @@
         "参考答案（关键思路）",
         "小结"
       ],
-      "summary": "后面的章节会大量用到旋转矩阵、Jacobian、SVD——但如果不先理解线性代数到底在研究什么，这些东西会沦为一堆需要背的公式。这一节我们彻底回到数学本身：不提机器人，只讲定义、定理、几何直觉、历史脉络。"
+      "summary": "在方格纸上画两支箭头：向右一步是 $e_1=(1,0)$，向上一步是 $e_2=(0,1)$。位置 $(2,1)$ 可以走两步向右、一步向上，所以它等于 $2e_1+e_2$。这里的 2 和 1 是坐标，两支箭头是我们选的基。"
     },
     {
       "id": "sec-02",
       "title": "向量运算的几何应用：点积、叉积、投影与机器人",
-      "lastUpdated": "2026-11-05T08:30",
-      "chars": 12255,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 12256,
       "shortTitle": "向量运算的几何应用",
       "difficulty": "入门",
       "estimatedMinutes": 4,
@@ -211,13 +212,13 @@
         "十三、常见误区与自查清单",
         "十四、练习"
       ],
-      "summary": "前面几节从纯数学角度建立了线性代数的完整理论。本节回到具体应用——展示点积、叉积、投影如何在机器人系统中每天使用。"
+      "summary": "第 1 章用基和坐标表示了一个向量。现在要回答三个几何问题：两支箭头的夹角有多大，投影有多长，怎样找到垂直于它们的方向？本节回到具体应用——展示点积、叉积、投影如何在机器人系统中每天使用。"
     },
     {
       "id": "sec-03",
       "title": "矩阵运算的完整体系：分块、初等、LU 分解",
-      "lastUpdated": "2026-10-27",
-      "chars": 8962,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 8968,
       "shortTitle": "矩阵运算的完整体系",
       "difficulty": "中级",
       "estimatedMinutes": 8,
@@ -236,13 +237,13 @@
         "九、数学练习",
         "参考答案要点"
       ],
-      "summary": "上一节我们强调：矩阵是线性映射在某组基下的表示。这一节系统讲矩阵运算本身——加减乘、分块、初等变换、LU 分解——每一个运算背后都有明确的几何/代数含义，不是随便定义的。"
+      "summary": "第 1 章给出了矩阵的含义：矩阵是线性映射在某组基下的表示。这一节系统讲矩阵运算本身——加减乘、分块、初等变换、LU 分解——每一个运算背后都有明确的几何/代数含义，不是随便定义的。"
     },
     {
       "id": "sec-04",
       "title": "线性方程组的完整理论：Gauss 消元、RREF 与解的结构",
-      "lastUpdated": "2026-10-27",
-      "chars": 7161,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 7284,
       "shortTitle": "线性方程组的完整理论",
       "difficulty": "中级",
       "estimatedMinutes": 7,
@@ -262,13 +263,13 @@
         "十、数学练习",
         "参考答案"
       ],
-      "summary": "线性方程组是线性代数的起点——高斯 2000 年前就开始研究。本节的目标是彻底搞清楚： - 一个方程组有没有解？（相容性） - 如果有解，有多少个解？（唯一性） - 如果有无穷多解，解长什么样？（解的结构）"
+      "summary": "上一章把初等行变换写成矩阵乘法；这一章用它们求解方程组。本节的目标是彻底搞清楚： - 一个方程组有没有解？（相容性） - 如果有解，有多少个解？（唯一性） - 如果有无穷多解，解长什么样？（解的结构）"
     },
     {
       "id": "sec-05",
-      "title": "行列式完整理论：七条公理、Laplace 展开、Cramer 法则",
-      "lastUpdated": "2026-10-27",
-      "chars": 7174,
+      "title": "行列式完整理论：三条定义公理、Laplace 展开与 Cramer 法则",
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 7252,
       "shortTitle": "行列式完整理论",
       "difficulty": "中级",
       "estimatedMinutes": 6,
@@ -293,8 +294,8 @@
     {
       "id": "sec-06",
       "title": "四个基本子空间：Strang 的灵魂章节",
-      "lastUpdated": "2026-12-20T08:40",
-      "chars": 17970,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 18009,
       "shortTitle": "四个基本子空间",
       "difficulty": "中级",
       "estimatedMinutes": 6,
@@ -361,8 +362,8 @@
     {
       "id": "sec-08",
       "title": "线性方程组与最小二乘",
-      "lastUpdated": "2026-11-08T08:35",
-      "chars": 13738,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 13931,
       "shortTitle": "线性方程组与最小二乘",
       "difficulty": "中级",
       "estimatedMinutes": 3,
@@ -386,7 +387,7 @@
         "八、数学练习",
         "参考答案"
       ],
-      "summary": "前面讲过线性方程组的完整理论。但大量实际问题——数据拟合、传感器融合、系统辨识——都是过定的（方程比未知数多），没有精确解。最小二乘是“次优”选择。"
+      "summary": "上一章把向量投影到子空间。最小二乘用同一个想法解决拟合问题：如果观测向量不在系数矩阵的列空间里，就用列空间中离它最近的向量代替它。即使精确解存在，这一定义也适用，此时最小残差为零。"
     },
     {
       "id": "sec-09",
@@ -424,8 +425,8 @@
     {
       "id": "sec-10",
       "title": "正定矩阵与二次型",
-      "lastUpdated": "2026-11-22T08:35",
-      "chars": 17139,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 17234,
       "shortTitle": "正定矩阵与二次型",
       "difficulty": "中级",
       "estimatedMinutes": 6,
@@ -450,18 +451,18 @@
         "深入五：机器人里的三个落点——质量矩阵、协方差与 LQR 代价",
         "练习补充"
       ],
-      "summary": "正定矩阵是机器人学和优化理论的核心概念： - 质量矩阵 M(q) 是正定的 → 保证动力学方程有唯一解 - 协方差矩阵 Σ 是半正定的 → 卡尔曼滤波的数学基础 - 优化问题的 Hessian 矩阵正定 → 确认是局部最小值 - LQR 控制中的 Q 和 R 矩阵要求正(半)定 → 保证代价函数有下界"
+      "summary": "正定矩阵是机器人学和优化理论的核心概念： - 质量矩阵 M(q) 是正定的 → 保证动力学方程有唯一解 - 协方差矩阵 Σ 是半正定的 → 卡尔曼滤波的数学基础 - 无约束二阶连续可微问题在驻点处 Hessian 正定 → 该驻点是严格局部极小点；只看 Hessian 不检查梯度是不够的 - LQR 控制中的 Q 和 R 矩阵要求正(半)定 → 保证代价函数"
     },
     {
       "id": "sec-11",
       "title": "二次型完整理论：惯性定理、Sylvester 判据、Cholesky",
-      "lastUpdated": "2026-12-26T08:40",
-      "chars": 15791,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 16015,
       "shortTitle": "二次型完整理论",
       "difficulty": "中级",
       "estimatedMinutes": 5,
       "tier": 1,
-      "readingMinutes": 15,
+      "readingMinutes": 16,
       "headings": [
         "二次型：从“一个二次函数”到“一整套理论”",
         "一、二次型的矩阵表示",
@@ -487,8 +488,8 @@
     {
       "id": "sec-12",
       "title": "SVD 分解",
-      "lastUpdated": "2026-11-09T08:30",
-      "chars": 16170,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 16223,
       "shortTitle": "SVD 分解",
       "difficulty": "中级",
       "estimatedMinutes": 4,
@@ -549,8 +550,8 @@
     {
       "id": "sec-14",
       "title": "矩阵范数、条件数与数值稳定性：当浮点进入线性代数",
-      "lastUpdated": "2026-10-27",
-      "chars": 7879,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 7938,
       "shortTitle": "矩阵范数、条件数与数值稳定性",
       "difficulty": "高级",
       "estimatedMinutes": 7,
@@ -569,14 +570,14 @@
         "九、数学练习",
         "参考答案要点"
       ],
-      "summary": "在纸上 $\\det A = 0$ 要么成立要么不成立，$Ax = b$ 要么有解要么无解。但在计算机里没有绝对的零——浮点数有 $2^{-52} \\approx 10^{-16}$ 的相对精度。这就带来一系列“数值线性代数”的问题，本节系统讲解。"
+      "summary": "在纸上 $\\det A = 0$ 要么成立要么不成立，$Ax = b$ 要么有解要么无解。浮点数能精确表示零；问题是经过舍入和消去，一个理论上应为零的计算结果可能只是很小。IEEE 754 双精度中，1 与下一个较大浮点数之间的间距是 $2^{-52}$，因此判断数值秩时要结合数据尺度和误差，而不是一概与零作精确比较。这就带来一系列“数值线性代数”的问题，本"
     },
     {
       "id": "sec-15",
       "title": "旋转表示与 SO(3)",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:20",
       "chars": 7290,
-      "shortTitle": "旋转表示与 SO",
+      "shortTitle": "旋转表示与 SO(3)",
       "difficulty": "高级",
       "estimatedMinutes": 8,
       "tier": 2,
@@ -592,9 +593,9 @@
     {
       "id": "sec-16",
       "title": "齐次坐标与 SE(3)",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:20",
       "chars": 5779,
-      "shortTitle": "齐次坐标与 SE",
+      "shortTitle": "齐次坐标与 SE(3)",
       "difficulty": "高级",
       "estimatedMinutes": 6,
       "tier": 2,
@@ -663,7 +664,7 @@
       "summary": "前面几节建立了线性代数的完整理论。本节展示三个在现代应用中无处不在的线性代数应用——这是 Strang 在 MIT 18.06 中花了整整半学期讲的内容，把前面所有抽象工具都用上了。"
     }
   ],
-  "readingMinutes": 193,
+  "readingMinutes": 195,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 193885
+  "chars": 195145
 }

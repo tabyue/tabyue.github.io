@@ -4,10 +4,10 @@
   "stage": "阶段一：数学与编程基础",
   "importance": "重要",
   "estimatedHours": 40,
-  "lastUpdated": "2026-11-11T08:30",
+  "lastUpdated": "2026-12-29T09:20",
   "description": "机器人底层控制、实时系统、ROS2 核心节点通常用 C++ 编写。不需要精通所有 C++ 特性，但智能指针、多线程和 CMake 是必须掌握的。",
   "prerequisites": [
-    "基础编程经验"
+    "至少用一种语言写过变量、分支与循环；起步只需支持现代 C++ 的编译器，协程示例再切到 C++20。"
   ],
   "resources": [
     {
@@ -47,9 +47,98 @@
       "description": "C++ 标准库完整参考，查 API 的首选。"
     }
   ],
-  "weeklyPlan": "**第1周**：Modern C++ 语法、智能指针、lambda、optional\n**第2周**：多线程编程（mutex、atomic、condition_variable）\n**第3周**：CMake 构建系统 + Eigen 线性代数库\n**第4周**：写一个 ROS2 C++ 节点（订阅传感器 + 发布控制指令）",
+  "weeklyPlan": "**第 1 周｜从源文件走到对象生命周期**（第 1–4 章）：[C++ 语言基础](/learn/cpp-fundamentals/1) → [面向对象编程](/learn/cpp-fundamentals/4)。\n**第 2 周｜用作用域表达所有权**（第 5–7 章）：[RAII 与资源管理](/learn/cpp-fundamentals/5) → [STL 容器与算法](/learn/cpp-fundamentals/7)。\n**第 3–4 周｜用泛型与构建系统组织数值代码**（第 8–12 章）：[模板与泛型编程](/learn/cpp-fundamentals/8) → [Eigen 线性代数库](/learn/cpp-fundamentals/12)。\n**第 5–6 周｜从可靠接口到并发执行**（第 13–17 章）：[C++ 错误处理策略](/learn/cpp-fundamentals/13) → [协程(Coroutines)与异步I…](/learn/cpp-fundamentals/17)。\n**第 7 周｜从吞吐量走到实时部署**（第 18–20 章）：[C++ 性能优化](/learn/cpp-fundamentals/18) → [C++ 端侧 ML 推理](/learn/cpp-fundamentals/20)。",
   "maturity": "comprehensive",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "从源文件走到对象生命周期",
+      "goal": "先区分编译与链接，再看指针、引用与参数传递，最后用构造和析构解释一个对象何时存在。",
+      "prerequisites": [
+        "能运行编译器，知道变量、条件和循环。"
+      ],
+      "sections": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "checkpoint": "用一个头文件和两个源文件构建小程序；分别按值和按引用传参，说明对象是否被复制、何时析构。"
+    },
+    {
+      "id": "unit-02",
+      "title": "用作用域表达所有权",
+      "goal": "从 RAII 的一般原则出发，把它分别落实为智能指针和标准容器；先决定所有者，再决定如何访问元素。",
+      "prerequisites": [
+        "能画出局部对象从构造到析构的时间线。"
+      ],
+      "sections": [
+        5,
+        6,
+        7
+      ],
+      "checkpoint": "让资源由 unique_ptr 持有，移交给另一个对象；说明异常退出时为什么不必手写清理，以及 vector 扩容对已有引用的影响。"
+    },
+    {
+      "id": "unit-03",
+      "title": "用泛型与构建系统组织数值代码",
+      "goal": "先写函数模板，再在模板实战中看类型约束与 Eigen，随后用现代语法和 CMake 把可复用的小型数值工程编译起来。",
+      "prerequisites": [
+        "会用标准容器，能把声明和定义分开。"
+      ],
+      "sections": [
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "checkpoint": "实现一个能处理两种数值类型的小函数；用 CMake 为调用方建立目标，编译一个 Eigen 矩阵乘法并核对维数。"
+    },
+    {
+      "id": "unit-04",
+      "title": "从可靠接口到并发执行",
+      "goal": "先约定失败如何传递、状态如何组织，再让线程共享数据。最后区分协程挂起与线程并行。",
+      "prerequisites": [
+        "会用作用域管理资源并拆分模块。"
+      ],
+      "sections": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "checkpoint": "为一个读取传感器的接口约定失败返回；画出生产者与消费者的停止次序，指出锁保护什么、等待条件是什么。"
+    },
+    {
+      "id": "unit-05",
+      "title": "从吞吐量走到实时部署",
+      "goal": "先用基准识别慢在哪里，再区分平均吞吐量和最坏时延；用端侧推理检查数据复制、调度与推理开销。",
+      "prerequisites": [
+        "会定位共享资源，并能编译、计时和重复运行同一程序。"
+      ],
+      "sections": [
+        18,
+        19,
+        20
+      ],
+      "checkpoint": "给一个周期任务同时报告平均、尾部和最大观测时延；解释为什么单次基准跑得快并不能证明满足实时截止期。"
+    }
+  ],
+  "learningObjectives": [
+    "解释对象生命周期、引用有效期及资源所有权。",
+    "用模板、标准库、CMake 与 Eigen 组织可构建的数值程序。",
+    "区分并发正确性、平均吞吐与实时截止期，并用测量支持优化决定。"
+  ],
+  "studyGuide": [
+    "[C++ 语言基础](/learn/cpp-fundamentals/1)：每看到一个指针，先区分「指向谁」和「谁负责释放」。在写类之前先手画一次函数调用的作用域。",
+    "[RAII 与资源管理](/learn/cpp-fundamentals/5)：把裸指针借用、唯一所有权、共享所有权分开写；容器练习先用标准算法而不是手工管理缓冲区。",
+    "[模板与泛型编程](/learn/cpp-fundamentals/8)：两章模板不是两门新课：第一章学语法，第二章读实例。Eigen 先看接口，等 CMake 目标建好后再编译。",
+    "[C++ 错误处理策略](/learn/cpp-fundamentals/13)：线程入门章只掌握生命周期与锁，下一章再做队列和同步；协程不能替代共享数据上的同步。",
+    "[C++ 性能优化](/learn/cpp-fundamentals/18)：先保留基准输入和编译选项，再做一项优化；端侧推理是综合案例，不是入门编译环境的前置要求。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -175,32 +264,30 @@
     },
     {
       "id": "sec-05",
-      "title": "STL 容器与算法：vector、map、迭代器、Lambda",
-      "lastUpdated": "2026-10-27",
-      "chars": 8447,
-      "shortTitle": "STL 容器与算法",
+      "title": "RAII 与资源管理",
+      "lastUpdated": "2026-04-19T16:45",
+      "chars": 6170,
+      "shortTitle": "RAII 与资源管理",
       "difficulty": "入门",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 7,
       "tier": 0,
-      "readingMinutes": 10,
+      "readingMinutes": 7,
       "headings": [
-        "STL：C++ 的标准“工具箱”",
-        "一、序列容器",
-        "二、关联容器",
-        "三、迭代器",
-        "四、STL 算法精选",
-        "五、string 与 string_view",
-        "六、容器选择指南",
-        "七、练习",
+        "RAII：C++ 最核心的设计哲学",
+        "什么是 RAII？",
+        "RAII 在机器人中的应用",
+        "RAII 的三个规则",
+        "Move 语义：避免不必要的拷贝",
+        "练习",
         "参考答案"
       ],
-      "summary": "STL（Standard Template Library）提供了通用的容器（数据结构）和算法，是 C++ 程序员每天使用的核心工具。掌握 STL 是写出高效现代 C++ 的前提。"
+      "summary": "RAII（Resource Acquisition Is Initialization） 是 C++ 最重要的编程范式。理解 RAII，就理解了为什么 C++ 可以同时做到高性能和内存安全。"
     },
     {
       "id": "sec-06",
       "title": "智能指针与现代内存管理：告别 new/delete",
-      "lastUpdated": "2026-10-27",
-      "chars": 6037,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 6034,
       "shortTitle": "智能指针与现代内存管理",
       "difficulty": "入门",
       "estimatedMinutes": 3,
@@ -223,50 +310,29 @@
     },
     {
       "id": "sec-07",
-      "title": "RAII 与资源管理",
-      "lastUpdated": "2026-04-19T16:45",
-      "chars": 6170,
-      "shortTitle": "RAII 与资源管理",
+      "title": "STL 容器与算法：vector、map、迭代器、Lambda",
+      "lastUpdated": "2026-10-27",
+      "chars": 8447,
+      "shortTitle": "STL 容器与算法",
       "difficulty": "入门",
-      "estimatedMinutes": 7,
+      "estimatedMinutes": 5,
       "tier": 0,
-      "readingMinutes": 7,
+      "readingMinutes": 10,
       "headings": [
-        "RAII：C++ 最核心的设计哲学",
-        "什么是 RAII？",
-        "RAII 在机器人中的应用",
-        "RAII 的三个规则",
-        "Move 语义：避免不必要的拷贝",
-        "练习",
+        "STL：C++ 的标准“工具箱”",
+        "一、序列容器",
+        "二、关联容器",
+        "三、迭代器",
+        "四、STL 算法精选",
+        "五、string 与 string_view",
+        "六、容器选择指南",
+        "七、练习",
         "参考答案"
       ],
-      "summary": "RAII（Resource Acquisition Is Initialization） 是 C++ 最重要的编程范式。理解 RAII，就理解了为什么 C++ 可以同时做到高性能和内存安全。"
+      "summary": "STL（Standard Template Library）提供了通用的容器（数据结构）和算法，是 C++ 程序员每天使用的核心工具。掌握 STL 是写出高效现代 C++ 的前提。"
     },
     {
       "id": "sec-08",
-      "title": "Modern C++ (C++17/20)",
-      "lastUpdated": "",
-      "chars": 7223,
-      "shortTitle": "Modern C++",
-      "difficulty": "中级",
-      "estimatedMinutes": 8,
-      "tier": 1,
-      "readingMinutes": 8,
-      "headings": [
-        "Modern C++：写出安全、高效的机器人代码",
-        "最重要的新特性",
-        "智能指针——Modern C++ 最重要的改进",
-        "智能指针（核心！）",
-        "Lambda 表达式",
-        "std::optional (C++17)",
-        "Modern C++ 速查表",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "C++11/14/17/20 引入了大量新特性，让代码更安全、更简洁。机器人项目中常用的 Modern C++ 特性："
-    },
-    {
-      "id": "sec-09",
       "title": "模板与泛型编程",
       "lastUpdated": "2026-04-19T16:45",
       "chars": 6147,
@@ -289,9 +355,9 @@
       "summary": "在机器人编程中，很多算法对不同数据类型是通用的。比如 PID 控制器可以用于 float 也可以用于 double；滤波器可以处理标量也可以处理向量。模板让你只写一份代码就能处理所有类型。"
     },
     {
-      "id": "sec-10",
+      "id": "sec-09",
       "title": "C++ 模板与泛型编程：类型安全的通用代码",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:20",
       "chars": 8590,
       "shortTitle": "C++ 模板与泛型编程",
       "difficulty": "中级",
@@ -309,6 +375,29 @@
         "参考答案"
       ],
       "summary": "模板是 C++ 最强大也最复杂的特性——STL 容器、Eigen 矩阵库、ROS2 消息类型都建立在模板之上。"
+    },
+    {
+      "id": "sec-10",
+      "title": "Modern C++ (C++17/20)",
+      "lastUpdated": "",
+      "chars": 7223,
+      "shortTitle": "Modern C++",
+      "difficulty": "中级",
+      "estimatedMinutes": 8,
+      "tier": 1,
+      "readingMinutes": 8,
+      "headings": [
+        "Modern C++：写出安全、高效的机器人代码",
+        "最重要的新特性",
+        "智能指针——Modern C++ 最重要的改进",
+        "智能指针（核心！）",
+        "Lambda 表达式",
+        "std::optional (C++17)",
+        "Modern C++ 速查表",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "C++11/14/17/20 引入了大量新特性，让代码更安全、更简洁。机器人项目中常用的 Modern C++ 特性："
     },
     {
       "id": "sec-11",
@@ -354,122 +443,13 @@
     },
     {
       "id": "sec-13",
-      "title": "多线程编程",
-      "lastUpdated": "",
-      "chars": 7047,
-      "shortTitle": "多线程编程",
-      "difficulty": "中级",
-      "estimatedMinutes": 8,
-      "tier": 1,
-      "readingMinutes": 8,
-      "headings": [
-        "多线程：让机器人同时做多件事",
-        "C++ 多线程核心概念",
-        "机器人中的典型多线程模式",
-        "关键原则",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "一个机器人系统需要同时运行多个任务： - 读取相机图像（30Hz） - 读取 IMU 数据（200Hz） - 运行检测算法（10Hz） - 发送控制命令（100Hz）"
-    },
-    {
-      "id": "sec-14",
-      "title": "C++ 并发编程：线程、锁与无锁数据结构",
-      "lastUpdated": "2026-10-27",
-      "chars": 10089,
-      "shortTitle": "C++ 并发编程",
-      "difficulty": "中级",
-      "estimatedMinutes": 5,
-      "tier": 1,
-      "readingMinutes": 12,
-      "headings": [
-        "1. std::thread 基础",
-        "2. 数据共享与竞争",
-        "3. 互斥锁（Mutex）",
-        "4. 条件变量",
-        "5. 原子操作",
-        "6. 无锁数据结构",
-        "7. 实时系统的并发注意事项",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "机器人系统是天生的并发场景——感知线程、控制线程、规划线程、通信线程同时运行。本节讲解 C++ 并发编程的核心知识。"
-    },
-    {
-      "id": "sec-15",
-      "title": "协程(Coroutines)与异步I/O在ROS2中的应用",
-      "lastUpdated": "2026-10-27",
-      "chars": 4642,
-      "shortTitle": "协程(Coroutines)与异步I…",
-      "difficulty": "高级",
-      "estimatedMinutes": 3,
-      "isBrief": true,
-      "tier": 2,
-      "readingMinutes": 6,
-      "headings": [
-        "C++20协程简介",
-        "协程 vs 线程",
-        "简单协程示例",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "协程(Coroutine)是可以暂停和恢复的函数。在机器人中，协程可以简化异步传感器读取和多任务协调的代码。"
-    },
-    {
-      "id": "sec-16",
-      "title": "C++ 性能优化：从微基准到 SIMD",
-      "lastUpdated": "2026-10-27",
-      "chars": 7127,
-      "shortTitle": "C++ 性能优化",
-      "difficulty": "高级",
-      "estimatedMinutes": 4,
-      "tier": 2,
-      "readingMinutes": 8,
-      "headings": [
-        "1. 测量先于优化",
-        "2. 编译器优化",
-        "3. 缓存友好性",
-        "4. 数据布局优化",
-        "5. SIMD（单指令多数据）",
-        "6. 移动语义与完美转发",
-        "7. 常量传播与内联",
-        "8. 机器人中的性能场景",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "C++ 的核心优势是性能。但\"写 C++\"不等于\"快\"——本节讲解真正让 C++ 代码跑得飞快的技术。"
-    },
-    {
-      "id": "sec-17",
-      "title": "实时系统编程与RT-Linux配置",
-      "lastUpdated": "2026-10-27",
-      "chars": 5543,
-      "shortTitle": "实时系统编程与RT-Linux配置",
-      "difficulty": "高级",
-      "estimatedMinutes": 3,
-      "isBrief": true,
-      "tier": 2,
-      "readingMinutes": 6,
-      "headings": [
-        "为什么机器人需要实时系统？",
-        "实时 vs 非实时",
-        "RT-Linux 配置",
-        "C++ 实时编程规范",
-        "ROS2 实时配置",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "机器人的控制循环必须在严格的时间约束内完成： - 电机控制: 1kHz (每1ms必须发出指令) - 力控制: 500Hz-1kHz (2ms内响应接触力) - 视觉处理: 30-60Hz (可以不实时)"
-    },
-    {
-      "id": "sec-18",
       "title": "C++ 错误处理策略：异常 vs 错误码 vs Expected / std::optional 在机器人系统中的选择",
-      "lastUpdated": "2026-05-29T10:45",
-      "chars": 7320,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 7298,
       "shortTitle": "C++ 错误处理策略",
       "difficulty": "中级",
       "estimatedMinutes": 8,
-      "tier": 2,
+      "tier": 1,
       "readingMinutes": 8,
       "headings": [
         "一、机器人系统中的错误处理为什么特殊？",
@@ -494,14 +474,14 @@
       "summary": "机器人系统对错误处理的要求比普通应用更严格："
     },
     {
-      "id": "sec-19",
+      "id": "sec-14",
       "title": "C++ 设计模式在机器人系统中的应用：状态机 / 观察者 / 工厂 / 单例",
-      "lastUpdated": "2026-10-26",
-      "chars": 9166,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 9138,
       "shortTitle": "C++ 设计模式在机器人系统中的应用",
       "difficulty": "中级",
       "estimatedMinutes": 10,
-      "tier": 2,
+      "tier": 1,
       "readingMinutes": 10,
       "headings": [
         "一、为什么机器人软件需要设计模式？",
@@ -522,9 +502,118 @@
       "summary": "机器人系统天然具有以下特征——恰好是设计模式最擅长解决的问题域："
     },
     {
+      "id": "sec-15",
+      "title": "多线程编程",
+      "lastUpdated": "",
+      "chars": 7047,
+      "shortTitle": "多线程编程",
+      "difficulty": "中级",
+      "estimatedMinutes": 8,
+      "tier": 1,
+      "readingMinutes": 8,
+      "headings": [
+        "多线程：让机器人同时做多件事",
+        "C++ 多线程核心概念",
+        "机器人中的典型多线程模式",
+        "关键原则",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "一个机器人系统需要同时运行多个任务： - 读取相机图像（30Hz） - 读取 IMU 数据（200Hz） - 运行检测算法（10Hz） - 发送控制命令（100Hz）"
+    },
+    {
+      "id": "sec-16",
+      "title": "C++ 并发编程：线程、锁与无锁数据结构",
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 10089,
+      "shortTitle": "C++ 并发编程",
+      "difficulty": "中级",
+      "estimatedMinutes": 5,
+      "tier": 2,
+      "readingMinutes": 12,
+      "headings": [
+        "1. std::thread 基础",
+        "2. 数据共享与竞争",
+        "3. 互斥锁（Mutex）",
+        "4. 条件变量",
+        "5. 原子操作",
+        "6. 无锁数据结构",
+        "7. 实时系统的并发注意事项",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "机器人系统是天生的并发场景——感知线程、控制线程、规划线程、通信线程同时运行。本节讲解 C++ 并发编程的核心知识。"
+    },
+    {
+      "id": "sec-17",
+      "title": "协程(Coroutines)与异步I/O在ROS2中的应用",
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 4642,
+      "shortTitle": "协程(Coroutines)与异步I…",
+      "difficulty": "高级",
+      "estimatedMinutes": 3,
+      "isBrief": true,
+      "tier": 2,
+      "readingMinutes": 6,
+      "headings": [
+        "C++20协程简介",
+        "协程 vs 线程",
+        "简单协程示例",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "协程(Coroutine)是可以暂停和恢复的函数。在机器人中，协程可以简化异步传感器读取和多任务协调的代码。"
+    },
+    {
+      "id": "sec-18",
+      "title": "C++ 性能优化：从微基准到 SIMD",
+      "lastUpdated": "2026-10-27",
+      "chars": 7127,
+      "shortTitle": "C++ 性能优化",
+      "difficulty": "高级",
+      "estimatedMinutes": 4,
+      "tier": 2,
+      "readingMinutes": 8,
+      "headings": [
+        "1. 测量先于优化",
+        "2. 编译器优化",
+        "3. 缓存友好性",
+        "4. 数据布局优化",
+        "5. SIMD（单指令多数据）",
+        "6. 移动语义与完美转发",
+        "7. 常量传播与内联",
+        "8. 机器人中的性能场景",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "C++ 的核心优势是性能。但\"写 C++\"不等于\"快\"——本节讲解真正让 C++ 代码跑得飞快的技术。"
+    },
+    {
+      "id": "sec-19",
+      "title": "实时系统编程与RT-Linux配置",
+      "lastUpdated": "2026-10-27",
+      "chars": 5543,
+      "shortTitle": "实时系统编程与RT-Linux配置",
+      "difficulty": "高级",
+      "estimatedMinutes": 3,
+      "isBrief": true,
+      "tier": 2,
+      "readingMinutes": 6,
+      "headings": [
+        "为什么机器人需要实时系统？",
+        "实时 vs 非实时",
+        "RT-Linux 配置",
+        "C++ 实时编程规范",
+        "ROS2 实时配置",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "机器人的控制循环必须在严格的时间约束内完成： - 电机控制: 1kHz (每1ms必须发出指令) - 力控制: 500Hz-1kHz (2ms内响应接触力) - 视觉处理: 30-60Hz (可以不实时)"
+    },
+    {
       "id": "sec-20",
       "title": "C++ 端侧 ML 推理：把 VLA 模型塞进机器人本体",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:20",
       "chars": 9641,
       "shortTitle": "C++ 端侧 ML 推理",
       "difficulty": "高级",
@@ -550,5 +639,5 @@
   ],
   "readingMinutes": 174,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 152575
+  "chars": 152522
 }

@@ -6,8 +6,8 @@
   "estimatedHours": 60,
   "description": "梯度、Hessian 矩阵、拉格朗日乘子法是机器学习和控制优化的理论基础。机器人的每一个运动规划和控制决策本质上都是一个优化问题。",
   "prerequisites": [
-    "线性代数",
-    "高中微积分"
+    "能读函数图像，熟悉高中代数与三角函数。",
+    "多元部分需要 [矩阵运算](/learn/linear-algebra/3)，判定极值时回看 [正定矩阵与二次型](/learn/linear-algebra/10)。"
   ],
   "resources": [
     {
@@ -59,10 +59,110 @@
       "description": "Stephen Boyd 亲自讲授凸优化，配合免费教材。"
     }
   ],
-  "weeklyPlan": "**第1-2周**：多元微积分复习，重做梯度和 Jacobian 练习题（MIT 18.02 讲义）\n**第3周**：凸集、凸函数、凸优化问题建模（Boyd Ch1-3）\n**第4周**：对偶理论、KKT 条件（Boyd Ch4-5）\n**第5周**：梯度下降、牛顿法、L-BFGS 实现与对比\n**第6周**：CVXPY 实践，解一个机器人轨迹优化问题",
-  "lastUpdated": "2026-12-25T08:40",
+  "weeklyPlan": "**第 1–2 周｜从极限到一元微积分**（第 1–4 章）：[实数的完备性与极限理论](/learn/calculus-optimization/1) → [积分理论](/learn/calculus-optimization/4)。\n**第 3 周｜从一个导数到多维线性近似**（第 5–7 章）：[多元微积分](/learn/calculus-optimization/5) → [多元微积分的严格理论](/learn/calculus-optimization/7)。\n**第 4–5 周｜最优点为什么是最优的**（第 8–11 章）：[凸优化基础](/learn/calculus-optimization/8) → [约束优化理论](/learn/calculus-optimization/11)。\n**第 6 周｜把导数交给求解器**（第 12–13 章）：[数值优化方法](/learn/calculus-optimization/12) → [自动微分与随机优化](/learn/calculus-optimization/13)。\n**第 7–8 周｜从静态最优点到机器人轨迹**（第 14–18 章）：[动力系统与稳定性](/learn/calculus-optimization/14) → [机器人轨迹优化实战](/learn/calculus-optimization/18)。\n**第 9 周（选读）｜拓展：积分太高维时怎么办**（第 19 章）：[蒙特卡洛积分与重要性采样](/learn/calculus-optimization/19)。",
+  "lastUpdated": "2026-12-29T09:20",
   "maturity": "comprehensive",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "从极限到一元微积分",
+      "goal": "从数列逼近一个数讲起。用差商定义瞬时变化率，用分割和定义累积量，再用微积分基本定理把两者联系起来。",
+      "prerequisites": [
+        "会画一次、二次函数，能用不等式表示一个区间。"
+      ],
+      "sections": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "checkpoint": "给定位置函数 s(t)=t²，在 [1,3] 上求平均速度和端点瞬时速度；再积分验证总位移是 8。"
+    },
+    {
+      "id": "unit-02",
+      "title": "从一个导数到多维线性近似",
+      "goal": "标量输出用梯度，向量输出用 Jacobian，二阶变化用 Hessian。先算二维例子，再回到可微的严格定义。",
+      "prerequisites": [
+        "会求一元导数和复合函数导数，能判断矩阵乘法的维数。"
+      ],
+      "sections": [
+        5,
+        6,
+        7
+      ],
+      "checkpoint": "令 f(x,y)=(xy,x+y)，写出 2×2 的 Jacobian；在 (1,2) 处沿 (h,h) 用一次近似预测输出，并找出第一分量漏掉的 h² 项。"
+    },
+    {
+      "id": "unit-03",
+      "title": "最优点为什么是最优的",
+      "goal": "先问可行域与目标是否凸，再看无约束驻点；加入约束后，用乘子、互补松弛和对偶解释边界解。",
+      "prerequisites": [
+        "能计算梯度，理解实对称矩阵的正定和半正定。"
+      ],
+      "sections": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "checkpoint": "分别求 x² 在实数轴和在 x≥1 上的最小值；对后者写出 1−x≤0 的乘子，检查站立性与互补松弛。"
+    },
+    {
+      "id": "unit-04",
+      "title": "把导数交给求解器",
+      "goal": "比较梯度下降与牛顿步，再沿计算图反传。把求导是否正确、步长是否合适、随机梯度是否稳定分开检查。",
+      "prerequisites": [
+        "会判断下降方向，能区分目标值和梯度范数。"
+      ],
+      "sections": [
+        12,
+        13
+      ],
+      "checkpoint": "对 f(x)=2x² 从 x=1 手算一步梯度下降和一步牛顿更新；用中心差分验证输入点的导数是 4。"
+    },
+    {
+      "id": "unit-05",
+      "title": "从静态最优点到机器人轨迹",
+      "goal": "从状态随时间的演化转向整条轨迹的代价，识别接触力的锥约束和位姿的群约束；最后把连续问题离散给求解器。",
+      "prerequisites": [
+        "会写状态、目标函数与等式或不等式约束。"
+      ],
+      "sections": [
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "checkpoint": "给一条点到点轨迹列出端点、平滑代价和速度上限，说明加密时间网格后应该比较哪项代价和哪项约束残差。"
+    },
+    {
+      "id": "unit-06",
+      "title": "拓展：积分太高维时怎么办",
+      "goal": "用样本平均逼近积分，再用重要性权重改变采样分布；把估计量偏差与样本间波动分开看。",
+      "prerequisites": [
+        "知道期望与方差，能从分布独立采样。"
+      ],
+      "sections": [
+        19
+      ],
+      "checkpoint": "比较两种提议分布的权重直方图，解释为什么少数大权重就可能主导估计。"
+    }
+  ],
+  "learningObjectives": [
+    "用图、差商和积分解释变化率与累计量。",
+    "为多维模型写出梯度或 Jacobian，区分无约束驻点和约束最优解。",
+    "为一个简单轨迹问题列出目标、约束与验证残差。"
+  ],
+  "studyGuide": [
+    "[实数的完备性与极限理论](/learn/calculus-optimization/1)：先用割线和小矩形画出导数、积分。函数空间、Fubini 与高维换元先记适用条件，不作为进入下一单元的门槛。",
+    "[多元微积分](/learn/calculus-optimization/5)：先看几何与数值差分，再读严格理论。重点区分「偏导数存在」和「能用一个线性映射近似」。",
+    "[凸优化基础](/learn/calculus-optimization/8)：第一个 KKT 章节学会列条件，第二个专看约束资格与充分性；不要把所有满足 KKT 的点都当作全局最优点。",
+    "[数值优化方法](/learn/calculus-optimization/12)：先在同一个确定性目标上比较步数，再换随机小批量；不要同时换模型、优化器和数据。",
+    "[动力系统与稳定性](/learn/calculus-optimization/14)：先做一维轨迹，再按任务选读力分配或位姿优化；最后回到 CVXPY/CasADi 章节，分清模型假设和求解误差。",
+    "[蒙特卡洛积分与重要性采样](/learn/calculus-optimization/19)：本章与概率课交叉；若还不会算样本均值的方差，可先完成概率课的随机变量与大数定律。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -115,8 +215,8 @@
     {
       "id": "sec-02",
       "title": "微积分的数学基础：极限、连续、可微的本质",
-      "lastUpdated": "2026-10-27",
-      "chars": 8756,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 8761,
       "shortTitle": "微积分的数学基础",
       "difficulty": "入门",
       "estimatedMinutes": 7,
@@ -145,8 +245,8 @@
     {
       "id": "sec-03",
       "title": "一元微分学的完整理论：导数、微分法则、隐函数、高阶",
-      "lastUpdated": "2026-10-27",
-      "chars": 7350,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 7370,
       "shortTitle": "一元微分学的完整理论",
       "difficulty": "入门",
       "estimatedMinutes": 5,
@@ -173,8 +273,8 @@
     {
       "id": "sec-04",
       "title": "积分理论：Riemann 积分、重积分、换元、Fubini",
-      "lastUpdated": "2026-11-15T08:41",
-      "chars": 18011,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 18020,
       "shortTitle": "积分理论",
       "difficulty": "入门",
       "estimatedMinutes": 5,
@@ -301,6 +401,27 @@
     },
     {
       "id": "sec-08",
+      "title": "凸优化基础",
+      "lastUpdated": "2026-10-27",
+      "chars": 7067,
+      "shortTitle": "凸优化基础",
+      "difficulty": "入门",
+      "estimatedMinutes": 8,
+      "tier": 1,
+      "readingMinutes": 8,
+      "headings": [
+        "核心定义",
+        "凸优化的金定理",
+        "机器人中的凸优化",
+        "凸函数判定速查表",
+        "完整示例：CVXPY 机械臂轨迹优化",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "凸集：集合中任意两点的连线段仍在集合内。 $$\\forall x_1, x_2 \\in C, \\forall \\lambda \\in [0,1]: \\lambda x_1 + (1-\\lambda)x_2 \\in C$$"
+    },
+    {
+      "id": "sec-09",
       "title": "无约束优化的完整理论：最优性条件、下降方法、收敛性",
       "lastUpdated": "2026-04-28T16:00",
       "chars": 7539,
@@ -325,27 +446,6 @@
         "参考答案要点"
       ],
       "summary": "现代数学几乎所有应用都归结为优化问题——机器学习（最小化损失）、控制（最小化代价）、物理（最小作用原理）。本节建立无约束优化的严格数学框架。"
-    },
-    {
-      "id": "sec-09",
-      "title": "凸优化基础",
-      "lastUpdated": "2026-10-27",
-      "chars": 7067,
-      "shortTitle": "凸优化基础",
-      "difficulty": "入门",
-      "estimatedMinutes": 8,
-      "tier": 1,
-      "readingMinutes": 8,
-      "headings": [
-        "核心定义",
-        "凸优化的金定理",
-        "机器人中的凸优化",
-        "凸函数判定速查表",
-        "完整示例：CVXPY 机械臂轨迹优化",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "凸集：集合中任意两点的连线段仍在集合内。 $$\\forall x_1, x_2 \\in C, \\forall \\lambda \\in [0,1]: \\lambda x_1 + (1-\\lambda)x_2 \\in C$$"
     },
     {
       "id": "sec-10",
@@ -411,12 +511,12 @@
     {
       "id": "sec-12",
       "title": "数值优化方法",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:20",
       "chars": 7543,
       "shortTitle": "数值优化方法",
       "difficulty": "高级",
       "estimatedMinutes": 8,
-      "tier": 2,
+      "tier": 1,
       "readingMinutes": 8,
       "headings": [
         "优化方法分类",
@@ -431,79 +531,58 @@
     },
     {
       "id": "sec-13",
-      "title": "机器人轨迹优化实战（CVXPY/CasADi）",
-      "lastUpdated": "2026-10-27",
-      "chars": 8068,
-      "shortTitle": "机器人轨迹优化实战",
+      "title": "自动微分与随机优化：深度学习的数学引擎",
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 5246,
+      "shortTitle": "自动微分与随机优化",
       "difficulty": "高级",
-      "estimatedMinutes": 4,
-      "tier": 2,
-      "readingMinutes": 8,
+      "estimatedMinutes": 3,
+      "tier": 1,
+      "readingMinutes": 5,
       "headings": [
-        "从理论到实践：用优化工具解决真实机器人问题",
-        "为什么机器人需要轨迹优化？",
-        "轨迹优化的标准形式",
-        "CVXPY：凸优化快速原型",
-        "CasADi：非线性轨迹优化与MPC",
-        "工具选型指南",
-        "练习",
-        "参考答案",
-        "iLQR / DDP：非线性轨迹优化",
-        "时间最优轨迹",
-        "练习补充"
+        "从手算梯度到计算图",
+        "一、三种求导方式",
+        "二、自动微分原理",
+        "三、PyTorch autograd 示例",
+        "四、JAX：函数式 AD",
+        "五、随机梯度下降（SGD）",
+        "六、方差缩减与现代优化器",
+        "七、梯度估计的方差与偏差",
+        "八、非凸优化的现代理解",
+        "九、练习",
+        "参考答案"
       ],
-      "summary": "前面学习了梯度下降、牛顿法、KKT条件等优化理论。本节聚焦实战——用现代优化工具（CVXPY、CasADi、Drake）解决机器人轨迹规划、MPC控制等真实问题。"
+      "summary": "深度学习之所以能训练数十亿参数的网络，靠的是两个技术：自动微分（AD）算梯度、随机梯度下降（SGD）做优化。它们各有深刻的数学基础。"
     },
     {
       "id": "sec-14",
-      "title": "李群与李代数：SE(3)上的优化与插值",
-      "lastUpdated": "2026-04-28T17:22",
-      "chars": 3243,
-      "shortTitle": "李群与李代数",
-      "difficulty": "高级",
-      "estimatedMinutes": 3,
-      "tier": 2,
-      "readingMinutes": 3,
-      "headings": [
-        "为什么机器人需要李群？",
-        "核心概念速查",
-        "关键公式",
-        "在机器人中的应用",
-        "练习",
-        "李群优化算法",
-        "Adjoint 表示",
-        "练习补充"
-      ],
-      "summary": "机器人的位姿（位置+朝向）生活在 SE(3) 群上，不是欧几里得空间。直接对旋转矩阵做加减法会破坏正交性（R+dR 不再是旋转矩阵）。李群/李代数提供了在这些非欧空间上正确做微积分和优化的数学工具。"
-    },
-    {
-      "id": "sec-15",
-      "title": "二阶锥规划(SOCP)与机器人力分配",
+      "title": "动力系统与稳定性：从相图到 Lyapunov",
       "lastUpdated": "2026-10-27",
-      "chars": 5330,
-      "shortTitle": "二阶锥规划",
+      "chars": 4443,
+      "shortTitle": "动力系统与稳定性",
       "difficulty": "高级",
       "estimatedMinutes": 3,
       "isBrief": true,
       "tier": 2,
-      "readingMinutes": 6,
+      "readingMinutes": 4,
       "headings": [
-        "超越线性规划：二阶锥规划",
-        "SOCP标准形式",
-        "多接触力分配",
-        "练习",
-        "参考答案",
-        "二阶锥约束的几何意义",
-        "机器人力分配详解",
-        "练习补充"
+        "动力系统：微积分遇见控制论",
+        "一、常微分方程（ODE）基础",
+        "二、相图与平衡点分类（2D）",
+        "三、非线性系统与线性化",
+        "四、Lyapunov 稳定性理论",
+        "五、离散动力系统",
+        "六、混沌与分岔（初步）",
+        "七、练习",
+        "参考答案"
       ],
-      "summary": "机器人中很多优化问题不是简单的线性或二次规划，而是涉及范数约束。例如： - 力分配：每个接触点的摩擦力约束 $\\|f_t\\| \\leq \\mu f_n$（摩擦锥） - 推力分配：每个推进器的推力约束 $\\|F\\| \\leq F_{max}$ - 鲁棒优化：不确定性集合是椭球 $\\|\\delta\\| \\leq \\epsilon$"
+      "summary": "动力系统研究“随时间演化的状态”——机器人的位姿、电机的转速、神经网络训练的损失曲线——都是动力系统。"
     },
     {
-      "id": "sec-16",
+      "id": "sec-15",
       "title": "变分法初步：泛函极值与最优轨迹",
-      "lastUpdated": "2026-10-27",
-      "chars": 9035,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 9037,
       "shortTitle": "变分法初步",
       "difficulty": "高级",
       "estimatedMinutes": 3,
@@ -529,53 +608,74 @@
       "summary": "普通微积分求函数 $f(x)$ 的极值。变分法求泛函 $J[y] = \\int F(x, y, y') dx$ 的极值——这里未知量不是一个数，而是一整条曲线 $y(x)$。"
     },
     {
-      "id": "sec-17",
-      "title": "动力系统与稳定性：从相图到 Lyapunov",
+      "id": "sec-16",
+      "title": "二阶锥规划(SOCP)与机器人力分配",
       "lastUpdated": "2026-10-27",
-      "chars": 4443,
-      "shortTitle": "动力系统与稳定性",
+      "chars": 5330,
+      "shortTitle": "二阶锥规划",
       "difficulty": "高级",
       "estimatedMinutes": 3,
       "isBrief": true,
       "tier": 2,
-      "readingMinutes": 4,
+      "readingMinutes": 6,
       "headings": [
-        "动力系统：微积分遇见控制论",
-        "一、常微分方程（ODE）基础",
-        "二、相图与平衡点分类（2D）",
-        "三、非线性系统与线性化",
-        "四、Lyapunov 稳定性理论",
-        "五、离散动力系统",
-        "六、混沌与分岔（初步）",
-        "七、练习",
-        "参考答案"
+        "超越线性规划：二阶锥规划",
+        "SOCP标准形式",
+        "多接触力分配",
+        "练习",
+        "参考答案",
+        "二阶锥约束的几何意义",
+        "机器人力分配详解",
+        "练习补充"
       ],
-      "summary": "动力系统研究“随时间演化的状态”——机器人的位姿、电机的转速、神经网络训练的损失曲线——都是动力系统。"
+      "summary": "机器人中很多优化问题不是简单的线性或二次规划，而是涉及范数约束。例如： - 力分配：每个接触点的摩擦力约束 $\\|f_t\\| \\leq \\mu f_n$（摩擦锥） - 推力分配：每个推进器的推力约束 $\\|F\\| \\leq F_{max}$ - 鲁棒优化：不确定性集合是椭球 $\\|\\delta\\| \\leq \\epsilon$"
     },
     {
-      "id": "sec-18",
-      "title": "自动微分与随机优化：深度学习的数学引擎",
-      "lastUpdated": "2026-10-27",
-      "chars": 5246,
-      "shortTitle": "自动微分与随机优化",
+      "id": "sec-17",
+      "title": "李群与李代数：SE(3)上的优化与插值",
+      "lastUpdated": "2026-04-28T17:22",
+      "chars": 3243,
+      "shortTitle": "李群与李代数",
       "difficulty": "高级",
       "estimatedMinutes": 3,
       "tier": 2,
-      "readingMinutes": 5,
+      "readingMinutes": 3,
       "headings": [
-        "从手算梯度到计算图",
-        "一、三种求导方式",
-        "二、自动微分原理",
-        "三、PyTorch autograd 示例",
-        "四、JAX：函数式 AD",
-        "五、随机梯度下降（SGD）",
-        "六、方差缩减与现代优化器",
-        "七、梯度估计的方差与偏差",
-        "八、非凸优化的现代理解",
-        "九、练习",
-        "参考答案"
+        "为什么机器人需要李群？",
+        "核心概念速查",
+        "关键公式",
+        "在机器人中的应用",
+        "练习",
+        "李群优化算法",
+        "Adjoint 表示",
+        "练习补充"
       ],
-      "summary": "深度学习之所以能训练数十亿参数的网络，靠的是两个技术：自动微分（AD）算梯度、随机梯度下降（SGD）做优化。它们各有深刻的数学基础。"
+      "summary": "机器人的位姿（位置+朝向）生活在 SE(3) 群上，不是欧几里得空间。直接对旋转矩阵做加减法会破坏正交性（R+dR 不再是旋转矩阵）。李群/李代数提供了在这些非欧空间上正确做微积分和优化的数学工具。"
+    },
+    {
+      "id": "sec-18",
+      "title": "机器人轨迹优化实战（CVXPY/CasADi）",
+      "lastUpdated": "2026-10-27",
+      "chars": 8068,
+      "shortTitle": "机器人轨迹优化实战",
+      "difficulty": "高级",
+      "estimatedMinutes": 4,
+      "tier": 2,
+      "readingMinutes": 8,
+      "headings": [
+        "从理论到实践：用优化工具解决真实机器人问题",
+        "为什么机器人需要轨迹优化？",
+        "轨迹优化的标准形式",
+        "CVXPY：凸优化快速原型",
+        "CasADi：非线性轨迹优化与MPC",
+        "工具选型指南",
+        "练习",
+        "参考答案",
+        "iLQR / DDP：非线性轨迹优化",
+        "时间最优轨迹",
+        "练习补充"
+      ],
+      "summary": "前面学习了梯度下降、牛顿法、KKT条件等优化理论。本节聚焦实战——用现代优化工具（CVXPY、CasADi、Drake）解决机器人轨迹规划、MPC控制等真实问题。"
     },
     {
       "id": "sec-19",
@@ -613,5 +713,5 @@
   ],
   "readingMinutes": 178,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 181983
+  "chars": 182019
 }

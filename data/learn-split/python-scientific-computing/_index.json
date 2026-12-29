@@ -6,7 +6,7 @@
   "estimatedHours": 40,
   "description": "Python 是具身智能领域的通用语言，NumPy/PyTorch 是日常工具。不需要系统学 Python 语法，重要的是能用它高效解决机器人和 AI 问题。",
   "prerequisites": [
-    "基础编程经验"
+    "能打开终端并运行一个 Python 文件；不要求事先会 NumPy、ROS2 或深度学习。"
   ],
   "resources": [
     {
@@ -52,15 +52,100 @@
       "description": "PyTorch 团队录制的入门教程系列，从 Tensor 到训练循环。"
     }
   ],
-  "weeklyPlan": "**第1周**：NumPy 向量化运算 + Matplotlib 可视化，实现一个卡尔曼滤波器\n**第2周**：PyTorch 基础，训练一个 MNIST 分类器，学会用 Wandb 记录实验",
-  "lastUpdated": "2026-12-22T08:40",
+  "weeklyPlan": "**第 1 周｜写一个可以重跑的小程序**（第 1–4 章）：[Python 语言基础](/learn/python-scientific-computing/1) → [模块、包与标准库](/learn/python-scientific-computing/4)。\n**第 2 周｜用对象和协议组织代码**（第 5–6 章）：[面向对象编程](/learn/python-scientific-computing/5) → [Python 高级特性](/learn/python-scientific-computing/6)。\n**第 3–4 周｜从数组和图表走到训练循环**（第 7–10 章）：[NumPy 科学计算](/learn/python-scientific-computing/7) → [PyTorch 深度学习](/learn/python-scientific-computing/10)。\n**第 5 周｜把接口约定变成可检查的配置**（第 11–12 章）：[Python 类型标注与静态分析](/learn/python-scientific-computing/11) → [Pydantic数据建模与机器人配置管理](/learn/python-scientific-computing/12)。\n**第 6–7 周｜消息、并发与数据流水线**（第 13–16 章）：[ROS2 Python 接口](/learn/python-scientific-computing/13) → [VLA 数据工程实战](/learn/python-scientific-computing/16)。",
+  "lastUpdated": "2026-12-29T09:20",
   "maturity": "comprehensive",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "写一个可以重跑的小程序",
+      "goal": "从变量、分支和函数开始，读取文件并处理坏输入，最后把可复用的函数移入模块。",
+      "prerequisites": [
+        "能运行 Python 解释器和一个 .py 文件；不要求机器学习经验。"
+      ],
+      "sections": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "checkpoint": "读取一列测量值并求均值；空文件、非法行分别给出可理解的结果，再从第二个脚本导入函数重复调用。"
+    },
+    {
+      "id": "unit-02",
+      "title": "用对象和协议组织代码",
+      "goal": "用类封装状态，再看迭代器、生成器和上下文管理等协议。把需要保存状态的行为与一个普通函数分开。",
+      "prerequisites": [
+        "能区分函数定义与调用，能导入模块。"
+      ],
+      "sections": [
+        5,
+        6
+      ],
+      "checkpoint": "让两个传感器实例保存各自的读数；再写一个可逐次返回读数的生成器，说明它与一次装入列表的区别。"
+    },
+    {
+      "id": "unit-03",
+      "title": "从数组和图表走到训练循环",
+      "goal": "先用 NumPy 建立数组形状与广播的直觉，用图检查异常，再串起表格分析，最后把同一计算移到带梯度的张量上。",
+      "prerequisites": [
+        "会用函数处理序列，能读二维坐标。"
+      ],
+      "sections": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "checkpoint": "从 N×3 原始轨迹画出三条时间曲线，再求三个轴的均值；用一个标量参数拟合其中一轴的常量均值，完成一次损失反传和参数更新，核对更新方向。"
+    },
+    {
+      "id": "unit-04",
+      "title": "把接口约定变成可检查的配置",
+      "goal": "静态标注帮助检查调用方；运行时验证挡住不合格的外部数据。区分这两类错误发生的时刻。",
+      "prerequisites": [
+        "能写带参数的函数和简单类。"
+      ],
+      "sections": [
+        11,
+        12
+      ],
+      "checkpoint": "为采样频率写一个带类型标注的接口，再为配置设置正值限制；比较传入错误类型和负数时由谁报告。"
+    },
+    {
+      "id": "unit-05",
+      "title": "消息、并发与数据流水线",
+      "goal": "从单节点发布与订阅读懂回调，再区分等待 I/O 和 CPU 密集处理；用多源机器人数据管道把前面各章接起来。",
+      "prerequisites": [
+        "会处理异常、验证配置，并能用数组表示一段采样数据。"
+      ],
+      "sections": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "checkpoint": "为「接收轨迹、校验格式、转换动作、保存批次」分别选择回调、队列或进程，解释阻塞、背压和坏样本应在哪里处理。"
+    }
+  ],
+  "learningObjectives": [
+    "把输入、计算与输出组织成可以重复运行和测试的模块。",
+    "用数组和图表检查数据，再建立带自动微分的训练循环。",
+    "选择类型检查、配置验证、消息回调和并行处理各自适用的位置。"
+  ],
+  "studyGuide": [
+    "[Python 语言基础](/learn/python-scientific-computing/1)：先用内存里的三个数调通函数，再换成文件；最后检查导入模块时不会顺便运行主程序。",
+    "[面向对象编程](/learn/python-scientific-computing/5)：先用一个普通类工作，再选一个协议改写；装饰器和元编程不必全部掌握才开始数组计算。",
+    "[NumPy 科学计算](/learn/python-scientific-computing/7)：始终保留一份小数据作手算对照。先画原始数据，再看损失曲线；让误读维度的错误在训练前暴露出来。",
+    "[Python 类型标注与静态分析](/learn/python-scientific-computing/11)：先给已有函数加标注，再把文件配置放进模型；不要假设只有类型标注就会在运行时检查值。",
+    "[ROS2 Python 接口](/learn/python-scientific-computing/13)：先调通单进程版本，再分别测等待和计算的耗时；最后一章的多源训练管道是综合选读。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
       "title": "Python 语言基础：变量、类型系统与动态特性",
-      "lastUpdated": "2026-11-22T08:35",
+      "lastUpdated": "2026-12-29T09:20",
       "chars": 16177,
       "shortTitle": "Python 语言基础",
       "difficulty": "入门",
@@ -89,8 +174,8 @@
     {
       "id": "sec-02",
       "title": "控制流与函数：从 if 到 lambda 的完整指南",
-      "lastUpdated": "2026-10-27",
-      "chars": 6795,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 6797,
       "shortTitle": "控制流与函数",
       "difficulty": "入门",
       "estimatedMinutes": 4,
@@ -104,7 +189,7 @@
         "四、作用域与 LEGB 规则",
         "五、Lambda 与高阶函数",
         "六、递归",
-        "七、迭代器与生成器（为下一节“高级特性”铺路）",
+        "七、迭代器与生成器（为后面的生成器与对象协议铺路）",
         "八、练习",
         "参考答案"
       ],
@@ -112,27 +197,27 @@
     },
     {
       "id": "sec-03",
-      "title": "面向对象编程：类、继承、多态与 Python 对象协议",
+      "title": "异常处理与文件 I/O：健壮的 Python 程序",
       "lastUpdated": "2026-10-27",
-      "chars": 9413,
-      "shortTitle": "面向对象编程",
+      "chars": 8088,
+      "shortTitle": "异常处理与文件 I/O",
       "difficulty": "入门",
-      "estimatedMinutes": 6,
+      "estimatedMinutes": 5,
       "tier": 0,
-      "readingMinutes": 10,
+      "readingMinutes": 9,
       "headings": [
-        "OOP：组织复杂系统的工具",
-        "一、类的基本定义",
-        "二、特殊方法（Magic Methods / Dunder Methods）",
-        "三、继承与多态",
-        "四、数据类（dataclass）",
-        "五、属性与描述符",
-        "六、组合 vs 继承",
-        "七、Mixin 与多重继承",
+        "程序会出错——关键是怎么处理",
+        "一、异常基础",
+        "二、常见异常类型",
+        "三、自定义异常",
+        "四、上下文管理器（with 语句）",
+        "五、文件 I/O",
+        "六、日志系统（logging）",
+        "七、EAFP vs LBYL",
         "八、练习",
         "参考答案"
       ],
-      "summary": "机器人系统有 关节(Joint)、连杆(Link)、传感器(Sensor)、控制器(Controller)——每种都有自己的数据和行为。面向对象编程（OOP）让你用类把相关数据和函数打包，用继承复用代码，用多态写出灵活的接口。"
+      "summary": "传感器掉线、文件不存在、网络超时、数据格式错误——机器人系统时时刻刻面对异常。Python 的异常机制让你优雅地处理错误而非崩溃。"
     },
     {
       "id": "sec-04",
@@ -164,27 +249,27 @@
     },
     {
       "id": "sec-05",
-      "title": "异常处理与文件 I/O：健壮的 Python 程序",
+      "title": "面向对象编程：类、继承、多态与 Python 对象协议",
       "lastUpdated": "2026-10-27",
-      "chars": 8088,
-      "shortTitle": "异常处理与文件 I/O",
+      "chars": 9413,
+      "shortTitle": "面向对象编程",
       "difficulty": "入门",
-      "estimatedMinutes": 5,
+      "estimatedMinutes": 6,
       "tier": 0,
-      "readingMinutes": 9,
+      "readingMinutes": 10,
       "headings": [
-        "程序会出错——关键是怎么处理",
-        "一、异常基础",
-        "二、常见异常类型",
-        "三、自定义异常",
-        "四、上下文管理器（with 语句）",
-        "五、文件 I/O",
-        "六、日志系统（logging）",
-        "七、EAFP vs LBYL",
+        "OOP：组织复杂系统的工具",
+        "一、类的基本定义",
+        "二、特殊方法（Magic Methods / Dunder Methods）",
+        "三、继承与多态",
+        "四、数据类（dataclass）",
+        "五、属性与描述符",
+        "六、组合 vs 继承",
+        "七、Mixin 与多重继承",
         "八、练习",
         "参考答案"
       ],
-      "summary": "传感器掉线、文件不存在、网络超时、数据格式错误——机器人系统时时刻刻面对异常。Python 的异常机制让你优雅地处理错误而非崩溃。"
+      "summary": "机器人系统有 关节(Joint)、连杆(Link)、传感器(Sensor)、控制器(Controller)——每种都有自己的数据和行为。面向对象编程（OOP）让你用类把相关数据和函数打包，用继承复用代码，用多态写出灵活的接口。"
     },
     {
       "id": "sec-06",
@@ -233,6 +318,49 @@
     },
     {
       "id": "sec-08",
+      "title": "数据可视化",
+      "lastUpdated": "",
+      "chars": 7226,
+      "shortTitle": "数据可视化",
+      "difficulty": "中级",
+      "estimatedMinutes": 8,
+      "tier": 1,
+      "readingMinutes": 8,
+      "headings": [
+        "常用图表类型",
+        "机器人可视化实例",
+        "Wandb（训练监控，业界标配）",
+        "可视化清单",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "在机器人开发中，可视化是调试和分析的利器。Matplotlib 是 Python 最基础的绘图库，掌握它能快速将数据转化为直观的图表。"
+    },
+    {
+      "id": "sec-09",
+      "title": "科学计算实战：从数据到可视化的完整工具链",
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 8123,
+      "shortTitle": "科学计算实战",
+      "difficulty": "入门",
+      "estimatedMinutes": 6,
+      "tier": 1,
+      "readingMinutes": 9,
+      "headings": [
+        "Python 科学计算实战",
+        "1. NumPy：一切的基础",
+        "2. SciPy：专业算法库",
+        "3. Pandas：表格数据分析",
+        "4. Matplotlib：数据可视化",
+        "5. Jupyter Notebook 工作流",
+        "6. 性能优化技巧",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "NumPy / SciPy / Pandas / Matplotlib 是 Python 科学计算的四大支柱。本节通过机器人场景的实际案例串起这些工具。"
+    },
+    {
+      "id": "sec-10",
       "title": "PyTorch 深度学习",
       "lastUpdated": "",
       "chars": 10770,
@@ -255,98 +383,14 @@
       "summary": "PyTorch 是目前学术界和工业界最主流的深度学习框架。几乎所有 VLA 模型、Diffusion Policy、RL 算法都用 PyTorch 实现。"
     },
     {
-      "id": "sec-09",
-      "title": "数据可视化",
-      "lastUpdated": "",
-      "chars": 7226,
-      "shortTitle": "数据可视化",
-      "difficulty": "中级",
-      "estimatedMinutes": 8,
-      "tier": 1,
-      "readingMinutes": 8,
-      "headings": [
-        "常用图表类型",
-        "机器人可视化实例",
-        "Wandb（训练监控，业界标配）",
-        "可视化清单",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "在机器人开发中，可视化是调试和分析的利器。Matplotlib 是 Python 最基础的绘图库，掌握它能快速将数据转化为直观的图表。"
-    },
-    {
-      "id": "sec-10",
-      "title": "ROS2 Python 接口",
-      "lastUpdated": "",
-      "chars": 9383,
-      "shortTitle": "ROS2 Python 接口",
-      "difficulty": "中级",
-      "estimatedMinutes": 10,
-      "tier": 1,
-      "readingMinutes": 10,
-      "headings": [
-        "ROS2 通信模式回顾",
-        "rclpy 基本结构",
-        "Service（请求/响应）",
-        "常用包",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "rclpy 是 ROS2 的 Python 客户端库。机器人开发中，高层逻辑（感知、规划、决策）通常用 Python 写，底层控制用 C++ 写。"
-    },
-    {
       "id": "sec-11",
-      "title": "科学计算实战：从数据到可视化的完整工具链",
-      "lastUpdated": "2026-10-27",
-      "chars": 8123,
-      "shortTitle": "科学计算实战",
-      "difficulty": "入门",
-      "estimatedMinutes": 6,
-      "tier": 2,
-      "readingMinutes": 9,
-      "headings": [
-        "Python 科学计算实战",
-        "1. NumPy：一切的基础",
-        "2. SciPy：专业算法库",
-        "3. Pandas：表格数据分析",
-        "4. Matplotlib：数据可视化",
-        "5. Jupyter Notebook 工作流",
-        "6. 性能优化技巧",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "NumPy / SciPy / Pandas / Matplotlib 是 Python 科学计算的四大支柱。本节通过机器人场景的实际案例串起这些工具。"
-    },
-    {
-      "id": "sec-12",
-      "title": "asyncio异步编程与ROS2集成",
-      "lastUpdated": "2026-10-27",
-      "chars": 5572,
-      "shortTitle": "asyncio异步编程与ROS2集成",
-      "difficulty": "高级",
-      "estimatedMinutes": 4,
-      "tier": 2,
-      "readingMinutes": 7,
-      "headings": [
-        "为什么机器人编程需要异步？",
-        "Python asyncio 基础",
-        "asyncio + ROS2 集成",
-        "实战模式：生产者-消费者 + asyncio.Queue",
-        "异步 vs 多线程 vs 多进程",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "机器人系统中有大量I/O等待操作： - 等待相机图像（30Hz采集，每帧33ms） - 等待网络响应（VLA云端推理，100-500ms） - 等待传感器数据（IMU中断、力传感器轮询） - 等待用户输入（语音指令、远程控制）"
-    },
-    {
-      "id": "sec-13",
       "title": "Python 类型标注与静态分析：从 typing 到 mypy 的工程化实践",
-      "lastUpdated": "2026-05-29T10:45",
-      "chars": 8871,
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 8865,
       "shortTitle": "Python 类型标注与静态分析",
       "difficulty": "中级",
       "estimatedMinutes": 10,
-      "tier": 2,
+      "tier": 1,
       "readingMinutes": 10,
       "headings": [
         "一、为什么机器人项目需要类型标注？",
@@ -376,7 +420,7 @@
       "summary": "Python 是动态类型语言——灵活但危险。在机器人项目中："
     },
     {
-      "id": "sec-14",
+      "id": "sec-12",
       "title": "Pydantic数据建模与机器人配置管理",
       "lastUpdated": "2026-10-27",
       "chars": 5865,
@@ -393,6 +437,47 @@
         "参考答案"
       ],
       "summary": "机器人项目有大量配置（URDF路径、相机参数、控制频率、模型路径等），用字典传来传去容易出错（拼写错误、类型错误、缺少字段）。Pydantic 用 Python 类型注解定义数据模型，自动验证和转换。"
+    },
+    {
+      "id": "sec-13",
+      "title": "ROS2 Python 接口",
+      "lastUpdated": "2026-12-29T09:20",
+      "chars": 9383,
+      "shortTitle": "ROS2 Python 接口",
+      "difficulty": "中级",
+      "estimatedMinutes": 10,
+      "tier": 2,
+      "readingMinutes": 10,
+      "headings": [
+        "ROS2 通信模式回顾",
+        "rclpy 基本结构",
+        "Service（请求/响应）",
+        "常用包",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "rclpy 是 ROS2 的 Python 客户端库。机器人开发中，高层逻辑（感知、规划、决策）通常用 Python 写，底层控制用 C++ 写。"
+    },
+    {
+      "id": "sec-14",
+      "title": "asyncio异步编程与ROS2集成",
+      "lastUpdated": "2026-10-27",
+      "chars": 5572,
+      "shortTitle": "asyncio异步编程与ROS2集成",
+      "difficulty": "高级",
+      "estimatedMinutes": 4,
+      "tier": 2,
+      "readingMinutes": 7,
+      "headings": [
+        "为什么机器人编程需要异步？",
+        "Python asyncio 基础",
+        "asyncio + ROS2 集成",
+        "实战模式：生产者-消费者 + asyncio.Queue",
+        "异步 vs 多线程 vs 多进程",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "机器人系统中有大量I/O等待操作： - 等待相机图像（30Hz采集，每帧33ms） - 等待网络响应（VLA云端推理，100-500ms） - 等待传感器数据（IMU中断、力传感器轮询） - 等待用户输入（语音指令、远程控制）"
     },
     {
       "id": "sec-15",
@@ -440,5 +525,5 @@
   ],
   "readingMinutes": 166,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 145752
+  "chars": 145748
 }

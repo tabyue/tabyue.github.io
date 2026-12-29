@@ -78,87 +78,87 @@ window.LEARN_VIZ_MAP = {
  "academic-english/1": [
   "paper-reading",
   "zipf-vocab",
-  "notation-density",
-  "concept-map"
- ],
- "academic-english/10": [
-  "paper-reading",
-  "zipf-vocab",
   "action-chunk",
   "concept-map"
  ],
- "academic-english/11": [
+ "academic-english/10": [
   "talk-timing",
   "zipf-vocab",
+  "paper-reading",
+  "concept-map"
+ ],
+ "academic-english/11": [
+  "zipf-vocab",
+  "attention-mask",
   "paper-reading",
   "concept-map"
  ],
  "academic-english/12": [
-  "zipf-vocab",
   "paper-reading",
   "talk-timing",
+  "notation-density",
   "concept-map"
  ],
  "academic-english/13": [
   "talk-timing",
   "zipf-vocab",
+  "paper-reading",
   "concept-map"
  ],
  "academic-english/14": [
-  "paper-reading",
-  "notation-density",
-  "concept-map"
- ],
- "academic-english/15": [
   "talk-timing",
   "kv-cache",
   "paper-reading",
   "concept-map"
  ],
- "academic-english/2": [
+ "academic-english/15": [
   "talk-timing",
   "zipf-vocab",
   "concept-map"
  ],
- "academic-english/3": [
-  "notation-density",
-  "discount-horizon",
+ "academic-english/2": [
   "paper-reading",
+  "zipf-vocab",
+  "notation-density",
+  "concept-map"
+ ],
+ "academic-english/3": [
+  "talk-timing",
+  "zipf-vocab",
   "concept-map"
  ],
  "academic-english/4": [
-  "notation-density",
+  "zipf-vocab",
   "paper-reading",
   "talk-timing",
   "concept-map"
  ],
  "academic-english/5": [
   "notation-density",
-  "attention-mask",
-  "zipf-vocab",
+  "discount-horizon",
+  "paper-reading",
   "concept-map"
  ],
  "academic-english/6": [
-  "talk-timing",
+  "notation-density",
   "paper-reading",
+  "talk-timing",
   "concept-map"
  ],
  "academic-english/7": [
-  "talk-timing",
-  "zipf-vocab",
   "paper-reading",
+  "notation-density",
   "concept-map"
  ],
  "academic-english/8": [
-  "zipf-vocab",
+  "notation-density",
   "attention-mask",
-  "paper-reading",
+  "zipf-vocab",
   "concept-map"
  ],
  "academic-english/9": [
-  "paper-reading",
   "talk-timing",
-  "notation-density",
+  "paper-reading",
   "concept-map"
  ],
  "ai-infra/0": [
@@ -333,35 +333,35 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "calculus-optimization/12": [
-  "mpc-horizon",
-  "trajectory",
-  "costmap",
+  "lr-converge",
+  "beam-deflection",
   "concept-map"
  ],
  "calculus-optimization/13": [
-  "quaternion",
-  "trajectory",
+  "lr-converge",
+  "beam-deflection",
   "concept-map"
  ],
  "calculus-optimization/14": [
-  "contact",
-  "grasp-quality",
-  "concept-map"
- ],
- "calculus-optimization/15": [
   "lr-converge",
   "beam-deflection",
   "integrator",
   "concept-map"
  ],
+ "calculus-optimization/15": [
+  "contact",
+  "grasp-quality",
+  "concept-map"
+ ],
  "calculus-optimization/16": [
-  "lr-converge",
-  "beam-deflection",
+  "quaternion",
+  "trajectory",
   "concept-map"
  ],
  "calculus-optimization/17": [
-  "lr-converge",
-  "beam-deflection",
+  "mpc-horizon",
+  "trajectory",
+  "costmap",
   "concept-map"
  ],
  "calculus-optimization/18": [
@@ -402,15 +402,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "calculus-optimization/7": [
-  "lr-converge",
-  "integrator",
-  "notation-density",
-  "concept-map"
- ],
- "calculus-optimization/8": [
   "integrator",
   "notation-density",
   "learning-curve",
+  "concept-map"
+ ],
+ "calculus-optimization/8": [
+  "lr-converge",
+  "integrator",
+  "notation-density",
   "concept-map"
  ],
  "calculus-optimization/9": [
@@ -712,25 +712,26 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "cpp-fundamentals/12": [
-  "thread-contention",
-  "memory-layout",
-  "simd-width",
+  "ros-topic",
+  "matrix-transform",
+  "state-machine",
   "concept-map"
  ],
  "cpp-fundamentals/13": [
-  "thread-contention",
-  "scheduling-jitter",
-  "memory-layout",
+  "state-machine",
+  "ros-topic",
+  "compile-opt",
   "concept-map"
  ],
  "cpp-fundamentals/14": [
-  "ros-topic",
-  "scheduling-jitter",
+  "thread-contention",
+  "memory-layout",
+  "simd-width",
   "concept-map"
  ],
  "cpp-fundamentals/15": [
-  "compile-opt",
-  "simd-width",
+  "thread-contention",
+  "scheduling-jitter",
   "memory-layout",
   "concept-map"
  ],
@@ -740,15 +741,14 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "cpp-fundamentals/17": [
-  "ros-topic",
-  "matrix-transform",
-  "state-machine",
+  "compile-opt",
+  "simd-width",
+  "memory-layout",
   "concept-map"
  ],
  "cpp-fundamentals/18": [
-  "state-machine",
   "ros-topic",
-  "compile-opt",
+  "scheduling-jitter",
   "concept-map"
  ],
  "cpp-fundamentals/19": [
@@ -769,9 +769,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "cpp-fundamentals/4": [
-  "compile-opt",
-  "memory-layout",
   "thread-contention",
+  "simd-width",
+  "compile-opt",
   "concept-map"
  ],
  "cpp-fundamentals/5": [
@@ -781,27 +781,27 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "cpp-fundamentals/6": [
-  "thread-contention",
-  "simd-width",
   "compile-opt",
+  "memory-layout",
+  "thread-contention",
   "concept-map"
  ],
  "cpp-fundamentals/7": [
-  "simd-width",
-  "ros-topic",
+  "compile-opt",
   "memory-layout",
+  "thread-contention",
   "concept-map"
  ],
  "cpp-fundamentals/8": [
   "compile-opt",
-  "memory-layout",
   "thread-contention",
+  "simd-width",
   "concept-map"
  ],
  "cpp-fundamentals/9": [
-  "compile-opt",
-  "thread-contention",
   "simd-width",
+  "ros-topic",
+  "memory-layout",
   "concept-map"
  ],
  "data-collection/0": [
@@ -1519,13 +1519,13 @@ window.LEARN_VIZ_MAP = {
   "matrix-transform",
   "eigen",
   "notation-density",
-  "learning-curve",
   "concept-map"
  ],
  "linear-algebra/11": [
-  "matrix-transform",
+  "svd",
   "eigen",
-  "notation-density",
+  "pointcloud",
+  "lr-converge",
   "concept-map"
  ],
  "linear-algebra/12": [
@@ -1575,15 +1575,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "linear-algebra/4": [
-  "jacobian",
-  "svd",
-  "matrix-transform",
-  "concept-map"
- ],
- "linear-algebra/5": [
   "matrix-transform",
   "roofline",
   "eigen",
+  "concept-map"
+ ],
+ "linear-algebra/5": [
+  "jacobian",
+  "svd",
+  "matrix-transform",
   "concept-map"
  ],
  "linear-algebra/6": [
@@ -1606,10 +1606,10 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "linear-algebra/9": [
-  "svd",
+  "matrix-transform",
   "eigen",
-  "pointcloud",
-  "lr-converge",
+  "notation-density",
+  "learning-curve",
   "concept-map"
  ],
  "mechanical-design/0": [
@@ -2139,43 +2139,45 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "probability-statistics/10": [
+  "bayes-update",
   "kalman",
-  "imu-fusion",
+  "eigen",
   "zipf-vocab",
   "concept-map"
  ],
  "probability-statistics/11": [
-  "ros-topic",
   "bayes-update",
   "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/12": [
-  "entropy",
-  "bayes-update",
-  "queue-histogram",
+  "kalman",
+  "imu-fusion",
+  "zipf-vocab",
   "concept-map"
  ],
  "probability-statistics/13": [
+  "ros-topic",
   "bayes-update",
   "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/14": [
-  "queue-histogram",
-  "matrix-transform",
-  "concept-map"
- ],
- "probability-statistics/15": [
   "bayes-update",
   "pid",
   "quantization",
   "concept-map"
  ],
- "probability-statistics/16": [
+ "probability-statistics/15": [
   "bayes-update",
   "batch-size",
   "lr-converge",
+  "concept-map"
+ ],
+ "probability-statistics/16": [
+  "entropy",
+  "bayes-update",
+  "queue-histogram",
   "concept-map"
  ],
  "probability-statistics/17": [
@@ -2184,43 +2186,43 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "probability-statistics/2": [
-  "matrix-transform",
-  "eigen",
-  "contact",
-  "concept-map"
- ],
- "probability-statistics/3": [
   "bayes-update",
   "matrix-transform",
   "learning-curve",
   "label-noise",
   "concept-map"
  ],
- "probability-statistics/4": [
+ "probability-statistics/3": [
   "matrix-transform",
   "kalman",
   "bayes-update",
   "queue-histogram",
   "concept-map"
  ],
- "probability-statistics/5": [
+ "probability-statistics/4": [
   "learning-curve",
   "label-noise",
   "zipf-vocab",
   "bayes-update",
   "concept-map"
  ],
- "probability-statistics/6": [
+ "probability-statistics/5": [
   "bayes-update",
   "learning-curve",
   "queue-histogram",
   "concept-map"
  ],
- "probability-statistics/7": [
+ "probability-statistics/6": [
   "bayes-update",
   "queue-histogram",
   "learning-curve",
   "label-noise",
+  "concept-map"
+ ],
+ "probability-statistics/7": [
+  "matrix-transform",
+  "eigen",
+  "contact",
   "concept-map"
  ],
  "probability-statistics/8": [
@@ -2230,10 +2232,8 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "probability-statistics/9": [
-  "bayes-update",
-  "kalman",
-  "eigen",
-  "zipf-vocab",
+  "queue-histogram",
+  "matrix-transform",
   "concept-map"
  ],
  "python-scientific-computing/0": [
@@ -2250,25 +2250,25 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "python-scientific-computing/10": [
-  "vec-env",
-  "quantization",
-  "data-coverage",
-  "concept-map"
- ],
- "python-scientific-computing/11": [
-  "ros-topic",
-  "thread-contention",
-  "concept-map"
- ],
- "python-scientific-computing/12": [
   "ros-topic",
   "data-sankey",
   "memory-layout",
   "concept-map"
  ],
- "python-scientific-computing/13": [
+ "python-scientific-computing/11": [
   "amdahl",
   "memory-layout",
+  "concept-map"
+ ],
+ "python-scientific-computing/12": [
+  "ros-topic",
+  "contact",
+  "learning-curve",
+  "concept-map"
+ ],
+ "python-scientific-computing/13": [
+  "ros-topic",
+  "thread-contention",
   "concept-map"
  ],
  "python-scientific-computing/14": [
@@ -2284,8 +2284,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "python-scientific-computing/2": [
   "memory-layout",
+  "retry-backoff",
   "learning-curve",
-  "roofline",
   "concept-map"
  ],
  "python-scientific-computing/3": [
@@ -2296,8 +2296,8 @@ window.LEARN_VIZ_MAP = {
  ],
  "python-scientific-computing/4": [
   "memory-layout",
-  "retry-backoff",
   "learning-curve",
+  "roofline",
   "concept-map"
  ],
  "python-scientific-computing/5": [
@@ -2313,21 +2313,21 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "python-scientific-computing/7": [
-  "lr-converge",
-  "roofline",
-  "amdahl",
-  "concept-map"
- ],
- "python-scientific-computing/8": [
   "learning-curve",
   "pointcloud",
   "compression-tradeoff",
   "concept-map"
  ],
+ "python-scientific-computing/8": [
+  "vec-env",
+  "quantization",
+  "data-coverage",
+  "concept-map"
+ ],
  "python-scientific-computing/9": [
-  "ros-topic",
-  "contact",
-  "learning-curve",
+  "lr-converge",
+  "roofline",
+  "amdahl",
   "concept-map"
  ],
  "reinforcement-learning/0": [

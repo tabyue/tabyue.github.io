@@ -437,6 +437,24 @@ class RepositoryDataTests(unittest.TestCase):
                          sum(len(d['sections']) for d in self.modules.values()))
         self.assertEqual(self.catalog['lastUpdated'], max(d.get('lastUpdated') or '' for d in self.modules.values()))
 
+    def test_foundation_tracks_follow_actual_textbook_order(self):
+        stage, = (s for s in self.catalog['stages'] if s['id'] == 'foundation')
+        self.assertTrue(stage['modules'])
+        for entry in stage['modules']:
+            mid = entry['id']
+            with self.subTest(module=mid):
+                source = self.modules[mid]
+                units = source['learningTrack']
+                self.assertGreater(len(units), 1)
+                self.assertEqual([n for unit in units for n in unit['sections']],
+                                 list(range(1, len(source['sections']) + 1)),
+                                 '路线、章节翻页和大纲应有相同的教学顺序')
+                for unit in units:
+                    self.assertTrue(unit['sections'])
+                    self.assertTrue(all(isinstance(unit[k], str) and unit[k].strip()
+                                        for k in ('goal', 'checkpoint')))
+                    self.assertTrue(unit['prerequisites'])
+
     def test_source_section_chars_match_actual_content(self):
         for mid, source in self.modules.items():
             for i, section in enumerate(source['sections'], 1):

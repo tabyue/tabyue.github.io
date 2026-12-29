@@ -269,6 +269,30 @@ async function tests() {
     evidence.moduleCounts = modules.map(m => ({ id: m.id, sections: indexes[m.id].sectionsMeta.length }));
   });
 
+  await runCase('foundation-track', '阶段一教材路线、章标题和相邻翻页一致', async (page, evidence) => {
+    const stage = ld.stages.find(s => s.id === 'foundation');
+    assert.ok(stage && stage.modules.length);
+    evidence.modules = {};
+    for (const {id} of stage.modules) {
+      await goto(page, `/learn/${id}`, id);
+      const ix = indexes[id];
+      const units = page.locator('.lt-unit');
+      assert.equal(await units.count(), ix.learningTrack.length);
+      const links = await units.locator('.lt-sec').evaluateAll(as => as.map(a => [a.getAttribute('href'), a.lastElementChild.textContent]));
+      assert.deepEqual(links, ix.sectionsMeta.map((s,i) => [`/learn/${id}/${i+1}`, s.title]));
+      const boundary = ix.learningTrack[0].sections.at(-1);
+      await units.first().locator('.lt-sec').last().click();
+      await ready(page, id, boundary-1);
+      const next = page.locator('#learnDetail .sec-nav a.primary');
+      assert.equal(await next.getAttribute('href'), `/learn/${id}/${boundary+1}`);
+      await next.click();
+      await ready(page, id, boundary);
+      assert.match(await page.locator('#learnDetail .sec-nav a').first().textContent(), /上一章/);
+      assert.equal(await page.locator('#learnDetail .sec-nav a').first().getAttribute('href'), `/learn/${id}/${boundary}`);
+      evidence.modules[id] = {chapters: links.length, units: ix.learningTrack.length};
+    }
+  });
+
   await runCase('book-guides', '开源教材章节对照导读：22 章映射、筛选与站内深链', async (page, evidence) => {
     const guide = readJSON('data/book-guides.json');
     const total = guide.books.reduce((n, b) => n + b.chapters.length, 0);
