@@ -60,7 +60,7 @@
     }
   ],
   "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：读懂数据集，建立回合与格式契约**（第 1–4 章）。[具身数据集全景图](/learn/embodied-data-engineering/1) → [数据格式标准与工具链](/learn/embodied-data-engineering/4)。\n**第 2 周：从采集边界到可追溯的标签与质检**（第 5–9 章）。[数据安全、隐私与合成数据合规](/learn/embodied-data-engineering/5) → [数据质量工程](/learn/embodied-data-engineering/9)。\n**第 3 周：增强是否有效：版本、覆盖与对照**（第 10–12 章）。[合成数据与数据增强](/learn/embodied-data-engineering/10) → [演示数据的分布覆盖分析与短板诊断](/learn/embodied-data-engineering/12)。\n**第 4 周：用失败切片驱动下一轮采样**（第 13–14 章）。[数据闭环与主动学习](/learn/embodied-data-engineering/13) → [数据闭环系统](/learn/embodied-data-engineering/14)。\n**第 5 周：进阶：异构来源如何进入同一训练配方**（第 15–17 章）。[异构数据摄取与具身 Common Crawl](/learn/embodied-data-engineering/15) → [训练场、数据闭环与跨本体底座](/learn/embodied-data-engineering/17)。\n**第 6 周：前沿：逐阶段校验与示范可学性**（第 18–19 章）。[从人类视频到可训练轨迹](/learn/embodied-data-engineering/18) → [轨迹的可学性](/learn/embodied-data-engineering/19)。",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "maturity": "growing",
   "sectionOrderVersion": 2,
   "learningTrack": [
@@ -163,14 +163,15 @@
     {
       "id": "sec-01",
       "title": "具身数据集全景图",
-      "lastUpdated": "2026-10-27",
-      "chars": 9114,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9290,
       "shortTitle": "具身数据集全景图",
       "difficulty": "入门",
       "estimatedMinutes": 10,
       "tier": 0,
       "readingMinutes": 10,
       "headings": [
+        "两条轨迹能切出几个训练窗口？",
         "为什么数据是具身智能的第一生产力？",
         "主要开源数据集",
         "数据集选择决策树",
@@ -178,7 +179,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "具身智能与 NLP/CV 最大的区别：数据获取成本极高。"
+      "summary": "A 回合有三帧，B 回合有两帧。用相邻两帧构造一个样本，步长一、不做填充。应得到 A 的两组、B 的一组，共三组；把所有帧先拼接再滑窗会得到四组，多出的那组把 A 的终点接到 B 的起点。与其先背数据集名字，不如先写出这三个合法窗口，保留回合号和帧号。后面的 ETL、数据格式与质量检查，都必须守住这个边界。"
     },
     {
       "id": "sec-02",
@@ -668,5 +669,5 @@
   ],
   "readingMinutes": 247,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 197184
+  "chars": 197360
 }

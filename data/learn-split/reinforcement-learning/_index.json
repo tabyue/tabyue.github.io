@@ -4,7 +4,7 @@
   "stage": "阶段四：AI 大脑",
   "importance": "核心",
   "estimatedHours": 60,
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "description": "让机器人通过试错学习最优行为策略。PPO 是四足步态训练的标配，SAC 适合连续动作空间。",
   "prerequisites": [
     "能算条件期望、折扣和，读懂离散转移矩阵；表格方法用 NumPy 即可。进策略网络前补深度学习的反传与随机梯度更新；只需玩具环境，不需先上真机。",
@@ -163,14 +163,15 @@
     {
       "id": "sec-01",
       "title": "MDP 与 Bellman 方程",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 17512,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 17717,
       "shortTitle": "MDP 与 Bellman 方程",
       "difficulty": "入门",
       "estimatedMinutes": 9,
       "tier": 0,
       "readingMinutes": 20,
       "headings": [
+        "先给一个回合算账",
         "什么是强化学习？",
         "马尔可夫决策过程（MDP）",
         "“马尔可夫性”是什么意思？",
@@ -186,7 +187,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "强化学习（RL） 是一种让智能体通过与环境的试错交互来学习最优行为的方法。它和监督学习的本质区别："
+      "summary": "在纸上的小环境中，动作 A 立即获得 1 分并结束；动作 B 当前 0 分，下一步确定获得 2 分后结束。折扣因子取 0.8，两条路从现在算的回报分别为 1 和 1.6。若折扣改成 0.4，B 的回报变成 0.8，偏好反转。奖励事实没变，评价未来的方式变了。接下来 Bellman 方程所做的，是把这样的手算推广到一个状态有多个可能后继的情形；奖励、折扣和终止"
     },
     {
       "id": "sec-02",
@@ -558,8 +559,8 @@
     {
       "id": "sec-15",
       "title": "Q2RL：从行为克隆里提取 Q-函数 — On-Robot RL 的 1 小时基线",
-      "lastUpdated": "2026-05-11T07:05",
-      "chars": 7828,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8295,
       "shortTitle": "Q2RL",
       "difficulty": "高级",
       "estimatedMinutes": 9,
@@ -581,7 +582,8 @@
         "7. 工程落地：何时用 Q2RL",
         "8. Q2RL 与本课程其他章节的关系",
         "9. 进一步阅读",
-        "10. 思考题"
+        "10. 思考题",
+        "参考答案"
       ],
       "summary": "本节联动 2026-05-06 arXiv 论文 Q2RL: When Life Gives You BC, Make Q-functions（Brown / Northeastern / TRI Toyota Research）——这是 2026 年「BC + RL」组合最重要的工程级进展之一。理论上的「offline-to-online RL」一直被「分"
     },
@@ -665,14 +667,14 @@
     {
       "id": "sec-19",
       "title": "策略表征解耦的通用 RL 后训练：一套算法如何同时优化高斯、扩散与流匹配策略",
-      "lastUpdated": "2026-10-27T08:50",
-      "chars": 7980,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8641,
       "shortTitle": "策略表征解耦的通用 RL 后训练",
       "difficulty": "高级",
       "estimatedMinutes": 26,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 11,
+      "readingMinutes": 12,
       "headings": [
         "一、先看清问题的形状：RL 后训练为什么被策略表征绑死",
         "二、为什么解耦是可能的：策略改进其实发生在「分布」层面",
@@ -682,12 +684,13 @@
         "六、一个可运行的统一后训练最小实现",
         "验证解耦成不成的硬标准",
         "七、真机导航后训练的完整流水线",
-        "八、能力自检"
+        "八、能力自检",
+        "参考答案"
       ],
       "summary": "真实世界的机器人策略，现在已经很少是「一个高斯分布」了。你在生产线或实验室里会同时遇到三类策略，它们的参数化方式完全不同："
     }
   ],
-  "readingMinutes": 219,
+  "readingMinutes": 220,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 191762
+  "chars": 193095
 }

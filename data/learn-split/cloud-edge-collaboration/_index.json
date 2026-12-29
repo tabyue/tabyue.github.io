@@ -4,7 +4,7 @@
   "stage": "阶段五：仿真与 Sim-to-Real",
   "importance": "重要",
   "estimatedHours": 30,
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "description": "机器人系统中云端大模型、边缘计算和端侧控制的协同架构。让大脑在云端思考，小脑在本地反应。",
   "prerequisites": [
     "能看懂一条传感器消息的时间戳，并区分端侧进程与远程服务。",
@@ -139,14 +139,15 @@
     {
       "id": "sec-01",
       "title": "云边端三层架构",
-      "lastUpdated": "2026-10-20T15:40",
-      "chars": 22054,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 22091,
       "shortTitle": "云边端三层架构",
       "difficulty": "中级",
       "estimatedMinutes": 23,
       "tier": 1,
       "readingMinutes": 25,
       "headings": [
+        "一次请求的 50 ms 用在哪里？",
         "开局引导：读这一章之前",
         "云边端协同：让机器人连接云端大脑",
         "三层架构",
@@ -157,13 +158,13 @@
         "练习",
         "参考答案"
       ],
-      "summary": "云边端协同是本站信息密度最高的几章之一，因为它同时涉及网络、算力、实时控制和部署运维四条线。如果这是你第一次接触这个话题，先把下面 5 个概念对上号，后面的内容会顺很多："
+      "summary": "一条仿真请求从采样到结果交付的预算是 50 ms。若上传、排队、计算、回传各花 7、9、18、6 ms，串行且无重叠时一共 40 ms，还剩 10 ms。只要排队从 9 变成 24 ms，总耗时就变成 55 ms，哪怕计算没有变慢也会超时。断开网络后，缺的不是额外五毫秒，而是远端结果本身。把正常、超时和断网画成三条时间线，再决定哪些判断必须留在端侧。"
     },
     {
       "id": "sec-02",
       "title": "边缘AI与实时计算",
-      "lastUpdated": "2026-10-27",
-      "chars": 15754,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 15578,
       "shortTitle": "边缘AI与实时计算",
       "difficulty": "中级",
       "estimatedMinutes": 17,
@@ -178,7 +179,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "边缘 AI 指在靠近数据源的设备上直接运行 AI 推理，而不是把数据发到云端处理。对机器人来说，边缘 AI 是实时响应的关键。"
+      "summary": "时间有限的话，优先读：边缘 AI：让机器人本地“思考”"
     },
     {
       "id": "sec-03",
@@ -226,13 +227,13 @@
     {
       "id": "sec-05",
       "title": "机器人基础模型的云端托管与云边协同：延迟预算、断网降级与数据回流闭环",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 8724,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9349,
       "shortTitle": "机器人基础模型的云端托管与云边协同",
       "difficulty": "高级",
       "estimatedMinutes": 22,
       "tier": 2,
-      "readingMinutes": 13,
+      "readingMinutes": 14,
       "headings": [
         "从「每家自研大脑」到「调用公共智能」",
         "一、为什么大脑会往云上走",
@@ -245,6 +246,7 @@
         "五、数据回流闭环：云端托管的真正价值",
         "六、常见误区",
         "七、自检与练习",
+        "参考答案",
         "八、与 MCP / ROS 2 的接口落地",
         "观测快照合成",
         "九、案例推演：一个双臂装配工位的上云决策",
@@ -404,7 +406,7 @@
       "summary": "2026 年 5 月初，两个看似独立但实际深度相关的发布同时改写了机器人云边端协同的行业基准："
     }
   ],
-  "readingMinutes": 131,
+  "readingMinutes": 132,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 114302
+  "chars": 114788
 }

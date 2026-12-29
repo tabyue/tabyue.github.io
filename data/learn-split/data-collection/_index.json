@@ -48,7 +48,7 @@
     }
   ],
   "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：从相机标定到一条可重放的演示**（第 1–3 章）。[相机选型与标定](/learn/data-collection/1) → [数据格式与标准](/learn/data-collection/3)。\n**第 2 周：先筛掉坏回合，再扩大样本变化**（第 4–5 章）。[自动化数据采集与质量筛选](/learn/data-collection/4) → [数据增强](/learn/data-collection/5)。\n**第 3 周：规模化采集的标注与质量门槛**（第 6–7 章）。[大规模数据工程与自动标注](/learn/data-collection/6) → [众包数据采集与质量控制平台设计](/learn/data-collection/7)。\n**第 4 周：进阶：先对齐手部观测，再做跨本体重定向**（第 8–9 章）。[第一视角与手部姿态采集](/learn/data-collection/8) → [人体演示到机器人动作的Retargeting](/learn/data-collection/9)。\n**第 5 周：前沿：将动捕和触觉作为不同的监督来源**（第 10–11 章）。[光学动捕第三源](/learn/data-collection/10) → [触觉数据采集经济学](/learn/data-collection/11)。",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "maturity": "comprehensive",
   "sectionOrderVersion": 2,
   "learningTrack": [
@@ -132,14 +132,15 @@
     {
       "id": "sec-01",
       "title": "相机选型与标定",
-      "lastUpdated": "2026-10-20T10:20",
-      "chars": 19310,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 19288,
       "shortTitle": "相机选型与标定",
       "difficulty": "入门",
       "estimatedMinutes": 21,
       "tier": 0,
       "readingMinutes": 21,
       "headings": [
+        "两串有相同长度的数据，不一定配对正确",
         "机器人视觉传感器全景",
         "相机类型对比",
         "选型决策树",
@@ -151,13 +152,13 @@
         "练习",
         "参考答案"
       ],
-      "summary": "机器人数据采集的第一步是选对相机。不同任务对图像模态、分辨率、帧率、视场角的需求截然不同。"
+      "summary": "相机在 0、40、80 ms 采样，命令在 5、45、85 ms 发出。若任务规定「每张图配其后发出的第一条命令」，三对的间隔都是 5 ms；但在图像采样时，这条命令还没有发出，不能把它当已观测输入。假如中间一张图丢了，按数组下标配对会从哪里开始出错？第 2 张剩余图像已经是 80 ms，而命令数组的第 2 条仍是 45 ms。先约定时间语义和缺帧处理，再开"
     },
     {
       "id": "sec-02",
       "title": "遥操作系统",
-      "lastUpdated": "2026-10-20T10:20",
-      "chars": 15513,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 15373,
       "shortTitle": "遥操作系统",
       "difficulty": "中级",
       "estimatedMinutes": 17,
@@ -171,7 +172,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "50 个高质量 demo > 500 个低质量 demo（Scaling Law 论文结论）"
+      "summary": "时间有限的话，优先读：方案对比 → 遥操作代码示例"
     },
     {
       "id": "sec-03",
@@ -197,8 +198,8 @@
     {
       "id": "sec-04",
       "title": "自动化数据采集与质量筛选",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 20621,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 20437,
       "shortTitle": "自动化数据采集与质量筛选",
       "difficulty": "高级",
       "estimatedMinutes": 23,
@@ -214,7 +215,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "手动遥操作采集效率有瓶颈（1 条轨迹 1-5 分钟），规模化数据采集需要自动化。核心思路：用已有策略自动采集 → 筛选高质量数据 → 反哺策略训练。"
+      "summary": "时间有限的话，优先读：从人工采集到自动化流水线"
     },
     {
       "id": "sec-05",
@@ -238,8 +239,8 @@
     {
       "id": "sec-06",
       "title": "大规模数据工程与自动标注",
-      "lastUpdated": "2026-10-27",
-      "chars": 22096,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 21884,
       "shortTitle": "大规模数据工程与自动标注",
       "difficulty": "高级",
       "estimatedMinutes": 24,
@@ -256,7 +257,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "2025-2026年具身智能领域最重要的趋势之一是数据工程从研究附属品升级为独立核心能力。Open X-Embodiment（100万+轨迹）、AGIBOT WORLD 2026（600万+轨迹）等大规模数据集的发布，证明了“数据即护城河”。"
+      "summary": "时间有限的话，优先读：从百条到百万条：构建生产级机器人数据管道 → 练习"
     },
     {
       "id": "sec-07",
@@ -307,13 +308,13 @@
     {
       "id": "sec-09",
       "title": "人体演示到机器人动作的Retargeting",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 12552,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 12909,
       "shortTitle": "人体演示到机器人动作的Retargeting",
       "difficulty": "高级",
       "estimatedMinutes": 14,
       "tier": 2,
-      "readingMinutes": 14,
+      "readingMinutes": 15,
       "headings": [
         "从人类视频学习：低成本数据采集的新范式",
         "为什么需要Retargeting？",
@@ -324,7 +325,8 @@
         "3. 端到端视觉法（Video-to-Action）",
         "灵巧手 Retargeting：最难的子问题",
         "产业落地：具身智能训练师的工作流程",
-        "练习"
+        "练习",
+        "参考答案"
       ],
       "summary": "2025-2026年具身智能领域最重要的数据范式转变之一是从遥操作走向人体演示。核心思路：让人类直接用双手演示操作（无需穿戴任何遥操作设备），通过视觉系统捕捉人体动作，再将其重定向（Retarget）到机器人的动作空间。这种方式的数据采集成本比遥操作低1-2个数量级，且更接近人类自然操作习惯。"
     },
@@ -356,8 +358,8 @@
     {
       "id": "sec-11",
       "title": "触觉作为数据采集的一等公民：为什么触觉最难被合成替代，以及人类示教里的接触怎么转到机器人域",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 7352,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 7331,
       "shortTitle": "触觉数据采集经济学",
       "difficulty": "高级",
       "estimatedMinutes": 18,
@@ -376,10 +378,10 @@
         "九、练习",
         "参考答案"
       ],
-      "summary": "具身数据的瓶颈已经不是「还能不能多采一点」，而是哪些模态根本采不到、或者采到的东西没法用。视觉有互联网视频兜底，语言有文本语料兜底，唯独触觉既没有现成语料、又很难被仿真高保真生成。这一节把触觉当作数据采集的一等公民来讨论：它为什么特殊、采它要付什么代价、以及人类示教里的触觉信息怎么变成机器人域可用的监督。"
+      "summary": "时间有限的话，优先读：触觉为什么不能靠合成（一）、Tac-Retarget 的三步对齐（三）、采集经济学账（五）。"
     }
   ],
-  "readingMinutes": 163,
+  "readingMinutes": 164,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 139018
+  "chars": 138796
 }

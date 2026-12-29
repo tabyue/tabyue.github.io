@@ -4,7 +4,7 @@
   "stage": "阶段二：机器人学基础",
   "importance": "核心",
   "estimatedHours": 60,
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "description": "让机器人稳定、精确地执行期望运动的核心理论。从PID到MPC，从线性到非线性，控制理论是机器人的灵魂。",
   "prerequisites": [
     "已能把单摆或质量–弹簧写成二阶动力学方程，能在平衡点线性化、读矩阵特征值；估计部分若不熟，补阶段一高斯协方差与卡尔曼预测/更新。仅在数值模型中改变增益或时延。",
@@ -150,14 +150,15 @@
     {
       "id": "sec-01",
       "title": "控制论基础：传递函数、稳定性与频域分析",
-      "lastUpdated": "2026-12-01T08:40",
-      "chars": 24907,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 25419,
       "shortTitle": "控制论基础",
       "difficulty": "入门",
       "estimatedMinutes": 4,
       "tier": 0,
-      "readingMinutes": 28,
+      "readingMinutes": 29,
       "headings": [
+        "先看电机这一秒发生了什么",
         "1. 线性时不变系统（LTI）",
         "2. 拉普拉斯变换速查",
         "3. 稳定性判据",
@@ -194,7 +195,7 @@
         "练习题",
         "参考答案"
       ],
-      "summary": "在学习 PID、LQR、MPC 等具体控制器之前，必须先掌握经典控制理论的基石——传递函数、稳定性判据和频域分析。这些是理解\"为什么控制器这样设计\"的关键。"
+      "summary": "给一台仿真电机从静止开始施加单位阶跃。假设稳态转速为 100 rad/s，时间常数为 0.2 s，用一阶模型 $0.2\\dot\\omega+\\omega=100u$ 描述。问：发出命令后 0.2 s，电机到了 100 rad/s 吗？没有。代入 $\\omega(t)=100(1-e^{-t/0.2})$，此时约为 63.2 rad/s；0.4 s 时约 86"
     },
     {
       "id": "sec-02",
@@ -452,14 +453,14 @@
     {
       "id": "sec-11",
       "title": "力控闭环的稳定性边界：耦合、时延与被动性",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 6736,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 7785,
       "shortTitle": "力控闭环的稳定性边界",
       "difficulty": "高级",
       "estimatedMinutes": 45,
       "isFrontier": true,
       "tier": 1,
-      "readingMinutes": 10,
+      "readingMinutes": 11,
       "headings": [
         "一、为什么稳定的位置控制会在接触时失稳",
         "自由空间 vs 接触状态",
@@ -482,7 +483,8 @@
         "采样率决定上限，时延决定实际",
         "抗混叠滤波是一把双刃剑",
         "一个实用的检查：阶跃响应测时延",
-        "十、补充自检"
+        "十、补充自检",
+        "参考答案"
       ],
       "summary": "一个反直觉但极其常见的现象：一套在自由空间里调得很好的控制器，一旦接触到环境就开始振荡；而同样的控制器，在刚性环境上振荡得更厉害。"
     },
@@ -694,7 +696,7 @@
       "summary": "到 2026 年 5 月为止，单机器人 VLA 已经卷到 95% 的桌面操作成功率，下一个真正的硬骨头是多机器人协作：餐厅里的调酒臂 + 双足服务员 + 移动配菜车 + 厨房臂如何在客户点单后协同把酒、菜、餐桌按时拼出来；超市里 6 台 AGV + 2 台机械臂 + 1 台双足 8 小时连续运行不打架；家庭里 Spot Mini + 桌面双臂 + 叠衣机器人"
     }
   ],
-  "readingMinutes": 235,
+  "readingMinutes": 237,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 204064
+  "chars": 205625
 }

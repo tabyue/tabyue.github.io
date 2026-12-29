@@ -1,7 +1,7 @@
 {
   "id": "physics-simulation",
   "name": "物理仿真引擎",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "stage": "阶段五：仿真与 Sim-to-Real",
   "importance": "核心",
   "estimatedHours": 40,
@@ -155,14 +155,15 @@
     {
       "id": "sec-01",
       "title": "物理仿真基础：刚体动力学、碰撞检测与数值积分",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 19164,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 19374,
       "shortTitle": "物理仿真基础",
       "difficulty": "入门",
       "estimatedMinutes": 3,
       "tier": 0,
-      "readingMinutes": 21,
+      "readingMinutes": 22,
       "headings": [
+        "手算一步，再和引擎比",
         "1. 牛顿-欧拉方程",
         "2. 碰撞检测",
         "3. 接触力求解",
@@ -177,7 +178,7 @@
         "练习题",
         "参考答案"
       ],
-      "summary": "在使用 MuJoCo、Isaac Sim 之前，必须理解物理引擎内部的基本原理——刚体动力学方程如何求解、碰撞如何检测和处理、数值积分方法如何影响仿真精度。"
+      "summary": "在一维仿真里设向上为正，物体从 1 m 高处静止释放，取重力加速度 −10 m/s²，暂不考虑地面。0.1 s 后，解析解是速度 −1 m/s、高度 0.95 m。显式 Euler 先用旧速度更新位置，得到 1 m；半隐式 Euler 先更新速度再更新位置，得到 0.90 m。它们用的是同一个力，第一步的高度仍不同。若引擎输出与你手算不符，先问积分顺序和步长"
     },
     {
       "id": "sec-02",
@@ -408,13 +409,13 @@
     {
       "id": "sec-10",
       "title": "GPU 大规模并行仿真：从单环境到 Isaac Lab 4096 并行 PPO 工程实战",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 8377,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9144,
       "shortTitle": "GPU 大规模并行仿真",
       "difficulty": "高级",
       "estimatedMinutes": 9,
       "tier": 2,
-      "readingMinutes": 9,
+      "readingMinutes": 10,
       "headings": [
         "为什么 RL 训练必须做 GPU 并行仿真？",
         "GPU 并行仿真的物理实现：从 CPU 到 GPU 的范式跨越",
@@ -430,6 +431,7 @@
         "主流 GPU 仿真器对比（2026-Q2）",
         "联动前沿：从 4096 并行到 100K 并行的扩展路径",
         "练习题",
+        "参考答案",
         "延伸阅读"
       ],
       "summary": "经典强化学习教材中的 PPO/SAC 训练公式默认 batch 来自单环境。但真实机器人 RL 不能这样做："
@@ -494,13 +496,13 @@
     {
       "id": "sec-13",
       "title": "接触动力学与约束求解器：仿真里「东西为什么不会穿过去」",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 8663,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9549,
       "shortTitle": "接触动力学与约束求解器",
       "difficulty": "高级",
       "estimatedMinutes": 11,
       "tier": 2,
-      "readingMinutes": 11,
+      "readingMinutes": 13,
       "headings": [
         "1. 接触为什么是困难的",
         "2. 三类接触模型",
@@ -514,7 +516,8 @@
         "7. 常见仿真病态与诊断",
         "8. MuJoCo 的 solref / solimp 参数",
         "9. 误区",
-        "10. 习题"
+        "10. 习题",
+        "参考答案"
       ],
       "summary": "前面十五节讲了刚体动力学、数值积分、仿真器选型和可微分仿真。这一节要下沉到仿真器最底层、也是最容易被当成黑箱的部分：接触与约束求解。"
     },
@@ -546,14 +549,14 @@
     {
       "id": "sec-15",
       "title": "配合间隙与装配体建模：精密装配仿真的资产工程",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 7330,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8089,
       "shortTitle": "配合间隙与装配体建模",
       "difficulty": "高级",
       "estimatedMinutes": 42,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 12,
+      "readingMinutes": 13,
       "headings": [
         "一、精密装配为什么是仿真的硬骨头",
         "二、间隙是什么，量级有多大",
@@ -583,6 +586,7 @@
         "十二、常见坑与排查",
         "十三、如果你没有 CAD 模型",
         "十四、补充自检",
+        "参考答案",
         "十五、从资产到训练：一个完整的检查清单",
         "阶段 A：资产生成后（秒级，必跑）",
         "阶段 B：单资产试训（分钟到小时级）",
@@ -595,14 +599,14 @@
     {
       "id": "sec-16",
       "title": "接触丰富场景的仿真：灵巧操作为什么逼出了专用物理引擎",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 7678,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8136,
       "shortTitle": "接触丰富场景与专用物理引擎",
       "difficulty": "高级",
       "estimatedMinutes": 43,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 11,
+      "readingMinutes": 12,
       "headings": [
         "从「不穿模」到「求解器崩掉」",
         "接触点密度的量级差异",
@@ -618,21 +622,22 @@
         "与可微分仿真的关系",
         "一张可执行的决策流程",
         "与相邻模块的接口",
-        "练习题"
+        "练习题",
+        "参考答案"
       ],
       "summary": "前面讨论接触动力学时，默认的场景是机械臂抓一个方块：接触点个位数，求解器跑得很稳。这个默认设定在灵巧操作里不成立。"
     },
     {
       "id": "sec-17",
       "title": "视频世界模型：从物理引擎到可学习仿真器",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 10948,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 11416,
       "shortTitle": "视频世界模型",
       "difficulty": "高级",
       "estimatedMinutes": 12,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 12,
+      "readingMinutes": 13,
       "headings": [
         "仿真的下一代范式：学习出来的物理引擎",
         "核心思想：「看视频学物理」",
@@ -643,7 +648,8 @@
         "语义掩码世界模型的实现思路",
         "世界模型 vs 传统仿真器：选择指南",
         "前沿方向",
-        "练习"
+        "练习",
+        "参考答案"
       ],
       "summary": "前面几节介绍的 MuJoCo、Isaac Lab、Genesis 都是基于方程的仿真器——人类把物理规律写成公式（牛顿力学、接触模型、摩擦锥），引擎按公式求解。但这种方式有一个根本限制：你只能仿真你能写出方程的东西。"
     },
@@ -675,8 +681,8 @@
     {
       "id": "sec-19",
       "title": "可编辑、可交互的场景级世界模型：三维代理、场景程序与物理求解的分工",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 9423,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9397,
       "shortTitle": "可交互场景级世界模型",
       "difficulty": "高级",
       "estimatedMinutes": 24,
@@ -696,10 +702,10 @@
         "练习题",
         "参考答案"
       ],
-      "summary": "过去两年，「世界模型」这个词在具身智能语境里被用了太多次，含义漂移得很厉害。要理解 2026 年这批新工作，先把两次转向讲清楚。"
+      "summary": "若时间有限，优先读「一、世界模型的两次转向」与「五、场景程序：把物理属性变成可编辑参数」；若你正在做仿真环境搭建，重点读「六」与「七」。"
     }
   ],
-  "readingMinutes": 257,
+  "readingMinutes": 264,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 210757
+  "chars": 214279
 }

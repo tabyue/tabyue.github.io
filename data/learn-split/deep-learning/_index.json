@@ -5,7 +5,7 @@
   "importance": "核心",
   "estimatedHours": 60,
   "description": "CNN、Transformer、注意力机制是所有现代具身智能算法的基石。",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "prerequisites": [
     "能用矩阵乘法写出线性层，在 Python 中区分批次、通道与特征轴，并对复合函数用链式法则求导；不熟可补阶段一的 NumPy、PyTorch 训练循环与多元微积分。不以机器人控制经验为入学条件。",
     "遇到相应主题时可回查：Python 编程、线性代数、微积分。具体先修见各单元。"
@@ -132,14 +132,15 @@
     {
       "id": "sec-01",
       "title": "CNN 架构",
-      "lastUpdated": "",
-      "chars": 11614,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 12174,
       "shortTitle": "CNN 架构",
       "difficulty": "入门",
       "estimatedMinutes": 13,
       "tier": 0,
-      "readingMinutes": 13,
+      "readingMinutes": 14,
       "headings": [
+        "先算一个像素：为什么 5×5 会变成 3×3？",
         "什么是卷积神经网络？",
         "核心思想：局部连接 + 权值共享",
         "CNN 的基本组件",
@@ -151,13 +152,13 @@
         "练习",
         "参考答案"
       ],
-      "summary": "卷积神经网络（CNN） 是深度学习中处理图像数据的核心架构。它的设计灵感来自生物视觉系统——人眼先识别边缘、纹理等局部特征，再逐步组合成物体的完整认知。"
+      "summary": "把 0 到 24 一行五个填进方格，左上角三行分别是 0 1 2 3 4、5 6 7 8 9、10 11 12 13 14。取一个 3×3 核，三行都是 −1 0 1，不翻转核、偏置为零。盖住左上角的九格，输出第一个数是 (2−0)+(7−5)+(12−10)=6。核每次右移一格，只能放三个完整位置；向下也能放三次，所以输出是 3×3，不是 5×5。若给图像"
     },
     {
       "id": "sec-02",
       "title": "反向传播与自动微分",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 10883,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 11260,
       "shortTitle": "反向传播与自动微分",
       "difficulty": "中级",
       "estimatedMinutes": 12,
@@ -181,8 +182,8 @@
     {
       "id": "sec-03",
       "title": "Transformer 与自注意力",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 11698,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 11919,
       "shortTitle": "Transformer 与自注意力",
       "difficulty": "入门",
       "estimatedMinutes": 13,
@@ -281,8 +282,8 @@
     {
       "id": "sec-07",
       "title": "训练技巧与微调",
-      "lastUpdated": "",
-      "chars": 8253,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 7708,
       "shortTitle": "训练技巧与微调",
       "difficulty": "高级",
       "estimatedMinutes": 9,
@@ -302,27 +303,24 @@
     {
       "id": "sec-08",
       "title": "Flow Matching：从扩散模型到机器人策略生成的新范式",
-      "lastUpdated": "2026-10-27",
-      "chars": 7415,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 4096,
       "shortTitle": "Flow Matching",
       "difficulty": "高级",
       "estimatedMinutes": 8,
       "tier": 2,
-      "readingMinutes": 8,
+      "readingMinutes": 6,
       "headings": [
-        "为什么机器人领域需要 Flow Matching？",
-        "Diffusion vs Flow Matching：核心区别",
-        "Flow Matching 直觉解释",
-        "数学原理",
-        "连续归一化流 (Continuous Normalizing Flow, CNF)",
-        "条件流匹配损失",
-        "代码实现：Flow Matching 动作生成",
-        "pi0 的 Flow Matching 架构",
-        "Diffusion Policy vs Flow Matching Policy 实验对比",
-        "CVPR 2026 前沿：力感知 VLA (Foca-VLA)",
-        "练习"
+        "先看两个端点：噪声和动作谁在左边？",
+        "从一对样本到速度监督",
+        "一个会真正更新权重的二维实验",
+        "数值积分误差和模型误差要分开测",
+        "和扩散策略比较时，应当比较什么？",
+        "接触任务为何还需要反馈？",
+        "练习",
+        "参考答案"
       ],
-      "summary": "Diffusion Policy（扩散策略）在2023年开创了用生成模型做机器人策略学习的范式，但存在一个核心痛点：推理太慢。标准DDPM需要50-100步去噪才能生成一条动作轨迹，这对需要20-50ms响应的机器人控制来说是致命的。"
+      "summary": "把随机起点记为 $z$，把训练记录中的动作记为 $a$，把图像或任务目标提供的条件记为 $c$。本章固定时间方向：$t=0$ 是噪声，$t=1$ 是动作。用一维数值先检查记号：若 $z=-1$、$a=3$，那么中点是 1，沿这条线速度恒为 4。从 −1 出发走半个时间单位，应到 1，而不是 −3。有些论文反过来定义时间；端点、监督速度和积分方向必须一起反转，"
     },
     {
       "id": "sec-09",
@@ -350,8 +348,8 @@
     {
       "id": "sec-10",
       "title": "神经网络可解释性与机器人安全决策",
-      "lastUpdated": "2026-10-27",
-      "chars": 5583,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 5693,
       "shortTitle": "神经网络可解释性与机器人安全决策",
       "difficulty": "高级",
       "estimatedMinutes": 4,
@@ -371,33 +369,27 @@
     {
       "id": "sec-11",
       "title": "Mixture-of-Transformers (MoT) 与稀疏 MoE：端侧 VLA 的参数-算力解耦之路",
-      "lastUpdated": "2026-10-27",
-      "chars": 15691,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 5944,
       "shortTitle": "Mixture-of-Transformer…",
       "difficulty": "高级",
       "estimatedMinutes": 14,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 18,
+      "readingMinutes": 8,
       "headings": [
-        "为什么要读这一节：端侧 VLA 的\"参数-算力解耦\"困境",
-        "1. 前置知识回顾：为什么稠密 Transformer 端侧扛不住",
-        "2. MoE 的核心思想：把 FFN 拆成 N 个专家",
-        "3. 数学精确：路由的 Top-k 可微近似",
-        "4. Mixture-of-Transformers (MoT)：把整层 Transformer 都变成专家",
-        "5. 完整 PyTorch 实现：从零写一个 MoT Block",
-        "6. 工程落地的 4 个深坑",
-        "7. MoT 与其他端侧技术的协同",
-        "8. 与经典稠密架构的定量对比",
-        "9. 何时不要用 MoT",
-        "10. 练习与自检",
-        "延伸阅读",
+        "两个问题：用哪组参数，能看哪些 token？",
+        "稠密、Top-k 与按模态分支分别省了什么",
+        "为什么 Top-1 的权重不能随手重新归一化",
+        "按模态投影，然后恢复样本与时间顺序",
+        "路由均衡、容量和端侧预算",
+        "练习与自检",
         "参考答案"
       ],
-      "summary": "在前面几节里，我们把深度学习的\"模型规模\"和\"计算量\"当成同一个东西：参数越多，FLOPs 越多，推理越慢。这个假设在云端训练时是成立的，在 CV 任务中也大致成立。但 2026 年当 VLA（Vision-Language-Action）模型要落到机器人本体上时，这个假设被现实无情打破。"
+      "summary": "想象两个独立样本放进同一批次。A 是「把红杯放到托盘」，B 是「把蓝盒放到桌上」。A 的文字应该能看见 A 的图像，即使二者使用不同参数；但 A 不能借用 B 的图像，即使两张图像走同一组参数。这是两条不同的边界：专家选择决定用哪组权重，注意力掩码决定哪些位置可以交换信息。任何实现都应先通过这两个检查，再谈稀疏带来的速度收益。"
     }
   ],
-  "readingMinutes": 134,
+  "readingMinutes": 123,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 117936
+  "chars": 105593
 }

@@ -60,7 +60,7 @@
     }
   ],
   "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：从深度图得到可信的点**（第 1–3 章）。[深度相机与点云采集](/learn/3d-vision-pointcloud/1) → [透明/反光物体的深度感知与补全](/learn/3d-vision-pointcloud/3)。\n**第 2 周：把静态多视角观测放入同一场景**（第 4–6 章）。[SLAM 基础](/learn/3d-vision-pointcloud/4) → [NeRF 与 3D Gaussian Splatting 在机器人中的应用](/learn/3d-vision-pointcloud/6)。\n**第 3 周：无序点集怎样产生语义特征**（第 7–8 章）。[深度学习点云处理](/learn/3d-vision-pointcloud/7) → [语言引导3D场景理解](/learn/3d-vision-pointcloud/8)。\n**第 4 周：物体位姿不等于可用接触点**（第 9–10 章）。[6DoF 位姿估计与抓取规划](/learn/3d-vision-pointcloud/9) → [接触几何与可供性](/learn/3d-vision-pointcloud/10)。\n**第 5 周：静态刚体假设失效以后**（第 11 章）。[动态场景与形变物体](/learn/3d-vision-pointcloud/11)。",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "maturity": "growing",
   "sectionOrderVersion": 2,
   "learningTrack": [
@@ -144,14 +144,15 @@
     {
       "id": "sec-01",
       "title": "深度相机与点云采集",
-      "lastUpdated": "",
-      "chars": 9273,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9490,
       "shortTitle": "深度相机与点云采集",
       "difficulty": "入门",
       "estimatedMinutes": 10,
       "tier": 0,
       "readingMinutes": 10,
       "headings": [
+        "一个深度像素怎样变成空间里的点？",
         "深度相机：给机器人一双“3D 眼睛”",
         "三种主流深度传感技术",
         "从深度图到点云",
@@ -159,7 +160,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "普通 RGB 相机只能获取 2D 图像，缺少深度信息。深度相机（RGB-D Camera） 同时输出彩色图像和深度图，让机器人能感知 3D 世界。"
+      "summary": "先用一台理想针孔相机：$f_x=f_y=100$ 像素，主点 $(50,50)$，像素 $(60,50)$ 的光轴深度为 1 m。反投影得到相机坐标 $(0.10,0,1)$ m。若深度变成 2 m，横坐标也变成 0.20 m；像素没有变，空间点却变了。只要一条深度记录错把毫米当米，整片点云都会放大一千倍。下面每种相机都先问两件事：它直接给出的量是什么，这个"
     },
     {
       "id": "sec-02",
@@ -281,13 +282,13 @@
     {
       "id": "sec-07",
       "title": "深度学习点云处理（PointNet 系列）",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 21196,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 20991,
       "shortTitle": "深度学习点云处理",
       "difficulty": "高级",
       "estimatedMinutes": 23,
       "tier": 2,
-      "readingMinutes": 24,
+      "readingMinutes": 23,
       "headings": [
         "为什么点云需要专门的深度学习模型？",
         "PointNet：开创性工作",
@@ -298,7 +299,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "点云与图像有本质区别，不能直接用 CNN 处理："
+      "summary": "时间有限的话，优先读：为什么点云需要专门的深度学习模型？ → PointNet 实现"
     },
     {
       "id": "sec-08",
@@ -327,8 +328,8 @@
     {
       "id": "sec-09",
       "title": "6DoF 位姿估计与抓取规划",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 15248,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 15052,
       "shortTitle": "6DoF 位姿估计与抓取规划",
       "difficulty": "中级",
       "estimatedMinutes": 17,
@@ -344,19 +345,19 @@
         "练习",
         "参考答案"
       ],
-      "summary": "机器人抓取物体的前提：精确知道物体在 3D 空间中的位置（x, y, z）和姿态（roll, pitch, yaw），共 6 个自由度（Degrees of Freedom）。"
+      "summary": "时间有限的话，优先读：什么是 6DoF 位姿？"
     },
     {
       "id": "sec-10",
       "title": "接触几何与可供性：从点云到可执行的操作目标",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 7846,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8751,
       "shortTitle": "接触几何与可供性",
       "difficulty": "高级",
       "estimatedMinutes": 46,
       "isFrontier": true,
       "tier": 2,
-      "readingMinutes": 12,
+      "readingMinutes": 14,
       "headings": [
         "一、点云给出的是几何，操作需要的是可供性",
         "二、可供性的形式化",
@@ -381,6 +382,7 @@
         "为什么这个视角有用",
         "与可供性的接口",
         "十一、补充自检",
+        "参考答案",
         "十二、可供性估计的常见坑",
         "十三、可供性与数据闭环",
         "十四、与其他感知模态的关系"
@@ -390,13 +392,13 @@
     {
       "id": "sec-11",
       "title": "动态场景与形变物体：场景流估计、非刚性配准与时序点云跟踪",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 10009,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 10582,
       "shortTitle": "动态场景与形变物体",
       "difficulty": "高级",
       "estimatedMinutes": 13,
       "tier": 2,
-      "readingMinutes": 13,
+      "readingMinutes": 14,
       "headings": [
         "1. 静态假设的失效",
         "前置概念清单",
@@ -427,12 +429,13 @@
         "8. 评测指标",
         "9. 可运行示例",
         "10. 常见误区",
-        "11. 习题"
+        "11. 习题",
+        "参考答案"
       ],
       "summary": "前面几节处理的点云——深度相机采集、Open3D 处理、SLAM 建图、6DoF 位姿估计——有一个共同的隐含假设：场景是静止的。"
     }
   ],
-  "readingMinutes": 160,
+  "readingMinutes": 162,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 134467
+  "chars": 135761
 }

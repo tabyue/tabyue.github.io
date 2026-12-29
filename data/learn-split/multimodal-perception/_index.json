@@ -48,7 +48,7 @@
     }
   ],
   "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：同一接触的三种证据**（第 1–3 章）。[深度相机与 RGBD 感知](/learn/multimodal-perception/1) → [力/力矩传感器](/learn/multimodal-perception/3)。\n**第 2 周：先时空对齐，再谈融合层级**（第 4–5 章）。[多传感器融合](/learn/multimodal-perception/4) → [视触觉对齐与触觉分辨率瓶颈](/learn/multimodal-perception/5)。\n**第 3 周：把语音转成有时间边界的输入**（第 6 章）。[听觉感知与具身机器人语音交互](/learn/multimodal-perception/6)。\n**第 4 周：从跨模态检索到空间指称**（第 7–8 章）。[多模态表征学习](/learn/multimodal-perception/7) → [具身 Grounding](/learn/multimodal-perception/8)。\n**第 5 周：用触觉与力在仿真中闭环纠偏**（第 9–10 章）。[触觉伺服](/learn/multimodal-perception/9) → [力感知VLA](/learn/multimodal-perception/10)。",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "maturity": "growing",
   "sectionOrderVersion": 2,
   "learningTrack": [
@@ -131,14 +131,15 @@
     {
       "id": "sec-01",
       "title": "深度相机与 RGBD 感知",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 20331,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 20348,
       "shortTitle": "深度相机与 RGBD 感知",
       "difficulty": "入门",
       "estimatedMinutes": 22,
       "tier": 0,
-      "readingMinutes": 22,
+      "readingMinutes": 23,
       "headings": [
+        "把彩色和深度同时看对",
         "深度感知原理",
         "三种深度传感原理",
         "深度相机对比",
@@ -148,7 +149,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "机器人要在 3D 世界中操作，必须获取深度信息。三种主流深度传感技术各有优劣。"
+      "summary": "一帧 RGB 图里，红色物体在像素 (100,80)。深度图同一数组下标读出 0.8 m，能直接说红色物体距相机 0.8 m 吗？若两路图像尚未对齐，或拍摄时物体正在移动，答案是否定的。先在静止场景对照两路的相机内外参和对齐结果，再在运动录像上对照采样时刻。即便两幅图尺寸相等，这两项检查也不能省。后文的深度预处理和 RGBD 分割分别建立在几何对准与时间对齐"
     },
     {
       "id": "sec-02",
@@ -209,13 +210,13 @@
     {
       "id": "sec-05",
       "title": "视触觉对齐与触觉分辨率瓶颈：从人手 21 自由度到机器人单触点触觉的感知缺口",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 7767,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8636,
       "shortTitle": "视触觉对齐与触觉分辨率瓶颈",
       "difficulty": "高级",
       "estimatedMinutes": 20,
       "tier": 2,
-      "readingMinutes": 11,
+      "readingMinutes": 13,
       "headings": [
         "一组必须正视的对照数据",
         "一、触觉传感的三条技术路线",
@@ -227,6 +228,7 @@
         "滑移抑制闭环",
         "六、常见误区",
         "七、自检与练习",
+        "参考答案",
         "八、公开触觉数据集与基准",
         "九、如何量化触觉带来的增益",
         "增益归因检查",
@@ -283,8 +285,8 @@
     {
       "id": "sec-07",
       "title": "多模态表征学习",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 20405,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 20219,
       "shortTitle": "多模态表征学习",
       "difficulty": "中级",
       "estimatedMinutes": 23,
@@ -300,19 +302,19 @@
         "练习",
         "参考答案"
       ],
-      "summary": "机器人同时接收视觉、触觉、力觉、本体感觉、语音指令等多种信号。多模态表征学习的目标是将它们映射到统一的向量空间，让不同模态的信息可以互相对齐、互补和推理。"
+      "summary": "时间有限的话，优先读：从独立模态到统一表征"
     },
     {
       "id": "sec-08",
       "title": "具身 Grounding：把语言指称落到可操作的像素与三维位置",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 9189,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8932,
       "shortTitle": "具身 Grounding",
       "difficulty": "高级",
       "estimatedMinutes": 20,
       "isFrontier": true,
       "tier": 2,
-      "readingMinutes": 13,
+      "readingMinutes": 12,
       "headings": [
         "1. 机器人需要的「定位」和 VLM 提供的「定位」不是一回事",
         "2. 三类定位任务与它们的失败模式",
@@ -342,7 +344,7 @@
         "主动感知的四种动作",
         "与本站其他章节的衔接"
       ],
-      "summary": "前面几节讲的是传感器与表征——触觉、力/力矩、深度、多模态融合、表征学习。这一节补上一个常被跳过、却直接决定策略能否执行对的环节：Grounding（定位/接地）。"
+      "summary": "时间有限的话，优先读：机器人需要的「定位」和 VLM 提供的「定位」不是一回事 → 外挂还是内置 → 用反事实指令做评测 → 能力自检清单"
     },
     {
       "id": "sec-09",
@@ -372,8 +374,8 @@
     {
       "id": "sec-10",
       "title": "力感知VLA：从位置控制到混合力位控制",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 16340,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 16102,
       "shortTitle": "力感知VLA",
       "difficulty": "高级",
       "estimatedMinutes": 18,
@@ -396,10 +398,10 @@
         "练习",
         "参考答案"
       ],
-      "summary": "当前几乎所有VLA模型（RT-2、OpenVLA、π₀、GR00T等）都基于纯位置控制——模型输出的是末端位置/姿态增量(Δpose)，由底层控制器跟踪。这在自由空间操作中表现良好，但在接触丰富操作中存在根本性缺陷："
+      "summary": "时间有限的话，优先读：为什么VLA需要力感知？ → 实践：力传感器+视觉的多模态VLA数据采集"
     }
   ],
-  "readingMinutes": 153,
+  "readingMinutes": 155,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 129776
+  "chars": 129981
 }

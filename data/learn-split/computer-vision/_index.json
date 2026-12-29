@@ -54,7 +54,7 @@
     }
   ],
   "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：像素、镜头与坐标：先校准再解释图像**（第 1–3 章）。[计算机视觉基础](/learn/computer-vision/1) → [多视图几何与相机标定](/learn/computer-vision/3)。\n**第 2 周：由框到掩码，再到文本指称**（第 4–7 章）。[目标检测](/learn/computer-vision/4) → [开放词汇检测与Grounding](/learn/computer-vision/7)。\n**第 3 周：从深度和对应点恢复物体位姿**（第 8–10 章）。[3D 视觉与点云处理](/learn/computer-vision/8) → [视觉伺服与 6D 物体位姿估计](/learn/computer-vision/10)。\n**第 4 周：从能看见的部件到闭环视觉误差**（第 11–12 章）。[空间锚定与可操作点](/learn/computer-vision/11) → [视觉伺服与闭环抓取控制](/learn/computer-vision/12)。\n**第 5 周：没有整帧图像时怎样描述运动**（第 13 章）。[事件相机](/learn/computer-vision/13)。\n**第 6 周：视觉数据怎样进入学习策略**（第 14–15 章）。[VLA 时代的视觉数据引擎](/learn/computer-vision/14) → [VLA 时代的视觉编码器](/learn/computer-vision/15)。",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "maturity": "foundation",
   "sectionOrderVersion": 2,
   "learningTrack": [
@@ -153,14 +153,15 @@
     {
       "id": "sec-01",
       "title": "计算机视觉基础：从图像处理到深度学习检测",
-      "lastUpdated": "2026-11-27T08:44",
-      "chars": 19306,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 19538,
       "shortTitle": "计算机视觉基础",
       "difficulty": "入门",
       "estimatedMinutes": 3,
       "tier": 0,
       "readingMinutes": 23,
       "headings": [
+        "同一个像素为什么不能告诉你距离？",
         "1. 图像的数学表示",
         "2. 相机模型",
         "3. 图像处理基础",
@@ -175,7 +176,7 @@
         "练习题",
         "参考答案"
       ],
-      "summary": "机器人的\"眼睛\"是相机，但原始像素需要经过处理才能变成有用的信息。本节从图像处理基础讲起。"
+      "summary": "用一个理想针孔相机，焦距取 100 像素，主点在横坐标 50。相机系中的点 $X=0.10$ m、$Z=1$ m 会落到 $u=100X/Z+50=60$；另一个点 $X=0.20$ m、$Z=2$ m 也落在 60。为了把问题限定在水平方向，两点都取 $Y=0$。先把同一条视线上的两个点画出来：检测器能告诉你物体在图的哪一侧，却不能由这一个像素唯一恢复深度"
     },
     {
       "id": "sec-02",
@@ -201,13 +202,13 @@
     {
       "id": "sec-03",
       "title": "多视图几何与相机标定：针孔模型、畸变、对极几何与 PnP",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 12546,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 13354,
       "shortTitle": "多视图几何与相机标定",
       "difficulty": "中级",
       "estimatedMinutes": 14,
       "tier": 1,
-      "readingMinutes": 14,
+      "readingMinutes": 16,
       "headings": [
         "1. 为什么必须先学多视图几何",
         "前置概念清单",
@@ -241,7 +242,8 @@
         "10. 常见误区",
         "11. 完整可运行示例：标定 → 位姿 → 三角化",
         "12. 手眼标定（eye-in-hand 必看）",
-        "13. 习题"
+        "13. 习题",
+        "参考答案"
       ],
       "summary": "这是整章里最容易被跳过、但最不该跳过的一节。原因很具体："
     },
@@ -421,14 +423,14 @@
     {
       "id": "sec-11",
       "title": "空间锚定与可操作点：从「看见物体」到「手该往哪放」",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 7238,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8207,
       "shortTitle": "空间锚定与可操作点",
       "difficulty": "高级",
       "estimatedMinutes": 45,
       "isFrontier": true,
       "tier": 2,
-      "readingMinutes": 11,
+      "readingMinutes": 13,
       "headings": [
         "一、检测框不是动作",
         "二、Grounding 的三个层次",
@@ -455,7 +457,8 @@
         "典型量级",
         "预算怎么分配",
         "视觉伺服是最后一道保险",
-        "十一、补充自检"
+        "十一、补充自检",
+        "参考答案"
       ],
       "summary": "目标检测的输出是一个框，分割的输出是一个掩码。这两样东西对机器人来说都不够用。"
     },
@@ -567,7 +570,7 @@
       "summary": "2026 年视觉模型在 VLA 中的角色发生了根本性转变。从「只是图像编码器」（ViT / DINOv2 / SigLIP），到「与动作 token 共享语义空间的多模态对齐底座」（Wall-OSS-0.5 的 Vision-Aligned RVQ）— 这一节系统讲解 VLA 时代视觉编码器的工程实践，包括主流 ViT 系列对比、双 ViT 并行架构、Vis"
     }
   ],
-  "readingMinutes": 204,
+  "readingMinutes": 208,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 173555
+  "chars": 175564
 }

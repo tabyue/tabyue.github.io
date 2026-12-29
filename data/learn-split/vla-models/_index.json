@@ -4,7 +4,7 @@
   "stage": "阶段四：AI 大脑",
   "importance": "前沿",
   "estimatedHours": 40,
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "description": "结合视觉理解、语言指令和动作生成的端到端模型。VLA 是具身智能的前沿方向。",
   "prerequisites": [
     "能画出视觉 token、语言 token 和动作的接口，解释 BC 分布偏移、动作块、坐标系与归一化；可补深度学习中的 CNN／注意力和模仿学习中的 BC／ACT。离线数组即可入门，不以加载大模型为前提。",
@@ -411,14 +411,14 @@
     {
       "id": "sec-10",
       "title": "触觉增强 VLA：从视觉-动作到视觉-触觉-动作（Touch-Augmented VLA, 2026-04 最新范式）",
-      "lastUpdated": "2026-05-02T03:55",
-      "chars": 12040,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 12686,
       "shortTitle": "触觉增强 VLA",
       "difficulty": "高级",
       "estimatedMinutes": 14,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 14,
+      "readingMinutes": 15,
       "headings": [
         "本节关注的问题",
         "1. 触觉传感器硬件速览",
@@ -437,6 +437,7 @@
         "5.3 vs VLA 三阶段训练（Mid-training）",
         "6. 工程陷阱 Top 5",
         "7. 动手练习",
+        "参考答案",
         "8. 延伸阅读",
         "本节小结"
       ],
@@ -876,14 +877,14 @@
     {
       "id": "sec-24",
       "title": "分层 VLA 的接口体检：规划够不够快，计划有没有被用上",
-      "lastUpdated": "2026-09-29T11:00",
-      "chars": 7833,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8146,
       "shortTitle": "分层 VLA 的接口体检",
       "difficulty": "高级",
       "estimatedMinutes": 10,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 10,
+      "readingMinutes": 11,
       "headings": [
         "24.1 从一个反常的实验说起",
         "24.2 前置概念：waypoint 分层长什么样",
@@ -893,7 +894,8 @@
         "24.6 NGM：保留通路，堵住捷径",
         "24.7 真机上看到什么",
         "24.8 把这套体检用到你的系统上",
-        "24.9 练习"
+        "24.9 练习",
+        "参考答案"
       ],
       "summary": "前面几节讲过双系统、快慢系统和 waypoint 式的分层 VLA：上面一个 VLM 规划器负责「想」，下面一个动作专家负责「做」。这类系统的论文通常只报一个数字——端到端成功率。成功率高，大家就默认分层起了作用。"
     },
@@ -925,8 +927,8 @@
     {
       "id": "sec-26",
       "title": "VLA 的因果可解释性：动作条件接口在哪里，推理预算该怎么花",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 9298,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9156,
       "shortTitle": "VLA 因果可解释性",
       "difficulty": "高级",
       "estimatedMinutes": 20,
@@ -951,13 +953,13 @@
         "8. 常见坑与排查顺序",
         "9. 能力自检清单"
       ],
-      "summary": "前面 25 节讲的都是怎么把 VLA 训得更强：更好的架构（分层、双系统、世界动作模型）、更好的数据（触觉、人类视频、合成数据）、更好的后训练（RL、量化、进度引导）。这一节换一个角度："
+      "summary": "时间有限的话，优先读：为什么「能不能干」不等于「知道它怎么干」 → 激活补丁：一把能测因果的尺子 → 从分析到剪枝 → 能力自检清单"
     },
     {
       "id": "sec-27",
       "title": "把世界模型的物理先验注入 VLA：PRIME W0 与层次化条件流匹配的三项设计",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 6429,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 6384,
       "shortTitle": "物理先验注入与层次化条件流匹配",
       "difficulty": "高级",
       "estimatedMinutes": 16,
@@ -976,12 +978,12 @@
         "九、练习",
         "参考答案"
       ],
-      "summary": "大多数已落地的 VLA 有一个共同的结构性缺陷：它是前馈的。动作只条件化于当前观测与语言指令，既没有显式的历史记忆，也没有利用预训练 VLM 内部的分层表征结构。这一节以 PRIME W0（arXiv 2610.39528）为线索，把「前馈 VLA 该怎么补上下文」这件事拆成三个可独立验证的组件来讲。"
+      "summary": "时间有限的话，优先读：前馈 VLA 到底丢了什么（一）、逐层 KV 注入（三）、异步子目标为什么不阻塞控制（四）。"
     },
     {
       "id": "sec-28",
       "title": "VLA 模型评测的统计口径与分布外泛化",
-      "lastUpdated": "2026-12-29T09:50",
+      "lastUpdated": "2026-12-29T10:14",
       "chars": 6448,
       "shortTitle": "VLA 模型评测：统计口径与分布外泛化",
       "difficulty": "高级",
@@ -1004,7 +1006,7 @@
       "summary": "兄弟章节 具身 Agent 评测：任务级成功率、长程信用分配与失败归因 把系统层拆开了；这一节回到模型层，讲清冻结权重该怎么被公平地测量，以及为什么一个可信的模型分数仍然不足以推断系统在长程任务上的表现。"
     }
   ],
-  "readingMinutes": 319,
+  "readingMinutes": 321,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 272569
+  "chars": 273341
 }

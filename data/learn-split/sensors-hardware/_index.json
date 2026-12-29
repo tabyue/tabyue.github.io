@@ -1,7 +1,7 @@
 {
   "id": "sensors-hardware",
   "name": "传感器与硬件接口",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "stage": "阶段二：机器人学基础",
   "importance": "核心",
   "estimatedHours": 40,
@@ -164,14 +164,15 @@
     {
       "id": "sec-01",
       "title": "电子学基础：电路原理、信号调理与接口协议",
-      "lastUpdated": "2026-11-27T08:44",
-      "chars": 17883,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 18072,
       "shortTitle": "电子学基础",
       "difficulty": "入门",
       "estimatedMinutes": 3,
       "tier": 0,
       "readingMinutes": 21,
       "headings": [
+        "先预测电压，再解释读数",
         "1. 基本电路定律",
         "2. 模拟信号与数字信号",
         "3. ADC（模数转换器）",
@@ -185,7 +186,7 @@
         "练习题",
         "参考答案"
       ],
-      "summary": "传感器输出的是电信号（电压/电流/电阻变化）。要正确读取和使用这些信号，必须理解基本的电路原理和信号处理。"
+      "summary": "在纸上把两个相等的 10 kΩ 电阻串联到 3.3 V，两端分别接电源和地。忽略测量端负载，中点应是 1.65 V；把接地侧电阻换成 20 kΩ，读数升到 2.20 V。不要靠记分压公式的上下位置：先算串联电流，再乘接地侧电阻，就能判断增减方向。一只实际传感器若给出反向变化，先确认读的是哪两个节点，再去查量程和标定。这道纸笔题不需要接线。"
     },
     {
       "id": "sec-02",
@@ -475,13 +476,13 @@
     {
       "id": "sec-12",
       "title": "IMU 姿态估计三大算法：互补滤波 / Madgwick / Extended Kalman Filter 完整实现",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 18018,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 18689,
       "shortTitle": "IMU 姿态估计三大算法",
       "difficulty": "中级",
       "estimatedMinutes": 19,
       "tier": 1,
-      "readingMinutes": 19,
+      "readingMinutes": 20,
       "headings": [
         "1. 问题定义：IMU 给了什么，我们要什么？",
         "2. 数学基础：姿态的三种表达",
@@ -507,20 +508,21 @@
         "8. 实战：在 MPU6050 + QMC5883L 上跑三套算法对比",
         "9. 延伸：视觉惯性融合与 IMU 预积分",
         "10. 练习题",
+        "参考答案",
         "11. 延伸阅读"
       ],
-      "summary": "IMU（惯性测量单元）通常包含三类原始测量："
+      "summary": "时间有限的话，优先读：1. 问题定义：IMU 给了什么，我们要什么？ → 7. 工程陷阱与最佳实践 → 10. 练习题"
     },
     {
       "id": "sec-13",
       "title": "深度相机原理、标定与多相机融合",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 19873,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 19632,
       "shortTitle": "深度相机原理、标定与多相机融合",
       "difficulty": "高级",
       "estimatedMinutes": 21,
       "tier": 1,
-      "readingMinutes": 22,
+      "readingMinutes": 21,
       "headings": [
         "为什么深度相机是具身智能的核心传感器",
         "三大测距原理深度解析",
@@ -539,7 +541,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "深度相机（RGB-D Camera）是具身智能机器人最重要的视觉传感器之一。它同时提供 RGB 彩色图像和逐像素深度信息，使机器人能够直接感知三维世界。在 VLA 模型、抓取规划、导航避障、SLAM 等核心任务中，深度相机都是不可替代的输入源。"
+      "summary": "时间有限的话，优先读：为什么深度相机是具身智能的核心传感器"
     },
     {
       "id": "sec-14",
@@ -598,14 +600,14 @@
     {
       "id": "sec-16",
       "title": "触觉传感硬件：选型、标定与漂移治理工程",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 7656,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8325,
       "shortTitle": "触觉传感硬件",
       "difficulty": "高级",
       "estimatedMinutes": 48,
       "isFrontier": true,
       "tier": 1,
-      "readingMinutes": 11,
+      "readingMinutes": 13,
       "headings": [
         "一、为什么触觉选型比视觉选型难得多",
         "三个结构性原因",
@@ -621,6 +623,7 @@
         "五、失效模式与运行时健康检测",
         "六、非均匀布置：把预算花在关键区域",
         "七、能力自检清单",
+        "参考答案",
         "八、与其他章节的连接",
         "九、触觉数据的表示与时间对齐",
         "三种表示，对应三种用法",
@@ -681,14 +684,14 @@
     {
       "id": "sec-19",
       "title": "多模态主动感知：触觉/听觉/力觉的选型、时间同步与跨模态标定",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 9641,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 10378,
       "shortTitle": "多模态主动感知",
       "difficulty": "高级",
       "estimatedMinutes": 14,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 14,
+      "readingMinutes": 15,
       "headings": [
         "为什么「看」不够：被动感知的天花板",
         "主动感知的形式化：感知链",
@@ -708,15 +711,16 @@
         "证据充分性：什么时候该停止交互",
         "与 VLA 的关系：正交而非替代",
         "常见误区",
-        "自测题"
+        "自测题",
+        "参考答案"
       ],
       "summary": "前面的章节把每一个传感器都讲清楚了：LiDAR 测距、相机成像、IMU 测姿态、触觉测接触、F/T 传感器测力。这一节要解决的问题是把它们装在同一台机器人上之后，仍然答不上来的那些问题。"
     },
     {
       "id": "sec-20",
       "title": "触觉与手部姿态的一体化采集：从传感原理、摩擦锥滑移检测到跨被试标定",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 9776,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9750,
       "shortTitle": "触觉与手部姿态一体化采集",
       "difficulty": "高级",
       "estimatedMinutes": 24,
@@ -736,10 +740,10 @@
         "练习题",
         "参考答案"
       ],
-      "summary": "2026 年灵巧手进入量产阶段，全年出货量以万台计；相比之下，能同时提供经过标定的指尖力和可靠手部姿态的采集手套，仍然是稀缺品。这个反差初看不合理——手套又不需驱动电机，结构上比灵巧手简单得多。"
+      "summary": "若你正在选型或自研采集手套，优先读「二、三个互相打架的设计约束」与「六、标定是产品与玩具的分界线」；若关心下游怎么用，读「五」与「七」。"
     }
   ],
-  "readingMinutes": 312,
+  "readingMinutes": 315,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 255421
+  "chars": 257420
 }

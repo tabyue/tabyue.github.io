@@ -38,6 +38,24 @@ with patch.object(sys, 'dont_write_bytecode', True), \
     import normalize_learn as normalize
     import sync_learn_split as sync
     import verify_learn_structure as verify
+    import audit_learn_content as content_audit
+
+
+class TextbookFeedbackTests(unittest.TestCase):
+    def test_unrelated_code_cannot_answer_terminal_exercise(self):
+        body = '```python\nprint("参考答案")\n```\n### 练习\n1. 比较两种步长的误差。\n'
+        findings, _ = content_audit.audit({'demo': {'sections': [{'title': '实验', 'content': body}]}}, False)
+        self.assertTrue(findings.get('F7'))
+
+    def test_explicit_feedback_and_self_check_are_not_missing_solutions(self):
+        for tail in ('### 练习\n1. 比较。\n\n### 参考答案\n两步误差不同。',
+                     '### 能力自检清单\n1. 能说明误差来源。',
+                     '### 练习\n1. 写出预测，验收标准：两项残差均为零。',
+                     '### 习题\n1. 求面积。答案：0.5 平方米。'):
+            with self.subTest(tail=tail):
+                findings, _ = content_audit.audit({'demo': {'sections': [{'title': '实验', 'content': tail}]}}, False)
+                self.assertFalse(findings.get('F7'))
+        self.assertTrue(content_audit.ends_with_unanswered_questions('### 练习\n1. 请给出判据。'))
 
 
 def read_json(path):

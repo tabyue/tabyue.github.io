@@ -1,7 +1,7 @@
 {
   "id": "training-inference-optimization",
   "name": "模型训练与推理优化",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "stage": "阶段四：AI 大脑",
   "importance": "核心",
   "estimatedHours": 50,
@@ -170,14 +170,15 @@
     {
       "id": "sec-01",
       "title": "深度学习训练基础：从反向传播到优化器",
-      "lastUpdated": "2026-12-23T08:40",
-      "chars": 15794,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 15997,
       "shortTitle": "深度学习训练基础",
       "difficulty": "入门",
       "estimatedMinutes": 3,
       "tier": 0,
       "readingMinutes": 16,
       "headings": [
+        "一个参数的一次更新",
         "1. 前向传播",
         "2. 损失函数",
         "3. 反向传播（Backpropagation）",
@@ -193,7 +194,7 @@
         "练习题",
         "参考答案"
       ],
-      "summary": "在讨论分布式训练、量化压缩之前，必须先理解训练的基本机制——前向传播、损失计算、反向传播和参数更新。"
+      "summary": "用最小回归模型 $\\hat y=wx$，给它一个样本 $x=2,y=4$。初始 $w=1$，平方损失 $L=(wx-y)^2=4$，梯度 $2(wx-y)x=-8$。学习率 0.1 时，一次更新后 $w=1.8$，新损失是 0.16。少了更新语句，只会反复算出 4；更新方向写反，损失反而上升。先在纸上核对这个数，再把一个参数替换成张量，最后才有必要讨论显存、"
     },
     {
       "id": "sec-02",
@@ -571,14 +572,14 @@
     {
       "id": "sec-17",
       "title": "VLA 推理效率的三条路线：视觉 Token 剪枝 × 脉冲化 × 动作分词",
-      "lastUpdated": "2026-10-27",
-      "chars": 10436,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 10803,
       "shortTitle": "VLA 推理效率的三条路线",
       "difficulty": "高级",
       "estimatedMinutes": 14,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 14,
+      "readingMinutes": 15,
       "headings": [
         "1. VLA 的延迟预算为什么和 LLM 不一样",
         "2. 路线一：视觉 Token 剪枝，从启发式到动作一致性",
@@ -587,15 +588,16 @@
         "5. 路线三：连续 vs 离散动作分词",
         "6. 三条路线的选型",
         "7. 和本模块其他几节的关系",
-        "8. 练习"
+        "8. 练习",
+        "参考答案"
       ],
       "summary": "第 14 节讲了 VLA 实时推理的工程化（FlashAttention、KV Cache、异步动作块、延迟预算），第 15 节讲了大规模预训练的工程范式。这一节补上中间缺的一环：当延迟预算已经被压到极限时，还能从哪些维度继续省。"
     },
     {
       "id": "sec-18",
       "title": "一步生成策略的工程化：一致性蒸馏、一步流匹配与潜噪声后训练",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 9602,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 9649,
       "shortTitle": "一步生成策略与潜噪声后训练",
       "difficulty": "高级",
       "estimatedMinutes": 80,
@@ -653,7 +655,7 @@
       "summary": "「VLA 好还是世界动作模型（WAM）好」是 2026 年具身领域最热闹的争论之一。但这场争论有一个前提问题：二者之间其实捆着三个可以分别决定的选择，把它们混在一起谈，任何结论都不可比。"
     }
   ],
-  "readingMinutes": 225,
+  "readingMinutes": 226,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 197451
+  "chars": 198068
 }

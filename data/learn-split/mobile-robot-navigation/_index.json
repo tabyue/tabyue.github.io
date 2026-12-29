@@ -4,7 +4,7 @@
   "stage": "阶段六：项目实战",
   "importance": "进阶实战",
   "estimatedHours": 50,
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "description": "构建一个能在室内自主导航的移动机器人。从 SLAM 建图到 Nav2 导航的完整实战。",
   "prerequisites": [
     "会读 ROS 消息和二维坐标。先使用合成室内栅格和录制的里程计，不需要公共地理数据。",
@@ -133,14 +133,15 @@
     {
       "id": "sec-01",
       "title": "底盘搭建",
-      "lastUpdated": "2026-12-04T08:40",
-      "chars": 17879,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 18091,
       "shortTitle": "底盘搭建",
       "difficulty": "入门",
       "estimatedMinutes": 5,
       "tier": 0,
-      "readingMinutes": 22,
+      "readingMinutes": 23,
       "headings": [
+        "两只轮子各走了多远？",
         "推荐方案",
         "传感器配置",
         "深入一：底盘不是「装四个轮子」，而是一个受非完整约束的系统",
@@ -151,18 +152,18 @@
         "练习",
         "参考答案"
       ],
-      "summary": "- 激光雷达：RPLIDAR A1（$100，360°扫描，12m范围） - 深度相机：RealSense D435（可选） - IMU：MPU-6050（可选，提升里程计精度）"
+      "summary": "不用买底盘，先画一台理想差速小车，两轮中心距 0.40 m。若左右轮都向前滚过 0.10 m、无侧滑，车身直行 0.10 m；若左轮不动，右轮向前滚过 0.10 m，车身中心沿弧线走 0.05 m，航向改变量是 $(0.10-0)/0.40=0.25$ rad，而不是横向平移 0.05 m。该计算能检验轮距与正方向，却不能保证打滑后仍准确。后面的编码器、底盘"
     },
     {
       "id": "sec-02",
       "title": "地图表示与构建：从栅格地图到语义地图",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 18185,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 18791,
       "shortTitle": "地图表示与构建",
       "difficulty": "入门",
       "estimatedMinutes": 4,
       "tier": 0,
-      "readingMinutes": 21,
+      "readingMinutes": 23,
       "headings": [
         "1. 地图表示方法",
         "2. 占用栅格地图（Occupancy Grid）",
@@ -188,7 +189,8 @@
         "与前端渲染的关系",
         "11. 可运行实现：从零写一个带逆传感器模型的占据栅格",
         "12. 与前沿的连接：地图层与世界模型引导的导航",
-        "练习题"
+        "练习题",
+        "参考答案"
       ],
       "summary": "导航的前提是地图——机器人需要知道\"世界长什么样\"才能规划路径。本节系统讲解各种地图表示方法和构建流程。"
     },
@@ -620,7 +622,7 @@
       "summary": "在前面几节里，我们把导航系统拆成了定位、建图、规划、控制这些模块，每个模块都有成熟的算法与工程实现。但当任务从「从 A 点走到 B 点」变成「去厨房把昨天放在抽屉里的那把螺丝刀拿来」，成功率会断崖式下跌。"
     }
   ],
-  "readingMinutes": 218,
+  "readingMinutes": 221,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 184408
+  "chars": 185226
 }

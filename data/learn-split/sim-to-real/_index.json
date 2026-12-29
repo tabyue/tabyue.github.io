@@ -1,7 +1,7 @@
 {
   "id": "sim-to-real",
   "name": "Sim-to-Real 迁移",
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "stage": "阶段五：仿真与 Sim-to-Real",
   "importance": "核心",
   "estimatedHours": 40,
@@ -142,14 +142,15 @@
     {
       "id": "sec-01",
       "title": "Domain Randomization",
-      "lastUpdated": "",
-      "chars": 10089,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 10274,
       "shortTitle": "Domain Randomization",
       "difficulty": "入门",
       "estimatedMinutes": 11,
       "tier": 0,
-      "readingMinutes": 11,
+      "readingMinutes": 12,
       "headings": [
+        "先造出一个你知道原因的差距",
         "Sim-to-Real Gap：为什么仿真中训练好的策略放到真机上就废了？",
         "Domain Randomization（DR）",
         "常见随机化参数",
@@ -157,7 +158,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "仿真和真实世界之间存在系统性差异，叫做 Sim-to-Real Gap："
+      "summary": "不用真机也能练习定位误差。让两个一维仿真小车都以 1 m/s 向前走 1 s，只有第二份日志的位置时间戳滞后 0.1 s。匀速段若按相同标签比较，位置差的绝对值约为 0.1 m；把时刻重新对齐后，这个差应当消失。此时扩大质量或摩擦的随机化范围并不是对症处理。这个练习说明怎样排除时钟问题，不说明某个真实机器人一定是时钟出了问题。"
     },
     {
       "id": "sec-02",
@@ -182,8 +183,8 @@
     {
       "id": "sec-03",
       "title": "Sim-to-Real Gap 定量诊断与调优",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 16921,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 16702,
       "shortTitle": "Sim-to-Real Gap…",
       "difficulty": "高级",
       "estimatedMinutes": 19,
@@ -199,7 +200,7 @@
         "练习",
         "参考答案"
       ],
-      "summary": "在 Sim-to-Real 迁移实践中，最常见的困境是：策略在仿真中表现优异（95%+成功率），部署到真机后却大幅下降（可能低至30-50%）。这时你需要回答一个关键问题：Gap 出在哪里？ 是物理参数不准、传感器噪声模型偏差、执行延迟、还是视觉域差异？"
+      "summary": "时间有限的话，优先读：为什么需要定量诊断 → 4. 实践调优清单"
     },
     {
       "id": "sec-04",
@@ -332,13 +333,13 @@
     {
       "id": "sec-10",
       "title": "人体动作重定向与 Real-to-Sim 数据引擎：从 IK/MPC 到生成式流形采样",
-      "lastUpdated": "2026-10-27",
-      "chars": 7462,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8068,
       "shortTitle": "人体动作重定向与 Real-to-Sim…",
       "difficulty": "高级",
       "estimatedMinutes": 11,
       "tier": 2,
-      "readingMinutes": 11,
+      "readingMinutes": 12,
       "headings": [
         "问题的起点：人手的数据最多，但机器人用不了",
         "三条传统路线及其失败模式",
@@ -360,21 +361,22 @@
         "与本模块其他章节的关系",
         "工程落地清单",
         "常见误区",
-        "自测题"
+        "自测题",
+        "参考答案"
       ],
       "summary": "- 人手数据极多：人类每天产生海量的操作视频，互联网上有数十亿小时的第一人称与第三人称人类活动视频； - 机器人数据极少：真机遥操作采集成本极高（每小时数据需要一名操作员 + 一台机器人 + 一个场景），全球公开的机器人操作轨迹总量与人类视频相比差了好几个数量级； - 但两者不能直接互通：人手有 20+ 自由度、柔软的皮肤、丰富的触觉；机器人夹爪可能只有 1"
     },
     {
       "id": "sec-11",
       "title": "视频世界模型评测：RoboWM-Bench 范式与 Sim-to-Real 评测体系演进",
-      "lastUpdated": "2026-04-30T15:00",
-      "chars": 6746,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 7092,
       "shortTitle": "视频世界模型评测",
       "difficulty": "高级",
       "estimatedMinutes": 8,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 8,
+      "readingMinutes": 9,
       "headings": [
         "引言：从\"画面合理\"到\"做得到\"——视频世界模型评测的范式转移",
         "一、Sim-to-Real 评测体系演进史：从\"成功率\"到\"物理可执行性\"",
@@ -394,6 +396,7 @@
         "4.3 长期方向（2026 H2 - 2027）：物理感知世界模型",
         "五、本节练习与思考",
         "练习 1（理解）",
+        "参考答案",
         "练习 2（编程）",
         "练习 3（设计）",
         "练习 4（开放性）",
@@ -433,14 +436,14 @@
     {
       "id": "sec-13",
       "title": "从真机失败到仿真复现：real-to-sim 的自动构建、参数拟合与失败库",
-      "lastUpdated": "2026-10-20T10:45",
-      "chars": 7694,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8177,
       "shortTitle": "从真机失败到仿真复现",
       "difficulty": "高级",
       "estimatedMinutes": 45,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 12,
+      "readingMinutes": 13,
       "headings": [
         "一、sim-to-real 是一条单向路，这是问题所在",
         "二、为什么必须是「自动」构建",
@@ -455,6 +458,7 @@
         "五、与域随机化的分工",
         "六、最小可运行骨架",
         "七、能力自检清单",
+        "参考答案",
         "八、与其他章节的连接",
         "九、再深入一层：构建成本怎么量化",
         "一次性成本 vs 边际成本",
@@ -520,7 +524,7 @@
       "summary": "Sim-to-Real 这一路走下来，我们习惯把失败归咎于「仿真不像真机」，于是拼命做域随机化、做 Real2Sim 重建、做系统辨识。但真机部署之后还会遇到另一类失败：场景没换、机器人没换、任务没换，只是背景多了一个没见过的物体、桌面换了一种纹理、光照挪了半米，成功率就掉一大截。这类失败不是 sim-to-real gap，而是分布外（OOD）视觉偏移。"
     }
   ],
-  "readingMinutes": 178,
+  "readingMinutes": 182,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 144290
+  "chars": 145691
 }

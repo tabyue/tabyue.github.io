@@ -41,6 +41,9 @@ PLACEHOLDER = re.compile(
     r'(\bTODO\b|\bTBD\b|\bFIXME\b|待补充|待完善|此处补充|arXiv\s*\d{4}\.x{2,}|\]\(#\))', re.I)
 ANSWER_HINT = re.compile(r'(参考答案|答案|解答|提示|思路|Answer|Solution|Hint)', re.I)
 EXERCISE_HEAD = re.compile(r'^#{1,6}\s*.*(练习|习题|思考题|Exercise)', re.M)
+# Require an actual feedback marker, not a prompt such as '写出验收标准' or '给出判据'.
+INLINE_FEEDBACK = re.compile(
+    r'(?:参考答案|参考解答?|答案见|解答见|(?:答案|解答|验收标准|验收条件|预期输出|评分标准|判据|提示|参考|answer|solution|hint)\s*[:：])', re.I)
 
 
 def split_blocks(content):
@@ -194,6 +197,24 @@ def code_artifacts(lang, code):
     return out
 
 
+def ends_with_unanswered_questions(prose):
+    """A terminal exercise consisting only of numbered prompts; earlier examples are not feedback.
+
+    Conservative by design: do not classify inline solutions, checklists or code-based feedback.
+    An explicit hint directing the reader to another chapter may also be valid.
+    """
+    chunks = re.split(r'^#{1,6}[ \t]+', prose, flags=re.M)
+    if len(chunks) < 2:
+        return False
+    title, _, body = chunks[-1].partition('\n')
+    if not re.fullmatch(r'(?:\d+[.、 ]+)?(?:练习|习题|思考题|Exercises?)\s*', title.strip(), re.I):
+        return False
+    lines = [line.strip() for line in body.splitlines() if line.strip()]
+    if not lines or not all(re.match(r'^\d+[.、)]\s*\S', line) for line in lines):
+        return False
+    return not any(INLINE_FEEDBACK.search(line) for line in lines)
+
+
 def audit(mods, use_katex=True):
     findings = defaultdict(list)   # code -> [ {mod, sec, title, detail} ]
     formulas = []
@@ -226,7 +247,10 @@ def audit(mods, use_katex=True):
                 findings['F6'].append({**loc, 'detail': p})
             if EXERCISE_HEAD.search(prose):
                 tail = prose[EXERCISE_HEAD.search(prose).start():]
-                if not ANSWER_HINT.search(tail) and not any(ANSWER_HINT.search(b[1]) for b in blocks):
+                if ends_with_unanswered_questions(prose) or (
+                    not ANSWER_HINT.search(tail) and not INLINE_FEEDBACK.search(tail)
+                    and not any(ANSWER_HINT.search(b[1]) for b in blocks)
+                ):
                     findings['F7'].append({**loc, 'detail': '有练习但无答案/提示'})
             for t in empty_sections(prose):
                 findings['F8'].append({**loc, 'detail': t})

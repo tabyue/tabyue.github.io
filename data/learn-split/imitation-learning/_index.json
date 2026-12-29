@@ -4,7 +4,7 @@
   "stage": "阶段四：AI 大脑",
   "importance": "核心",
   "estimatedHours": 50,
-  "lastUpdated": "2026-12-29T09:50",
+  "lastUpdated": "2026-12-29T10:14",
   "description": "从人类演示中学习机器人技能。Diffusion Policy 和 ACT 是当前最实用的模仿学习算法。",
   "prerequisites": [
     "能用阶段一的 Dataset、张量和优化器训练小回归器，能说明观测、动作的形状、单位与时间索引；不足可补 PyTorch 与反向传播。可用脚本示范，不需要先训练 RL 专家。",
@@ -156,14 +156,15 @@
     {
       "id": "sec-01",
       "title": "模仿学习基础：从行为克隆到 DAgger",
-      "lastUpdated": "2026-12-08T08:40",
-      "chars": 18428,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 18626,
       "shortTitle": "模仿学习基础",
       "difficulty": "入门",
       "estimatedMinutes": 3,
       "tier": 0,
-      "readingMinutes": 23,
+      "readingMinutes": 24,
       "headings": [
+        "一次预测准确，为什么回放仍然失败？",
         "1. 为什么选择模仿学习？",
         "2. 行为克隆（Behavioral Cloning, BC）",
         "3. 分布偏移问题（Compounding Error）",
@@ -178,7 +179,7 @@
         "练习题",
         "参考答案"
       ],
-      "summary": "模仿学习（IL）是让机器人\"看人做，自己学\"的方法——不需要奖励函数，只需要专家演示。本节从最简单的行为克隆讲起。"
+      "summary": "设一个脚本示范沿直线走三步，记录的横向位置始终是 0。训练集内，输出「继续前进」的策略每一步都与示范一致。现在从横向偏移 0.1 的位置开始回放：示范里没有这一状态，单看训练误差不能判断策略会纠偏还是继续偏下去。先把「拟合示范时的动作误差」和「扰动初态后的终点误差」写成两列。这是行为克隆的第一个基线，也解释了为什么后文需要覆盖偏离轨迹后的状态。"
     },
     {
       "id": "sec-02",
@@ -414,22 +415,21 @@
     {
       "id": "sec-11",
       "title": "Flow Matching策略：从Diffusion到更快的动作生成",
-      "lastUpdated": "2026-10-27",
-      "chars": 5239,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 5023,
       "shortTitle": "Flow Matching策略",
       "difficulty": "高级",
       "estimatedMinutes": 4,
       "tier": 2,
       "readingMinutes": 6,
       "headings": [
-        "Diffusion Policy的瓶颈",
-        "Flow Matching：更快的生成范式",
+        "扩散策略与流匹配，先对齐比较条件",
         "数学原理",
-        "pi-0的架构选择",
+        "从观测到动作块",
         "练习",
         "参考答案"
       ],
-      "summary": "Diffusion Policy需要50-100步去噪才能生成动作，推理延迟约100-200ms。对于需要实时响应的机器人（50Hz控制=20ms预算），这太慢了。"
+      "summary": "一个策略若要从噪声逐次生成动作，时延既取决于网络评价次数，也取决于每次评价的成本。训练目标不同不意味着某个方法一定更快。先固定动作块形状和观测，再分别记录采样器、步数、端点误差和端到端时延；否则比较出的只是两个不同的推理预算。"
     },
     {
       "id": "sec-12",
@@ -603,14 +603,14 @@
     {
       "id": "sec-18",
       "title": "从「玩」到技能：监督式游戏、自主数据收集与世界模型规划",
-      "lastUpdated": "2026-10-27",
-      "chars": 8468,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 8950,
       "shortTitle": "从「玩」到技能",
       "difficulty": "高级",
       "estimatedMinutes": 45,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 13,
+      "readingMinutes": 14,
       "headings": [
         "一、先承认模仿学习的天花板",
         "二、「玩」是一种被低估的数据协议",
@@ -626,6 +626,7 @@
         "六、工程前置条件：三个硬门槛",
         "七、最小可运行骨架",
         "八、能力自检清单",
+        "参考答案",
         "九、与其他章节的连接",
         "十、再深入一层：为什么「无目标」反而是优势",
         "角度一：标签会限制分布的宽度",
@@ -667,14 +668,14 @@
     {
       "id": "sec-20",
       "title": "以物体为中心的技能迁移：把人类视频变成可空间泛化的灵巧操作",
-      "lastUpdated": "2026-12-29T09:50",
-      "chars": 6587,
+      "lastUpdated": "2026-12-29T10:14",
+      "chars": 7078,
       "shortTitle": "以物体为中心的技能迁移",
       "difficulty": "高级",
       "estimatedMinutes": 16,
       "isFrontier": true,
       "tier": 3,
-      "readingMinutes": 10,
+      "readingMinutes": 11,
       "headings": [
         "一、先看清传统路线的三个硬伤",
         "二、换一个抽象层：以物体为中心",
@@ -686,12 +687,13 @@
         "八、从单条示教到技能：为什么「一次就够」是这条路线的前提",
         "九、与世界模型和 RL 后训练的关系",
         "十、能力自检清单",
+        "参考答案",
         "十一、把这条路线接进你的数据管线"
       ],
       "summary": "从人类视频学机器人操作，是具身智能里看起来最容易、实际最难的一条路。容易是因为数据遍地都是；难是因为人手和机器手不是一回事，而且示教只发生在一个具体位置。这一节讲的是一个能同时缓解这两个问题的抽象：把学习目标从手部轨迹搬到物体运动上。"
     }
   ],
-  "readingMinutes": 241,
+  "readingMinutes": 244,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 197706
+  "chars": 198661
 }
