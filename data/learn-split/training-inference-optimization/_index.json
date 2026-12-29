@@ -1,13 +1,14 @@
 {
   "id": "training-inference-optimization",
   "name": "模型训练与推理优化",
-  "lastUpdated": "2026-12-27T08:40",
+  "lastUpdated": "2026-12-29T09:50",
   "stage": "阶段四：AI 大脑",
   "importance": "核心",
   "estimatedHours": 50,
   "description": "大模型训练和端侧部署的工程能力。从分布式训练到模型压缩到推理加速，让模型能跑在真实机器人上。",
   "prerequisites": [
-    "深度学习基础"
+    "能跑一个带反向传播的小模型，区分单步时延、样本吞吐和峰值显存。",
+    "遇到相应主题时可回查：深度学习基础。具体先修见各单元。"
   ],
   "resources": [
     {
@@ -77,9 +78,94 @@
       "description": "把 Roofline、KV Cache 与带宽估算从公式变成可复算输入"
     }
   ],
-  "weeklyPlan": "**第1-2周**：分布式训练（DDP → DeepSpeed ZeRO）\n**第3周**：模型压缩（量化 + 蒸馏）\n**第4-5周**：端侧部署（TensorRT + Jetson）\n**第6周**：Speculative Decoding + VLA推理加速前沿",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：从训练步定位到算子**（第 1–3 章）。[深度学习训练基础](/learn/training-inference-optimization/1) → [CUDA编程基础与自定义算子优化](/learn/training-inference-optimization/3)。\n**第 2 周：模型放不下时，先决定切哪里**（第 4–7 章）。[分布式训练](/learn/training-inference-optimization/4) → [LoRA 与 PEFT](/learn/training-inference-optimization/7)。\n**第 3 周：压缩以后如何交付推理**（第 8–13 章）。[模型压缩与量化](/learn/training-inference-optimization/8) → [VLA 实时推理工程化](/learn/training-inference-optimization/13)。\n**第 4 周：把训练到部署连成实验**（第 14–15 章）。[实战：训练 VLA 模型的完整流程](/learn/training-inference-optimization/14) → [VLA 大规模预训练工程化](/learn/training-inference-optimization/15)。\n**第 5 周：推理加速和训练期监督的边界**（第 16–19 章）。[Speculative Decoding 与 VLA 推理加速前沿](/learn/training-inference-optimization/16) → [未来监督的两级开关：JAM](/learn/training-inference-optimization/19)。",
   "maturity": "foundation",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "从训练步定位到算子",
+      "prerequisites": [
+        "能查看张量 shape，知道损失需要反向传播。"
+      ],
+      "goal": "把一次优化分成前向、反向与更新，沿 GPU 内存和线程层次理解一个算子的成本。",
+      "sections": [
+        1,
+        2,
+        3
+      ],
+      "checkpoint": "对固定输入记录一次预热后的算子耗时，并说明若数据搬运未被计入，结论会偏向哪一端。"
+    },
+    {
+      "id": "unit-02",
+      "title": "模型放不下时，先决定切哪里",
+      "prerequisites": [
+        "能区分参数、梯度和优化器状态。"
+      ],
+      "goal": "比较数据、模型和流水线并行；再分别从原理和实现看 LoRA，让微调与全参数训练用同一显存口径对照。",
+      "sections": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "checkpoint": "给一份显存分项表，分别说明分片和低秩适配能减少哪一项，不能减少哪一项。"
+    },
+    {
+      "id": "unit-03",
+      "title": "压缩以后如何交付推理",
+      "prerequisites": [
+        "能固定评估输入和原模型输出。"
+      ],
+      "goal": "依次学量化、蒸馏、引擎选型与端侧部署，最后区分服务吞吐优化和闭环动作时延优化。",
+      "sections": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "checkpoint": "对同一输入保存压缩前后输出差异、峰值显存和尾延迟，说明仅凭参数量为何不能验收部署。"
+    },
+    {
+      "id": "unit-04",
+      "title": "把训练到部署连成实验",
+      "prerequisites": [
+        "能说明精度和推理开销的权衡。"
+      ],
+      "goal": "先用完整 VLA 流程建立最小基线，再比较大规模预训练中新增的数据、计算与通信开销。",
+      "sections": [
+        14,
+        15
+      ],
+      "checkpoint": "写一份能复跑的实验记录，包含数据版本、批量、学习率和验证集；为扩大规模指定一个不随卡数改变的对比指标。"
+    },
+    {
+      "id": "unit-05",
+      "title": "推理加速和训练期监督的边界",
+      "prerequisites": [
+        "能解释每个时间步输入哪些观测、输出哪些动作。"
+      ],
+      "goal": "比较推测解码、token 裁剪与一步生成，再识别哪些预测头只参与训练而不增加部署调用。",
+      "sections": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "checkpoint": "把四种改动按减少调用次数、缩短单次计算、只改变训练目标分类，并给出可能损失动作质量的一种反例。"
+    }
+  ],
+  "learningObjectives": [
+    "把一次优化分成前向、反向与更新，沿 GPU 内存和线程层次理解一个算子的成本。",
+    "依次学量化、蒸馏、引擎选型与端侧部署，最后区分服务吞吐优化和闭环动作时延优化。",
+    "比较推测解码、token 裁剪与一步生成，再识别哪些预测头只参与训练而不增加部署调用。"
+  ],
+  "studyGuide": [
+    "从[深度学习训练基础](/learn/training-inference-optimization/1)起步。固定输入批次与评估精度，分别报告训练吞吐、显存峰值和推理尾延迟。",
+    "读到[Speculative Decoding 与 VLA 推理加速前沿](/learn/training-inference-optimization/16)前，先用前面单元保存的结果完成自测，再比较后续案例的不同假设。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -140,8 +226,34 @@
     },
     {
       "id": "sec-03",
+      "title": "CUDA编程基础与自定义算子优化",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 12305,
+      "shortTitle": "CUDA编程基础与自定义算子优化",
+      "difficulty": "入门",
+      "estimatedMinutes": 4,
+      "tier": 1,
+      "readingMinutes": 15,
+      "headings": [
+        "为什么机器人工程师需要了解CUDA？",
+        "CUDA编程模型",
+        "机器人场景的CUDA优化目标",
+        "PyTorch自定义CUDA扩展",
+        "TensorRT部署优化",
+        "深入一：SIMT 执行模型与占用率从哪里来",
+        "深入二：内存层次与合并访问",
+        "深入三：Roofline 与算子融合的收益上界",
+        "深入四：自定义算子的正确性验收",
+        "深入五：1 kHz 控制回路的时延预算与 p99",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "机器人上的VLA/感知模型运行在GPU上(Jetson Orin等)。当标准PyTorch算子无法满足实时性要求时，需要编写自定义CUDA kernel来加速关键路径。"
+    },
+    {
+      "id": "sec-04",
       "title": "分布式训练",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7200,
       "shortTitle": "分布式训练",
       "difficulty": "中级",
@@ -160,9 +272,9 @@
       "summary": "大模型（VLA 7B+参数）单卡放不下，需要多 GPU 甚至多机训练。"
     },
     {
-      "id": "sec-04",
+      "id": "sec-05",
       "title": "模型并行与流水线并行：突破单卡显存限制",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8055,
       "shortTitle": "模型并行与流水线并行",
       "difficulty": "中级",
@@ -188,9 +300,9 @@
       "summary": "当模型太大放不进单张 GPU 时（7B+ 参数的 VLA 模型），需要将模型切分到多张 GPU 上。本节讲解三种并行策略。"
     },
     {
-      "id": "sec-05",
+      "id": "sec-06",
       "title": "LoRA/QLoRA 高效微调",
-      "lastUpdated": "2026-04-19T22:00",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7070,
       "shortTitle": "LoRA/QLoRA 高效微调",
       "difficulty": "中级",
@@ -209,9 +321,33 @@
       "summary": "全量微调一个 7B 的 VLA 模型需要 ~56GB 显存（FP16 参数 + 优化器状态），一般实验室根本没有这么多 GPU。LoRA（Low-Rank Adaptation） 只训练极少的参数（<1%），把显存需求降低到一张消费级 GPU。"
     },
     {
-      "id": "sec-06",
+      "id": "sec-07",
+      "title": "LoRA 与 PEFT：大模型高效微调完整指南",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 5353,
+      "shortTitle": "LoRA 与 PEFT",
+      "difficulty": "中级",
+      "estimatedMinutes": 3,
+      "tier": 1,
+      "readingMinutes": 5,
+      "headings": [
+        "LoRA 与 PEFT 完整指南",
+        "1. 为什么需要 PEFT？",
+        "2. LoRA（Low-Rank Adaptation）",
+        "3. PEFT 方法家族",
+        "4. HuggingFace PEFT 实战",
+        "5. QLoRA：4-bit 量化 + LoRA",
+        "6. VLA 专用的 PEFT 设计",
+        "7. 超参数与性能对照",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "7B+ VLA 模型全参数微调需要几百 GB 显存——PEFT（Parameter-Efficient Fine-Tuning）技术让普通用户也能微调大模型。"
+    },
+    {
+      "id": "sec-08",
       "title": "模型压缩与量化",
-      "lastUpdated": "2026-12-03T08:40",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 19084,
       "shortTitle": "模型压缩与量化",
       "difficulty": "中级",
@@ -235,28 +371,29 @@
       "summary": "VLA 模型通常有 7B+ 参数，需要 14GB+ 显存（FP16）。但机器人的边缘设备（Jetson AGX Orin）只有 32-64GB 共享内存。模型压缩和量化是让大模型部署到边缘设备的关键技术。"
     },
     {
-      "id": "sec-07",
-      "title": "端侧推理部署",
-      "lastUpdated": "2026-10-27",
-      "chars": 7284,
-      "shortTitle": "端侧推理部署",
-      "difficulty": "中级",
-      "estimatedMinutes": 8,
-      "tier": 1,
-      "readingMinutes": 8,
+      "id": "sec-09",
+      "title": "模型蒸馏与VLA轻量化部署",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 5154,
+      "shortTitle": "模型蒸馏与VLA轻量化部署",
+      "difficulty": "高级",
+      "estimatedMinutes": 4,
+      "tier": 2,
+      "readingMinutes": 6,
       "headings": [
-        "机器人常见部署硬件",
-        "TensorRT 部署流程",
-        "推理优化技巧",
+        "为什么需要模型蒸馏？",
+        "蒸馏的三种范式",
+        "VLA蒸馏Pipeline",
+        "端侧部署优化组合",
         "练习",
         "参考答案"
       ],
-      "summary": "注：价格为不同时期的参考价。2026 年 7 月 NVIDIA 上调了 Jetson 全线售价（如 AGX Thor 开发套件调至 5499 美元、AGX Orin 开发套件由 1999 美元调至 3499 美元），选型以官方当期报价为准。"
+      "summary": "VLA模型越来越大(7B-34B参数)，但机器人端侧算力有限(Jetson Orin 275 TOPS)。模型蒸馏将大模型(Teacher)的知识压缩到小模型(Student)中。"
     },
     {
-      "id": "sec-08",
+      "id": "sec-10",
       "title": "推理优化全景：从量化到 Serving",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 9016,
       "shortTitle": "推理优化全景",
       "difficulty": "中级",
@@ -284,9 +421,28 @@
       "summary": "训练完成后，模型需要以最低延迟、最高吞吐量服务。本节系统讲解推理优化的完整技术栈。"
     },
     {
-      "id": "sec-09",
+      "id": "sec-11",
+      "title": "端侧推理部署",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 7284,
+      "shortTitle": "端侧推理部署",
+      "difficulty": "中级",
+      "estimatedMinutes": 8,
+      "tier": 2,
+      "readingMinutes": 8,
+      "headings": [
+        "机器人常见部署硬件",
+        "TensorRT 部署流程",
+        "推理优化技巧",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "注：价格为不同时期的参考价。2026 年 7 月 NVIDIA 上调了 Jetson 全线售价（如 AGX Thor 开发套件调至 5499 美元、AGX Orin 开发套件由 1999 美元调至 3499 美元），选型以官方当期报价为准。"
+    },
+    {
+      "id": "sec-12",
       "title": "vLLM 与大模型高效推理",
-      "lastUpdated": "2026-04-19T22:00",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 5289,
       "shortTitle": "vLLM 与大模型高效推理",
       "difficulty": "高级",
@@ -306,80 +462,10 @@
       "summary": "当 VLA 模型采用自回归生成动作（如 π₀、RT-2）时，推理瓶颈在逐 token 生成。vLLM 通过 PagedAttention 和 连续批处理 大幅提升吞吐量。"
     },
     {
-      "id": "sec-10",
-      "title": "CUDA编程基础与自定义算子优化",
-      "lastUpdated": "2026-12-27T08:40",
-      "chars": 12305,
-      "shortTitle": "CUDA编程基础与自定义算子优化",
-      "difficulty": "入门",
-      "estimatedMinutes": 4,
-      "tier": 2,
-      "readingMinutes": 15,
-      "headings": [
-        "为什么机器人工程师需要了解CUDA？",
-        "CUDA编程模型",
-        "机器人场景的CUDA优化目标",
-        "PyTorch自定义CUDA扩展",
-        "TensorRT部署优化",
-        "深入一：SIMT 执行模型与占用率从哪里来",
-        "深入二：内存层次与合并访问",
-        "深入三：Roofline 与算子融合的收益上界",
-        "深入四：自定义算子的正确性验收",
-        "深入五：1 kHz 控制回路的时延预算与 p99",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "机器人上的VLA/感知模型运行在GPU上(Jetson Orin等)。当标准PyTorch算子无法满足实时性要求时，需要编写自定义CUDA kernel来加速关键路径。"
-    },
-    {
-      "id": "sec-11",
-      "title": "LoRA 与 PEFT：大模型高效微调完整指南",
-      "lastUpdated": "2026-10-27",
-      "chars": 5353,
-      "shortTitle": "LoRA 与 PEFT",
-      "difficulty": "中级",
-      "estimatedMinutes": 3,
-      "tier": 2,
-      "readingMinutes": 5,
-      "headings": [
-        "LoRA 与 PEFT 完整指南",
-        "1. 为什么需要 PEFT？",
-        "2. LoRA（Low-Rank Adaptation）",
-        "3. PEFT 方法家族",
-        "4. HuggingFace PEFT 实战",
-        "5. QLoRA：4-bit 量化 + LoRA",
-        "6. VLA 专用的 PEFT 设计",
-        "7. 超参数与性能对照",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "7B+ VLA 模型全参数微调需要几百 GB 显存——PEFT（Parameter-Efficient Fine-Tuning）技术让普通用户也能微调大模型。"
-    },
-    {
-      "id": "sec-12",
-      "title": "模型蒸馏与VLA轻量化部署",
-      "lastUpdated": "2026-10-27",
-      "chars": 5154,
-      "shortTitle": "模型蒸馏与VLA轻量化部署",
-      "difficulty": "高级",
-      "estimatedMinutes": 4,
-      "tier": 2,
-      "readingMinutes": 6,
-      "headings": [
-        "为什么需要模型蒸馏？",
-        "蒸馏的三种范式",
-        "VLA蒸馏Pipeline",
-        "端侧部署优化组合",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "VLA模型越来越大(7B-34B参数)，但机器人端侧算力有限(Jetson Orin 275 TOPS)。模型蒸馏将大模型(Teacher)的知识压缩到小模型(Student)中。"
-    },
-    {
       "id": "sec-13",
       "title": "VLA 实时推理工程化：FlashAttention、KV Cache、Async Chunked Action 与端到端延迟预算",
-      "lastUpdated": "2026-10-27",
-      "chars": 14739,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 14740,
       "shortTitle": "VLA 实时推理工程化",
       "difficulty": "高级",
       "estimatedMinutes": 13,
@@ -435,8 +521,32 @@
     },
     {
       "id": "sec-15",
+      "title": "VLA 大规模预训练工程化：Wall-OSS 范式 — Gradient-Bridged Co-Training x DMuon x RVQ",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 12830,
+      "shortTitle": "VLA 大规模预训练工程化",
+      "difficulty": "高级",
+      "estimatedMinutes": 13,
+      "isFrontier": true,
+      "tier": 3,
+      "readingMinutes": 13,
+      "headings": [
+        "1. 为什么传统 VLA 训练范式有问题？",
+        "2. 核心创新一：Gradient-Bridged Co-Training（梯度桥接协同训练）",
+        "3. 核心创新二：Vision-Aligned RVQ Action Tokenizer",
+        "4. 核心创新三：Action-Space Supervision for Flow Matching",
+        "5. 核心创新四：DMuon 分布式优化器（让 VLA co-training 经济可行）",
+        "6. 实战训练 Pipeline：从 0 到 Wall-OSS-0.5 完整流程",
+        "7. 与 OpenVLA / π0.5 / GR00T-N1 的工程对比",
+        "8. 工程师能学到什么 — 三个可迁移的技能",
+        "9. 学习清单 — 想做 VLA 训练工程的下一步"
+      ],
+      "summary": "2026 年 5 月 28 日，自变量机器人开源 Wall-OSS-0.5 揭示了 VLA 大模型工程化的新范式 — 「预训练即部署」。这不是一个普通的开源动作，而是 VLA 训练工程的第三代范式转移："
+    },
+    {
+      "id": "sec-16",
       "title": "Speculative Decoding 与 VLA 推理加速前沿",
-      "lastUpdated": "2026-04-23T02:53",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 11334,
       "shortTitle": "Speculative Decoding…",
       "difficulty": "高级",
@@ -457,30 +567,6 @@
         "参考答案"
       ],
       "summary": "自回归 VLA 模型（如 π₀、OpenVLA、GR00T N1.7）生成动作序列时，每个 token 必须等前一个 token 完成后才能开始——这是自回归解码的串行瓶颈。一个 7B 模型生成 64 个动作 token 可能需要 200-500ms，远不能满足机器人 100Hz 控制频率的需求。"
-    },
-    {
-      "id": "sec-16",
-      "title": "VLA 大规模预训练工程化：Wall-OSS 范式 — Gradient-Bridged Co-Training x DMuon x RVQ",
-      "lastUpdated": "2026-05-29T08:00",
-      "chars": 12830,
-      "shortTitle": "VLA 大规模预训练工程化",
-      "difficulty": "高级",
-      "estimatedMinutes": 13,
-      "isFrontier": true,
-      "tier": 3,
-      "readingMinutes": 13,
-      "headings": [
-        "1. 为什么传统 VLA 训练范式有问题？",
-        "2. 核心创新一：Gradient-Bridged Co-Training（梯度桥接协同训练）",
-        "3. 核心创新二：Vision-Aligned RVQ Action Tokenizer",
-        "4. 核心创新三：Action-Space Supervision for Flow Matching",
-        "5. 核心创新四：DMuon 分布式优化器（让 VLA co-training 经济可行）",
-        "6. 实战训练 Pipeline：从 0 到 Wall-OSS-0.5 完整流程",
-        "7. 与 OpenVLA / π0.5 / GR00T-N1 的工程对比",
-        "8. 工程师能学到什么 — 三个可迁移的技能",
-        "9. 学习清单 — 想做 VLA 训练工程的下一步"
-      ],
-      "summary": "2026 年 5 月 28 日，自变量机器人开源 Wall-OSS-0.5 揭示了 VLA 大模型工程化的新范式 — 「预训练即部署」。这不是一个普通的开源动作，而是 VLA 训练工程的第三代范式转移："
     },
     {
       "id": "sec-17",
@@ -508,8 +594,8 @@
     {
       "id": "sec-18",
       "title": "一步生成策略的工程化：一致性蒸馏、一步流匹配与潜噪声后训练",
-      "lastUpdated": "2026-10-22T08:55",
-      "chars": 9603,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 9602,
       "shortTitle": "一步生成策略与潜噪声后训练",
       "difficulty": "高级",
       "estimatedMinutes": 80,
@@ -542,7 +628,7 @@
     {
       "id": "sec-19",
       "title": "未来监督的两级开关：JAM、前瞻损失与训练期专用预测头",
-      "lastUpdated": "2026-10-30T08:30",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7428,
       "shortTitle": "未来监督的两级开关：JAM",
       "difficulty": "高级",

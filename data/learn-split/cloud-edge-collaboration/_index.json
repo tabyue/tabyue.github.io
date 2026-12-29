@@ -4,11 +4,11 @@
   "stage": "阶段五：仿真与 Sim-to-Real",
   "importance": "重要",
   "estimatedHours": 30,
-  "lastUpdated": "2026-12-17T16:33",
+  "lastUpdated": "2026-12-29T09:50",
   "description": "机器人系统中云端大模型、边缘计算和端侧控制的协同架构。让大脑在云端思考，小脑在本地反应。",
   "prerequisites": [
-    "模型训练与推理优化",
-    "ROS2"
+    "能看懂一条传感器消息的时间戳，并区分端侧进程与远程服务。",
+    "遇到相应主题时可回查：模型训练与推理优化、ROS2。具体先修见各单元。"
   ],
   "resources": [
     {
@@ -66,8 +66,75 @@
       "description": "带宽、通信方式与拥塞对计算效率的影响；对照 5G/通信协议与机器人网络"
     }
   ],
-  "weeklyPlan": "**第1-2周**：云边端架构设计 + Jetson 入门\n**第3周**：边缘 AI 部署（TensorRT + ROS2）\n**第4周**：实时性优化 + MCP 协议 + 断网容错",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：先画计算位置，再画网络**（第 1–3 章）。[云边端三层架构](/learn/cloud-edge-collaboration/1) → [5G/通信协议与机器人网络](/learn/cloud-edge-collaboration/3)。\n**第 2 周：决定模型和视频放在哪里**（第 4–6 章）。[模型压缩与边缘部署优化](/learn/cloud-edge-collaboration/4) → [WebRTC远程遥操与低延迟视频传输](/learn/cloud-edge-collaboration/6)。\n**第 3 周：数据、接口与数字孪生**（第 7–9 章）。[分布式数据管理与OTA更新](/learn/cloud-edge-collaboration/7) → [数字孪生与实时同步](/learn/cloud-edge-collaboration/9)。\n**第 4 周：多端训练与多频中间件**（第 10–11 章）。[联邦学习与隐私保护](/learn/cloud-edge-collaboration/10) → [全栈机器人控制中间件 3ms 端到端](/learn/cloud-edge-collaboration/11)。",
   "maturity": "growing",
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "先画计算位置，再画网络",
+      "prerequisites": [
+        "能区分采样、计算和传输。"
+      ],
+      "goal": "先把任务拆到端、边、云，再把链路时延和波动计入周期预算。",
+      "sections": [
+        1,
+        2,
+        3
+      ],
+      "checkpoint": "把一条记录的发送、到达和完成时间画成时间线；模拟断网，指出仍必须在端侧完成的事。"
+    },
+    {
+      "id": "unit-02",
+      "title": "决定模型和视频放在哪里",
+      "prerequisites": [
+        "能测量往返时间和吞吐。"
+      ],
+      "goal": "先确定端侧模型能否运行，再比较云端推理与视频流传输对截止时间的不同要求。",
+      "sections": [
+        4,
+        5,
+        6
+      ],
+      "checkpoint": "用同一段离线视频估算两种切分方案的传输量；分别指出画面流畅但控制响应变慢的原因。"
+    },
+    {
+      "id": "unit-03",
+      "title": "数据、接口与数字孪生",
+      "prerequisites": [
+        "分得清观测数据、控制请求和版本状态。"
+      ],
+      "goal": "从版本分发走到能力接口，最后比较数字孪生中的同步状态与实测状态。",
+      "sections": [
+        7,
+        8,
+        9
+      ],
+      "checkpoint": "用两条乱序日志重建状态，标出配置版本和采样时刻；给缺失版本的回放明确标记，不用当前设置填补历史。"
+    },
+    {
+      "id": "unit-04",
+      "title": "多端训练与多频中间件",
+      "prerequisites": [
+        "知道单机数据如何存储、传递及更新。"
+      ],
+      "goal": "把数据留在设备上的训练与低延迟控制分开讨论，对照不同时间尺度需要的证据。",
+      "sections": [
+        10,
+        11
+      ],
+      "checkpoint": "为一份离线多端日志分别计算训练汇总周期和命令到达间隔，说明一个平均值为什么不能替代两个指标。"
+    }
+  ],
+  "learningObjectives": [
+    "先把任务拆到端、边、云，再把链路时延和波动计入周期预算。",
+    "从版本分发走到能力接口，最后比较数字孪生中的同步状态与实测状态。",
+    "把数据留在设备上的训练与低延迟控制分开讨论，对照不同时间尺度需要的证据。"
+  ],
+  "sectionOrderVersion": 2,
+  "studyGuide": [
+    "从[云边端三层架构](/learn/cloud-edge-collaboration/1)起步。对同一请求画出正常联网和中途断网两条时间线，再划分本地与远程职责。",
+    "读到[联邦学习与隐私保护](/learn/cloud-edge-collaboration/10)前，先用前面单元保存的结果完成自测，再比较后续案例的不同假设。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -115,8 +182,30 @@
     },
     {
       "id": "sec-03",
+      "title": "5G/通信协议与机器人网络",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 8779,
+      "shortTitle": "5G/通信协议与机器人网络",
+      "difficulty": "中级",
+      "estimatedMinutes": 10,
+      "tier": 2,
+      "readingMinutes": 10,
+      "headings": [
+        "让机器人上网：通信技术选型",
+        "通信技术对比",
+        "5G 三大场景对机器人的意义",
+        "ROS2 DDS 通信配置",
+        "MQTT + gRPC 跨域通信",
+        "网络质量监控与自适应",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "云边端协同的物理基础是网络通信。选择合适的通信协议直接决定了延迟、带宽和可靠性。"
+    },
+    {
+      "id": "sec-04",
       "title": "模型压缩与边缘部署优化",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8934,
       "shortTitle": "模型压缩与边缘部署优化",
       "difficulty": "高级",
@@ -135,9 +224,9 @@
       "summary": "云端 VLA 动辄 7B-70B 参数，Jetson Orin 只有 32-64GB 显存、275 TOPS INT8 算力。模型压缩是云边端协同的核心技能——决定了哪些能力可以下放到边缘。"
     },
     {
-      "id": "sec-04",
+      "id": "sec-05",
       "title": "机器人基础模型的云端托管与云边协同：延迟预算、断网降级与数据回流闭环",
-      "lastUpdated": "2026-10-15T08:45",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8724,
       "shortTitle": "机器人基础模型的云端托管与云边协同",
       "difficulty": "高级",
@@ -164,31 +253,28 @@
       "summary": "2026 年 10 月 13 日，Physical Intelligence 开放了 Pi API 测试版，把最新机器人基础模型以托管方式提供给外部开发者。流程被简化为四步：开发者上传机器人数据 → 在平台管理的算力上启动微调 → 通过托管网关调用微调后的模型驱动自己的机器人 → 评估数据反过来指导下一轮采集。"
     },
     {
-      "id": "sec-05",
-      "title": "5G/通信协议与机器人网络",
-      "lastUpdated": "",
-      "chars": 8779,
-      "shortTitle": "5G/通信协议与机器人网络",
+      "id": "sec-06",
+      "title": "WebRTC远程遥操与低延迟视频传输",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 5017,
+      "shortTitle": "WebRTC远程遥操与低延迟视频传输",
       "difficulty": "中级",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 4,
       "tier": 2,
-      "readingMinutes": 10,
+      "readingMinutes": 6,
       "headings": [
-        "让机器人上网：通信技术选型",
-        "通信技术对比",
-        "5G 三大场景对机器人的意义",
-        "ROS2 DDS 通信配置",
-        "MQTT + gRPC 跨域通信",
-        "网络质量监控与自适应",
+        "为什么需要远程遥操？",
+        "延迟要求",
+        "WebRTC遥操架构",
         "练习",
         "参考答案"
       ],
-      "summary": "云边端协同的物理基础是网络通信。选择合适的通信协议直接决定了延迟、带宽和可靠性。"
+      "summary": "远程遥操作（Teleoperation）让操作员可以在千里之外控制机器人。应用场景：危险环境（核电站/深海）、远程医疗手术、远程数据采集（分布式众包）。"
     },
     {
-      "id": "sec-06",
+      "id": "sec-07",
       "title": "分布式数据管理与OTA更新",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8123,
       "shortTitle": "分布式数据管理与OTA更新",
       "difficulty": "中级",
@@ -207,9 +293,9 @@
       "summary": "一个运行中的机器人每秒产生大量数据——RGB 图像、深度图、IMU、关节状态、激光雷达点云。这些数据如何采集、过滤、传输、存储、利用，就是分布式数据管理的核心课题。"
     },
     {
-      "id": "sec-07",
+      "id": "sec-08",
       "title": "MCP 协议：LLM 与机器人的标准化接口",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 9744,
       "shortTitle": "MCP 协议",
       "difficulty": "中级",
@@ -231,9 +317,9 @@
       "summary": "前几节我们讨论了云端 API、gRPC、MQTT 等通信方式。但一个关键问题没解决：LLM 怎么知道机器人能做什么？怎么调用机器人的能力？"
     },
     {
-      "id": "sec-08",
+      "id": "sec-09",
       "title": "数字孪生与实时同步：构建机器人的虚拟镜像",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 5404,
       "shortTitle": "数字孪生与实时同步",
       "difficulty": "中级",
@@ -249,25 +335,6 @@
         "参考答案"
       ],
       "summary": "数字孪生（Digital Twin） 是物理机器人在虚拟世界中的实时镜像。物理机器人的每一个动作、每一个传感器读数，都同步映射到虚拟模型中。"
-    },
-    {
-      "id": "sec-09",
-      "title": "WebRTC远程遥操与低延迟视频传输",
-      "lastUpdated": "2026-10-27",
-      "chars": 5017,
-      "shortTitle": "WebRTC远程遥操与低延迟视频传输",
-      "difficulty": "中级",
-      "estimatedMinutes": 4,
-      "tier": 2,
-      "readingMinutes": 6,
-      "headings": [
-        "为什么需要远程遥操？",
-        "延迟要求",
-        "WebRTC遥操架构",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "远程遥操作（Teleoperation）让操作员可以在千里之外控制机器人。应用场景：危险环境（核电站/深海）、远程医疗手术、远程数据采集（分布式众包）。"
     },
     {
       "id": "sec-10",

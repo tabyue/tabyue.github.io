@@ -1,15 +1,14 @@
 {
   "id": "desktop-arm-project",
   "name": "桌面级机械臂项目",
-  "lastUpdated": "2026-12-29T08:40",
+  "lastUpdated": "2026-12-29T09:50",
   "stage": "阶段六：项目实战",
   "importance": "入门实战",
   "estimatedHours": 40,
   "description": "用低成本机械臂（如 SO-100/Koch v1.1）完成基本的抓取任务。从零到一的完整实战项目。",
   "prerequisites": [
-    "机器人运动学",
-    "计算机视觉",
-    "模仿学习"
+    "会读关节角与笛卡尔坐标，知道坐标系必须命名；练习可以全部先在仿真中完成。",
+    "遇到相应主题时可回查：机器人运动学、计算机视觉、模仿学习。具体先修见各单元。"
   ],
   "resources": [
     {
@@ -37,15 +36,101 @@
       "description": "从 SO-100 机械臂组装、标定到用 ACT 训练抓取策略的完整视频教程。"
     }
   ],
-  "weeklyPlan": "**第1周**：硬件组装+标定\n**第2周**：遥操作+数据采集\n**第3周**：ACT 训练+评估\n**第4周**：迭代改进+新任务",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：先让模型描述同一台手臂**（第 1–4 章）。[开源桌面臂硬件生态](/learn/desktop-arm-project/1) → [桌面机械臂运动学](/learn/desktop-arm-project/4)。\n**第 2 周：从命令到视觉抓取**（第 5–8 章）。[桌面机械臂控制基础](/learn/desktop-arm-project/5) → [视觉抓取 Pipeline](/learn/desktop-arm-project/8)。\n**第 3 周：先建立示范基线，再判断泛化**（第 9–12 章）。[LeRobot端到端实战](/learn/desktop-arm-project/9) → [桌面机械臂策略评估与动态诊断](/learn/desktop-arm-project/12)。\n**第 4 周：定位失败，再扩展到双臂**（第 13–17 章）。[Sim-to-Real闭环](/learn/desktop-arm-project/13) → [从单臂到双臂](/learn/desktop-arm-project/17)。\n**第 5 周：比较平台、基础策略和新增触觉**（第 18–20 章）。[LeRobot SO-100 从开箱到 VLA 部署](/learn/desktop-arm-project/18) → [给桌面臂加装触觉](/learn/desktop-arm-project/20)。",
   "maturity": "foundation",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "先让模型描述同一台手臂",
+      "prerequisites": [
+        "知道长度单位、角度单位和参考坐标系。"
+      ],
+      "goal": "按任务选择桌面臂，建立坐标与运动学模型，先在仿真中验证末端位置。",
+      "sections": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "checkpoint": "给定一组关节角算出末端位姿，再做逆解并回代正解；比较位姿误差而不要求关节角逐项相等。"
+    },
+    {
+      "id": "unit-02",
+      "title": "从命令到视觉抓取",
+      "prerequisites": [
+        "能检查正解，理解相机与基座是两个坐标系。"
+      ],
+      "goal": "先看控制命令和驱动接口，再验手眼标定，最后把视觉、规划与执行组成可回放的抓取流程。",
+      "sections": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "checkpoint": "对一帧历史图像标出物体、相机、基座三个坐标系；复算抓取点并指出把一个变换取反会出现的可见症状。"
+    },
+    {
+      "id": "unit-03",
+      "title": "先建立示范基线，再判断泛化",
+      "prerequisites": [
+        "能从记录重建观测与动作的时间对应。"
+      ],
+      "goal": "用 LeRobot 跑通样例，随后按采集、训练、部署串联方法；把策略评估提前到诊断和重试之前。",
+      "sections": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "checkpoint": "按演示序列划分训练和留出样本，在相同的初始条件下比较基线与新策略，分别记录超时和抓取失败。"
+    },
+    {
+      "id": "unit-04",
+      "title": "定位失败，再扩展到双臂",
+      "prerequisites": [
+        "已有单臂基线的逐次结果和回放。"
+      ],
+      "goal": "从仿真差异、接触和恢复判断失败来源，再做性能诊断；单臂可解释后才加双臂协调。",
+      "sections": [
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "checkpoint": "在仿真中分别改变标定偏差和接触参数，记录轨迹与接触结果，说明两种失败为何不能用同一重试条件处理。"
+    },
+    {
+      "id": "unit-05",
+      "title": "比较平台、基础策略和新增触觉",
+      "prerequisites": [
+        "能用固定测试条件复测原始单臂基线。"
+      ],
+      "goal": "把开箱案例作为完整流程的回访，再比较基础策略和触觉输入带来的独立变化。",
+      "sections": [
+        18,
+        19,
+        20
+      ],
+      "checkpoint": "在同一套回放条件下设计有触觉与无触觉的对比，写出接触成功与非接触误触发两个独立指标。"
+    }
+  ],
+  "learningObjectives": [
+    "按任务选择桌面臂，建立坐标与运动学模型，先在仿真中验证末端位置。",
+    "用 LeRobot 跑通样例，随后按采集、训练、部署串联方法；把策略评估提前到诊断和重试之前。",
+    "把开箱案例作为完整流程的回访，再比较基础策略和触觉输入带来的独立变化。"
+  ],
+  "studyGuide": [
+    "从[开源桌面臂硬件生态](/learn/desktop-arm-project/1)起步。先在仿真中完成一次可以解释的抓取，再沿坐标、观测、策略、接触逐项排查失败。",
+    "读到[LeRobot SO-100 从开箱到 VLA 部署](/learn/desktop-arm-project/18)前，先用前面单元保存的结果完成自测，再比较后续案例的不同假设。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
       "title": "开源桌面臂硬件生态：从 ALOHA 到 SO-100",
-      "lastUpdated": "2026-10-27",
-      "chars": 6037,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 6076,
       "shortTitle": "开源桌面臂硬件生态",
       "difficulty": "入门",
       "estimatedMinutes": 22,
@@ -168,7 +253,7 @@
     {
       "id": "sec-05",
       "title": "桌面机械臂控制基础：PID、轨迹规划与力控入门",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7022,
       "shortTitle": "桌面机械臂控制基础",
       "difficulty": "入门",
@@ -261,8 +346,8 @@
     {
       "id": "sec-09",
       "title": "LeRobot端到端实战：从开箱到自主抓取",
-      "lastUpdated": "2026-10-27",
-      "chars": 6974,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 7017,
       "shortTitle": "LeRobot端到端实战",
       "difficulty": "高级",
       "estimatedMinutes": 22,
@@ -288,31 +373,8 @@
     },
     {
       "id": "sec-10",
-      "title": "模仿学习到真机部署：完整 Pipeline 实战",
-      "lastUpdated": "2026-10-27",
-      "chars": 5796,
-      "shortTitle": "模仿学习到真机部署",
-      "difficulty": "中级",
-      "estimatedMinutes": 4,
-      "tier": 1,
-      "readingMinutes": 7,
-      "headings": [
-        "1. 整体流程",
-        "2. 任务定义",
-        "3. 数据采集最佳实践",
-        "4. 数据清洗流水线",
-        "5. 模型选择与训练",
-        "6. 真机部署",
-        "7. 评估与迭代",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "从\"人操控机器人采数据\"到\"机器人自主完成任务\"的完整流程——本节手把手走一遍桌面臂的模仿学习项目。"
-    },
-    {
-      "id": "sec-11",
       "title": "模仿学习训练部署",
-      "lastUpdated": "2026-12-27T08:40",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 12064,
       "shortTitle": "模仿学习训练部署",
       "difficulty": "中级",
@@ -336,117 +398,32 @@
       "summary": "当基于规则的抓取 Pipeline 不够用时（复杂物体、柔性物体、多步任务），端到端模仿学习是更强大的方案。"
     },
     {
-      "id": "sec-12",
-      "title": "Sim-to-Real闭环：从仿真训练到真机部署全流程",
-      "lastUpdated": "2026-10-27",
-      "chars": 4034,
-      "shortTitle": "Sim-to-Real闭环",
-      "difficulty": "高级",
+      "id": "sec-11",
+      "title": "模仿学习到真机部署：完整 Pipeline 实战",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 5837,
+      "shortTitle": "模仿学习到真机部署",
+      "difficulty": "中级",
       "estimatedMinutes": 4,
-      "tier": 2,
-      "readingMinutes": 5,
-      "headings": [
-        "为什么桌面机械臂是Sim2Real最佳入门项目？",
-        "完整 Sim-to-Real Pipeline",
-        "常见的Sim-to-Real Gap来源",
-        "LeRobot Sim-to-Real 快速指南",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "桌面机械臂（SO-100/Koch）成本低、安全风险小、社区活跃，是体验完整 Sim-to-Real 流程的最佳起点。"
-    },
-    {
-      "id": "sec-13",
-      "title": "力控与柔顺操作：让桌面机械臂学会温柔",
-      "lastUpdated": "2026-10-27",
-      "chars": 6444,
-      "shortTitle": "力控与柔顺操作",
-      "difficulty": "高级",
-      "estimatedMinutes": 5,
-      "tier": 2,
-      "readingMinutes": 8,
-      "headings": [
-        "为什么需要力控？",
-        "力控的三种范式",
-        "阻抗控制的数学原理",
-        "力/位混合控制",
-        "桌面机械臂的力感知方案",
-        "从力控到VLA力感知（前沿方向）",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "前面所有章节都在讲位置控制——把末端移动到目标位置。但很多现实任务需要的不是精确位置，而是精确力："
-    },
-    {
-      "id": "sec-14",
-      "title": "抓取失败分析与自动重试策略",
-      "lastUpdated": "2026-10-27",
-      "chars": 5729,
-      "shortTitle": "抓取失败分析与自动重试策略",
-      "difficulty": "高级",
-      "estimatedMinutes": 4,
-      "tier": 2,
+      "tier": 1,
       "readingMinutes": 7,
       "headings": [
-        "机器人抓取的典型失败模式",
-        "自动失败检测",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "即使训练好的策略，真实部署中也会有10-30%的失败。关键是分析失败原因并自动恢复。"
-    },
-    {
-      "id": "sec-15",
-      "title": "调试排错与性能优化",
-      "lastUpdated": "2026-10-27",
-      "chars": 5512,
-      "shortTitle": "调试排错与性能优化",
-      "difficulty": "高级",
-      "estimatedMinutes": 6,
-      "tier": 2,
-      "readingMinutes": 6,
-      "headings": [
-        "实战中最花时间的不是训练，是调试",
-        "常见问题与排查清单",
-        "系统化调试流程",
-        "自动化诊断脚本",
-        "性能优化清单",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "理论上一切正确的方案，部署到真实机器人上总会遇到各种问题。学会系统化地排查和解决问题，是项目实战的核心能力。"
-    },
-    {
-      "id": "sec-16",
-      "title": "从单臂到双臂：ALOHA 与协同操作",
-      "lastUpdated": "2026-10-27",
-      "chars": 5168,
-      "shortTitle": "从单臂到双臂",
-      "difficulty": "中级",
-      "estimatedMinutes": 3,
-      "isBrief": true,
-      "tier": 2,
-      "readingMinutes": 6,
-      "headings": [
-        "从单臂到双臂：双臂协同操作",
-        "1. 双臂比单臂复杂在哪？",
-        "2. ALOHA：Leader-Follower 双臂遥操作系统",
-        "3. ACT：Action Chunking Transformer",
-        "4. 双臂任务设计",
-        "5. 协同控制策略",
-        "松耦合：独立控制 + 顺序协调",
-        "紧耦合：同时控制双臂",
-        "6. 双臂动力学与力协调",
-        "7. 双臂数据集与基准",
+        "1. 整体流程",
+        "2. 任务定义",
+        "3. 数据采集最佳实践",
+        "4. 数据清洗流水线",
+        "5. 模型选择与训练",
+        "6. 真机部署",
+        "7. 评估与迭代",
         "练习题",
         "参考答案"
       ],
-      "summary": "单臂能做的事有限——抓取、放置、擦拭。双臂协同才能开启一整类新任务：烹饪、折叠衣物、拆包装等。本节以 ALOHA 为标杆讲解双臂系统。"
+      "summary": "从\"人操控机器人采数据\"到\"机器人自主完成任务\"的完整流程——本节手把手走一遍桌面臂的模仿学习项目。"
     },
     {
-      "id": "sec-17",
+      "id": "sec-12",
       "title": "桌面机械臂策略评估与动态诊断：让你的模仿学习不在真机翻车",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 13210,
       "shortTitle": "桌面机械臂策略评估与动态诊断",
       "difficulty": "中级",
@@ -473,6 +450,114 @@
         "参考答案"
       ],
       "summary": "在桌面臂上做模仿学习，大家最常见的评估方式是："
+    },
+    {
+      "id": "sec-13",
+      "title": "Sim-to-Real闭环：从仿真训练到真机部署全流程",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 4034,
+      "shortTitle": "Sim-to-Real闭环",
+      "difficulty": "高级",
+      "estimatedMinutes": 4,
+      "tier": 2,
+      "readingMinutes": 5,
+      "headings": [
+        "为什么桌面机械臂是Sim2Real最佳入门项目？",
+        "完整 Sim-to-Real Pipeline",
+        "常见的Sim-to-Real Gap来源",
+        "LeRobot Sim-to-Real 快速指南",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "桌面机械臂（SO-100/Koch）成本低、安全风险小、社区活跃，是体验完整 Sim-to-Real 流程的最佳起点。"
+    },
+    {
+      "id": "sec-14",
+      "title": "力控与柔顺操作：让桌面机械臂学会温柔",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 6444,
+      "shortTitle": "力控与柔顺操作",
+      "difficulty": "高级",
+      "estimatedMinutes": 5,
+      "tier": 2,
+      "readingMinutes": 8,
+      "headings": [
+        "为什么需要力控？",
+        "力控的三种范式",
+        "阻抗控制的数学原理",
+        "力/位混合控制",
+        "桌面机械臂的力感知方案",
+        "从力控到VLA力感知（前沿方向）",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "前面所有章节都在讲位置控制——把末端移动到目标位置。但很多现实任务需要的不是精确位置，而是精确力："
+    },
+    {
+      "id": "sec-15",
+      "title": "抓取失败分析与自动重试策略",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 5729,
+      "shortTitle": "抓取失败分析与自动重试策略",
+      "difficulty": "高级",
+      "estimatedMinutes": 4,
+      "tier": 2,
+      "readingMinutes": 7,
+      "headings": [
+        "机器人抓取的典型失败模式",
+        "自动失败检测",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "即使训练好的策略，真实部署中也会有10-30%的失败。关键是分析失败原因并自动恢复。"
+    },
+    {
+      "id": "sec-16",
+      "title": "调试排错与性能优化",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 5512,
+      "shortTitle": "调试排错与性能优化",
+      "difficulty": "高级",
+      "estimatedMinutes": 6,
+      "tier": 2,
+      "readingMinutes": 6,
+      "headings": [
+        "实战中最花时间的不是训练，是调试",
+        "常见问题与排查清单",
+        "系统化调试流程",
+        "自动化诊断脚本",
+        "性能优化清单",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "理论上一切正确的方案，部署到真实机器人上总会遇到各种问题。学会系统化地排查和解决问题，是项目实战的核心能力。"
+    },
+    {
+      "id": "sec-17",
+      "title": "从单臂到双臂：ALOHA 与协同操作",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 5168,
+      "shortTitle": "从单臂到双臂",
+      "difficulty": "中级",
+      "estimatedMinutes": 3,
+      "isBrief": true,
+      "tier": 2,
+      "readingMinutes": 6,
+      "headings": [
+        "从单臂到双臂：双臂协同操作",
+        "1. 双臂比单臂复杂在哪？",
+        "2. ALOHA：Leader-Follower 双臂遥操作系统",
+        "3. ACT：Action Chunking Transformer",
+        "4. 双臂任务设计",
+        "5. 协同控制策略",
+        "松耦合：独立控制 + 顺序协调",
+        "紧耦合：同时控制双臂",
+        "6. 双臂动力学与力协调",
+        "7. 双臂数据集与基准",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "单臂能做的事有限——抓取、放置、擦拭。双臂协同才能开启一整类新任务：烹饪、折叠衣物、拆包装等。本节以 ALOHA 为标杆讲解双臂系统。"
     },
     {
       "id": "sec-18",
@@ -558,5 +643,5 @@
   ],
   "readingMinutes": 202,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 170225
+  "chars": 170348
 }

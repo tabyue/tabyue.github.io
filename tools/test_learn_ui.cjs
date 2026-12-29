@@ -269,11 +269,10 @@ async function tests() {
     evidence.moduleCounts = modules.map(m => ({ id: m.id, sections: indexes[m.id].sectionsMeta.length }));
   });
 
-  await runCase('foundation-track', '阶段一教材路线、章标题和相邻翻页一致', async (page, evidence) => {
-    const stage = ld.stages.find(s => s.id === 'foundation');
-    assert.ok(stage && stage.modules.length);
+  await runCase('all-textbook-tracks', '各阶段教材路线、章标题和相邻翻页一致', async (page, evidence) => {
+    assert.ok(modules.length);
     evidence.modules = {};
-    for (const {id} of stage.modules) {
+    for (const {id} of modules) {
       await goto(page, `/learn/${id}`, id);
       const ix = indexes[id];
       const units = page.locator('.lt-unit');

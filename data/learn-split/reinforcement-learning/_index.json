@@ -4,11 +4,11 @@
   "stage": "阶段四：AI 大脑",
   "importance": "核心",
   "estimatedHours": 60,
-  "lastUpdated": "2026-12-18T08:40",
+  "lastUpdated": "2026-12-29T09:50",
   "description": "让机器人通过试错学习最优行为策略。PPO 是四足步态训练的标配，SAC 适合连续动作空间。",
   "prerequisites": [
-    "深度学习基础",
-    "概率与统计"
+    "能算条件期望、折扣和，读懂离散转移矩阵；表格方法用 NumPy 即可。进策略网络前补深度学习的反传与随机梯度更新；只需玩具环境，不需先上真机。",
+    "遇到相应主题时可回查：深度学习基础、概率与统计。具体先修见各单元。"
   ],
   "resources": [
     {
@@ -60,14 +60,138 @@
       "description": "把执行经验转化为持续改进；对照策略优化与技能发现章节"
     }
   ],
-  "weeklyPlan": "**第1-2周**：MDP/Bellman\n**第3-4周**：PPO/SAC\n**第5-6周**：Isaac Gym + Sim2Real",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：从交互记录到 Bellman 递推**（第 1–2 章）。[MDP 与 Bellman 方程](/learn/reinforcement-learning/1) → [强化学习数学基础](/learn/reinforcement-learning/2)。\n**第 2 周：策略怎样更新，任务怎样计分**（第 3–6 章）。[PPO 与 SAC](/learn/reinforcement-learning/3) → [课程学习](/learn/reinforcement-learning/6)。\n**第 3 周：环境变了，还是根本不能再交互**（第 7–9 章）。[Sim-to-Real 迁移](/learn/reinforcement-learning/7) → [离线强化学习](/learn/reinforcement-learning/9)。\n**第 4 周：用仿真日志走完一次机器人 RL 实验**（第 10–12 章）。[RL 在具身智能中的现代实践](/learn/reinforcement-learning/10) → [RL 在具身智能中的实战](/learn/reinforcement-learning/12)。\n**第 5 周：进阶：从反馈与示范构造学习信号**（第 13–15 章）。[RLHF/RLEF](/learn/reinforcement-learning/13) → [Q2RL](/learn/reinforcement-learning/15)。\n**第 6 周：前沿：阶段信用、无奖励技能与通用后训练**（第 16–19 章）。[VLA-RL](/learn/reinforcement-learning/16) → [策略表征解耦的通用 RL 后训练](/learn/reinforcement-learning/19)。",
   "maturity": "growing",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "从交互记录到 Bellman 递推",
+      "prerequisites": [
+        "能将一行转移概率归一化，分清当前奖励与未来期望。"
+      ],
+      "goal": "先给状态、动作、终止和回报找到具体对应，再从 MDP 直觉进入策略评估、动态规划与值函数推导。",
+      "sections": [
+        1,
+        2
+      ],
+      "checkpoint": "在两状态、固定策略、折扣 0.8 的转移表上，分别用线性方程和 Bellman 迭代求值；要求两组价值的最大绝对差小于 10⁻⁵。"
+    },
+    {
+      "id": "unit-02",
+      "title": "策略怎样更新，任务怎样计分",
+      "prerequisites": [
+        "会算状态价值、动作价值与折扣回报；能对策略的对数概率求梯度。"
+      ],
+      "goal": "先比较 PPO、SAC 的数据和目标，再推导信赖域、剪切与 GAE；最后用奖励设计和难度课程检验优化目标是否真代表任务。",
+      "sections": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "checkpoint": "给定优势 [1,−1] 和概率比 [1.5,0.5]，按 0.2 剪切手算 PPO 两项代理目标并与数组结果核对；给一个高回报却未达终点的仿真回合，单列任务成功标记。"
+    },
+    {
+      "id": "unit-03",
+      "title": "环境变了，还是根本不能再交互",
+      "prerequisites": [
+        "能区分策略采样与环境转移，会从多回合日志计算成功率。"
+      ],
+      "goal": "用随机化、辨识和教师蒸馏理解仿真迁移，再与只能使用固定日志的离线 RL 对比；域偏移与动作在数据中缺失不是同一问题。",
+      "sections": [
+        7,
+        8,
+        9
+      ],
+      "checkpoint": "给两个摩擦条件的日志按状态和动作列计数；圈出留出域失败的状态以及训练表中从未出现的动作，对后者的价值标记为缺乏数据证据而非零。"
+    },
+    {
+      "id": "unit-04",
+      "title": "用仿真日志走完一次机器人 RL 实验",
+      "prerequisites": [
+        "会读 PPO 采样批次、奖励分项与随机化范围；能区分拟合种子和留出种子。"
+      ],
+      "goal": "从技术栈与策略／控制器分工入手，将任务、奖励、课程、训练监控和独立评估接成一次可回放的实验。此处为工程主线终点。",
+      "sections": [
+        10,
+        11,
+        12
+      ],
+      "checkpoint": "同一简化平衡任务保存配置、随机种子和逐回合终止原因；重放固定动作应复现状态序列，另在留出种子上分别报告跌倒、超时和成功数，三项合计等于回合数。"
+    },
+    {
+      "id": "unit-05",
+      "title": "进阶：从反馈与示范构造学习信号",
+      "prerequisites": [
+        "懂价值估计与离线数据覆盖；BC 可先补模仿学习的观测—动作监督，不要求先学完整 VLA。"
+      ],
+      "goal": "先区分人类偏好、环境反馈及模型预测，再读如何从 BC 策略提取 Q 信号的案例；比较不同信号的来源与需要的额外假设。",
+      "sections": [
+        13,
+        14,
+        15
+      ],
+      "checkpoint": "为同一对仿真轨迹分别记录偏好标签、环境成功标记和 BC 动作对数概率；构造偏好与成功标记不一致的一例，说明仅凭三列为何不能推出真实 Q 的绝对值。"
+    },
+    {
+      "id": "unit-06",
+      "title": "前沿：阶段信用、无奖励技能与通用后训练",
+      "prerequisites": [
+        "能解释组内相对优势；可选补习 VLA 动作块、互信息与生成式策略，分别支持三个专题。"
+      ],
+      "goal": "先读 VLA 的轨迹级后训练，再用阶段信用修正整段广播；以无监督技能发现和跨高斯／扩散／流策略的优化为两条拓展，不把某种动作头当作 RL 的必要条件。",
+      "sections": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "checkpoint": "构造两条都完成取物、却只一条完成放置的轨迹；按已进入的阶段分别计成功／失败，找出整轨失败广播误罚的区间。零方差阶段只记无可区分信号，不强造优势。"
+    }
+  ],
+  "learningObjectives": [
+    "先给状态、动作、终止和回报找到具体对应，再从 MDP 直觉进入策略评估、动态规划与值函数推导。",
+    "从技术栈与策略／控制器分工入手，将任务、奖励、课程、训练监控和独立评估接成一次可回放的实验。此处为工程主线终点。",
+    "先读 VLA 的轨迹级后训练，再用阶段信用修正整段广播；以无监督技能发现和跨高斯／扩散／流策略的优化为两条拓展，不把某种动作头当作 RL 的必要条件。"
+  ],
+  "studyGuide": [
+    "从[MDP 与 Bellman 方程](/learn/reinforcement-learning/1)起步。先在小型有限状态环境里算出回报，再对照训练曲线。策略改动后保持初始状态和评估回合可比。",
+    "读到[VLA-RL](/learn/reinforcement-learning/16)前，先用前面单元保存的结果完成自测，再比较后续案例的不同假设。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
+      "title": "MDP 与 Bellman 方程",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 17512,
+      "shortTitle": "MDP 与 Bellman 方程",
+      "difficulty": "入门",
+      "estimatedMinutes": 9,
+      "tier": 0,
+      "readingMinutes": 20,
+      "headings": [
+        "什么是强化学习？",
+        "马尔可夫决策过程（MDP）",
+        "“马尔可夫性”是什么意思？",
+        "策略、价值函数和 Bellman 方程",
+        "RL 的分类体系",
+        "Bellman 方程的直觉",
+        "探索 vs 利用 困境",
+        "深入一：把 MDP 写成公理化的对象",
+        "深入二：Bellman 期望方程的矩阵形式与解析解",
+        "深入三：最优 Bellman 算子为什么一定收敛",
+        "深入四：有效时域、值迭代与策略迭代的分工",
+        "深入五：Q-Learning 到底在收敛什么",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "强化学习（RL） 是一种让智能体通过与环境的试错交互来学习最优行为的方法。它和监督学习的本质区别："
+    },
+    {
+      "id": "sec-02",
       "title": "强化学习数学基础：概率、动态规划与值函数",
-      "lastUpdated": "2026-12-17T09:20",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 27085,
       "shortTitle": "强化学习数学基础",
       "difficulty": "入门",
@@ -113,34 +237,6 @@
         "参考答案"
       ],
       "summary": "在学习 PPO、SAC 等具体算法之前，必须先建立 RL 的数学基础——概率论的应用、值函数的定义、动态规划的思想。"
-    },
-    {
-      "id": "sec-02",
-      "title": "MDP 与 Bellman 方程",
-      "lastUpdated": "2026-12-18T08:40",
-      "chars": 17512,
-      "shortTitle": "MDP 与 Bellman 方程",
-      "difficulty": "入门",
-      "estimatedMinutes": 9,
-      "tier": 0,
-      "readingMinutes": 20,
-      "headings": [
-        "什么是强化学习？",
-        "马尔可夫决策过程（MDP）",
-        "“马尔可夫性”是什么意思？",
-        "策略、价值函数和 Bellman 方程",
-        "RL 的分类体系",
-        "Bellman 方程的直觉",
-        "探索 vs 利用 困境",
-        "深入一：把 MDP 写成公理化的对象",
-        "深入二：Bellman 期望方程的矩阵形式与解析解",
-        "深入三：最优 Bellman 算子为什么一定收敛",
-        "深入四：有效时域、值迭代与策略迭代的分工",
-        "深入五：Q-Learning 到底在收敛什么",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "强化学习（RL） 是一种让智能体通过与环境的试错交互来学习最优行为的方法。它和监督学习的本质区别："
     },
     {
       "id": "sec-03",
@@ -238,8 +334,28 @@
     },
     {
       "id": "sec-06",
+      "title": "课程学习 (Curriculum Learning)",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 9750,
+      "shortTitle": "课程学习",
+      "difficulty": "高级",
+      "estimatedMinutes": 11,
+      "tier": 2,
+      "readingMinutes": 11,
+      "headings": [
+        "从简单到复杂：让 RL 学得更好",
+        "为什么需要课程学习？",
+        "课程类型",
+        "课程学习 vs 直接训练 效果",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "直接训练复杂任务往往很难收敛。课程学习（Curriculum Learning） 借鉴人类学习方式：从简单任务开始，逐步增加难度。"
+    },
+    {
+      "id": "sec-07",
       "title": "Sim-to-Real 迁移",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 5660,
       "shortTitle": "Sim-to-Real 迁移",
       "difficulty": "高级",
@@ -257,9 +373,9 @@
       "summary": "随机化仿真参数（摩擦 0.2-1.5、质量 ±20%、延迟 0-40ms），让策略对不确定性鲁棒。"
     },
     {
-      "id": "sec-07",
+      "id": "sec-08",
       "title": "Sim-to-Real：从仿真到真机的完整方法论",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8865,
       "shortTitle": "Sim-to-Real",
       "difficulty": "高级",
@@ -285,26 +401,6 @@
       "summary": "RL 的最大挑战不是在仿真中训练，而是让仿真学到的策略在真机上工作。本节系统讲解 Sim-to-Real 的完整方法论。"
     },
     {
-      "id": "sec-08",
-      "title": "课程学习 (Curriculum Learning)",
-      "lastUpdated": "2026-04-19T16:45",
-      "chars": 9750,
-      "shortTitle": "课程学习",
-      "difficulty": "高级",
-      "estimatedMinutes": 11,
-      "tier": 2,
-      "readingMinutes": 11,
-      "headings": [
-        "从简单到复杂：让 RL 学得更好",
-        "为什么需要课程学习？",
-        "课程类型",
-        "课程学习 vs 直接训练 效果",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "直接训练复杂任务往往很难收敛。课程学习（Curriculum Learning） 借鉴人类学习方式：从简单任务开始，逐步增加难度。"
-    },
-    {
       "id": "sec-09",
       "title": "离线强化学习（Offline RL）：从历史数据中学习策略",
       "lastUpdated": "2026-10-27",
@@ -327,7 +423,7 @@
     {
       "id": "sec-10",
       "title": "RL 在具身智能中的现代实践",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8500,
       "shortTitle": "RL 在具身智能中的现代实践",
       "difficulty": "高级",
@@ -360,7 +456,7 @@
     {
       "id": "sec-11",
       "title": "机器人 RL 实战：从仿真训练到真机部署",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 5691,
       "shortTitle": "机器人 RL 实战",
       "difficulty": "高级",
@@ -516,7 +612,7 @@
     {
       "id": "sec-17",
       "title": "轨迹级信用别名：Temporal GRPO 把 VLA-RL 的优势写回阶段",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 5234,
       "shortTitle": "轨迹级信用别名",
       "difficulty": "高级",

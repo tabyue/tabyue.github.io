@@ -1,15 +1,16 @@
 {
   "id": "physics-simulation",
   "name": "物理仿真引擎",
-  "lastUpdated": "2026-12-17T09:20",
+  "lastUpdated": "2026-12-29T09:50",
   "stage": "阶段五：仿真与 Sim-to-Real",
   "importance": "核心",
   "estimatedHours": 40,
   "description": "仿真环境是训练和验证具身智能算法的核心基础设施。MuJoCo 入门，Isaac Lab 大规模训练。",
   "prerequisites": [
+    "能用 Python 数组记录位置、速度、力与时间，会写一步数值更新；缺力学时可补阶段二的质量矩阵、单摆与接触入门。开始单环境实验不要求 GPU、RL 或实体设备。",
     "能运行 Python 程序并处理数组；可补学 [控制流与函数](/learn/python-scientific-computing/2) 和 [NumPy 科学计算](/learn/python-scientific-computing/7)。",
-    "理解位置、速度、加速度、力矩与质量矩阵；对应 [动力学建模方法](/learn/robot-dynamics/1) 和 [Lagrange 力学](/learn/robot-dynamics/2)，接触实验另需 [接触力学基础](/learn/robot-dynamics/6)。",
-    "关节跟踪需理解 [PID 控制](/learn/control-theory/2)；封装学习环境前需理解 [MDP 的观测、动作与奖励](/learn/reinforcement-learning/2)。运行最小物理仿真不以训练 RL 策略为前提。"
+    "理解位置、速度、加速度、力矩与质量矩阵；对应 [动力学建模方法](/learn/robot-dynamics/1) 和 [Lagrange 力学](/learn/robot-dynamics/2)，接触实验另需 [接触力学基础](/learn/robot-dynamics/10)。",
+    "关节跟踪需理解 [PID 控制](/learn/control-theory/2)；封装学习环境前需理解 [MDP 的观测、动作与奖励](/learn/reinforcement-learning/1)。运行最小物理仿真不以训练 RL 策略为前提。"
   ],
   "learningObjectives": [
     "解释 MJCF 中的 body、joint、geom 和 actuator，区分模型参数、仿真状态与控制输入。",
@@ -17,10 +18,10 @@
     "构造具有 reset 和 step 接口的环境，说明观测、动作、奖励、成功与超时条件，并诊断穿透、抖动或失稳现象。"
   ],
   "studyGuide": [
-    "从 [MuJoCo](/learn/physics-simulation/1) 的内嵌 MJCF 场景开始；先检查时间推进与状态有限值，再按需渲染。外部机器人模型需单独核对资产和路径，不作为第一个成功标准。",
-    "结合 [物理仿真基础](/learn/physics-simulation/2) 理解碰撞、接触和数值积分，再用 [MuJoCo 深入](/learn/physics-simulation/3) 检查执行器与 API；在同一场景比较步长或控制参数，保留状态曲线。",
-    "通过 [Isaac Lab](/learn/physics-simulation/4) 和 [仿真器选型](/learn/physics-simulation/5) 了解资源要求，不必同时安装所有引擎；依据 [资产管理](/learn/physics-simulation/7) 与 [环境设计](/learn/physics-simulation/8) 写清任务接口和随机化配置。",
-    "使用 [接触动力学与约束求解器](/learn/physics-simulation/12) 诊断一次接触异常；验收提交最小场景、环境接口说明和诊断记录。只有仿真结果时，不宣称完成真机迁移。"
+    "只改一项仿真参数，用同一起点反复回放，比较数值误差与接触行为。",
+    "从[物理仿真基础](/learn/physics-simulation/1)开始，手算一个无接触物体的一步更新。再用[MuJoCo](/learn/physics-simulation/2)的内嵌场景和[MuJoCo 深入](/learn/physics-simulation/3)核对状态、执行器与步长；首轮不用下载机器人资产。",
+    "先在[资产管理](/learn/physics-simulation/4)与[环境设计](/learn/physics-simulation/5)固定场景、重置条件和动作频率，再用[Isaac Lab](/learn/physics-simulation/6)与[仿真器选型](/learn/physics-simulation/7)比较相同任务的吞吐。不必安装所有引擎。",
+    "用[接触动力学与约束求解器](/learn/physics-simulation/13)诊断一次异常，交付最小场景、任务接口和诊断记录；把仿真测量与真机测量分列。"
   ],
   "resources": [
     {
@@ -60,40 +61,101 @@
       "description": "NVIDIA GTC 大会上的 Isaac Sim/Lab 教程和演示，包含 GPU 加速仿真的最新进展。"
     }
   ],
-  "weeklyPlan": "**第1-2周**：MuJoCo 入门\n**第3-4周**：Isaac Lab GPU 训练",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：先弄清一步仿真，再进入 MuJoCo**（第 1–3 章）。[物理仿真基础](/learn/physics-simulation/1) → [MuJoCo 深入](/learn/physics-simulation/3)。\n**第 2 周：由场景资产封装可复现任务**（第 4–5 章）。[场景构建与资产管理](/learn/physics-simulation/4) → [仿真环境设计](/learn/physics-simulation/5)。\n**第 3 周：选择仿真器：吞吐、并行和迁移代价**（第 6–10 章）。[NVIDIA Isaac Lab](/learn/physics-simulation/6) → [GPU 大规模并行仿真](/learn/physics-simulation/10)。\n**第 4 周：进阶：轨迹梯度何时可信，接触如何求解**（第 11–13 章）。[可微分仿真与基于梯度的轨迹优化](/learn/physics-simulation/11) → [接触动力学与约束求解器](/learn/physics-simulation/13)。\n**第 5 周：接触专项：软体触觉、配合间隙与密集接触**（第 14–16 章）。[触觉仿真与软体物理](/learn/physics-simulation/14) → [接触丰富场景与专用物理引擎](/learn/physics-simulation/16)。\n**第 6 周：前沿：物理引擎与可学习世界模型各管什么**（第 17–19 章）。[视频世界模型](/learn/physics-simulation/17) → [可交互场景级世界模型](/learn/physics-simulation/19)。",
   "maturity": "foundation",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "先弄清一步仿真，再进入 MuJoCo",
+      "prerequisites": [
+        "会用速度与步长估算位移，能区分质量、力与加速度。"
+      ],
+      "goal": "先分清积分、碰撞检测和接触求解，再在单个 MuJoCo 模型中逐项认出状态、执行器、步长与传感器，把现象和方程一一对应。",
+      "sections": [
+        1,
+        2,
+        3
+      ],
+      "checkpoint": "在无接触、恒重力的一维自由落体仿真中比较两个步长在相同末时刻的位置误差与解析解；记录积分器和初值，缩小步长后误差应减小或维持在数值精度内。"
+    },
+    {
+      "id": "unit-02",
+      "title": "由场景资产封装可复现任务",
+      "prerequisites": [
+        "会加载或以数组表示一个单体场景，知道仿真状态与对外观测不一定相同。"
+      ],
+      "goal": "先管理几何、碰撞代理和场景参数，再定义 reset、step、终止及域随机化；比较引擎之前先保证跑的是同一个任务。",
+      "sections": [
+        4,
+        5
+      ],
+      "checkpoint": "同一配置与种子生成两次方块场景，应得到相同初态；用相同动作回放并区分成功终止与到达时间上限，检验新回合不继承上一回合状态。"
+    },
+    {
+      "id": "unit-03",
+      "title": "选择仿真器：吞吐、并行和迁移代价",
+      "prerequisites": [
+        "知道如何固定场景、求解步长和动作频率；看并行 PPO 示例前可补 RL 中的 rollout。"
+      ],
+      "goal": "在任务契约不变时比较 Isaac Lab、Genesis 与 MuJoCo 的工作负载；再区分速度收益、迁移偏差和 GPU 批量实现。无需实际拥有多卡才能读日志。",
+      "sections": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "checkpoint": "从两份相同步长及任务的日志按“有效环境步数／墙钟秒”重算吞吐，并另算单环境每步耗时；检查并行环境终止掩码只重置对应行，不能把吞吐倍数写成延迟倍数。"
+    },
+    {
+      "id": "unit-04",
+      "title": "进阶：轨迹梯度何时可信，接触如何求解",
+      "prerequisites": [
+        "会用链式法则和中心差分，理解动力学及非穿透约束。"
+      ],
+      "goal": "先在光滑系统上求终端代价梯度，再读可微求解与接触切换的限制；用约束、罚函数和步进稳定性解释接触附近的梯度异常。",
+      "sections": [
+        11,
+        12,
+        13
+      ],
+      "checkpoint": "在无接触小车模型中用三种差分间距核对终点损失对初速度的梯度；再加入地面接触，在切换点两侧分别报告单侧差分，不强求两侧相等。"
+    },
+    {
+      "id": "unit-05",
+      "title": "接触专项：软体触觉、配合间隙与密集接触",
+      "prerequisites": [
+        "能区分碰撞代理与外观网格、接触深度与力，知道求解器容差和迭代次数。"
+      ],
+      "goal": "从接触产生何种触觉观测，到几何代理能否保留装配间隙，最后看多指密集接触对求解器的压力；这组案例共用误差和稳定性判据。",
+      "sections": [
+        14,
+        15,
+        16
+      ],
+      "checkpoint": "用同一轴孔模型的两组碰撞半径计算名义间隙，标记代理是否把正间隙变为干涉；在仿真日志分列穿透峰值、接触点数、求解耗时，不用渲染相似度代替三者。"
+    },
+    {
+      "id": "unit-06",
+      "title": "前沿：物理引擎与可学习世界模型各管什么",
+      "prerequisites": [
+        "能区分监督预测、仿真状态与渲染图像；可选补习动作条件视频生成。"
+      ],
+      "goal": "从视频预测进入 VLA 合成数据管线，最后用可编辑场景区分三维代理、渲染预测与物理求解；外观合理并不能验证动力学。",
+      "sections": [
+        17,
+        18,
+        19
+      ],
+      "checkpoint": "给仿真单摆仅改纹理与仅改摆长各一次；分别比较图像和小角度振荡周期，验收纹理变化不应改周期，而改变摆长应产生可测的周期变化。"
+    }
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
-      "title": "MuJoCo",
-      "lastUpdated": "2026-10-27",
-      "chars": 12987,
-      "shortTitle": "MuJoCo",
-      "difficulty": "入门",
-      "estimatedMinutes": 13,
-      "tier": 0,
-      "readingMinutes": 14,
-      "headings": [
-        "什么是物理仿真？",
-        "MuJoCo：机器人仿真的标准工具",
-        "MuJoCo 的物理原理（深入理解）",
-        "为什么 MuJoCo 比其他引擎更稳定？",
-        "MuJoCo 的时间步进方案",
-        "关键仿真参数的含义",
-        "MJCF 格式详解",
-        "MJCF 格式",
-        "仿真器性能对比",
-        "入门路线",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "物理仿真引擎是在计算机中模拟真实世界物理规律的软件。对机器人研究来说，仿真是不可或缺的工具："
-    },
-    {
-      "id": "sec-02",
       "title": "物理仿真基础：刚体动力学、碰撞检测与数值积分",
-      "lastUpdated": "2026-11-15T08:41",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 19164,
       "shortTitle": "物理仿真基础",
       "difficulty": "入门",
@@ -116,6 +178,32 @@
         "参考答案"
       ],
       "summary": "在使用 MuJoCo、Isaac Sim 之前，必须理解物理引擎内部的基本原理——刚体动力学方程如何求解、碰撞如何检测和处理、数值积分方法如何影响仿真精度。"
+    },
+    {
+      "id": "sec-02",
+      "title": "MuJoCo",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 12987,
+      "shortTitle": "MuJoCo",
+      "difficulty": "入门",
+      "estimatedMinutes": 13,
+      "tier": 0,
+      "readingMinutes": 14,
+      "headings": [
+        "什么是物理仿真？",
+        "MuJoCo：机器人仿真的标准工具",
+        "MuJoCo 的物理原理（深入理解）",
+        "为什么 MuJoCo 比其他引擎更稳定？",
+        "MuJoCo 的时间步进方案",
+        "关键仿真参数的含义",
+        "MJCF 格式详解",
+        "MJCF 格式",
+        "仿真器性能对比",
+        "入门路线",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "物理仿真引擎是在计算机中模拟真实世界物理规律的软件。对机器人研究来说，仿真是不可或缺的工具："
     },
     {
       "id": "sec-03",
@@ -144,8 +232,60 @@
     },
     {
       "id": "sec-04",
+      "title": "场景构建与资产管理",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 13357,
+      "shortTitle": "场景构建与资产管理",
+      "difficulty": "中级",
+      "estimatedMinutes": 7,
+      "tier": 1,
+      "readingMinutes": 17,
+      "headings": [
+        "从空白到复杂场景",
+        "场景构建的三种方式",
+        "URDF vs MJCF 格式对比",
+        "程序化场景生成",
+        "资产管理最佳实践",
+        "深入一：场景描述的代数——URDF / MJCF 之外的参数化与不变量",
+        "深入二：几何与碰撞代理——看起来像不等于碰得对",
+        "深入三：程序化生成的可控性——从随机种子到分布契约",
+        "深入四：资产管线的可复现与版本——哈希、依赖图与失效传播",
+        "深入五：场景验收——把能不能训变成可测的判据",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "仿真的价值在于可以构造无限多样的训练场景。学会高效地构建和管理仿真场景，是大规模训练的基础。"
+    },
+    {
+      "id": "sec-05",
+      "title": "仿真环境设计：任务构建与域随机化",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 15077,
+      "shortTitle": "仿真环境设计",
+      "difficulty": "中级",
+      "estimatedMinutes": 3,
+      "tier": 1,
+      "readingMinutes": 20,
+      "headings": [
+        "1. 仿真环境的核心要素",
+        "2. 域随机化（Domain Randomization）",
+        "3. 奖励函数设计",
+        "4. 并行仿真",
+        "5. 场景资产管理",
+        "6. 任务的形式化：从 POMDP 到 reset / step / terminate 契约",
+        "7. 初始状态分布与重置采样：覆盖率比随机性更关键",
+        "8. 域随机化是分布选择，不是往参数上加噪声",
+        "9. 奖励与成功判据必须分离",
+        "10. 场景程序化生成与资产有效性验收",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "物理引擎是工具，如何设计好的仿真环境才是核心能力。本节讲解任务环境构建的方法论和域随机化技术。"
+    },
+    {
+      "id": "sec-06",
       "title": "NVIDIA Isaac Lab",
-      "lastUpdated": "2026-11-26T08:40",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 18272,
       "shortTitle": "NVIDIA Isaac Lab",
       "difficulty": "中级",
@@ -191,9 +331,9 @@
       "summary": "Isaac Lab（原 Isaac Gym + Orbit）是 NVIDIA 开发的机器人学习平台，最大特点是在 GPU 上并行运行数千个仿真环境。"
     },
     {
-      "id": "sec-05",
+      "id": "sec-07",
       "title": "Genesis 与仿真器选型",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 6184,
       "shortTitle": "Genesis 与仿真器选型",
       "difficulty": "中级",
@@ -209,9 +349,9 @@
       "summary": "新一代 Python 原生可微仿真引擎，Taichi 后端 GPU 加速： - 比 MuJoCo 快 10-80x - 支持可微分物理（基于梯度优化轨迹） - 多物理耦合（刚体+软体+流体+布料）"
     },
     {
-      "id": "sec-06",
+      "id": "sec-08",
       "title": "仿真基准与性能对比：MuJoCo vs Isaac vs Genesis",
-      "lastUpdated": "2026-11-16T08:32",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 12520,
       "shortTitle": "仿真基准与性能对比",
       "difficulty": "中级",
@@ -237,58 +377,6 @@
         "参考答案"
       ],
       "summary": "机器人仿真器选择直接决定了项目效率——选错会导致数月延误。本节系统对比主流仿真器。"
-    },
-    {
-      "id": "sec-07",
-      "title": "场景构建与资产管理",
-      "lastUpdated": "2026-12-14T08:40",
-      "chars": 13357,
-      "shortTitle": "场景构建与资产管理",
-      "difficulty": "中级",
-      "estimatedMinutes": 7,
-      "tier": 1,
-      "readingMinutes": 17,
-      "headings": [
-        "从空白到复杂场景",
-        "场景构建的三种方式",
-        "URDF vs MJCF 格式对比",
-        "程序化场景生成",
-        "资产管理最佳实践",
-        "深入一：场景描述的代数——URDF / MJCF 之外的参数化与不变量",
-        "深入二：几何与碰撞代理——看起来像不等于碰得对",
-        "深入三：程序化生成的可控性——从随机种子到分布契约",
-        "深入四：资产管线的可复现与版本——哈希、依赖图与失效传播",
-        "深入五：场景验收——把能不能训变成可测的判据",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "仿真的价值在于可以构造无限多样的训练场景。学会高效地构建和管理仿真场景，是大规模训练的基础。"
-    },
-    {
-      "id": "sec-08",
-      "title": "仿真环境设计：任务构建与域随机化",
-      "lastUpdated": "2026-12-17T09:20",
-      "chars": 15077,
-      "shortTitle": "仿真环境设计",
-      "difficulty": "中级",
-      "estimatedMinutes": 3,
-      "tier": 1,
-      "readingMinutes": 20,
-      "headings": [
-        "1. 仿真环境的核心要素",
-        "2. 域随机化（Domain Randomization）",
-        "3. 奖励函数设计",
-        "4. 并行仿真",
-        "5. 场景资产管理",
-        "6. 任务的形式化：从 POMDP 到 reset / step / terminate 契约",
-        "7. 初始状态分布与重置采样：覆盖率比随机性更关键",
-        "8. 域随机化是分布选择，不是往参数上加噪声",
-        "9. 奖励与成功判据必须分离",
-        "10. 场景程序化生成与资产有效性验收",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "物理引擎是工具，如何设计好的仿真环境才是核心能力。本节讲解任务环境构建的方法论和域随机化技术。"
     },
     {
       "id": "sec-09",
@@ -319,9 +407,38 @@
     },
     {
       "id": "sec-10",
+      "title": "GPU 大规模并行仿真：从单环境到 Isaac Lab 4096 并行 PPO 工程实战",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 8377,
+      "shortTitle": "GPU 大规模并行仿真",
+      "difficulty": "高级",
+      "estimatedMinutes": 9,
+      "tier": 2,
+      "readingMinutes": 9,
+      "headings": [
+        "为什么 RL 训练必须做 GPU 并行仿真？",
+        "GPU 并行仿真的物理实现：从 CPU 到 GPU 的范式跨越",
+        "CPU 仿真器（MuJoCo / Bullet）的瓶颈",
+        "GPU 仿真器（Isaac Lab / Genesis / MJX）的设计",
+        "Isaac Lab 4096 并行 PPO 实战代码",
+        "并行仿真的 5 大隐藏陷阱",
+        "陷阱 1：环境 reset 不可批量化导致严重慢",
+        "陷阱 2：观测 / 奖励 / done 必须全部在 GPU tensor 上",
+        "陷阱 3：物理时间步过小导致并行优势消失",
+        "陷阱 4：Domain Randomization 必须批量",
+        "陷阱 5：训练完成后部署到真机仍然要 sim-to-real 测试",
+        "主流 GPU 仿真器对比（2026-Q2）",
+        "联动前沿：从 4096 并行到 100K 并行的扩展路径",
+        "练习题",
+        "延伸阅读"
+      ],
+      "summary": "经典强化学习教材中的 PPO/SAC 训练公式默认 batch 来自单环境。但真实机器人 RL 不能这样做："
+    },
+    {
+      "id": "sec-11",
       "title": "可微分仿真与基于梯度的轨迹优化",
-      "lastUpdated": "2026-11-23T09:30",
-      "chars": 11871,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 11869,
       "shortTitle": "可微分仿真与基于梯度的轨迹优化",
       "difficulty": "高级",
       "estimatedMinutes": 3,
@@ -347,9 +464,9 @@
       "summary": "传统仿真器（MuJoCo、Isaac Sim）是“黑盒”——给输入得输出，但无法计算“如果改变参数X，输出会怎么变”。可微分仿真打破了这个限制：整个物理仿真过程对所有参数可微，可以直接用梯度下降优化。"
     },
     {
-      "id": "sec-11",
+      "id": "sec-12",
       "title": "可微分仿真：基于梯度的轨迹优化新范式",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 5688,
       "shortTitle": "可微分仿真",
       "difficulty": "高级",
@@ -375,9 +492,9 @@
       "summary": "传统物理仿真器是\"黑盒\"——你输入控制，它输出轨迹。可微分仿真让仿真器变成\"白盒\"——可以反向传播梯度，直接对参数/轨迹做基于梯度的优化。"
     },
     {
-      "id": "sec-12",
+      "id": "sec-13",
       "title": "接触动力学与约束求解器：仿真里「东西为什么不会穿过去」",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8663,
       "shortTitle": "接触动力学与约束求解器",
       "difficulty": "高级",
@@ -400,35 +517,6 @@
         "10. 习题"
       ],
       "summary": "前面十五节讲了刚体动力学、数值积分、仿真器选型和可微分仿真。这一节要下沉到仿真器最底层、也是最容易被当成黑箱的部分：接触与约束求解。"
-    },
-    {
-      "id": "sec-13",
-      "title": "GPU 大规模并行仿真：从单环境到 Isaac Lab 4096 并行 PPO 工程实战",
-      "lastUpdated": "2026-05-05T13:30",
-      "chars": 8377,
-      "shortTitle": "GPU 大规模并行仿真",
-      "difficulty": "高级",
-      "estimatedMinutes": 9,
-      "tier": 2,
-      "readingMinutes": 9,
-      "headings": [
-        "为什么 RL 训练必须做 GPU 并行仿真？",
-        "GPU 并行仿真的物理实现：从 CPU 到 GPU 的范式跨越",
-        "CPU 仿真器（MuJoCo / Bullet）的瓶颈",
-        "GPU 仿真器（Isaac Lab / Genesis / MJX）的设计",
-        "Isaac Lab 4096 并行 PPO 实战代码",
-        "并行仿真的 5 大隐藏陷阱",
-        "陷阱 1：环境 reset 不可批量化导致严重慢",
-        "陷阱 2：观测 / 奖励 / done 必须全部在 GPU tensor 上",
-        "陷阱 3：物理时间步过小导致并行优势消失",
-        "陷阱 4：Domain Randomization 必须批量",
-        "陷阱 5：训练完成后部署到真机仍然要 sim-to-real 测试",
-        "主流 GPU 仿真器对比（2026-Q2）",
-        "联动前沿：从 4096 并行到 100K 并行的扩展路径",
-        "练习题",
-        "延伸阅读"
-      ],
-      "summary": "经典强化学习教材中的 PPO/SAC 训练公式默认 batch 来自单环境。但真实机器人 RL 不能这样做："
     },
     {
       "id": "sec-14",
@@ -457,58 +545,8 @@
     },
     {
       "id": "sec-15",
-      "title": "视频世界模型：从物理引擎到可学习仿真器",
-      "lastUpdated": "2026-04-27T00:27",
-      "chars": 10948,
-      "shortTitle": "视频世界模型",
-      "difficulty": "高级",
-      "estimatedMinutes": 12,
-      "isFrontier": true,
-      "tier": 3,
-      "readingMinutes": 12,
-      "headings": [
-        "仿真的下一代范式：学习出来的物理引擎",
-        "核心思想：「看视频学物理」",
-        "三种主流架构",
-        "从像素到语义：Mask World Model 的范式转变",
-        "完整工作流：世界模型驱动的策略学习",
-        "Python 实现：简化的视频世界模型",
-        "语义掩码世界模型的实现思路",
-        "世界模型 vs 传统仿真器：选择指南",
-        "前沿方向",
-        "练习"
-      ],
-      "summary": "前面几节介绍的 MuJoCo、Isaac Lab、Genesis 都是基于方程的仿真器——人类把物理规律写成公式（牛顿力学、接触模型、摩擦锥），引擎按公式求解。但这种方式有一个根本限制：你只能仿真你能写出方程的东西。"
-    },
-    {
-      "id": "sec-16",
-      "title": "VLA 时代的物理仿真：Wall-OSS 训练数据合成 x 视频世界模型集成",
-      "lastUpdated": "2026-05-29T19:26",
-      "chars": 13092,
-      "shortTitle": "VLA 时代的物理仿真",
-      "difficulty": "高级",
-      "estimatedMinutes": 14,
-      "isFrontier": true,
-      "tier": 3,
-      "readingMinutes": 14,
-      "headings": [
-        "1. 为什么 VLA 时代的物理仿真完全不一样？",
-        "2. Wall-OSS-0.5 训练数据合成 Pipeline 实战",
-        "3. 视频世界模型与传统物理仿真：互补还是替代？",
-        "4. Isaac Lab 4096 并行 PPO + VLA 数据采集双开",
-        "5. 可微分仿真：让 VLA 梯度直接进入物理引擎",
-        "6. 仿真 → 真机 5 大新范式（Sim-to-Real 2026 升级版）",
-        "7. 工程架构：百万级仿真数据流水线",
-        "8. MuJoCo Playground vs Isaac Lab vs Genesis：选型决策树",
-        "9. 学习路径推荐 — 仿真 + VLA 的下一步",
-        "10. 必读论文 + 必跑代码"
-      ],
-      "summary": "2026 年物理仿真的角色发生了根本性转变：从「测试控制算法的工具」（MuJoCo 经典用法），到「为 VLA 大模型生产 100M+ 训练轨迹的数据工厂」+「与视频世界模型协同进化的可微分基础设施」。本节系统讲解 VLA 时代物理仿真的工程实践，包括 Wall-OSS-0.5 训练数据如何在 MuJoCo Playground / Isaac Lab 上合"
-    },
-    {
-      "id": "sec-17",
       "title": "配合间隙与装配体建模：精密装配仿真的资产工程",
-      "lastUpdated": "2026-10-20T11:30",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7330,
       "shortTitle": "配合间隙与装配体建模",
       "difficulty": "高级",
@@ -555,10 +593,10 @@
       "summary": "在物理仿真里做抓取很容易，做精密装配极难。差别不在算法，而在资产。"
     },
     {
-      "id": "sec-18",
+      "id": "sec-16",
       "title": "接触丰富场景的仿真：灵巧操作为什么逼出了专用物理引擎",
-      "lastUpdated": "2026-10-26T08:40",
-      "chars": 7547,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 7678,
       "shortTitle": "接触丰富场景与专用物理引擎",
       "difficulty": "高级",
       "estimatedMinutes": 43,
@@ -585,9 +623,59 @@
       "summary": "前面讨论接触动力学时，默认的场景是机械臂抓一个方块：接触点个位数，求解器跑得很稳。这个默认设定在灵巧操作里不成立。"
     },
     {
+      "id": "sec-17",
+      "title": "视频世界模型：从物理引擎到可学习仿真器",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 10948,
+      "shortTitle": "视频世界模型",
+      "difficulty": "高级",
+      "estimatedMinutes": 12,
+      "isFrontier": true,
+      "tier": 3,
+      "readingMinutes": 12,
+      "headings": [
+        "仿真的下一代范式：学习出来的物理引擎",
+        "核心思想：「看视频学物理」",
+        "三种主流架构",
+        "从像素到语义：Mask World Model 的范式转变",
+        "完整工作流：世界模型驱动的策略学习",
+        "Python 实现：简化的视频世界模型",
+        "语义掩码世界模型的实现思路",
+        "世界模型 vs 传统仿真器：选择指南",
+        "前沿方向",
+        "练习"
+      ],
+      "summary": "前面几节介绍的 MuJoCo、Isaac Lab、Genesis 都是基于方程的仿真器——人类把物理规律写成公式（牛顿力学、接触模型、摩擦锥），引擎按公式求解。但这种方式有一个根本限制：你只能仿真你能写出方程的东西。"
+    },
+    {
+      "id": "sec-18",
+      "title": "VLA 时代的物理仿真：Wall-OSS 训练数据合成 x 视频世界模型集成",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 13092,
+      "shortTitle": "VLA 时代的物理仿真",
+      "difficulty": "高级",
+      "estimatedMinutes": 14,
+      "isFrontier": true,
+      "tier": 3,
+      "readingMinutes": 14,
+      "headings": [
+        "1. 为什么 VLA 时代的物理仿真完全不一样？",
+        "2. Wall-OSS-0.5 训练数据合成 Pipeline 实战",
+        "3. 视频世界模型与传统物理仿真：互补还是替代？",
+        "4. Isaac Lab 4096 并行 PPO + VLA 数据采集双开",
+        "5. 可微分仿真：让 VLA 梯度直接进入物理引擎",
+        "6. 仿真 → 真机 5 大新范式（Sim-to-Real 2026 升级版）",
+        "7. 工程架构：百万级仿真数据流水线",
+        "8. MuJoCo Playground vs Isaac Lab vs Genesis：选型决策树",
+        "9. 学习路径推荐 — 仿真 + VLA 的下一步",
+        "10. 必读论文 + 必跑代码"
+      ],
+      "summary": "2026 年物理仿真的角色发生了根本性转变：从「测试控制算法的工具」（MuJoCo 经典用法），到「为 VLA 大模型生产 100M+ 训练轨迹的数据工厂」+「与视频世界模型协同进化的可微分基础设施」。本节系统讲解 VLA 时代物理仿真的工程实践，包括 Wall-OSS-0.5 训练数据如何在 MuJoCo Playground / Isaac Lab 上合"
+    },
+    {
       "id": "sec-19",
       "title": "可编辑、可交互的场景级世界模型：三维代理、场景程序与物理求解的分工",
-      "lastUpdated": "2026-11-02T08:30",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 9423,
       "shortTitle": "可交互场景级世界模型",
       "difficulty": "高级",
@@ -613,5 +701,5 @@
   ],
   "readingMinutes": 257,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 210628
+  "chars": 210757
 }

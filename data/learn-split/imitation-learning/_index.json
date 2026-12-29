@@ -4,12 +4,13 @@
   "stage": "阶段四：AI 大脑",
   "importance": "核心",
   "estimatedHours": 50,
-  "lastUpdated": "2026-12-29T09:20",
+  "lastUpdated": "2026-12-29T09:50",
   "description": "从人类演示中学习机器人技能。Diffusion Policy 和 ACT 是当前最实用的模仿学习算法。",
   "prerequisites": [
-    "能用 Tensor、Dataset、DataLoader 和优化器完成监督训练；可补学 [PyTorch 深度学习](/learn/python-scientific-computing/10) 与 [反向传播与自动微分](/learn/deep-learning/5)。",
+    "能用阶段一的 Dataset、张量和优化器训练小回归器，能说明观测、动作的形状、单位与时间索引；不足可补 PyTorch 与反向传播。可用脚本示范，不需要先训练 RL 专家。",
+    "能用 Tensor、Dataset、DataLoader 和优化器完成监督训练；可补学 [PyTorch 深度学习](/learn/python-scientific-computing/10) 与 [反向传播与自动微分](/learn/deep-learning/2)。",
     "理解演示样本中的观测和动作，能说明 shape、dtype、单位及取值范围；[模仿学习基础](/learn/imitation-learning/1) 提供不依赖真机的最小输入示例。",
-    "学习生成式策略前，补齐 [生成模型](/learn/deep-learning/3) 与 [Transformer 与自注意力](/learn/deep-learning/2)。训练 RL 专家不是必修前置，可使用脚本专家或已有演示。"
+    "学习生成式策略前，补齐 [生成模型](/learn/deep-learning/5) 与 [Transformer 与自注意力](/learn/deep-learning/3)。训练 RL 专家不是必修前置，可使用脚本专家或已有演示。"
   ],
   "learningObjectives": [
     "从演示数据训练 BC 策略，区分离线动作预测误差与闭环执行成功率。",
@@ -17,10 +18,10 @@
     "比较 Diffusion Policy 与 ACT 的动作块生成方式，根据数据质量、失败类型和推理开销设计对照实验。"
   ],
   "studyGuide": [
-    "从 [模仿学习基础](/learn/imitation-learning/1) 与 [行为克隆](/learn/imitation-learning/2) 建立基线；先检查数据加载、一次参数更新和策略输出 shape，再开展闭环评估。合成样本只验证训练流程，不代表机器人效果。",
-    "用 [扩散策略原理](/learn/imitation-learning/3) 理解加噪、采样和动作块，再结合 [Diffusion Policy 示例](/learn/imitation-learning/4) 分别写出训练与推理的输入输出。",
-    "学习 [ACT 与 LeRobot](/learn/imitation-learning/5)，记录观测窗口、预测动作块和实际执行步数；比较方法时保持任务、数据划分和评估条件一致。",
-    "依据 [演示数据工程](/learn/imitation-learning/8) 和 [失败模式与调试](/learn/imitation-learning/9)，提交数据检查结果、BC 基线、一个替代方法的对照记录及一次失败定位；未开展的实验明确标注，不用训练损失代替闭环成功率。"
+    "始终保留一条来自训练集外的完整演示，不用相邻帧随机切分代替独立测试。",
+    "先读[模仿学习基础](/learn/imitation-learning/1)与[行为克隆](/learn/imitation-learning/2)，检查一次参数更新与动作维度；在[演示数据工程](/learn/imitation-learning/3)按完整回合划分训练集和验证集。合成样本只用于验证流程。",
+    "从[扩散策略示例](/learn/imitation-learning/4)里的左右两条可行轨迹入手，先看平均动作为什么会失败，再用[扩散策略原理](/learn/imitation-learning/5)解释训练时预测什么、推理时怎样逐步采样。",
+    "读[ACT 与 LeRobot](/learn/imitation-learning/6)，画出观察窗口、预测动作块和实际执行步数。用[失败模式与调试](/learn/imitation-learning/7)定位一次闭环失败，比较时保持任务、数据划分与初态一致。"
   ],
   "resources": [
     {
@@ -60,9 +61,97 @@
       "description": "HuggingFace 团队的 LeRobot 使用教程，从安装到训练 ACT 策略。"
     }
   ],
-  "weeklyPlan": "**第1周**：BC 原理+DAgger\n**第2-3周**：Diffusion Policy 复现\n**第4-5周**：ACT+LeRobot\n**第6周**：真机数据采集+训练",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：把一条示范变成可训练的行为克隆样本**（第 1–3 章）。[模仿学习基础](/learn/imitation-learning/1) → [演示数据工程](/learn/imitation-learning/3)。\n**第 2 周：为何要预测动作块，失误应在哪一层找**（第 4–7 章）。[Diffusion Policy](/learn/imitation-learning/4) → [模仿学习的失败模式与调试方法论](/learn/imitation-learning/7)。\n**第 3 周：替换学习目标：奖励、语言条件与流匹配**（第 8–11 章）。[逆强化学习](/learn/imitation-learning/8) → [Flow Matching策略](/learn/imitation-learning/11)。\n**第 4 周：进阶：把同一技能映射到不同身体**（第 12–13 章）。[跨本体模仿迁移](/learn/imitation-learning/12) → [全身协调模仿学习](/learn/imitation-learning/13)。\n**第 5 周：适配新任务：改权重、做后训练，还是给示范**（第 14–16 章）。[模仿学习的「R1 时刻」](/learn/imitation-learning/14) → [从模仿动作到模仿推理](/learn/imitation-learning/16)。\n**第 6 周：前沿：从人类视频、游戏和回滚补上缺失示范**（第 17–20 章）。[从人类视频到机器人动作](/learn/imitation-learning/17) → [以物体为中心的技能迁移](/learn/imitation-learning/20)。",
   "maturity": "growing",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "把一条示范变成可训练的行为克隆样本",
+      "prerequisites": [
+        "会用成对数组做监督回归，知道训练、验证应分开。"
+      ],
+      "goal": "先用 BC 与 DAgger 区分拟合示范和纠正偏离，再检查示范如何采集、对齐和划分；先验收数据，再上生成策略。",
+      "sections": [
+        1,
+        2,
+        3
+      ],
+      "checkpoint": "用二维点追踪器的三条完整示范组装 (观测,动作) 对并按回合划分；断言训练和验证回合无交集。比较初值加小扰动前后的闭环终点误差，不用训练损失代替它。"
+    },
+    {
+      "id": "unit-02",
+      "title": "为何要预测动作块，失误应在哪一层找",
+      "prerequisites": [
+        "懂 BC 的分布偏移；可先补高斯噪声、VAE 与 Transformer 注意力。"
+      ],
+      "goal": "先用多解问题理解扩散与动作分块，再看噪声目标、条件采样和 ACT 的 CVAE／时间集成；用回放把失误定位到采样、块边界或数据。",
+      "sections": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "checkpoint": "用同一观测下左绕与右绕的二维轨迹算逐点均值，检查是否进入中央禁行格；再给两个带时间戳的重叠动作块，手算一个共同时间步的加权结果，核对回放。"
+    },
+    {
+      "id": "unit-03",
+      "title": "替换学习目标：奖励、语言条件与流匹配",
+      "prerequisites": [
+        "会比较两种条件动作分布；读 IRL/GAIL 前补 MDP、策略访问频率，读流匹配前能理解数值积分。"
+      ],
+      "goal": "从直接复制动作转向推断奖励、按指令区分任务以及学习生成速度场；先有条件分布和扩散基线，才谈各方法究竟改变哪一项。",
+      "sections": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "checkpoint": "在同一组二维示范上改变语言标签而保持观测不变，列出两组目标动作；另取一个常速度条件场验证一步积分的端点，指出这与判别示范轨迹的得分不是同一个量。"
+    },
+    {
+      "id": "unit-04",
+      "title": "进阶：把同一技能映射到不同身体",
+      "prerequisites": [
+        "能在坐标系间转换末端位姿；可补阶段二的正逆运动学、关节限位及接触约束。"
+      ],
+      "goal": "从统一任务空间、点目标和跨本体迁移，过渡到全身模仿的多关节协调；一条手部轨迹不足以决定全身动作。",
+      "sections": [
+        12,
+        13
+      ],
+      "checkpoint": "给两种连杆长度的平面臂相同末端目标，用正运动学复核各自关节解；对超出较短臂工作空间的一点标出不可达，不复制另一臂的关节数组。"
+    },
+    {
+      "id": "unit-05",
+      "title": "适配新任务：改权重、做后训练，还是给示范",
+      "prerequisites": [
+        "了解 BC、语言条件与动作块；阅读后训练支线时可补策略梯度及优势估计。"
+      ],
+      "goal": "对比分别使用奖励、少量演示微调与结构化上下文的三种适配路径；从记录看出测试时是否真正更新参数。",
+      "sections": [
+        14,
+        15,
+        16
+      ],
+      "checkpoint": "对三份玩具适配记录列出反馈来源、可训练参数数及测试时示范；在冻结的小检索策略里替换示范，核对权重逐元素不变，记录检索结果是否改变。"
+    },
+    {
+      "id": "unit-06",
+      "title": "前沿：从人类视频、游戏和回滚补上缺失示范",
+      "prerequisites": [
+        "会复核任务空间对齐，知道示范和执行轨迹可能不同；回滚专题可先补动作条件状态预测。"
+      ],
+      "goal": "先拆开人体重定向、观测对齐与控制输入，再看游戏数据和世界模型回滚如何提供纠错片段；以物体运动与交互约束总结什么可以跨场景迁移。",
+      "sections": [
+        17,
+        18,
+        19,
+        20
+      ],
+      "checkpoint": "平移一条合成物体—手部轨迹，比较世界坐标误差与物体相对坐标误差；给同一失败前缀接两个仿真后缀，标记首次分歧帧与接触事件，勿将模型后缀记作实测示范。"
+    }
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -133,30 +222,25 @@
     },
     {
       "id": "sec-03",
-      "title": "Diffusion Policy：扩散模型在机器人中的崛起",
-      "lastUpdated": "2026-12-21T08:40",
-      "chars": 13859,
-      "shortTitle": "扩散模型的崛起",
+      "title": "演示数据工程",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 11442,
+      "shortTitle": "演示数据工程",
       "difficulty": "高级",
-      "estimatedMinutes": 3,
+      "estimatedMinutes": 13,
       "tier": 1,
-      "readingMinutes": 16,
+      "readingMinutes": 13,
       "headings": [
-        "1. 为什么动作预测需要扩散模型？",
-        "2. 扩散模型回顾",
-        "3. Diffusion Policy 架构",
-        "4. 采样策略",
-        "5. Action Chunking：关键创新",
-        "6. Diffusion Policy 的变体",
-        "深入一：从 MSE 回归到条件动作分布",
-        "深入二：DDPM 前向、反向与噪声预测损失的严格推导",
-        "深入三：Flow Matching、一步生成与它们的边界",
-        "深入四：Action Chunking 的时序、闭环性与时间对齐",
-        "深入五：观测条件化、训练稳定性与失败归因",
-        "练习题",
+        "数据是模仿学习的命脉",
+        "数据采集方式全景",
+        "Leader-Follower 遥操作详解",
+        "数据质量的关键指标",
+        "数据增强技术",
+        "大规模数据集：Open X-Embodiment",
+        "练习",
         "参考答案"
       ],
-      "summary": "2023 年以来，Diffusion Policy 成为机器人操作领域的新范式——相比 BC 和 ACT，它能更好地处理多模态动作。"
+      "summary": "在模仿学习中，数据质量直接决定策略质量。很多实验室花 80% 的时间在数据采集和清洗上，只花 20% 在模型训练上。这一节详细讲解如何高效采集和管理机器人演示数据。"
     },
     {
       "id": "sec-04",
@@ -181,8 +265,35 @@
     },
     {
       "id": "sec-05",
+      "title": "Diffusion Policy：扩散模型在机器人中的崛起",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 13859,
+      "shortTitle": "扩散模型的崛起",
+      "difficulty": "高级",
+      "estimatedMinutes": 3,
+      "tier": 1,
+      "readingMinutes": 16,
+      "headings": [
+        "1. 为什么动作预测需要扩散模型？",
+        "2. 扩散模型回顾",
+        "3. Diffusion Policy 架构",
+        "4. 采样策略",
+        "5. Action Chunking：关键创新",
+        "6. Diffusion Policy 的变体",
+        "深入一：从 MSE 回归到条件动作分布",
+        "深入二：DDPM 前向、反向与噪声预测损失的严格推导",
+        "深入三：Flow Matching、一步生成与它们的边界",
+        "深入四：Action Chunking 的时序、闭环性与时间对齐",
+        "深入五：观测条件化、训练稳定性与失败归因",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "2023 年以来，Diffusion Policy 成为机器人操作领域的新范式——相比 BC 和 ACT，它能更好地处理多模态动作。"
+    },
+    {
+      "id": "sec-06",
       "title": "ACT 与 LeRobot",
-      "lastUpdated": "2026-12-13T08:40",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 12879,
       "shortTitle": "ACT 与 LeRobot",
       "difficulty": "中级",
@@ -205,9 +316,34 @@
       "summary": "ACT 是 Stanford 提出的另一种模仿学习方法，和 Diffusion Policy 是目前最流行的两个方案。"
     },
     {
-      "id": "sec-06",
+      "id": "sec-07",
+      "title": "模仿学习的失败模式与调试方法论",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 6807,
+      "shortTitle": "模仿学习的失败模式与调试方法论",
+      "difficulty": "中级",
+      "estimatedMinutes": 7,
+      "tier": 1,
+      "readingMinutes": 9,
+      "headings": [
+        "1. IL 的典型失败模式",
+        "2. 调试工具箱",
+        "Loss 曲线诊断",
+        "注意力可视化",
+        "行为可视化",
+        "3. 数据集诊断",
+        "4. 单元测试式调试",
+        "5. 部署前的 Sanity Check",
+        "6. 失败案例分析",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "训练 IL 模型最难的不是\"让 loss 下降\"——loss 下降但部署不工作的情况比比皆是。本节系统讲解 IL 的失败模式和诊断方法。"
+    },
+    {
+      "id": "sec-08",
       "title": "逆强化学习 (IRL) 与 GAIL",
-      "lastUpdated": "2026-04-19T16:45",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 9600,
       "shortTitle": "逆强化学习",
       "difficulty": "中级",
@@ -228,9 +364,9 @@
       "summary": "行为克隆（BC）直接模仿专家的动作：看到什么状态就执行什么动作。这有一个根本局限——它学的是“怎么做”，而不是“为什么做”。"
     },
     {
-      "id": "sec-07",
+      "id": "sec-09",
       "title": "VLA 模型：语言驱动的模仿学习",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 5096,
       "shortTitle": "VLA 模型",
       "difficulty": "高级",
@@ -250,53 +386,6 @@
         "参考答案"
       ],
       "summary": "2023 年以来，VLA（Vision-Language-Action）成为模仿学习的新范式——通过语言指令和大规模预训练实现前所未有的泛化能力。"
-    },
-    {
-      "id": "sec-08",
-      "title": "演示数据工程",
-      "lastUpdated": "2026-04-19T16:45",
-      "chars": 11442,
-      "shortTitle": "演示数据工程",
-      "difficulty": "高级",
-      "estimatedMinutes": 13,
-      "tier": 2,
-      "readingMinutes": 13,
-      "headings": [
-        "数据是模仿学习的命脉",
-        "数据采集方式全景",
-        "Leader-Follower 遥操作详解",
-        "数据质量的关键指标",
-        "数据增强技术",
-        "大规模数据集：Open X-Embodiment",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "在模仿学习中，数据质量直接决定策略质量。很多实验室花 80% 的时间在数据采集和清洗上，只花 20% 在模型训练上。这一节详细讲解如何高效采集和管理机器人演示数据。"
-    },
-    {
-      "id": "sec-09",
-      "title": "模仿学习的失败模式与调试方法论",
-      "lastUpdated": "2026-10-27",
-      "chars": 6807,
-      "shortTitle": "模仿学习的失败模式与调试方法论",
-      "difficulty": "中级",
-      "estimatedMinutes": 7,
-      "tier": 2,
-      "readingMinutes": 9,
-      "headings": [
-        "1. IL 的典型失败模式",
-        "2. 调试工具箱",
-        "Loss 曲线诊断",
-        "注意力可视化",
-        "行为可视化",
-        "3. 数据集诊断",
-        "4. 单元测试式调试",
-        "5. 部署前的 Sanity Check",
-        "6. 失败案例分析",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "训练 IL 模型最难的不是\"让 loss 下降\"——loss 下降但部署不工作的情况比比皆是。本节系统讲解 IL 的失败模式和诊断方法。"
     },
     {
       "id": "sec-10",
@@ -446,8 +535,8 @@
     {
       "id": "sec-16",
       "title": "从模仿动作到模仿推理：In-Context 结构化示范与测试时适配（StellaVLA 2026-08 精读）",
-      "lastUpdated": "2026-10-27",
-      "chars": 15264,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 15253,
       "shortTitle": "从模仿动作到模仿推理",
       "difficulty": "高级",
       "estimatedMinutes": 14,
@@ -471,7 +560,7 @@
         "4.2 泛化增益随难度上升而扩大",
         "4.3 因果性证据：示范确实被读了",
         "4.4 反直觉发现：文本比图像更可迁移",
-        "5. 跨本体：本模块 sec-12 的 2026 版答案",
+        "5. 跨本体：跨本体模仿迁移的延伸",
         "5.1 量化证据",
         "5.2 实验设计的巧思（值得抄）",
         "6. λ 的非单调性：一个明确的工程旋钮",
@@ -578,7 +667,7 @@
     {
       "id": "sec-20",
       "title": "以物体为中心的技能迁移：把人类视频变成可空间泛化的灵巧操作",
-      "lastUpdated": "2026-11-03T08:50",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 6587,
       "shortTitle": "以物体为中心的技能迁移",
       "difficulty": "高级",
@@ -604,5 +693,5 @@
   ],
   "readingMinutes": 241,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 197717
+  "chars": 197706
 }

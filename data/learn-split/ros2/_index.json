@@ -6,8 +6,8 @@
   "estimatedHours": 40,
   "description": "ROS2 是机器人软件开发的事实标准框架。掌握其通信机制、坐标变换、URDF 建模和 Nav2/MoveIt2 是做真实机器人项目的前提。",
   "prerequisites": [
-    "Python 编程",
-    "C++ 基础"
+    "能编写 Python 回调并在本地运行两个进程，知道 C++ 对象生命周期和包依赖；可补阶段一的 rclpy、CMake 和齐次坐标。节点、控制器与多机器人均在本机仿真或日志中观察，不连接真机。",
+    "遇到相应主题时可回查：Python 编程、C++ 基础。具体先修见各单元。"
   ],
   "resources": [
     {
@@ -47,10 +47,92 @@
       "description": "从零搭建ROS2移动机器人，非常详细的实操教程，适合边看边做。"
     }
   ],
-  "weeklyPlan": "**第1周**：安装配置 + 基础通信（topic/service/action）\n**第2周**：TF2 + URDF + RViz 可视化\n**第3周**：Nav2 导航或 MoveIt2 运动规划\n**第4周**：集成项目（自主导航小车 or 机械臂抓取）\n**第5周**：ros2_control 硬件抽象——编写自定义 HardwareInterface 连接真实电机",
-  "lastUpdated": "2026-10-27",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：节点怎样通信，系统怎样一起启动**（第 1–3 章）。[核心通信机制](/learn/ros2/1) → [ROS2 Launch 系统与参数管理](/learn/ros2/3)。\n**第 2 周：消息送达以后：调度、QoS 与状态迁移**（第 4–6 章）。[ROS2 高级主题](/learn/ros2/4) → [Lifecycle节点与生产级ROS2系统设计](/learn/ros2/6)。\n**第 3 周：从坐标树和模型接到运动规划**（第 7–10 章）。[TF2 坐标变换](/learn/ros2/7) → [Nav2 与 MoveIt2](/learn/ros2/10)。\n**第 4 周：从命名空间到两台虚拟机器人的协作**（第 11–13 章）。[Launch文件与多机器人系统部署](/learn/ros2/11) → [多机协作 ROS2 范式](/learn/ros2/13)。\n**第 5 周：策略、技能与实时循环的分工**（第 14–16 章）。[ROS2 在 VLA 时代的角色](/learn/ros2/14) → [运行时分层与实时性保障](/learn/ros2/16)。",
+  "lastUpdated": "2026-12-29T09:50",
   "maturity": "comprehensive",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "节点怎样通信，系统怎样一起启动",
+      "prerequisites": [
+        "能区分函数调用与异步回调，会读参数键值，能独立启动本地程序。"
+      ],
+      "goal": "保留通信方式、DDS/QoS 与生命周期、Launch 与参数的起步顺序。先判断数据流、请求和长任务该用哪种接口，再获得可重复启动的节点图。",
+      "sections": [
+        1,
+        2,
+        3
+      ],
+      "checkpoint": "用一个 launch 启动合成计数发布器与订阅器，改变参数后重启；从日志确认话题名、两端类型与消息间隔，另为一次查询和可取消任务各选一种不同接口。"
+    },
+    {
+      "id": "unit-02",
+      "title": "消息送达以后：调度、QoS 与状态迁移",
+      "prerequisites": [
+        "会列出节点和话题，能用 launch 设置参数，知道可靠性与生命周期的基本词义。"
+      ],
+      "goal": "用 Service、Action 和 Executor 检查回调何时运行；回访 DDS 时实际对比请求/提供的 QoS，回访 lifecycle 时记录 configure、activate 与 deactivate 的可见结果。",
+      "sections": [
+        4,
+        5,
+        6
+      ],
+      "checkpoint": "本地发布者设 best effort，分别配 reliable 与 best effort 订阅者，对照能否匹配；再回放生命周期发布器的状态和数据日志，核实只有 active 区间产生业务样本。"
+    },
+    {
+      "id": "unit-03",
+      "title": "从坐标树和模型接到运动规划",
+      "prerequisites": [
+        "能从日志按时间取消息，理解父子坐标系、刚体变换与旋转关节。"
+      ],
+      "goal": "先能沿 TF2 树查变换，再由 URDF 提供连杆和关节；ros2_control 的状态/命令接口先于规划执行。最后区分 Nav2 的底盘目标与 MoveIt2 的关节轨迹。",
+      "sections": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "checkpoint": "给虚拟两关节臂加载 URDF 和模拟控制接口，输入两个静态构型；对照 TF 末端位置与手算正解，并从一次规划回放中分别找出规划轨迹和反馈关节状态。"
+    },
+    {
+      "id": "unit-04",
+      "title": "从命名空间到两台虚拟机器人的协作",
+      "prerequisites": [
+        "能独立启动一套含状态反馈和 TF 的模拟节点，能识别话题名、帧名与时间戳。"
+      ],
+      "goal": "在单机 Launch 上回访命名空间与重映射，然后扩展到 Fleet 的职责分配，再讨论发现域、多机时间与协调方式；分清隔离名字和隔离通信范围。",
+      "sections": [
+        11,
+        12,
+        13
+      ],
+      "checkpoint": "本机模拟两台同构机器人，分别记录各自的话题与 TF 帧名；给其中一个计数器改值，另一个日志不应随之改变；人工在日志一路加时差，指出哪些跨机比较不再有效。"
+    },
+    {
+      "id": "unit-05",
+      "title": "策略、技能与实时循环的分工",
+      "prerequisites": [
+        "能跟踪 Action 请求、反馈和取消；能读控制器状态接口与多个节点的时间戳。"
+      ],
+      "goal": "把模型当作慢速 Action 端，用预录动作替代推理；再给技能声明前置条件、结束状态和回退。最后用运行时分层回查频率桥接和截止期，而非只看平均频率。",
+      "sections": [
+        14,
+        15,
+        16
+      ],
+      "checkpoint": "给仿真回放一条 50 Hz 策略序列与 1 kHz 周期日志，插入一个过期动作和一次慢回调；报告超期次数、最大周期和触发保持/拒收的时间，验证高频层没有执行过期动作。"
+    }
+  ],
+  "learningObjectives": [
+    "保留通信方式、DDS/QoS 与生命周期、Launch 与参数的起步顺序。先判断数据流、请求和长任务该用哪种接口，再获得可重复启动的节点图。",
+    "先能沿 TF2 树查变换，再由 URDF 提供连杆和关节；ros2_control 的状态/命令接口先于规划执行。最后区分 Nav2 的底盘目标与 MoveIt2 的关节轨迹。",
+    "把模型当作慢速 Action 端，用预录动作替代推理；再给技能声明前置条件、结束状态和回退。最后用运行时分层回查频率桥接和截止期，而非只看平均频率。"
+  ],
+  "studyGuide": [
+    "从[核心通信机制](/learn/ros2/1)起步。在仿真中追踪一条带时间戳的消息，逐项确认节点、消息类型、坐标系和消费频率。",
+    "读到[ROS2 在 VLA 时代的角色](/learn/ros2/14)前，先用前面单元保存的结果完成自测，再比较后续案例的不同假设。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -142,8 +224,48 @@
     },
     {
       "id": "sec-05",
+      "title": "DDS通信调优与QoS策略选择",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 5434,
+      "shortTitle": "DDS通信调优与QoS策略选择",
+      "difficulty": "高级",
+      "estimatedMinutes": 3,
+      "tier": 1,
+      "readingMinutes": 6,
+      "headings": [
+        "DDS是ROS2的通信基础",
+        "QoS策略选择指南",
+        "QoS不匹配 = 收不到消息",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "ROS2底层使用DDS(Data Distribution Service)中间件进行通信。不同的QoS(Quality of Service)配置直接影响数据传输的可靠性和延迟。"
+    },
+    {
+      "id": "sec-06",
+      "title": "Lifecycle节点与生产级ROS2系统设计",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 7306,
+      "shortTitle": "Lifecycle节点与生产级ROS2系统设…",
+      "difficulty": "高级",
+      "estimatedMinutes": 3,
+      "tier": 1,
+      "readingMinutes": 8,
+      "headings": [
+        "从Demo到产品：ROS2 Lifecycle节点",
+        "Lifecycle节点的状态机",
+        "为什么机器人需要Lifecycle？",
+        "Lifecycle节点实现",
+        "生产级ROS2系统设计模式",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "实验室的ROS2节点用 ros2 run 启动，Ctrl+C 停止——简单粗暴。但生产环境需要优雅的状态管理：节点启动时初始化硬件、运行时监控健康状态、停止时安全释放资源。Lifecycle节点提供了这个能力。"
+    },
+    {
+      "id": "sec-07",
       "title": "TF2 坐标变换",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 10774,
       "shortTitle": "TF2 坐标变换",
       "difficulty": "中级",
@@ -161,9 +283,9 @@
       "summary": "在机器人系统中，不同组件有各自的坐标系：相机坐标系、激光雷达坐标系、机械臂基座坐标系、世界坐标系……"
     },
     {
-      "id": "sec-06",
+      "id": "sec-08",
       "title": "URDF 模型描述",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8604,
       "shortTitle": "URDF 模型描述",
       "difficulty": "中级",
@@ -182,29 +304,9 @@
       "summary": "URDF（Unified Robot Description Format） 是 ROS 中描述机器人模型的标准格式。一个 URDF 文件包含了机器人的完整物理描述。"
     },
     {
-      "id": "sec-07",
-      "title": "Nav2 与 MoveIt2",
-      "lastUpdated": "2026-10-27",
-      "chars": 9193,
-      "shortTitle": "Nav2 与 MoveIt2",
-      "difficulty": "中级",
-      "estimatedMinutes": 10,
-      "tier": 1,
-      "readingMinutes": 10,
-      "headings": [
-        "Nav2 和 MoveIt2：ROS2 的两大规划框架",
-        "Nav2：移动机器人导航",
-        "MoveIt2：机械臂运动规划",
-        "MoveIt2（机械臂运动规划）",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "移动底盘要回答「怎么从 A 点走到 B 点」，机械臂要回答「末端怎么无碰撞地到达目标位姿」。ROS2 生态分别用 Nav2 和 MoveIt2 解决这两个问题：二者都通过 Action 接口对外提供服务（Nav2 的 NavigateToPose、MoveIt2 的 MoveGroup），内部都是「环境建模 → 规划 → 轨迹执行」的分层结构，并用插件机制替"
-    },
-    {
-      "id": "sec-08",
+      "id": "sec-09",
       "title": "ros2_control 与硬件抽象",
-      "lastUpdated": "2026-10-20T10:20",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 15493,
       "shortTitle": "ros2_control 与硬件抽象",
       "difficulty": "中级",
@@ -230,44 +332,24 @@
       "summary": "前面我们学了 Nav2（导航）和 MoveIt2（运动规划），但它们输出的都是期望运动（速度指令或关节轨迹）。谁来把这些指令变成真实电机的 PWM 信号？"
     },
     {
-      "id": "sec-09",
-      "title": "DDS通信调优与QoS策略选择",
-      "lastUpdated": "2026-10-27",
-      "chars": 5434,
-      "shortTitle": "DDS通信调优与QoS策略选择",
-      "difficulty": "高级",
-      "estimatedMinutes": 3,
-      "tier": 2,
-      "readingMinutes": 6,
-      "headings": [
-        "DDS是ROS2的通信基础",
-        "QoS策略选择指南",
-        "QoS不匹配 = 收不到消息",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "ROS2底层使用DDS(Data Distribution Service)中间件进行通信。不同的QoS(Quality of Service)配置直接影响数据传输的可靠性和延迟。"
-    },
-    {
       "id": "sec-10",
-      "title": "Lifecycle节点与生产级ROS2系统设计",
-      "lastUpdated": "2026-10-27",
-      "chars": 7306,
-      "shortTitle": "Lifecycle节点与生产级ROS2系统设…",
-      "difficulty": "高级",
-      "estimatedMinutes": 3,
-      "tier": 2,
-      "readingMinutes": 8,
+      "title": "Nav2 与 MoveIt2",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 9193,
+      "shortTitle": "Nav2 与 MoveIt2",
+      "difficulty": "中级",
+      "estimatedMinutes": 10,
+      "tier": 1,
+      "readingMinutes": 10,
       "headings": [
-        "从Demo到产品：ROS2 Lifecycle节点",
-        "Lifecycle节点的状态机",
-        "为什么机器人需要Lifecycle？",
-        "Lifecycle节点实现",
-        "生产级ROS2系统设计模式",
+        "Nav2 和 MoveIt2：ROS2 的两大规划框架",
+        "Nav2：移动机器人导航",
+        "MoveIt2：机械臂运动规划",
+        "MoveIt2（机械臂运动规划）",
         "练习",
         "参考答案"
       ],
-      "summary": "实验室的ROS2节点用 ros2 run 启动，Ctrl+C 停止——简单粗暴。但生产环境需要优雅的状态管理：节点启动时初始化硬件、运行时监控健康状态、停止时安全释放资源。Lifecycle节点提供了这个能力。"
+      "summary": "移动底盘要回答「怎么从 A 点走到 B 点」，机械臂要回答「末端怎么无碰撞地到达目标位姿」。ROS2 生态分别用 Nav2 和 MoveIt2 解决这两个问题：二者都通过 Action 接口对外提供服务（Nav2 的 NavigateToPose、MoveIt2 的 MoveGroup），内部都是「环境建模 → 规划 → 轨迹执行」的分层结构，并用插件机制替"
     },
     {
       "id": "sec-11",
@@ -316,8 +398,34 @@
     },
     {
       "id": "sec-13",
+      "title": "多机协作 ROS2 范式：从 DDS Discovery Server 到 Helix-02「单一神经网络多人形协作」前沿落地",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 9036,
+      "shortTitle": "多机协作 ROS2 范式",
+      "difficulty": "高级",
+      "estimatedMinutes": 10,
+      "isFrontier": true,
+      "tier": 3,
+      "readingMinutes": 10,
+      "headings": [
+        "1. ROS2 多机协作的三大工程问题",
+        "2. DDS Discovery Server：跨网络发现的标准答案",
+        "3. Domain Bridge：把命名空间变成「物理隔离」",
+        "4. 多机时间同步：从 NTP 到 PTP",
+        "5. 多机协作的三种通信范式",
+        "5.1 中心化（Central Coordinator）",
+        "5.2 去中心化（Distributed Consensus）",
+        "5.3 隐式通信（Implicit / Observation-based） — Helix-02 范式",
+        "6. 多机仿真：Gazebo / Isaac Sim 多机器人配置",
+        "7. 实战检查清单",
+        "8. 进阶读物"
+      ],
+      "summary": "ROS2 在「单机器人完成单一任务」上已是工业级成熟方案，但多机器人协作才是下一个十年的爆发点。从仓储 AMR 集群、工厂 AGV 编队、到 2026 年 Figure Helix-02 把单个神经网络部署到两台 humanoid 上做协同铺床，我们都需要一个稳定、低延迟、易扩展的多机通信层。本节先讲清楚 ROS2 给多机协作准备的三层基座（DDS Disc"
+    },
+    {
+      "id": "sec-14",
       "title": "ROS2 在 VLA 时代的角色：把通用具身大模型嵌入 ros2_control 与 micro-ROS 闭环",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 19459,
       "shortTitle": "ROS2 在 VLA 时代的角色",
       "difficulty": "高级",
@@ -344,32 +452,6 @@
         "参考答案"
       ],
       "summary": "2024 年起 VLA（Vision-Language-Action）大模型——OpenVLA、π0、GR00T、RDT-1B、HY-Embodied、VLOA 等——把\"端到端神经策略\"做成了机器人的新标配。一个直觉是：\"既然神经网络直接输出关节扭矩或末端位姿，那 ROS2 这种基于话题/服务的中间件还有用吗？\""
-    },
-    {
-      "id": "sec-14",
-      "title": "多机协作 ROS2 范式：从 DDS Discovery Server 到 Helix-02「单一神经网络多人形协作」前沿落地",
-      "lastUpdated": "2026-05-09T20:10",
-      "chars": 9036,
-      "shortTitle": "多机协作 ROS2 范式",
-      "difficulty": "高级",
-      "estimatedMinutes": 10,
-      "isFrontier": true,
-      "tier": 3,
-      "readingMinutes": 10,
-      "headings": [
-        "1. ROS2 多机协作的三大工程问题",
-        "2. DDS Discovery Server：跨网络发现的标准答案",
-        "3. Domain Bridge：把命名空间变成「物理隔离」",
-        "4. 多机时间同步：从 NTP 到 PTP",
-        "5. 多机协作的三种通信范式",
-        "5.1 中心化（Central Coordinator）",
-        "5.2 去中心化（Distributed Consensus）",
-        "5.3 隐式通信（Implicit / Observation-based） — Helix-02 范式",
-        "6. 多机仿真：Gazebo / Isaac Sim 多机器人配置",
-        "7. 实战检查清单",
-        "8. 进阶读物"
-      ],
-      "summary": "ROS2 在「单机器人完成单一任务」上已是工业级成熟方案，但多机器人协作才是下一个十年的爆发点。从仓储 AMR 集群、工厂 AGV 编队、到 2026 年 Figure Helix-02 把单个神经网络部署到两台 humanoid 上做协同铺床，我们都需要一个稳定、低延迟、易扩展的多机通信层。本节先讲清楚 ROS2 给多机协作准备的三层基座（DDS Disc"
     },
     {
       "id": "sec-15",
@@ -404,8 +486,8 @@
     {
       "id": "sec-16",
       "title": "机器人运行时分层：把 1 kHz 运控与 50 Hz 策略放进同一台机器",
-      "lastUpdated": "2026-10-22T08:55",
-      "chars": 11105,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 11103,
       "shortTitle": "运行时分层与实时性保障",
       "difficulty": "高级",
       "estimatedMinutes": 80,
@@ -439,5 +521,5 @@
   ],
   "readingMinutes": 183,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 163271
+  "chars": 163269
 }

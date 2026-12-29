@@ -15,26 +15,24 @@ window.LEARN_VIZ_MAP = {
  ],
  "3d-vision-pointcloud/10": [
   "pointcloud",
-  "world-model",
-  "eigen",
+  "kalman",
+  "sensor-fov",
   "concept-map"
  ],
  "3d-vision-pointcloud/2": [
+  "sensor-fov",
+  "pointcloud",
+  "contact",
+  "concept-map"
+ ],
+ "3d-vision-pointcloud/3": [
   "bayes-update",
   "ros-topic",
   "pointcloud",
   "queue-histogram",
   "concept-map"
  ],
- "3d-vision-pointcloud/3": [
-  "pointcloud",
-  "grasp-quality",
-  "contact",
-  "compression-tradeoff",
-  "concept-map"
- ],
  "3d-vision-pointcloud/4": [
-  "pointcloud",
   "sensor-fov",
   "compression-tradeoff",
   "grasp-quality",
@@ -47,27 +45,29 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "3d-vision-pointcloud/6": [
-  "sensor-fov",
   "pointcloud",
-  "contact",
+  "sensor-fov",
+  "compression-tradeoff",
+  "grasp-quality",
   "concept-map"
  ],
  "3d-vision-pointcloud/7": [
-  "sensor-fov",
+  "pointcloud",
   "compression-tradeoff",
   "grasp-quality",
   "concept-map"
  ],
  "3d-vision-pointcloud/8": [
   "pointcloud",
-  "kalman",
-  "sensor-fov",
+  "grasp-quality",
+  "contact",
+  "compression-tradeoff",
   "concept-map"
  ],
  "3d-vision-pointcloud/9": [
   "pointcloud",
-  "compression-tradeoff",
-  "grasp-quality",
+  "world-model",
+  "eigen",
   "concept-map"
  ],
  "academic-english/0": [
@@ -174,15 +174,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "ai-infra/10": [
-  "decision-matrix",
-  "quantization",
-  "memory-layout",
+  "kv-cache",
+  "latency-budget",
+  "cache-latency",
   "concept-map"
  ],
  "ai-infra/11": [
-  "bandwidth-qos",
-  "cloud-split",
-  "queue-histogram",
+  "decision-matrix",
+  "ros-topic",
+  "moe-routing",
   "concept-map"
  ],
  "ai-infra/12": [
@@ -222,15 +222,16 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "ai-infra/18": [
-  "attention-mask",
-  "data-sankey",
-  "paper-reading",
+  "bayes-update",
+  "pipeline-flow",
+  "quantization",
   "concept-map"
  ],
  "ai-infra/19": [
-  "data-sankey",
-  "ros-topic",
+  "paper-reading",
   "amdahl",
+  "data-sankey",
+  "attention-mask",
   "concept-map"
  ],
  "ai-infra/2": [
@@ -240,71 +241,70 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "ai-infra/20": [
+  "attention-mask",
+  "data-sankey",
+  "paper-reading",
+  "concept-map"
+ ],
+ "ai-infra/21": [
+  "data-sankey",
+  "ros-topic",
+  "amdahl",
+  "concept-map"
+ ],
+ "ai-infra/22": [
   "data-sankey",
   "pointcloud",
   "attention-mask",
   "concept-map"
  ],
- "ai-infra/21": [
-  "bayes-update",
-  "pipeline-flow",
-  "quantization",
-  "concept-map"
- ],
- "ai-infra/22": [
+ "ai-infra/23": [
   "quantization",
   "checkpoint-cost",
   "retry-backoff",
   "concept-map"
  ],
- "ai-infra/23": [
-  "paper-reading",
-  "amdahl",
+ "ai-infra/3": [
   "data-sankey",
-  "attention-mask",
+  "latency-budget",
+  "label-noise",
   "concept-map"
  ],
- "ai-infra/3": [
+ "ai-infra/4": [
+  "decision-matrix",
+  "quantization",
+  "memory-layout",
+  "concept-map"
+ ],
+ "ai-infra/5": [
+  "bandwidth-qos",
+  "cloud-split",
+  "queue-histogram",
+  "concept-map"
+ ],
+ "ai-infra/6": [
   "lr-converge",
   "reward-scale",
   "ros-topic",
   "concept-map"
  ],
- "ai-infra/4": [
+ "ai-infra/7": [
   "svd",
   "cloud-split",
   "lr-converge",
   "concept-map"
  ],
- "ai-infra/5": [
+ "ai-infra/8": [
   "quantization",
   "latency-budget",
   "svd",
   "checkpoint-cost",
   "concept-map"
  ],
- "ai-infra/6": [
+ "ai-infra/9": [
   "decision-matrix",
   "queue-delay",
   "attention-mask",
-  "concept-map"
- ],
- "ai-infra/7": [
-  "kv-cache",
-  "latency-budget",
-  "cache-latency",
-  "concept-map"
- ],
- "ai-infra/8": [
-  "decision-matrix",
-  "ros-topic",
-  "moe-routing",
-  "concept-map"
- ],
- "ai-infra/9": [
-  "data-sankey",
-  "latency-budget",
-  "label-noise",
   "concept-map"
  ],
  "calculus-optimization/0": [
@@ -441,43 +441,43 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "cloud-edge-collaboration/2": [
+  "ros-topic",
+  "bandwidth-qos",
+  "cloud-split",
+  "concept-map"
+ ],
+ "cloud-edge-collaboration/3": [
   "quantization",
   "cloud-split",
   "bandwidth-qos",
   "concept-map"
  ],
- "cloud-edge-collaboration/3": [
+ "cloud-edge-collaboration/4": [
   "latency-budget",
   "cloud-split",
   "state-machine",
   "concept-map"
  ],
- "cloud-edge-collaboration/4": [
-  "ros-topic",
+ "cloud-edge-collaboration/5": [
   "bandwidth-qos",
-  "cloud-split",
+  "compression-tradeoff",
   "concept-map"
  ],
- "cloud-edge-collaboration/5": [
+ "cloud-edge-collaboration/6": [
   "data-sankey",
   "state-machine",
   "cloud-split",
   "concept-map"
  ],
- "cloud-edge-collaboration/6": [
+ "cloud-edge-collaboration/7": [
   "compression-tradeoff",
   "contact",
   "decision-matrix",
   "concept-map"
  ],
- "cloud-edge-collaboration/7": [
+ "cloud-edge-collaboration/8": [
   "sim-fidelity",
   "ros-topic",
-  "concept-map"
- ],
- "cloud-edge-collaboration/8": [
-  "bandwidth-qos",
-  "compression-tradeoff",
   "concept-map"
  ],
  "cloud-edge-collaboration/9": [
@@ -500,61 +500,62 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "computer-vision/10": [
-  "pinhole",
-  "latency-budget",
-  "concept-map"
- ],
- "computer-vision/11": [
-  "sensor-fov",
-  "motion-blur",
-  "compression-tradeoff",
-  "concept-map"
- ],
- "computer-vision/12": [
-  "data-coverage",
-  "memory-layout",
-  "concept-map"
- ],
- "computer-vision/13": [
-  "compression-tradeoff",
-  "paper-reading",
-  "memory-layout",
-  "concept-map"
- ],
- "computer-vision/14": [
   "error-waterfall",
   "grasp-quality",
   "learning-curve",
   "concept-map"
  ],
+ "computer-vision/11": [
+  "latency-budget",
+  "contact",
+  "action-chunk",
+  "concept-map"
+ ],
+ "computer-vision/12": [
+  "sensor-fov",
+  "motion-blur",
+  "compression-tradeoff",
+  "concept-map"
+ ],
+ "computer-vision/13": [
+  "data-coverage",
+  "memory-layout",
+  "concept-map"
+ ],
+ "computer-vision/14": [
+  "compression-tradeoff",
+  "paper-reading",
+  "memory-layout",
+  "concept-map"
+ ],
  "computer-vision/2": [
+  "disparity",
+  "quaternion",
+  "matrix-transform",
+  "concept-map"
+ ],
+ "computer-vision/3": [
   "attention-mask",
   "reward-scale",
   "motion-blur",
   "concept-map"
  ],
- "computer-vision/3": [
+ "computer-vision/4": [
   "conv",
   "attention-mask",
   "calibration-residual",
   "concept-map"
  ],
- "computer-vision/4": [
+ "computer-vision/5": [
   "motion-blur",
   "gradient-clip",
   "memory-layout",
   "concept-map"
  ],
- "computer-vision/5": [
+ "computer-vision/6": [
   "compression-tradeoff",
   "context-budget",
   "latency-budget",
-  "concept-map"
- ],
- "computer-vision/6": [
-  "disparity",
-  "quaternion",
-  "matrix-transform",
   "concept-map"
  ],
  "computer-vision/7": [
@@ -570,9 +571,8 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "computer-vision/9": [
+  "pinhole",
   "latency-budget",
-  "contact",
-  "action-chunk",
   "concept-map"
  ],
  "control-theory/0": [
@@ -589,39 +589,39 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "control-theory/10": [
-  "mpc-horizon",
+  "latency-budget",
+  "aliasing",
   "pid",
-  "integrator",
   "concept-map"
  ],
  "control-theory/11": [
+  "pid",
+  "mpc-horizon",
+  "error-waterfall",
+  "concept-map"
+ ],
+ "control-theory/12": [
   "pid",
   "integrator",
   "sensitivity-grid",
   "concept-map"
  ],
- "control-theory/12": [
+ "control-theory/13": [
   "mpc-horizon",
   "reward-scale",
   "pid",
   "concept-map"
  ],
- "control-theory/13": [
+ "control-theory/14": [
   "trajectory",
   "fourier",
   "diffusion-steps",
   "concept-map"
  ],
- "control-theory/14": [
+ "control-theory/15": [
   "pid",
   "trajectory",
   "latency-budget",
-  "concept-map"
- ],
- "control-theory/15": [
-  "imu-fusion",
-  "ros-topic",
-  "discount-horizon",
   "concept-map"
  ],
  "control-theory/16": [
@@ -631,9 +631,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "control-theory/17": [
-  "latency-budget",
-  "aliasing",
-  "pid",
+  "imu-fusion",
+  "ros-topic",
+  "discount-horizon",
   "concept-map"
  ],
  "control-theory/2": [
@@ -657,34 +657,34 @@ window.LEARN_VIZ_MAP = {
  ],
  "control-theory/5": [
   "mpc-horizon",
+  "pid",
+  "integrator",
+  "concept-map"
+ ],
+ "control-theory/6": [
+  "mpc-horizon",
   "integrator",
   "thermal-rise",
   "concept-map"
  ],
- "control-theory/6": [
+ "control-theory/7": [
   "mpc-horizon",
   "integrator",
   "action-chunk",
   "latency-budget",
   "concept-map"
  ],
- "control-theory/7": [
+ "control-theory/8": [
   "pid",
   "integrator",
   "mpc-horizon",
   "concept-map"
  ],
- "control-theory/8": [
+ "control-theory/9": [
   "contact",
   "jacobian",
   "integrator",
   "pid",
-  "concept-map"
- ],
- "control-theory/9": [
-  "pid",
-  "mpc-horizon",
-  "error-waterfall",
   "concept-map"
  ],
  "cpp-fundamentals/0": [
@@ -831,16 +831,16 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "data-collection/3": [
-  "compression-tradeoff",
-  "contact",
-  "motion-blur",
-  "concept-map"
- ],
- "data-collection/4": [
   "data-coverage",
   "motion-blur",
   "data-sankey",
   "queue-histogram",
+  "concept-map"
+ ],
+ "data-collection/4": [
+  "compression-tradeoff",
+  "contact",
+  "motion-blur",
   "concept-map"
  ],
  "data-collection/5": [
@@ -851,26 +851,26 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "data-collection/6": [
+  "label-noise",
+  "data-coverage",
+  "concept-map"
+ ],
+ "data-collection/7": [
+  "data-sankey",
+  "sensor-fov",
+  "queue-histogram",
+  "concept-map"
+ ],
+ "data-collection/8": [
   "latency-budget",
   "compression-tradeoff",
   "sensor-fov",
   "concept-map"
  ],
- "data-collection/7": [
-  "label-noise",
-  "data-coverage",
-  "concept-map"
- ],
- "data-collection/8": [
+ "data-collection/9": [
   "bayes-update",
   "label-noise",
   "data-mix",
-  "concept-map"
- ],
- "data-collection/9": [
-  "data-sankey",
-  "sensor-fov",
-  "queue-histogram",
   "concept-map"
  ],
  "deep-learning/0": [
@@ -880,9 +880,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "deep-learning/1": [
-  "moe-routing",
-  "context-budget",
-  "roofline",
+  "checkpoint-cost",
+  "gradient-clip",
+  "reward-scale",
   "concept-map"
  ],
  "deep-learning/10": [
@@ -893,9 +893,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "deep-learning/2": [
-  "diffusion-steps",
-  "compression-tradeoff",
-  "batch-size",
+  "moe-routing",
+  "context-budget",
+  "roofline",
   "concept-map"
  ],
  "deep-learning/3": [
@@ -905,9 +905,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "deep-learning/4": [
-  "checkpoint-cost",
-  "gradient-clip",
-  "reward-scale",
+  "diffusion-steps",
+  "compression-tradeoff",
+  "batch-size",
   "concept-map"
  ],
  "deep-learning/5": [
@@ -952,40 +952,40 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "desktop-arm-project/10": [
-  "latency-budget",
-  "contact",
+  "learning-curve",
+  "sensor-fov",
   "concept-map"
  ],
  "desktop-arm-project/11": [
+  "learning-curve",
+  "disparity",
+  "sensor-fov",
+  "concept-map"
+ ],
+ "desktop-arm-project/12": [
   "sensor-fov",
   "gripper-stroke",
   "concept-map"
  ],
- "desktop-arm-project/12": [
+ "desktop-arm-project/13": [
   "gripper-stroke",
   "calibration-residual",
   "error-waterfall",
   "concept-map"
  ],
- "desktop-arm-project/13": [
+ "desktop-arm-project/14": [
   "contact",
   "retry-backoff",
   "concept-map"
  ],
- "desktop-arm-project/14": [
+ "desktop-arm-project/15": [
   "error-waterfall",
   "decision-matrix",
   "concept-map"
  ],
- "desktop-arm-project/15": [
+ "desktop-arm-project/16": [
   "action-chunk",
   "attention-mask",
-  "concept-map"
- ],
- "desktop-arm-project/16": [
-  "learning-curve",
-  "disparity",
-  "sensor-fov",
   "concept-map"
  ],
  "desktop-arm-project/17": [
@@ -1049,8 +1049,8 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "desktop-arm-project/9": [
-  "learning-curve",
-  "sensor-fov",
+  "latency-budget",
+  "contact",
   "concept-map"
  ],
  "embodied-agent/0": [
@@ -1155,24 +1155,23 @@ window.LEARN_VIZ_MAP = {
  ],
  "embodied-data-engineering/10": [
   "data-sankey",
-  "error-waterfall",
+  "label-noise",
   "concept-map"
  ],
  "embodied-data-engineering/11": [
+  "data-coverage",
+  "temperature-sampling",
   "data-mix",
-  "quantization",
-  "checkpoint-cost",
   "concept-map"
  ],
  "embodied-data-engineering/12": [
   "data-sankey",
-  "label-noise",
+  "error-waterfall",
   "concept-map"
  ],
  "embodied-data-engineering/13": [
-  "data-coverage",
-  "temperature-sampling",
-  "data-mix",
+  "data-sankey",
+  "error-waterfall",
   "concept-map"
  ],
  "embodied-data-engineering/14": [
@@ -1204,52 +1203,53 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "embodied-data-engineering/2": [
+  "data-mix",
+  "data-coverage",
+  "checkpoint-cost",
+  "concept-map"
+ ],
+ "embodied-data-engineering/3": [
+  "label-noise",
+  "memory-layout",
+  "action-chunk",
+  "concept-map"
+ ],
+ "embodied-data-engineering/4": [
+  "data-mix",
+  "quantization",
+  "checkpoint-cost",
+  "concept-map"
+ ],
+ "embodied-data-engineering/5": [
   "data-coverage",
   "imu-fusion",
   "memory-layout",
   "compression-tradeoff",
   "concept-map"
  ],
- "embodied-data-engineering/3": [
+ "embodied-data-engineering/6": [
   "compression-tradeoff",
   "data-coverage",
   "error-waterfall",
   "concept-map"
  ],
- "embodied-data-engineering/4": [
+ "embodied-data-engineering/7": [
   "label-noise",
   "consistency-cap",
   "bayes-update",
   "checkpoint-cost",
   "concept-map"
  ],
- "embodied-data-engineering/5": [
+ "embodied-data-engineering/8": [
   "data-coverage",
   "reward-scale",
   "label-noise",
   "concept-map"
  ],
- "embodied-data-engineering/6": [
-  "data-mix",
-  "data-coverage",
-  "checkpoint-cost",
-  "concept-map"
- ],
- "embodied-data-engineering/7": [
-  "label-noise",
-  "memory-layout",
-  "action-chunk",
-  "concept-map"
- ],
- "embodied-data-engineering/8": [
+ "embodied-data-engineering/9": [
   "checkpoint-cost",
   "compression-tradeoff",
   "data-sankey",
-  "concept-map"
- ],
- "embodied-data-engineering/9": [
-  "data-sankey",
-  "error-waterfall",
   "concept-map"
  ],
  "humanoid-fullstack/0": [
@@ -1295,32 +1295,32 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "humanoid-fullstack/15": [
-  "paper-reading",
-  "world-model",
-  "concept-map"
- ],
- "humanoid-fullstack/16": [
-  "context-budget",
-  "sim-fidelity",
-  "decision-matrix",
-  "concept-map"
- ],
- "humanoid-fullstack/17": [
-  "bayes-update",
-  "kv-cache",
-  "world-model",
-  "concept-map"
- ],
- "humanoid-fullstack/18": [
   "decision-matrix",
   "cloud-split",
   "eigen",
   "concept-map"
  ],
- "humanoid-fullstack/19": [
+ "humanoid-fullstack/16": [
+  "gear-ratio",
+  "radar-metrics",
   "context-budget",
-  "compression-tradeoff",
-  "pipeline-flow",
+  "concept-map"
+ ],
+ "humanoid-fullstack/17": [
+  "paper-reading",
+  "world-model",
+  "concept-map"
+ ],
+ "humanoid-fullstack/18": [
+  "context-budget",
+  "sim-fidelity",
+  "decision-matrix",
+  "concept-map"
+ ],
+ "humanoid-fullstack/19": [
+  "bayes-update",
+  "kv-cache",
+  "world-model",
   "concept-map"
  ],
  "humanoid-fullstack/2": [
@@ -1330,9 +1330,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "humanoid-fullstack/20": [
-  "gear-ratio",
-  "radar-metrics",
   "context-budget",
+  "compression-tradeoff",
+  "pipeline-flow",
   "concept-map"
  ],
  "humanoid-fullstack/21": [
@@ -1458,8 +1458,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "imitation-learning/2": [
-  "diffusion-steps",
-  "action-chunk",
+  "data-mix",
+  "data-coverage",
+  "learning-curve",
   "concept-map"
  ],
  "imitation-learning/3": [
@@ -1469,32 +1470,31 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "imitation-learning/4": [
+  "diffusion-steps",
+  "action-chunk",
+  "concept-map"
+ ],
+ "imitation-learning/5": [
   "action-chunk",
   "attention-mask",
   "diffusion-steps",
   "concept-map"
  ],
- "imitation-learning/5": [
+ "imitation-learning/6": [
+  "learning-curve",
+  "attention-mask",
+  "trajectory",
+  "concept-map"
+ ],
+ "imitation-learning/7": [
   "imu-fusion",
   "action-chunk",
   "data-mix",
   "concept-map"
  ],
- "imitation-learning/6": [
+ "imitation-learning/8": [
   "action-chunk",
   "quantization",
-  "concept-map"
- ],
- "imitation-learning/7": [
-  "data-mix",
-  "data-coverage",
-  "learning-curve",
-  "concept-map"
- ],
- "imitation-learning/8": [
-  "learning-curve",
-  "attention-mask",
-  "trajectory",
   "concept-map"
  ],
  "imitation-learning/9": [
@@ -1620,55 +1620,54 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "mechanical-design/1": [
-  "beam-deflection",
-  "error-waterfall",
-  "thermal-rise",
-  "gripper-stroke",
+  "gear-ratio",
+  "jacobian",
+  "svd",
   "concept-map"
  ],
  "mechanical-design/10": [
+  "thermal-rise",
+  "imu-fusion",
+  "concept-map"
+ ],
+ "mechanical-design/11": [
   "imu-fusion",
   "beam-deflection",
   "concept-map"
  ],
- "mechanical-design/11": [
-  "gear-ratio",
-  "gripper-stroke",
-  "concept-map"
- ],
  "mechanical-design/12": [
-  "ros-topic",
-  "tolerance-chain",
+  "gear-ratio",
+  "error-waterfall",
+  "thermal-rise",
+  "compression-tradeoff",
   "concept-map"
  ],
  "mechanical-design/13": [
+  "gear-ratio",
   "beam-deflection",
-  "tolerance-chain",
-  "gripper-stroke",
   "concept-map"
  ],
  "mechanical-design/14": [
-  "compression-tradeoff",
-  "beam-deflection",
-  "thermal-rise",
-  "concept-map"
- ],
- "mechanical-design/15": [
   "gear-ratio",
   "compression-tradeoff",
   "decision-matrix",
   "concept-map"
  ],
+ "mechanical-design/15": [
+  "gear-ratio",
+  "gripper-stroke",
+  "concept-map"
+ ],
  "mechanical-design/16": [
   "gear-ratio",
   "thermal-rise",
-  "consistency-cap",
+  "tolerance-chain",
   "concept-map"
  ],
  "mechanical-design/17": [
   "gear-ratio",
   "thermal-rise",
-  "tolerance-chain",
+  "consistency-cap",
   "concept-map"
  ],
  "mechanical-design/18": [
@@ -1678,9 +1677,10 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "mechanical-design/2": [
-  "gear-ratio",
-  "jacobian",
-  "svd",
+  "beam-deflection",
+  "error-waterfall",
+  "thermal-rise",
+  "gripper-stroke",
   "concept-map"
  ],
  "mechanical-design/3": [
@@ -1690,39 +1690,39 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "mechanical-design/4": [
-  "thermal-rise",
-  "imu-fusion",
+  "ros-topic",
+  "tolerance-chain",
   "concept-map"
  ],
  "mechanical-design/5": [
-  "decision-matrix",
-  "gear-ratio",
-  "fourier",
+  "beam-deflection",
+  "tolerance-chain",
+  "gripper-stroke",
   "concept-map"
  ],
  "mechanical-design/6": [
-  "gear-ratio",
-  "fourier",
+  "compression-tradeoff",
+  "beam-deflection",
   "thermal-rise",
   "concept-map"
  ],
  "mechanical-design/7": [
   "decision-matrix",
-  "tolerance-chain",
-  "beam-deflection",
   "gear-ratio",
+  "fourier",
   "concept-map"
  ],
  "mechanical-design/8": [
   "gear-ratio",
-  "error-waterfall",
+  "fourier",
   "thermal-rise",
-  "compression-tradeoff",
   "concept-map"
  ],
  "mechanical-design/9": [
-  "gear-ratio",
+  "decision-matrix",
+  "tolerance-chain",
   "beam-deflection",
+  "gear-ratio",
   "concept-map"
  ],
  "mobile-robot-navigation/0": [
@@ -1779,15 +1779,16 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "mobile-robot-navigation/2": [
+  "kalman",
+  "bayes-update",
   "imu-fusion",
-  "ros-topic",
-  "power-budget",
+  "consistency-cap",
   "concept-map"
  ],
  "mobile-robot-navigation/3": [
+  "imu-fusion",
   "ros-topic",
-  "pid",
-  "costmap",
+  "power-budget",
   "concept-map"
  ],
  "mobile-robot-navigation/4": [
@@ -1799,26 +1800,25 @@ window.LEARN_VIZ_MAP = {
  ],
  "mobile-robot-navigation/5": [
   "costmap",
-  "sensor-fov",
   "consistency-cap",
+  "checkpoint-cost",
   "concept-map"
  ],
  "mobile-robot-navigation/6": [
+  "ros-topic",
+  "pid",
+  "costmap",
+  "concept-map"
+ ],
+ "mobile-robot-navigation/7": [
   "pid",
   "costmap",
   "consistency-cap",
   "concept-map"
  ],
- "mobile-robot-navigation/7": [
-  "costmap",
-  "consistency-cap",
-  "checkpoint-cost",
-  "concept-map"
- ],
  "mobile-robot-navigation/8": [
-  "kalman",
-  "bayes-update",
-  "imu-fusion",
+  "costmap",
+  "sensor-fov",
   "consistency-cap",
   "concept-map"
  ],
@@ -1829,22 +1829,22 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "multimodal-perception/0": [
+  "pointcloud",
+  "contact",
+  "sensor-fov",
+  "compression-tradeoff",
+  "concept-map"
+ ],
+ "multimodal-perception/1": [
   "sensor-fov",
   "compression-tradeoff",
   "data-mix",
   "concept-map"
  ],
- "multimodal-perception/1": [
+ "multimodal-perception/2": [
   "compression-tradeoff",
   "contact",
   "context-budget",
-  "concept-map"
- ],
- "multimodal-perception/2": [
-  "pointcloud",
-  "contact",
-  "sensor-fov",
-  "compression-tradeoff",
   "concept-map"
  ],
  "multimodal-perception/3": [
@@ -1854,70 +1854,70 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "multimodal-perception/4": [
+  "grasp-quality",
+  "memory-layout",
+  "sensor-fov",
+  "concept-map"
+ ],
+ "multimodal-perception/5": [
+  "compression-tradeoff",
+  "cloud-split",
+  "consistency-cap",
+  "concept-map"
+ ],
+ "multimodal-perception/6": [
   "compression-tradeoff",
   "memory-layout",
   "data-mix",
   "context-budget",
   "concept-map"
  ],
- "multimodal-perception/5": [
-  "sensor-fov",
-  "compression-tradeoff",
-  "concept-map"
- ],
- "multimodal-perception/6": [
-  "compression-tradeoff",
-  "cloud-split",
+ "multimodal-perception/7": [
+  "latency-budget",
+  "memory-layout",
   "consistency-cap",
   "concept-map"
  ],
- "multimodal-perception/7": [
-  "grasp-quality",
-  "memory-layout",
+ "multimodal-perception/8": [
   "sensor-fov",
+  "compression-tradeoff",
   "concept-map"
  ],
- "multimodal-perception/8": [
+ "multimodal-perception/9": [
   "moe-routing",
   "motion-blur",
   "sensor-fov",
   "compression-tradeoff",
   "concept-map"
  ],
- "multimodal-perception/9": [
-  "latency-budget",
-  "memory-layout",
-  "consistency-cap",
-  "concept-map"
- ],
  "physics-simulation/0": [
-  "contact",
-  "vec-env",
-  "integrator",
-  "concept-map"
- ],
- "physics-simulation/1": [
   "integrator",
   "contact",
   "beam-deflection",
   "scheduling-jitter",
   "concept-map"
  ],
+ "physics-simulation/1": [
+  "contact",
+  "vec-env",
+  "integrator",
+  "concept-map"
+ ],
  "physics-simulation/10": [
+  "sim-fidelity",
   "lr-converge",
-  "gae",
+  "scheduling-jitter",
   "concept-map"
  ],
  "physics-simulation/11": [
-  "contact",
-  "integrator",
   "lr-converge",
+  "gae",
   "concept-map"
  ],
  "physics-simulation/12": [
-  "vec-env",
-  "gae",
-  "dr-bound",
+  "contact",
+  "integrator",
+  "lr-converge",
   "concept-map"
  ],
  "physics-simulation/13": [
@@ -1927,27 +1927,27 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "physics-simulation/14": [
-  "world-model",
-  "contact",
-  "attention-mask",
-  "concept-map"
- ],
- "physics-simulation/15": [
-  "world-model",
-  "vec-env",
-  "data-sankey",
-  "concept-map"
- ],
- "physics-simulation/16": [
   "tolerance-chain",
   "decision-matrix",
   "contact",
   "concept-map"
  ],
- "physics-simulation/17": [
+ "physics-simulation/15": [
   "decision-matrix",
   "grasp-quality",
   "contact",
+  "concept-map"
+ ],
+ "physics-simulation/16": [
+  "world-model",
+  "contact",
+  "attention-mask",
+  "concept-map"
+ ],
+ "physics-simulation/17": [
+  "world-model",
+  "vec-env",
+  "data-sankey",
   "concept-map"
  ],
  "physics-simulation/18": [
@@ -1963,35 +1963,35 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "physics-simulation/3": [
+  "dr-bound",
+  "grasp-quality",
+  "matrix-transform",
+  "concept-map"
+ ],
+ "physics-simulation/4": [
+  "vec-env",
+  "obs-history",
+  "data-coverage",
+  "discount-horizon",
+  "concept-map"
+ ],
+ "physics-simulation/5": [
   "vec-env",
   "dr-bound",
   "integrator",
   "memory-layout",
   "concept-map"
  ],
- "physics-simulation/4": [
+ "physics-simulation/6": [
   "sim-fidelity",
   "scheduling-jitter",
   "amdahl",
   "concept-map"
  ],
- "physics-simulation/5": [
+ "physics-simulation/7": [
   "vec-env",
   "decision-matrix",
   "amdahl",
-  "concept-map"
- ],
- "physics-simulation/6": [
-  "dr-bound",
-  "grasp-quality",
-  "matrix-transform",
-  "concept-map"
- ],
- "physics-simulation/7": [
-  "vec-env",
-  "obs-history",
-  "data-coverage",
-  "discount-horizon",
   "concept-map"
  ],
  "physics-simulation/8": [
@@ -2001,9 +2001,9 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "physics-simulation/9": [
-  "sim-fidelity",
-  "lr-converge",
-  "scheduling-jitter",
+  "vec-env",
+  "gae",
+  "dr-bound",
   "concept-map"
  ],
  "platform-engineering/0": [
@@ -2019,15 +2019,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "platform-engineering/10": [
-  "cache-latency",
-  "checkpoint-cost",
-  "consistency-cap",
+  "state-machine",
+  "pipeline-flow",
+  "retry-backoff",
   "concept-map"
  ],
  "platform-engineering/11": [
-  "queue-histogram",
-  "latency-budget",
-  "bandwidth-qos",
+  "cache-latency",
+  "checkpoint-cost",
+  "consistency-cap",
   "concept-map"
  ],
  "platform-engineering/12": [
@@ -2084,15 +2084,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "platform-engineering/3": [
-  "ros-topic",
-  "retry-backoff",
-  "scheduling-jitter",
-  "concept-map"
- ],
- "platform-engineering/4": [
   "retry-backoff",
   "scheduling-jitter",
   "compression-tradeoff",
+  "concept-map"
+ ],
+ "platform-engineering/4": [
+  "ros-topic",
+  "retry-backoff",
+  "scheduling-jitter",
   "concept-map"
  ],
  "platform-engineering/5": [
@@ -2102,27 +2102,27 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "platform-engineering/6": [
+  "ros-topic",
+  "consistency-cap",
+  "concept-map"
+ ],
+ "platform-engineering/7": [
   "latency-budget",
   "queue-histogram",
   "disparity",
   "retry-backoff",
   "concept-map"
  ],
- "platform-engineering/7": [
-  "state-machine",
-  "pipeline-flow",
-  "retry-backoff",
-  "concept-map"
- ],
  "platform-engineering/8": [
-  "ros-topic",
-  "consistency-cap",
-  "concept-map"
- ],
- "platform-engineering/9": [
   "pointcloud",
   "contact",
   "ros-topic",
+  "concept-map"
+ ],
+ "platform-engineering/9": [
+  "queue-histogram",
+  "latency-budget",
+  "bandwidth-qos",
   "concept-map"
  ],
  "probability-statistics/0": [
@@ -2331,16 +2331,16 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "reinforcement-learning/0": [
+  "discount-horizon",
+  "gae",
+  "label-noise",
+  "concept-map"
+ ],
+ "reinforcement-learning/1": [
   "gae",
   "bayes-update",
   "label-noise",
   "temperature-sampling",
-  "concept-map"
- ],
- "reinforcement-learning/1": [
-  "discount-horizon",
-  "gae",
-  "label-noise",
   "concept-map"
  ],
  "reinforcement-learning/10": [
@@ -2415,20 +2415,20 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "reinforcement-learning/5": [
-  "dr-bound",
+  "learning-curve",
+  "discount-horizon",
   "gae",
   "concept-map"
  ],
  "reinforcement-learning/6": [
-  "obs-history",
   "dr-bound",
-  "discount-horizon",
+  "gae",
   "concept-map"
  ],
  "reinforcement-learning/7": [
-  "learning-curve",
+  "obs-history",
+  "dr-bound",
   "discount-horizon",
-  "gae",
   "concept-map"
  ],
  "reinforcement-learning/8": [
@@ -2473,21 +2473,21 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "robot-dynamics/13": [
-  "contact",
-  "lr-converge",
-  "decision-matrix",
-  "concept-map"
- ],
- "robot-dynamics/14": [
   "mpc-horizon",
   "contact",
   "gear-ratio",
   "concept-map"
  ],
- "robot-dynamics/15": [
+ "robot-dynamics/14": [
   "contact",
   "beam-deflection",
   "thermal-rise",
+  "concept-map"
+ ],
+ "robot-dynamics/15": [
+  "contact",
+  "lr-converge",
+  "decision-matrix",
   "concept-map"
  ],
  "robot-dynamics/16": [
@@ -2503,45 +2503,45 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "robot-dynamics/3": [
-  "integrator",
-  "matrix-transform",
-  "beam-deflection",
-  "concept-map"
- ],
- "robot-dynamics/4": [
   "gear-ratio",
   "matrix-transform",
   "thermal-rise",
   "concept-map"
  ],
- "robot-dynamics/5": [
-  "contact",
-  "grasp-quality",
-  "svd",
-  "jacobian",
+ "robot-dynamics/4": [
+  "integrator",
+  "matrix-transform",
+  "beam-deflection",
   "concept-map"
  ],
- "robot-dynamics/6": [
+ "robot-dynamics/5": [
   "quaternion",
   "beam-deflection",
   "gear-ratio",
   "concept-map"
  ],
- "robot-dynamics/7": [
+ "robot-dynamics/6": [
   "contact",
   "fourier",
   "concept-map"
  ],
- "robot-dynamics/8": [
+ "robot-dynamics/7": [
   "pid",
   "integrator",
   "gear-ratio",
   "concept-map"
  ],
- "robot-dynamics/9": [
+ "robot-dynamics/8": [
   "gear-ratio",
   "matrix-transform",
   "integrator",
+  "concept-map"
+ ],
+ "robot-dynamics/9": [
+  "contact",
+  "grasp-quality",
+  "svd",
+  "jacobian",
   "concept-map"
  ],
  "robot-kinematics/0": [
@@ -2559,8 +2559,7 @@ window.LEARN_VIZ_MAP = {
  ],
  "robot-kinematics/10": [
   "jacobian",
-  "matrix-transform",
-  "gear-ratio",
+  "beam-deflection",
   "concept-map"
  ],
  "robot-kinematics/11": [
@@ -2570,32 +2569,34 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "robot-kinematics/12": [
+  "imu-fusion",
   "jacobian",
-  "beam-deflection",
+  "quaternion",
   "concept-map"
  ],
  "robot-kinematics/13": [
-  "svd",
-  "matrix-transform",
-  "beam-deflection",
+  "trajectory",
+  "jacobian",
+  "tolerance-chain",
   "concept-map"
  ],
  "robot-kinematics/14": [
+  "trajectory",
+  "matrix-transform",
+  "latency-budget",
+  "gear-ratio",
+  "concept-map"
+ ],
+ "robot-kinematics/15": [
   "jacobian",
   "error-waterfall",
   "svd",
   "concept-map"
  ],
- "robot-kinematics/15": [
+ "robot-kinematics/16": [
   "action-chunk",
   "jacobian",
   "beam-deflection",
-  "concept-map"
- ],
- "robot-kinematics/16": [
-  "imu-fusion",
-  "jacobian",
-  "quaternion",
   "concept-map"
  ],
  "robot-kinematics/2": [
@@ -2612,40 +2613,39 @@ window.LEARN_VIZ_MAP = {
  ],
  "robot-kinematics/4": [
   "jacobian",
-  "beam-deflection",
-  "tolerance-chain",
-  "concept-map"
- ],
- "robot-kinematics/5": [
-  "jacobian",
-  "quaternion",
-  "svd",
-  "concept-map"
- ],
- "robot-kinematics/6": [
-  "jacobian",
   "svd",
   "world-model",
   "matrix-transform",
   "concept-map"
  ],
- "robot-kinematics/7": [
+ "robot-kinematics/5": [
   "jacobian",
   "matrix-transform",
   "quaternion",
   "concept-map"
  ],
- "robot-kinematics/8": [
-  "trajectory",
+ "robot-kinematics/6": [
+  "jacobian",
   "matrix-transform",
-  "latency-budget",
   "gear-ratio",
   "concept-map"
  ],
- "robot-kinematics/9": [
-  "trajectory",
+ "robot-kinematics/7": [
   "jacobian",
+  "beam-deflection",
   "tolerance-chain",
+  "concept-map"
+ ],
+ "robot-kinematics/8": [
+  "svd",
+  "matrix-transform",
+  "beam-deflection",
+  "concept-map"
+ ],
+ "robot-kinematics/9": [
+  "jacobian",
+  "quaternion",
+  "svd",
   "concept-map"
  ],
  "ros2/0": [
@@ -2674,14 +2674,14 @@ window.LEARN_VIZ_MAP = {
  ],
  "ros2/12": [
   "ros-topic",
-  "bandwidth-qos",
-  "latency-budget",
+  "consistency-cap",
   "retry-backoff",
   "concept-map"
  ],
  "ros2/13": [
   "ros-topic",
-  "consistency-cap",
+  "bandwidth-qos",
+  "latency-budget",
   "retry-backoff",
   "concept-map"
  ],
@@ -2711,37 +2711,37 @@ window.LEARN_VIZ_MAP = {
  ],
  "ros2/4": [
   "ros-topic",
+  "bandwidth-qos",
+  "concept-map"
+ ],
+ "ros2/5": [
+  "ros-topic",
+  "state-machine",
+  "retry-backoff",
+  "concept-map"
+ ],
+ "ros2/6": [
+  "ros-topic",
   "retry-backoff",
   "thread-contention",
   "concept-map"
  ],
- "ros2/5": [
+ "ros2/7": [
   "ros-topic",
   "thread-contention",
   "consistency-cap",
   "concept-map"
  ],
- "ros2/6": [
-  "costmap",
-  "ros-topic",
-  "retry-backoff",
-  "concept-map"
- ],
- "ros2/7": [
+ "ros2/8": [
   "ros-topic",
   "cache-latency",
   "scheduling-jitter",
   "retry-backoff",
   "concept-map"
  ],
- "ros2/8": [
-  "ros-topic",
-  "bandwidth-qos",
-  "concept-map"
- ],
  "ros2/9": [
+  "costmap",
   "ros-topic",
-  "state-machine",
   "retry-backoff",
   "concept-map"
  ],
@@ -2759,58 +2759,58 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "sensors-hardware/10": [
-  "sensor-fov",
-  "power-budget",
-  "thermal-rise",
-  "concept-map"
- ],
- "sensors-hardware/11": [
-  "compression-tradeoff",
-  "error-waterfall",
-  "matrix-transform",
-  "quantization",
-  "concept-map"
- ],
- "sensors-hardware/12": [
   "imu-fusion",
   "kalman",
   "decision-matrix",
   "concept-map"
  ],
- "sensors-hardware/13": [
+ "sensors-hardware/11": [
   "imu-fusion",
   "kalman",
   "quaternion",
   "matrix-transform",
   "concept-map"
  ],
- "sensors-hardware/14": [
+ "sensors-hardware/12": [
   "pinhole",
   "disparity",
   "pointcloud",
   "decision-matrix",
   "concept-map"
  ],
- "sensors-hardware/15": [
+ "sensors-hardware/13": [
+  "contact",
+  "lr-converge",
   "ros-topic",
-  "data-sankey",
+  "concept-map"
+ ],
+ "sensors-hardware/14": [
+  "contact",
+  "memory-layout",
+  "sensor-fov",
+  "concept-map"
+ ],
+ "sensors-hardware/15": [
+  "sensor-fov",
+  "memory-layout",
+  "reward-scale",
   "concept-map"
  ],
  "sensors-hardware/16": [
+  "sensor-fov",
+  "power-budget",
+  "thermal-rise",
+  "concept-map"
+ ],
+ "sensors-hardware/17": [
   "decision-matrix",
   "matrix-transform",
   "concept-map"
  ],
- "sensors-hardware/17": [
+ "sensors-hardware/18": [
   "sensor-fov",
   "matrix-transform",
   "memory-layout",
-  "concept-map"
- ],
- "sensors-hardware/18": [
-  "sensor-fov",
-  "memory-layout",
-  "reward-scale",
   "concept-map"
  ],
  "sensors-hardware/19": [
@@ -2820,29 +2820,29 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "sensors-hardware/2": [
+  "compression-tradeoff",
+  "error-waterfall",
+  "matrix-transform",
+  "quantization",
+  "concept-map"
+ ],
+ "sensors-hardware/3": [
   "imu-fusion",
   "lr-converge",
   "sensor-fov",
   "concept-map"
  ],
- "sensors-hardware/3": [
+ "sensors-hardware/4": [
   "ros-topic",
   "motion-blur",
   "power-budget",
   "concept-map"
  ],
- "sensors-hardware/4": [
+ "sensors-hardware/5": [
   "pointcloud",
   "sensor-fov",
   "aliasing",
   "latency-budget",
-  "concept-map"
- ],
- "sensors-hardware/5": [
-  "imu-fusion",
-  "error-waterfall",
-  "kalman",
-  "quaternion",
   "concept-map"
  ],
  "sensors-hardware/6": [
@@ -2858,15 +2858,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "sensors-hardware/8": [
-  "contact",
-  "lr-converge",
-  "ros-topic",
+  "imu-fusion",
+  "error-waterfall",
+  "kalman",
+  "quaternion",
   "concept-map"
  ],
  "sensors-hardware/9": [
-  "contact",
-  "memory-layout",
-  "sensor-fov",
+  "ros-topic",
+  "data-sankey",
   "concept-map"
  ],
  "sim-to-real/0": [
@@ -2912,46 +2912,46 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "sim-to-real/2": [
+  "sensitivity-grid",
+  "memory-layout",
+  "learning-curve",
+  "compression-tradeoff",
+  "concept-map"
+ ],
+ "sim-to-real/3": [
   "obs-history",
   "compression-tradeoff",
   "sim-fidelity",
   "concept-map"
  ],
- "sim-to-real/3": [
+ "sim-to-real/4": [
   "dr-bound",
   "sim-fidelity",
   "motion-blur",
   "concept-map"
  ],
- "sim-to-real/4": [
+ "sim-to-real/5": [
+  "dr-bound",
+  "bayes-update",
+  "concept-map"
+ ],
+ "sim-to-real/6": [
+  "latency-budget",
+  "memory-layout",
+  "matrix-transform",
+  "concept-map"
+ ],
+ "sim-to-real/7": [
   "pointcloud",
   "sim-fidelity",
   "disparity",
   "dr-bound",
   "concept-map"
  ],
- "sim-to-real/5": [
+ "sim-to-real/8": [
   "motion-blur",
   "sensitivity-grid",
   "radar-metrics",
-  "concept-map"
- ],
- "sim-to-real/6": [
-  "dr-bound",
-  "bayes-update",
-  "concept-map"
- ],
- "sim-to-real/7": [
-  "latency-budget",
-  "memory-layout",
-  "matrix-transform",
-  "concept-map"
- ],
- "sim-to-real/8": [
-  "sensitivity-grid",
-  "memory-layout",
-  "learning-curve",
-  "compression-tradeoff",
   "concept-map"
  ],
  "sim-to-real/9": [
@@ -2974,13 +2974,14 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "training-inference-optimization/10": [
-  "svd",
+  "cloud-split",
   "quantization",
+  "roofline",
   "concept-map"
  ],
  "training-inference-optimization/11": [
-  "quantization",
-  "cloud-split",
+  "cache-latency",
+  "attention-mask",
   "concept-map"
  ],
  "training-inference-optimization/12": [
@@ -2995,15 +2996,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "training-inference-optimization/14": [
-  "latency-budget",
-  "action-chunk",
-  "attention-mask",
-  "concept-map"
- ],
- "training-inference-optimization/15": [
   "lr-converge",
   "eigen",
   "quantization",
+  "concept-map"
+ ],
+ "training-inference-optimization/15": [
+  "latency-budget",
+  "action-chunk",
+  "attention-mask",
   "concept-map"
  ],
  "training-inference-optimization/16": [
@@ -3025,50 +3026,49 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "training-inference-optimization/2": [
+  "pointcloud",
+  "amdahl",
+  "concept-map"
+ ],
+ "training-inference-optimization/3": [
   "cache-latency",
   "quantization",
   "batch-size",
   "concept-map"
  ],
- "training-inference-optimization/3": [
+ "training-inference-optimization/4": [
   "amdahl",
   "matrix-transform",
   "attention-mask",
   "concept-map"
  ],
- "training-inference-optimization/4": [
+ "training-inference-optimization/5": [
   "svd",
   "attention-mask",
   "quantization",
   "concept-map"
  ],
- "training-inference-optimization/5": [
+ "training-inference-optimization/6": [
+  "svd",
+  "quantization",
+  "concept-map"
+ ],
+ "training-inference-optimization/7": [
   "quantization",
   "latency-budget",
   "sensitivity-grid",
   "reward-scale",
   "concept-map"
  ],
- "training-inference-optimization/6": [
-  "cloud-split",
-  "quantization",
-  "roofline",
-  "concept-map"
- ],
- "training-inference-optimization/7": [
-  "quantization",
-  "kv-cache",
-  "roofline",
-  "concept-map"
- ],
  "training-inference-optimization/8": [
-  "cache-latency",
-  "attention-mask",
+  "quantization",
+  "cloud-split",
   "concept-map"
  ],
  "training-inference-optimization/9": [
-  "pointcloud",
-  "amdahl",
+  "quantization",
+  "kv-cache",
+  "roofline",
   "concept-map"
  ],
  "vla-models/0": [
@@ -3197,15 +3197,15 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "vla-models/4": [
-  "svd",
-  "context-budget",
-  "pipeline-flow",
-  "concept-map"
- ],
- "vla-models/5": [
   "data-coverage",
   "decision-matrix",
   "svd",
+  "concept-map"
+ ],
+ "vla-models/5": [
+  "svd",
+  "context-budget",
+  "pipeline-flow",
   "concept-map"
  ],
  "vla-models/6": [
@@ -3289,21 +3289,21 @@ window.LEARN_VIZ_MAP = {
   "concept-map"
  ],
  "world-models-llm/5": [
+  "eigen",
+  "contact",
+  "concept-map"
+ ],
+ "world-models-llm/6": [
   "action-chunk",
   "world-model",
   "quantization",
   "svd",
   "concept-map"
  ],
- "world-models-llm/6": [
+ "world-models-llm/7": [
   "world-model",
   "reward-scale",
   "action-chunk",
-  "concept-map"
- ],
- "world-models-llm/7": [
-  "eigen",
-  "contact",
   "concept-map"
  ],
  "world-models-llm/8": [

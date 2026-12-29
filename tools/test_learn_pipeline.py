@@ -437,10 +437,9 @@ class RepositoryDataTests(unittest.TestCase):
                          sum(len(d['sections']) for d in self.modules.values()))
         self.assertEqual(self.catalog['lastUpdated'], max(d.get('lastUpdated') or '' for d in self.modules.values()))
 
-    def test_foundation_tracks_follow_actual_textbook_order(self):
-        stage, = (s for s in self.catalog['stages'] if s['id'] == 'foundation')
-        self.assertTrue(stage['modules'])
-        for entry in stage['modules']:
+    def test_all_tracks_follow_actual_textbook_order(self):
+        self.assertTrue(self.entries)
+        for entry in self.entries:
             mid = entry['id']
             with self.subTest(module=mid):
                 source = self.modules[mid]

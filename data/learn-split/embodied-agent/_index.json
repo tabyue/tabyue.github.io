@@ -6,8 +6,8 @@
   "estimatedHours": 40,
   "description": "将LLM/VLM作为机器人的认知大脑，结合感知、记忆、规划、执行构建完整的具身智能Agent。",
   "prerequisites": [
-    "VLA 模型",
-    "世界模型与LLM+机器人"
+    "能解释模型、工具、状态和执行结果的区别；实践用离线工具与仿真回放即可。",
+    "遇到相应主题时可回查：VLA 模型、世界模型与LLM+机器人。具体先修见各单元。"
   ],
   "resources": [
     {
@@ -83,10 +83,81 @@
       "description": "从零构建智能体循环的最小实现，适合作为具身 Agent 开发实战的前置动手材料"
     }
   ],
-  "weeklyPlan": "**第1-2周**：Agent 架构设计 + ReAct 实现\n**第3周**：记忆系统 + 技能库\n**第4周**：多Agent协作",
-  "lastUpdated": "2026-12-28T08:40",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：先定义能力，再定义调用合同**（第 1–5 章）。[Agent架构设计](/learn/embodied-agent/1) → [MCP协议与LLM工具调用](/learn/embodied-agent/5)。\n**第 2 周：回放经验与多角色协作**（第 6–9 章）。[长期记忆与经验回放](/learn/embodied-agent/6) → [多Agent协作](/learn/embodied-agent/9)。\n**第 3 周：选择规划与执行的分界**（第 10–12 章）。[整体式 VLA vs 分层 LLM+Skill](/learn/embodied-agent/10) → [具身 Agent 开发实战](/learn/embodied-agent/12)。\n**第 4 周：失败、恢复与系统级评测**（第 13–16 章）。[具身 Agent 的失败感知与自主恢复](/learn/embodied-agent/13) → [具身 Agent 评测：双层口径与失败归因](/learn/embodied-agent/16)。",
+  "lastUpdated": "2026-12-29T09:50",
   "maturity": "growing",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "先定义能力，再定义调用合同",
+      "prerequisites": [
+        "知道观测、动作和任务目标不是同一类数据。"
+      ],
+      "goal": "画出 Agent 的状态、记忆与技能，先明确安全边界，再向规划器提供可以验证的工具接口。",
+      "sections": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "checkpoint": "用一个仿真取物工具写出参数单位、可执行前提和失败返回；比较两条具有相同工具名但不同状态的请求。"
+    },
+    {
+      "id": "unit-02",
+      "title": "回放经验与多角色协作",
+      "prerequisites": [
+        "能从日志还原工具的一次输入输出。"
+      ],
+      "goal": "区分可持久化的经验和临时推理，用记录支持反思，再让不同角色共享可核对的状态而不是各自猜测。",
+      "sections": [
+        6,
+        7,
+        8,
+        9
+      ],
+      "checkpoint": "用两段动作相似但结果不同的回放，列出保留哪些状态字段才能避免重复失败；指定一个必须由人确认的状态变化。"
+    },
+    {
+      "id": "unit-03",
+      "title": "选择规划与执行的分界",
+      "prerequisites": [
+        "能说明一个工具调用的开始、结束和失败。"
+      ],
+      "goal": "比较直接输出动作与分层技能调用，再把长程推理落成可观察的执行步骤，最后用开发案例对照模块边界。",
+      "sections": [
+        10,
+        11,
+        12
+      ],
+      "checkpoint": "把同一仿真任务分别写成整段动作和带观察点的三步计划，指出哪一步最能区分计划错和执行错。"
+    },
+    {
+      "id": "unit-04",
+      "title": "失败、恢复与系统级评测",
+      "prerequisites": [
+        "已有固定任务集和逐步调用记录。"
+      ],
+      "goal": "先检测执行中的失败，再看运行时如何选择恢复与预演；最后分开统计模型单步判断和整条任务成功。",
+      "sections": [
+        13,
+        14,
+        15,
+        16
+      ],
+      "checkpoint": "用同一批离线任务分别报告首试成功、恢复后成功与平均额外调用，指出用单步准确率代替整任务成功率会漏掉什么。"
+    }
+  ],
+  "learningObjectives": [
+    "画出 Agent 的状态、记忆与技能，先明确安全边界，再向规划器提供可以验证的工具接口。",
+    "比较直接输出动作与分层技能调用，再把长程推理落成可观察的执行步骤，最后用开发案例对照模块边界。",
+    "先检测执行中的失败，再看运行时如何选择恢复与预演；最后分开统计模型单步判断和整条任务成功。"
+  ],
+  "studyGuide": [
+    "从[Agent架构设计](/learn/embodied-agent/1)起步。对一条失败任务保存观测、工具请求、返回与恢复步骤；同时报告单次调用与任务级结果。",
+    "读到[具身 Agent 的失败感知与自主恢复](/learn/embodied-agent/13)前，先用前面单元保存的结果完成自测，再比较后续案例的不同假设。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -176,7 +247,7 @@
     {
       "id": "sec-05",
       "title": "MCP协议与LLM工具调用：构建机器人能力接口",
-      "lastUpdated": "2026-12-28T08:40",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 13968,
       "shortTitle": "MCP协议与LLM工具调用",
       "difficulty": "高级",
@@ -288,8 +359,8 @@
     {
       "id": "sec-10",
       "title": "整体式 VLA vs 分层 LLM+Skill：具身智能体架构选型与统一隐空间融合",
-      "lastUpdated": "2026-10-27",
-      "chars": 12986,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 13017,
       "shortTitle": "整体式 VLA vs 分层…",
       "difficulty": "高级",
       "estimatedMinutes": 14,
@@ -468,7 +539,7 @@
     {
       "id": "sec-16",
       "title": "具身 Agent 评测：任务级成功率、长程信用分配与失败归因",
-      "lastUpdated": "2026-12-28T08:40",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7447,
       "shortTitle": "具身 Agent 评测：双层口径与失败归因",
       "difficulty": "高级",
@@ -493,5 +564,5 @@
   ],
   "readingMinutes": 184,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 150352
+  "chars": 150383
 }

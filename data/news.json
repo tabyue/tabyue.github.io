@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-29T09:20",
+ "lastUpdated": "2026-12-29T09:50",
  "news": [
  {
   "id": "n1169",
@@ -20963,7 +20963,7 @@
     "list": "手眼标定与坐标变换实战、视觉伺服与 6D 位姿估计、VLA 模型、具身Agent系统",
     "urls": {
      "手眼标定与坐标变换实战": "/learn/desktop-arm-project/7",
-     "视觉伺服与 6D 位姿估计": "/learn/computer-vision/11",
+     "视觉伺服与 6D 位姿估计": "/learn/computer-vision/10",
      "VLA 模型": "/learn/vla-models/1",
      "具身Agent系统": "/learn/embodied-agent/5"
     }
@@ -21020,7 +21020,7 @@
     "name": "中文学习路径接口",
     "list": "具身数据工程、具身Agent系统、VLA 模型、训练推理优化",
     "urls": {
-     "具身数据工程": "/learn/embodied-data-engineering/10",
+     "具身数据工程": "/learn/embodied-data-engineering/13",
      "具身Agent系统": "/learn/embodied-agent/5",
      "VLA 模型": "/learn/vla-models/1",
      "训练推理优化": "/learn/training-inference-optimization/1"
@@ -22053,7 +22053,7 @@
   {
    "id": "r050",
    "name": "从数据互转到策略雅可比：把预训练、接触丰富控制与约束优化放进同一张分层图",
-   "description": "2026 年 11 月 24 日收录：把本轮五篇论文、四个开源项目与两章数学深化按「数据怎么存 → 策略怎么训 → 冻结的策略怎么被撬动 → 上机的数学底座是什么」四层串起来。第一层是 forge（os324）把 RLDS / LeRobot / Zarr / HDF5 / Rosbag 互转并做质量检查，SCAP（p417）用随机上下文逼动作专家不抄视觉捷径、RoboDyna（p419）把推理时延与动态扰动写进评测、BeyondEgo（p420）用 Ego-Exo 记忆补上自我中心视野之外的预判；第二层是 Flex-π（os325）用一个 checkpoint 按需部署成 VLA 或世界模型，vibe（os327）做全身跟踪器后训练；第三层是 Latent Jacobian Steer（p418）对冻结控制器的潜—动作雅可比做阻尼局部逆，从已有 BFM 里逼出没练过的接触丰富行为，microduck-playground（os326）给出可复现的双足 RL 实验底座；第四层是 ADMM（p421）把大规模层次决策写成稀疏 QP 并用热启动求解，与站内 /learn/calculus-optimization/11 的 KKT、对偶、增广 Lagrangian 与 ADMM 推导，以及 /learn/robot-kinematics/7 的 Jacobian、伪逆与阻尼最小二乘互为表里。四层合起来回答同一个问题：当模型规模与真机约束同时收紧时，靠什么把已有能力安全地迁移到新任务上。",
+   "description": "2026 年 11 月 24 日收录：把本轮五篇论文、四个开源项目与两章数学深化按「数据怎么存 → 策略怎么训 → 冻结的策略怎么被撬动 → 上机的数学底座是什么」四层串起来。第一层是 forge（os324）把 RLDS / LeRobot / Zarr / HDF5 / Rosbag 互转并做质量检查，SCAP（p417）用随机上下文逼动作专家不抄视觉捷径、RoboDyna（p419）把推理时延与动态扰动写进评测、BeyondEgo（p420）用 Ego-Exo 记忆补上自我中心视野之外的预判；第二层是 Flex-π（os325）用一个 checkpoint 按需部署成 VLA 或世界模型，vibe（os327）做全身跟踪器后训练；第三层是 Latent Jacobian Steer（p418）对冻结控制器的潜—动作雅可比做阻尼局部逆，从已有 BFM 里逼出没练过的接触丰富行为，microduck-playground（os326）给出可复现的双足 RL 实验底座；第四层是 ADMM（p421）把大规模层次决策写成稀疏 QP 并用热启动求解，与站内 /learn/calculus-optimization/11 的 KKT、对偶、增广 Lagrangian 与 ADMM 推导，以及 /learn/robot-kinematics/5 的 Jacobian、伪逆与阻尼最小二乘互为表里。四层合起来回答同一个问题：当模型规模与真机约束同时收紧时，靠什么把已有能力安全地迁移到新任务上。",
    "category": "学术资源",
    "items": [
     {
@@ -22066,11 +22066,11 @@
     },
     {
      "name": "第三层：冻结的控制器怎么做出没练过的接触丰富行为",
-     "list": "Latent Jacobian Steer（p418，arXiv 2611.27338）：把预训练人形控制器看作潜变量到动作的映射，对其策略雅可比做 SVD 并取阻尼局部逆，沿最小奇异方向注入潜偏移，从冻结的行为基础模型（BFM）中诱导出接触丰富的 OOD 行为；这正是 /learn/robot-kinematics/7 里 Jacobian、奇异值、操纵度与阻尼最小二乘在策略空间的对应物。microduck-playground（os326，GitHub Vottivott/microduck-playground，Apache-2.0，约 155 star）：可复现的 Microduck 双足 RL 实验、策略与仿真资产，提供验证这类局部 steer 的最小本体。hiWBC（os322）则给出把全身控制收成一层统一基础设施的对照实现。"
+     "list": "Latent Jacobian Steer（p418，arXiv 2611.27338）：把预训练人形控制器看作潜变量到动作的映射，对其策略雅可比做 SVD 并取阻尼局部逆，沿最小奇异方向注入潜偏移，从冻结的行为基础模型（BFM）中诱导出接触丰富的 OOD 行为；这正是 /learn/robot-kinematics/5 里 Jacobian、奇异值、操纵度与阻尼最小二乘在策略空间的对应物。microduck-playground（os326，GitHub Vottivott/microduck-playground，Apache-2.0，约 155 star）：可复现的 Microduck 双足 RL 实验、策略与仿真资产，提供验证这类局部 steer 的最小本体。hiWBC（os322）则给出把全身控制收成一层统一基础设施的对照实现。"
     },
     {
      "name": "第四层：上机的约束怎么解、数学底座在哪",
-     "list": "ADMM（p421，arXiv 2611.11090）：把人形全身控制的大规模层次决策写成稀疏层次二次规划（SHQP），用 ADMM 分裂原始变量与共识变量、热启动对偶变量，替代内点法在毫秒级控制周期内求解；与 /learn/calculus-optimization/11 的 KKT 条件、Slater 强对偶、增广 Lagrangian 与 ADMM 三步更新是同一套理论。/learn/robot-kinematics/7 补上另一半：关节速度到末端速度的 Jacobian、τ = J^T F 的虚功对偶、伪逆与阻尼最小二乘、零空间投影。两者合起来正好解释 p418 为什么必须用阻尼局部逆而不是硬求逆——奇异值趋零时硬求逆会把关节速度放大到不可执行，而力矩上限、关节限位本身又是一组需要 KKT 刻画的约束。"
+     "list": "ADMM（p421，arXiv 2611.11090）：把人形全身控制的大规模层次决策写成稀疏层次二次规划（SHQP），用 ADMM 分裂原始变量与共识变量、热启动对偶变量，替代内点法在毫秒级控制周期内求解；与 /learn/calculus-optimization/11 的 KKT 条件、Slater 强对偶、增广 Lagrangian 与 ADMM 三步更新是同一套理论。/learn/robot-kinematics/5 补上另一半：关节速度到末端速度的 Jacobian、τ = J^T F 的虚功对偶、伪逆与阻尼最小二乘、零空间投影。两者合起来正好解释 p418 为什么必须用阻尼局部逆而不是硬求逆——奇异值趋零时硬求逆会把关节速度放大到不可执行，而力矩上限、关节限位本身又是一组需要 KKT 刻画的约束。"
     }
    ]
   },
@@ -23732,9 +23732,9 @@
     },
     {
      "name": "全身控制与运动跟踪",
-     "list": "**动力学知情的 WBC**：DKWBC（arXiv 2611.09605 / 本站 p339）把逆动力学前馈 + 关节 PD 的跟踪力矩与学习式平衡残差解耦，单个残差策略可跨动作数据集泛化。**三分钟全身跟踪**：Huy-Quang-Dao/instantTrack（本站 os260，MIT）在单张 GPU 上平均不到 3 分钟完成 Unitree G1 全身运动跟踪，0/40 片段失败，靠世界模型、Muon 优化器与重叠 CUDA 流把迭代推到 11.87 it/s。**站内入口**：控制理论 · 模型预测控制在机器人中的实现（/learn/control-theory/7）含线性 MPC 到 QP 的完整推导、约束处理与实时性加速，是读 WBC 分层与残差策略的前置。",
+     "list": "**动力学知情的 WBC**：DKWBC（arXiv 2611.09605 / 本站 p339）把逆动力学前馈 + 关节 PD 的跟踪力矩与学习式平衡残差解耦，单个残差策略可跨动作数据集泛化。**三分钟全身跟踪**：Huy-Quang-Dao/instantTrack（本站 os260，MIT）在单张 GPU 上平均不到 3 分钟完成 Unitree G1 全身运动跟踪，0/40 片段失败，靠世界模型、Muon 优化器与重叠 CUDA 流把迭代推到 11.87 it/s。**站内入口**：控制理论 · 模型预测控制在机器人中的实现（/learn/control-theory/8）含线性 MPC 到 QP 的完整推导、约束处理与实时性加速，是读 WBC 分层与残差策略的前置。",
      "links": [
-      "/learn/control-theory/7",
+      "/learn/control-theory/8",
       "https://arxiv.org/abs/2611.09605",
       "https://github.com/Huy-Quang-Dao/instantTrack"
      ]
@@ -24210,7 +24210,7 @@
       "VLA 模型评测统计口径": "/learn/vla-models/28",
       "VLA 评估基准与系统性测试方法": "/learn/vla-models/4",
       "策略评测基础设施": "/learn/platform-engineering/19",
-      "仿真基准与性能对比": "/learn/physics-simulation/6",
+      "仿真基准与性能对比": "/learn/physics-simulation/8",
       "假设检验与置信区间": "/learn/probability-statistics/9"
      }
     },

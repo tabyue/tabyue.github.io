@@ -1,14 +1,14 @@
 {
   "id": "sim-to-real",
   "name": "Sim-to-Real 迁移",
-  "lastUpdated": "2026-11-25T08:35",
+  "lastUpdated": "2026-12-29T09:50",
   "stage": "阶段五：仿真与 Sim-to-Real",
   "importance": "核心",
   "estimatedHours": 40,
   "description": "把仿真中训练好的策略成功部署到真实机器人上。Domain Randomization 和 Teacher-Student 是关键技术。",
   "prerequisites": [
-    "物理仿真引擎",
-    "强化学习"
+    "能重放一个带时间戳的仿真环境，分清状态、控制量和观测，知道标称参数与测量噪声；可补物理仿真的建模、随机化与最小二乘。全程允许用另一组参数的仿真日志代替目标域，结论只称代理域结果。",
+    "遇到相应主题时可回查：物理仿真引擎、强化学习。具体先修见各单元。"
   ],
   "resources": [
     {
@@ -54,9 +54,90 @@
       "description": "主流物理仿真器（MuJoCo/Isaac/Bullet/DART）在接触动力学精度上的系统对比。"
     }
   ],
-  "weeklyPlan": "**第1周**：Domain Randomization\n**第2周**：System Identification\n**第3-4周**：Teacher-Student 蒸馏+迁移实验",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：先量出偏差：固定随机化、辨识与误差预算**（第 1–3 章）。[Domain Randomization](/learn/sim-to-real/1) → [Sim-to-Real Gap 定量诊断与调优](/learn/sim-to-real/3)。\n**第 2 周：针对偏差选工具：蒸馏、视觉对齐、自适应随机化**（第 4–7 章）。[Teacher-Student 蒸馏](/learn/sim-to-real/4) → [领域不变特征学习](/learn/sim-to-real/7)。\n**第 3 周：从观测重建仿真，再让误差返回建模端**（第 8–9 章）。[Real-to-Sim自动化建模](/learn/sim-to-real/8) → [Real-to-Sim-to-Real 闭环](/learn/sim-to-real/9)。\n**第 4 周：进阶：人体数据、视频预测与高吞吐渲染**（第 10–12 章）。[人体动作重定向与 Real-to-Sim 数据引擎](/learn/sim-to-real/10) → [3DGS 高吞吐量仿真](/learn/sim-to-real/12)。\n**第 5 周：前沿：把失败存成回归用例，再检验分布外先验**（第 13–15 章）。[从真机失败到仿真复现](/learn/sim-to-real/13) → [分布外鲁棒性：可检索运动先验](/learn/sim-to-real/15)。",
   "maturity": "growing",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "先量出偏差：固定随机化、辨识与误差预算",
+      "prerequisites": [
+        "能按时间对齐两段轨迹，知道拟合数据与检验数据必须分开。"
+      ],
+      "goal": "先比较覆盖未知参数和拟合标称参数，再把定量诊断提前：未分离时间错位、动力学残差与传感器偏差，就无法解释后续迁移收益。",
+      "sections": [
+        1,
+        2,
+        3
+      ],
+      "checkpoint": "以两组阻尼生成同输入的仿真日志，只用一组目标回合拟合阻尼，在未参与拟合的回合报告速度 RMSE；人为错开一帧重算，区分同步误差与参数误差。"
+    },
+    {
+      "id": "unit-02",
+      "title": "针对偏差选工具：蒸馏、视觉对齐、自适应随机化",
+      "prerequisites": [
+        "有源／目标两域的诊断；懂监督学习，能算特征均值与协方差。"
+      ],
+      "goal": "先把教师可见而学生不可见的信息列清，再区分外观域迁移、随机化范围学习和特征分布对齐各解决哪类偏差。",
+      "sections": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "checkpoint": "在合成双域特征上算对齐前后的协方差差异，同时报告留出任务准确率；核查学生输入列不含教师专用真值，不用统计差异变小说明策略一定改善。"
+    },
+    {
+      "id": "unit-03",
+      "title": "从观测重建仿真，再让误差返回建模端",
+      "prerequisites": [
+        "能区分外观重建误差和动力学误差；可按需补深度几何与相机坐标变换。"
+      ],
+      "goal": "先把场景几何和物理参数分别建模，再把策略回放、误差测量与下一轮参数修正连成 Real-to-Sim-to-Real 闭环。",
+      "sections": [
+        8,
+        9
+      ],
+      "checkpoint": "根据合成桌面物体尺寸、位置和一次运动日志建立场景；分别用未参与建模的尺寸及另一段运动检验几何和终点误差，保存一轮修订前后的同口径结果。"
+    },
+    {
+      "id": "unit-04",
+      "title": "进阶：人体数据、视频预测与高吞吐渲染",
+      "prerequisites": [
+        "能回放统一坐标系的轨迹，知道关节限制、动作条件预测和每秒有效环境步的含义。"
+      ],
+      "goal": "用人体重定向、视频世界模型评测和 3DGS 高吞吐仿真对照三种目标：动作可执行、预测服从物理、渲染训练够快；不要把三种分数混成一个。",
+      "sections": [
+        10,
+        11,
+        12
+      ],
+      "checkpoint": "对一份合成重定向回放逐帧查关节限位；与一份视觉相似但关节超限的回放对照，把越界帧数、图像误差、每秒步数分列，明确哪项直接否定可执行性。"
+    },
+    {
+      "id": "unit-05",
+      "title": "前沿：把失败存成回归用例，再检验分布外先验",
+      "prerequisites": [
+        "能冻结基线、保存初始条件并解释同种子配对实验；知道运动先验是历史示范而不是目标域真值。"
+      ],
+      "goal": "从失败库回放和可编辑场景入手建立回归门槛，再在遮挡等分布外条件下检验检索到的运动先验；不能用修好已知用例代替新域验证。",
+      "sections": [
+        13,
+        14,
+        15
+      ],
+      "checkpoint": "保留一组未入库的遮挡种子，比较同一策略启用／禁用先验时的配对结果；分别报告已知失败复现数、修正数和新种子成功数，三组不混算。"
+    }
+  ],
+  "learningObjectives": [
+    "先比较覆盖未知参数和拟合标称参数，再把定量诊断提前：未分离时间错位、动力学残差与传感器偏差，就无法解释后续迁移收益。",
+    "先把场景几何和物理参数分别建模，再把策略回放、误差测量与下一轮参数修正连成 Real-to-Sim-to-Real 闭环。",
+    "从失败库回放和可编辑场景入手建立回归门槛，再在遮挡等分布外条件下检验检索到的运动先验；不能用修好已知用例代替新域验证。"
+  ],
+  "studyGuide": [
+    "从[Domain Randomization](/learn/sim-to-real/1)起步。先命名要缩小的差距，再改变一个仿真因素；把调参用的记录与最终验证记录分开。",
+    "读到[从真机失败到仿真复现](/learn/sim-to-real/13)前，先用前面单元保存的结果完成自测，再比较后续案例的不同假设。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -100,8 +181,30 @@
     },
     {
       "id": "sec-03",
+      "title": "Sim-to-Real Gap 定量诊断与调优",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 16921,
+      "shortTitle": "Sim-to-Real Gap…",
+      "difficulty": "高级",
+      "estimatedMinutes": 19,
+      "tier": 1,
+      "readingMinutes": 19,
+      "headings": [
+        "为什么需要定量诊断",
+        "Gap 分解框架",
+        "1. 轨迹级诊断：仿真 vs 真实轨迹对齐",
+        "2. 逐维度 Gap 分析报告生成",
+        "3. 自动调优流程（Bayesian Optimization）",
+        "4. 实践调优清单",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "在 Sim-to-Real 迁移实践中，最常见的困境是：策略在仿真中表现优异（95%+成功率），部署到真机后却大幅下降（可能低至30-50%）。这时你需要回答一个关键问题：Gap 出在哪里？ 是物理参数不准、传感器噪声模型偏差、执行延迟、还是视觉域差异？"
+    },
+    {
+      "id": "sec-04",
       "title": "Teacher-Student 蒸馏",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8870,
       "shortTitle": "Teacher-Student 蒸馏",
       "difficulty": "中级",
@@ -116,9 +219,9 @@
       "summary": "1. Teacher：在仿真中用完美信息训练（地形高度图、物体精确位置、接触力） 2. Student：只用真实可获取的传感器信息（关节角度、IMU、相机），通过监督学习模仿 Teacher"
     },
     {
-      "id": "sec-04",
+      "id": "sec-05",
       "title": "视觉域迁移 (Visual Domain Adaptation)",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 9934,
       "shortTitle": "视觉域迁移",
       "difficulty": "中级",
@@ -137,9 +240,51 @@
       "summary": "物理参数的 Gap 可以用 DR 和 SysID 解决，但视觉 Gap 更难处理："
     },
     {
-      "id": "sec-05",
+      "id": "sec-06",
+      "title": "自适应Domain Randomization：从固定随机化到学习随机化",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 3873,
+      "shortTitle": "自适应Domain Randomizatio…",
+      "difficulty": "高级",
+      "estimatedMinutes": 3,
+      "tier": 1,
+      "readingMinutes": 5,
+      "headings": [
+        "DR的核心困境",
+        "三种自适应DR方法",
+        "ADR (Automatic Domain Randomization)",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "传统Domain Randomization (DR) 的参数范围靠人工设定： - 范围太窄 → 不覆盖真实值 → 迁移失败 - 范围太宽 → 策略过于保守 → 性能下降"
+    },
+    {
+      "id": "sec-07",
+      "title": "领域不变特征学习：让策略\"看不见\"仿真与真实的差别",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 12290,
+      "shortTitle": "领域不变特征学习",
+      "difficulty": "中级",
+      "estimatedMinutes": 11,
+      "tier": 1,
+      "readingMinutes": 14,
+      "headings": [
+        "1. 为什么特征对齐很重要？",
+        "2. 分布对齐的三种范式",
+        "3. DANN 的数学原理",
+        "4. 完整 PyTorch 实现：Sim-to-Real 视觉策略 + DANN",
+        "5. 矩匹配式对齐：CORAL",
+        "6. 实战对比：三种 Sim-to-Real 方法的性能地图",
+        "7. 前沿方向：从像素对齐到表征对齐",
+        "练习题",
+        "参考答案"
+      ],
+      "summary": "前面几节我们讲了数据侧的 Sim-to-Real 方法（Domain Randomization、System ID、Real-to-Sim 自动建模）和监督侧的方法（Teacher-Student 蒸馏、自适应 DR）。但这些方法的本质都是：暴力扩大仿真分布，让真实分布被仿真分布包住。"
+    },
+    {
+      "id": "sec-08",
       "title": "Real-to-Sim自动化建模：从真实世界到仿真",
-      "lastUpdated": "2026-11-25T08:35",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 16504,
       "shortTitle": "Real-to-Sim自动化建模",
       "difficulty": "中级",
@@ -164,9 +309,9 @@
       "summary": "传统 Sim-to-Real 是在仿真中训练然后部署到真实。Real-to-Sim 反过来——把真实场景自动化地重建到仿真中，构建高保真的虚拟环境。"
     },
     {
-      "id": "sec-06",
+      "id": "sec-09",
       "title": "Real-to-Sim-to-Real 闭环",
-      "lastUpdated": "",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 12353,
       "shortTitle": "Real-to-Sim-to-Real 闭环",
       "difficulty": "中级",
@@ -183,70 +328,6 @@
         "参考答案"
       ],
       "summary": "传统 Sim-to-Real 是单向的：仿真训练 → 真实部署。但最先进的方法是建立闭环："
-    },
-    {
-      "id": "sec-07",
-      "title": "自适应Domain Randomization：从固定随机化到学习随机化",
-      "lastUpdated": "2026-10-27",
-      "chars": 3873,
-      "shortTitle": "自适应Domain Randomizatio…",
-      "difficulty": "高级",
-      "estimatedMinutes": 3,
-      "tier": 2,
-      "readingMinutes": 5,
-      "headings": [
-        "DR的核心困境",
-        "三种自适应DR方法",
-        "ADR (Automatic Domain Randomization)",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "传统Domain Randomization (DR) 的参数范围靠人工设定： - 范围太窄 → 不覆盖真实值 → 迁移失败 - 范围太宽 → 策略过于保守 → 性能下降"
-    },
-    {
-      "id": "sec-08",
-      "title": "领域不变特征学习：让策略\"看不见\"仿真与真实的差别",
-      "lastUpdated": "2026-10-27",
-      "chars": 12290,
-      "shortTitle": "领域不变特征学习",
-      "difficulty": "中级",
-      "estimatedMinutes": 11,
-      "tier": 2,
-      "readingMinutes": 14,
-      "headings": [
-        "1. 为什么特征对齐很重要？",
-        "2. 分布对齐的三种范式",
-        "3. DANN 的数学原理",
-        "4. 完整 PyTorch 实现：Sim-to-Real 视觉策略 + DANN",
-        "5. 矩匹配式对齐：CORAL",
-        "6. 实战对比：三种 Sim-to-Real 方法的性能地图",
-        "7. 前沿方向：从像素对齐到表征对齐",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "前面几节我们讲了数据侧的 Sim-to-Real 方法（Domain Randomization、System ID、Real-to-Sim 自动建模）和监督侧的方法（Teacher-Student 蒸馏、自适应 DR）。但这些方法的本质都是：暴力扩大仿真分布，让真实分布被仿真分布包住。"
-    },
-    {
-      "id": "sec-09",
-      "title": "Sim-to-Real Gap 定量诊断与调优",
-      "lastUpdated": "2026-10-20T10:20",
-      "chars": 16921,
-      "shortTitle": "Sim-to-Real Gap…",
-      "difficulty": "高级",
-      "estimatedMinutes": 19,
-      "tier": 2,
-      "readingMinutes": 19,
-      "headings": [
-        "为什么需要定量诊断",
-        "Gap 分解框架",
-        "1. 轨迹级诊断：仿真 vs 真实轨迹对齐",
-        "2. 逐维度 Gap 分析报告生成",
-        "3. 自动调优流程（Bayesian Optimization）",
-        "4. 实践调优清单",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "在 Sim-to-Real 迁移实践中，最常见的困境是：策略在仿真中表现优异（95%+成功率），部署到真机后却大幅下降（可能低至30-50%）。这时你需要回答一个关键问题：Gap 出在哪里？ 是物理参数不准、传感器噪声模型偏差、执行延迟、还是视觉域差异？"
     },
     {
       "id": "sec-10",
@@ -387,7 +468,7 @@
     {
       "id": "sec-14",
       "title": "Real2Sim 的工程化：从「重建得像」到「改得动、测得准」",
-      "lastUpdated": "2026-10-23T08:55",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7830,
       "shortTitle": "Real2Sim 工程化",
       "difficulty": "高级",
@@ -413,7 +494,7 @@
     {
       "id": "sec-15",
       "title": "分布外鲁棒性工程：把「见过什么」变成可检索的运动先验",
-      "lastUpdated": "2026-10-30T08:30",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7382,
       "shortTitle": "分布外鲁棒性：可检索运动先验",
       "difficulty": "高级",

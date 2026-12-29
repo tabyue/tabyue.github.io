@@ -4,11 +4,11 @@
   "stage": "阶段六：项目实战",
   "importance": "进阶实战",
   "estimatedHours": 50,
-  "lastUpdated": "2026-12-04T08:40",
+  "lastUpdated": "2026-12-29T09:50",
   "description": "构建一个能在室内自主导航的移动机器人。从 SLAM 建图到 Nav2 导航的完整实战。",
   "prerequisites": [
-    "ROS2",
-    "3D 视觉与点云"
+    "会读 ROS 消息和二维坐标。先使用合成室内栅格和录制的里程计，不需要公共地理数据。",
+    "遇到相应主题时可回查：ROS2、3D 视觉与点云。具体先修见各单元。"
   ],
   "resources": [
     {
@@ -54,9 +54,81 @@
       "description": "Google Cartographer的ROS集成，支持2D/3D激光SLAM。"
     }
   ],
-  "weeklyPlan": "**第1周**：底盘搭建+传感器\n**第2-3周**：SLAM 建图\n**第4-5周**：Nav2 导航\n**第6周**：集成测试",
+  "weeklyPlan": "以下为建议节奏，可按单元验收结果调整。\n\n**第 1 周：底盘、环境表示与状态估计**（第 1–5 章）。[底盘搭建](/learn/mobile-robot-navigation/1) → [SLAM 建图](/learn/mobile-robot-navigation/5)。\n**第 2 周：从可通行区域到局部控制**（第 6–10 章）。[代价地图与动态避障](/learn/mobile-robot-navigation/6) → [MPPI控制器](/learn/mobile-robot-navigation/10)。\n**第 3 周：目标、行人和其他机器人**（第 11–15 章）。[语义导航与视觉-语言导航](/learn/mobile-robot-navigation/11) → [室外 / 野外导航工程实战](/learn/mobile-robot-navigation/15)。\n**第 4 周：长任务的决策与记忆**（第 16–17 章）。[EQA 决策导航](/learn/mobile-robot-navigation/16) → [具身记忆](/learn/mobile-robot-navigation/17)。",
   "maturity": "comprehensive",
   "sectionOrderVersion": 2,
+  "learningTrack": [
+    {
+      "id": "unit-01",
+      "title": "底盘、环境表示与状态估计",
+      "prerequisites": [
+        "认识二维位置、朝向和里程计增量。"
+      ],
+      "goal": "先明确观测与坐标，再用预测和更新理解已知地图定位，最后比较同时定位与建图的额外未知量。",
+      "sections": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "checkpoint": "用同一条合成轨迹画出纯里程计和校正后的估计；标出重访同一区域时，位姿漂移与地图重影如何区别。"
+    },
+    {
+      "id": "unit-02",
+      "title": "从可通行区域到局部控制",
+      "prerequisites": [
+        "能解释当前位姿估计及其不确定性。"
+      ],
+      "goal": "先看代价与安全余量，再比较全局搜索和局部轨迹。用 Nav2 组织组件，最后用 MPPI 理解控制器自己的目标。",
+      "sections": [
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "checkpoint": "在合成室内栅格中改变一个障碍的代价，分别检查全局路径和局部命令；不把路径存在当作闭环跟踪成功。"
+    },
+    {
+      "id": "unit-03",
+      "title": "目标、行人和其他机器人",
+      "prerequisites": [
+        "能把环境变化、定位误差与规划失败分开。"
+      ],
+      "goal": "从语义目标与动态避障过渡到多机器人协调及地图一致性，最后检查室外条件改变了哪些传感假设。",
+      "sections": [
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "checkpoint": "在同一段模拟回放里设置两台机器人争用通道，分别记录等待与路径长度，解释单机最短路为什么不一定让两机都更快完成。"
+    },
+    {
+      "id": "unit-04",
+      "title": "长任务的决策与记忆",
+      "prerequisites": [
+        "会读出一段导航历史的观测、动作及终止条件。"
+      ],
+      "goal": "先问当前证据能否回答任务，再考虑记忆是否保存了支持后续决定的信息。",
+      "sections": [
+        16,
+        17
+      ],
+      "checkpoint": "把一段离线历史截短，标出何时两个不同目标产生同样的当前画面，并指出要恢复哪条历史观测才能区分。"
+    }
+  ],
+  "learningObjectives": [
+    "先明确观测与坐标，再用预测和更新理解已知地图定位，最后比较同时定位与建图的额外未知量。",
+    "从语义目标与动态避障过渡到多机器人协调及地图一致性，最后检查室外条件改变了哪些传感假设。",
+    "先问当前证据能否回答任务，再考虑记忆是否保存了支持后续决定的信息。"
+  ],
+  "studyGuide": [
+    "从[底盘搭建](/learn/mobile-robot-navigation/1)起步。从合成室内环境的一次失败回放出发，区别定位、路径与跟踪偏差，再改一个环节。",
+    "读到[EQA 决策导航](/learn/mobile-robot-navigation/16)前，先用前面单元保存的结果完成自测，再比较后续案例的不同假设。"
+  ],
   "sectionsMeta": [
     {
       "id": "sec-01",
@@ -84,8 +156,8 @@
     {
       "id": "sec-02",
       "title": "地图表示与构建：从栅格地图到语义地图",
-      "lastUpdated": "2026-11-07T08:30",
-      "chars": 18149,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 18185,
       "shortTitle": "地图表示与构建",
       "difficulty": "入门",
       "estimatedMinutes": 4,
@@ -122,8 +194,37 @@
     },
     {
       "id": "sec-03",
+      "title": "状态估计与贝叶斯滤波：导航系统的“隐形大脑”",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 18919,
+      "shortTitle": "状态估计与贝叶斯滤波",
+      "difficulty": "中级",
+      "estimatedMinutes": 14,
+      "tier": 0,
+      "readingMinutes": 20,
+      "headings": [
+        "1. 为什么“状态估计”是移动机器人最底层的问题",
+        "2. 状态空间模型：把物理规律写成两条方程",
+        "3. 贝叶斯滤波统一框架",
+        "4. 卡尔曼滤波（KF）：最优线性估计器的直觉推导",
+        "5. 扩展卡尔曼滤波（EKF）：把非线性线性化",
+        "6. EKF 的完整 Python 实现（差速机器人 + LiDAR 距离观测）",
+        "7. 无迹卡尔曼滤波（UKF）：别求导，我直接采样",
+        "8. 粒子滤波（PF）：放弃高斯假设",
+        "9. robot_localization：生产环境的 EKF/UKF 融合配置",
+        "10. 一致性检验：你的滤波器“有没有说谎”",
+        "11. 状态估计 vs SLAM vs VIO：终于可以画出一张完整图",
+        "12. 工程检查清单（上车前对照一遍）",
+        "13. 练习题",
+        "参考答案",
+        "14. 延伸阅读与下一步"
+      ],
+      "summary": "你手里的机器人能动、能看、能建图，但它的所有“知识”都只是“对世界的带噪声观测”："
+    },
+    {
+      "id": "sec-04",
       "title": "定位技术：从 AMCL 到视觉-惯性里程计",
-      "lastUpdated": "2026-10-27",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7041,
       "shortTitle": "定位技术",
       "difficulty": "中级",
@@ -148,32 +249,6 @@
         "参考答案"
       ],
       "summary": "导航的第一步是知道\"我在哪\"——定位（Localization）是所有后续决策的基础。本节系统讲解移动机器人定位技术。"
-    },
-    {
-      "id": "sec-04",
-      "title": "全局与局部路径规划算法",
-      "lastUpdated": "2026-10-27",
-      "chars": 8398,
-      "shortTitle": "全局与局部路径规划算法",
-      "difficulty": "入门",
-      "estimatedMinutes": 4,
-      "tier": 0,
-      "readingMinutes": 10,
-      "headings": [
-        "路径规划算法",
-        "1. 全局规划：图搜索",
-        "A* 算法",
-        "RRT / RRT* (Rapidly-exploring Random Trees)",
-        "2. 局部规划：实时避障",
-        "DWA (Dynamic Window Approach)",
-        "TEB (Timed Elastic Band)",
-        "3. 算法对比",
-        "4. ROS2 Nav2 导航栈",
-        "5. 路径平滑",
-        "练习题",
-        "参考答案"
-      ],
-      "summary": "有了地图，下一步是在地图上找到从起点到终点的路径。本节系统讲解全局规划（找路径）和局部规划（避障行走）。"
     },
     {
       "id": "sec-05",
@@ -220,49 +295,8 @@
     },
     {
       "id": "sec-06",
-      "title": "Nav2 自主导航",
-      "lastUpdated": "",
-      "chars": 7288,
-      "shortTitle": "Nav2 自主导航",
-      "difficulty": "中级",
-      "estimatedMinutes": 8,
-      "tier": 1,
-      "readingMinutes": 8,
-      "headings": [
-        "移动机器人自主导航",
-        "导航三要素",
-        "Nav2 导航框架",
-        "Nav2 调参重点",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "自主导航是移动机器人最核心的能力——在未知或动态环境中，从当前位置安全地到达目标位置。"
-    },
-    {
-      "id": "sec-07",
-      "title": "路径规划算法详解",
-      "lastUpdated": "2026-04-19T16:45",
-      "chars": 14929,
-      "shortTitle": "路径规划算法详解",
-      "difficulty": "中级",
-      "estimatedMinutes": 17,
-      "tier": 1,
-      "readingMinutes": 17,
-      "headings": [
-        "从 A* 到 RRT*：理解路径规划的核心算法",
-        "搜索式规划 vs 采样式规划",
-        "A* 算法详解",
-        "RRT (Rapidly-exploring Random Trees)",
-        "DWA (Dynamic Window Approach) — 局部规划",
-        "练习",
-        "参考答案"
-      ],
-      "summary": "路径规划是导航的大脑——给定起点、终点和环境地图，找到一条安全、高效的路径。"
-    },
-    {
-      "id": "sec-08",
       "title": "代价地图与动态避障",
-      "lastUpdated": "2026-04-19T16:45",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 7572,
       "shortTitle": "代价地图与动态避障",
       "difficulty": "中级",
@@ -281,39 +315,77 @@
       "summary": "代价地图（Costmap） 是导航系统的核心数据结构。它把传感器数据转化为栅格地图，每个单元格的“代价”值表示通过该位置的危险程度。"
     },
     {
-      "id": "sec-09",
-      "title": "状态估计与贝叶斯滤波：导航系统的“隐形大脑”",
-      "lastUpdated": "2026-10-27",
-      "chars": 18919,
-      "shortTitle": "状态估计与贝叶斯滤波",
-      "difficulty": "中级",
-      "estimatedMinutes": 14,
-      "tier": 2,
-      "readingMinutes": 20,
+      "id": "sec-07",
+      "title": "全局与局部路径规划算法",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 8398,
+      "shortTitle": "全局与局部路径规划算法",
+      "difficulty": "入门",
+      "estimatedMinutes": 4,
+      "tier": 1,
+      "readingMinutes": 10,
       "headings": [
-        "1. 为什么“状态估计”是移动机器人最底层的问题",
-        "2. 状态空间模型：把物理规律写成两条方程",
-        "3. 贝叶斯滤波统一框架",
-        "4. 卡尔曼滤波（KF）：最优线性估计器的直觉推导",
-        "5. 扩展卡尔曼滤波（EKF）：把非线性线性化",
-        "6. EKF 的完整 Python 实现（差速机器人 + LiDAR 距离观测）",
-        "7. 无迹卡尔曼滤波（UKF）：别求导，我直接采样",
-        "8. 粒子滤波（PF）：放弃高斯假设",
-        "9. robot_localization：生产环境的 EKF/UKF 融合配置",
-        "10. 一致性检验：你的滤波器“有没有说谎”",
-        "11. 状态估计 vs SLAM vs VIO：终于可以画出一张完整图",
-        "12. 工程检查清单（上车前对照一遍）",
-        "13. 练习题",
-        "参考答案",
-        "14. 延伸阅读与下一步"
+        "路径规划算法",
+        "1. 全局规划：图搜索",
+        "A* 算法",
+        "RRT / RRT* (Rapidly-exploring Random Trees)",
+        "2. 局部规划：实时避障",
+        "DWA (Dynamic Window Approach)",
+        "TEB (Timed Elastic Band)",
+        "3. 算法对比",
+        "4. ROS2 Nav2 导航栈",
+        "5. 路径平滑",
+        "练习题",
+        "参考答案"
       ],
-      "summary": "你手里的机器人能动、能看、能建图，但它的所有“知识”都只是“对世界的带噪声观测”："
+      "summary": "有了地图，下一步是在地图上找到从起点到终点的路径。本节系统讲解全局规划（找路径）和局部规划（避障行走）。"
+    },
+    {
+      "id": "sec-08",
+      "title": "路径规划算法详解",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 14929,
+      "shortTitle": "路径规划算法详解",
+      "difficulty": "中级",
+      "estimatedMinutes": 17,
+      "tier": 1,
+      "readingMinutes": 17,
+      "headings": [
+        "从 A* 到 RRT*：理解路径规划的核心算法",
+        "搜索式规划 vs 采样式规划",
+        "A* 算法详解",
+        "RRT (Rapidly-exploring Random Trees)",
+        "DWA (Dynamic Window Approach) — 局部规划",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "路径规划是导航的大脑——给定起点、终点和环境地图，找到一条安全、高效的路径。"
+    },
+    {
+      "id": "sec-09",
+      "title": "Nav2 自主导航",
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 7288,
+      "shortTitle": "Nav2 自主导航",
+      "difficulty": "中级",
+      "estimatedMinutes": 8,
+      "tier": 1,
+      "readingMinutes": 8,
+      "headings": [
+        "移动机器人自主导航",
+        "导航三要素",
+        "Nav2 导航框架",
+        "Nav2 调参重点",
+        "练习",
+        "参考答案"
+      ],
+      "summary": "自主导航是移动机器人最核心的能力——在未知或动态环境中，从当前位置安全地到达目标位置。"
     },
     {
       "id": "sec-10",
       "title": "MPPI控制器：从DWA到模型预测路径积分",
-      "lastUpdated": "2026-10-27",
-      "chars": 14146,
+      "lastUpdated": "2026-12-29T09:50",
+      "chars": 14148,
       "shortTitle": "MPPI控制器",
       "difficulty": "高级",
       "estimatedMinutes": 12,
@@ -426,7 +498,7 @@
     {
       "id": "sec-15",
       "title": "室外 / 野外导航工程实战：FAST-LIVO2 多传感器融合 + Autoware 自动驾驶栈 + GPS-RTK 绝对定位",
-      "lastUpdated": "2026-05-28T14:30",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 11184,
       "shortTitle": "室外 / 野外导航工程实战",
       "difficulty": "高级",
@@ -481,7 +553,7 @@
     {
       "id": "sec-16",
       "title": "EQA 决策导航：从「看懂场景」到「先想后动」的统一推理框架",
-      "lastUpdated": "2026-05-28T08:00",
+      "lastUpdated": "2026-12-29T09:50",
       "chars": 8137,
       "shortTitle": "EQA 决策导航",
       "difficulty": "高级",
@@ -550,5 +622,5 @@
   ],
   "readingMinutes": 218,
   "readingEstimateMethod": "browse-v1: Chinese 400 chars/min; English 220 words/min; code 900 chars/min; excludes practice",
-  "chars": 184370
+  "chars": 184408
 }
