@@ -1503,115 +1503,24 @@ window.LEARN_VIZ_MAP = {
   "data-mix",
   "concept-map"
  ],
- "linear-algebra/0": [
-  "matrix-transform",
-  "svd",
-  "eigen",
-  "concept-map"
- ],
- "linear-algebra/1": [
-  "matrix-transform",
-  "eigen",
-  "notation-density",
-  "concept-map"
- ],
- "linear-algebra/10": [
-  "matrix-transform",
-  "eigen",
-  "notation-density",
-  "concept-map"
- ],
- "linear-algebra/11": [
-  "svd",
-  "eigen",
-  "pointcloud",
-  "lr-converge",
-  "concept-map"
- ],
- "linear-algebra/12": [
-  "matrix-transform",
-  "eigen",
-  "notation-density",
-  "concept-map"
- ],
- "linear-algebra/13": [
-  "lr-converge",
-  "svd",
-  "matrix-transform",
-  "concept-map"
- ],
- "linear-algebra/14": [
-  "quaternion",
-  "matrix-transform",
-  "trajectory",
-  "concept-map"
- ],
- "linear-algebra/15": [
-  "matrix-transform",
-  "roofline",
-  "concept-map"
- ],
- "linear-algebra/16": [
-  "svd",
-  "matrix-transform",
-  "concept-map"
- ],
- "linear-algebra/17": [
-  "eigen",
-  "matrix-transform",
-  "notation-density",
-  "concept-map"
- ],
- "linear-algebra/2": [
-  "matrix-transform",
-  "svd",
-  "eigen",
-  "concept-map"
- ],
- "linear-algebra/3": [
-  "matrix-transform",
-  "svd",
-  "learning-curve",
-  "concept-map"
- ],
- "linear-algebra/4": [
-  "matrix-transform",
-  "roofline",
-  "eigen",
-  "concept-map"
- ],
- "linear-algebra/5": [
-  "jacobian",
-  "svd",
-  "matrix-transform",
-  "concept-map"
- ],
- "linear-algebra/6": [
-  "matrix-transform",
-  "eigen",
-  "notation-density",
-  "concept-map"
- ],
- "linear-algebra/7": [
-  "svd",
-  "lr-converge",
-  "bayes-update",
-  "concept-map"
- ],
- "linear-algebra/8": [
-  "eigen",
-  "matrix-transform",
-  "jacobian",
-  "state-machine",
-  "concept-map"
- ],
- "linear-algebra/9": [
-  "matrix-transform",
-  "eigen",
-  "notation-density",
-  "learning-curve",
-  "concept-map"
- ],
+ "linear-algebra/0": ["la-combine", "matrix-transform", "la-area", "concept-map"],
+ "linear-algebra/1": ["la-project", "la-combine", "concept-map"],
+ "linear-algebra/10": ["la-quadratic", "eigen", "concept-map"],
+ "linear-algebra/11": ["la-ellipse", "svd", "concept-map"],
+ "linear-algebra/12": ["matrix-transform", "eigen", "concept-map"],
+ "linear-algebra/13": ["la-ellipse", "svd", "concept-map"],
+ "linear-algebra/14": ["quaternion", "matrix-transform", "concept-map"],
+ "linear-algebra/15": ["matrix-transform", "quaternion", "concept-map"],
+ "linear-algebra/16": ["svd", "la-ellipse", "concept-map"],
+ "linear-algebra/17": ["eigen", "matrix-transform", "concept-map"],
+ "linear-algebra/2": ["la-combine", "matrix-transform", "concept-map"],
+ "linear-algebra/3": ["la-system", "la-area", "concept-map"],
+ "linear-algebra/4": ["la-area", "matrix-transform", "concept-map"],
+ "linear-algebra/5": ["la-area", "la-project", "concept-map"],
+ "linear-algebra/6": ["la-project", "la-combine", "concept-map"],
+ "linear-algebra/7": ["la-project", "la-system", "concept-map"],
+ "linear-algebra/8": ["eigen", "la-ellipse", "concept-map"],
+ "linear-algebra/9": ["la-quadratic", "eigen", "concept-map"],
  "mechanical-design/0": [
   "tolerance-chain",
   "beam-deflection",

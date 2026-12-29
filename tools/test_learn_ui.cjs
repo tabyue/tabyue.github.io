@@ -242,6 +242,25 @@ async function runCase(id, name, fn, options = {}) {
 }
 
 async function tests() {
+  for(const [name,theme,mobile] of [['desktop-light','light',false],['mobile-dark','dark',true]]) {
+    await runCase('geometry-lab-'+name,'线代大纲现场实验、结果追踪和章节衔接',async page=>{
+      await goto(page,'/learn/linear-algebra','linear-algebra');
+      const studio=page.locator('.la-studio'), live=studio.locator('.la-panel:not([hidden])');
+      await live.getByRole('button',{name:'拉宽再推斜',exact:true}).click();
+      assert.deepEqual(await live.locator('.la-steps b').allTextContents(),['(1.9, 1)','(2.3, 1)','(2.3, 1)']);
+      assert.match(await live.locator('.lv-metric').last().innerText(),/1\.9 倍/);
+      await live.locator('details summary').click();assert.ok(await live.locator('details p').isVisible());
+      await live.locator('button[data-phase="2"]').click();assert.match(await live.locator('.lv-metric').last().innerText(),/1 倍/);assert.match(await live.locator('.lv-svg').textContent(),/上一步 · 拉宽后/);
+      await live.locator('button[data-phase="3"]').click();assert.match(await live.locator('.lv-note').innerText(),/没有旋转/);
+      await live.locator('button[data-phase="0"]').click();await overflow(page);await studio.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-65,behavior:'instant'}));await screenshot(page,'geometry-lab-'+name);
+      await studio.getByRole('button',{name:'向量拼合',exact:true}).click();
+      const svg=live.locator('.la-board svg');await svg.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'}));await settleFrames(page);const start=await svg.locator('.la-handle').boundingBox(),size=await svg.boundingBox();
+      await page.mouse.move(start.x+start.width/2,start.y+start.height/2);await page.mouse.down();await page.mouse.move(start.x+start.width/2-size.width*22/360,start.y+start.height/2+size.width*22/360,{steps:4});await page.mouse.up();assert.match(await live.locator('.lv-metric').last().innerText(),/\(2, 0\)/);
+      await studio.getByRole('button',{name:'方格变换',exact:true}).click();assert.equal((await live.locator('.la-steps b').allTextContents())[2],'(2.3, 1)');
+      await live.getByRole('button',{name:'复位',exact:true}).click();assert.equal((await live.locator('.la-steps b').allTextContents())[2],'(2, 1)');
+      await live.locator('.la-open').click();await reader(page,'linear-algebra',0);assert.equal(await page.locator('#secMdBody .la-lab[data-viz="matrix-transform"]').count(),1);
+    },{theme,mobile});
+  }
   await runCase('data', '静态服务器、动态计数与全部 readingMinutes 数据契约', async (page, evidence) => {
     await goto(page, '/learn');
     const responses = await page.evaluate(async () => {

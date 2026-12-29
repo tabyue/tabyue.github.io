@@ -104,6 +104,18 @@ function edgePath() {
         if (mid.size < 2) problems.push(`${id}: 动画全程读数不变`);
       }
     }
+    // 数学回归：复现读者截图，以及投影、降秩和无解边界，不能只看图能否画出来。
+    const check=(ok,msg)=>{if(!ok)problems.push('数学回归：'+msg);};
+    const t=V.defs['matrix-transform'];
+    const mix=t.draw({r:0,s:1.9,h:.4});check(JSON.stringify(mix.steps.map(i=>i[1]))===JSON.stringify(['(1.9, 1)','(2.3, 1)','(2.3, 1)']),'横向拉宽再剪切的三步坐标');
+    check(t.draw({r:90,s:1,h:1}).steps[2][1]==='(-1, 2)','旋转在剪切之后，且方向为逆时针');
+    check(V.defs['la-area'].draw({h:0,s:1}).vals[2].includes('<b>1</b>'),'共线秩为1');
+    check(V.defs['la-project'].draw({angle:0}).vals[0].includes('(2, 0)'),'水平投影');
+    check(V.defs['la-system'].draw({k:1,b:0}).vals[1].includes('无穷多解'),'重合直线');
+    check(V.defs['la-system'].draw({k:1,b:1}).vals[1].includes('无解'),'平行直线');
+    check(V.defs['la-ellipse'].draw({s:0,r:25}).vals[2].includes('∞'),'奇异矩阵条件数');
+    check(V.defs['la-combine'].draw({a:2,b:1}).vals[2].includes('(3, 1)'),'首章线性组合例题');
+    check(V.defs['la-quadratic'].draw({r:90,l:-1}).vals[0].includes('<b>-1</b>'),'竖直方向二次型变号');
     const host = document.getElementById('host');
     for (const [id, tag, v] of cases) {
       const d = V.defs[id];

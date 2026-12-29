@@ -71,7 +71,86 @@
   }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
+  // 线代实验统一使用等比例坐标。绘图原点/尺度也供拖拽反算使用。
+  const LAB_O = [180, 102], TAB = Math.PI / 180;
+  function plane(scale) {
+    const xy = ([x,y]) => [LAB_O[0]+scale*x, LAB_O[1]-scale*y];
+    const seg = (a,b,col,w,dash) => line(...xy(a),...xy(b),col,w,dash);
+    const point = (a,col,r) => dot(...xy(a),col,r);
+    const trace = (pts,col,w,extra) => path(pts.map(xy),col,w,extra);
+    function arrow(a,b,col) {
+      const [x,y]=xy(b), [u,v]=xy(a), ang=Math.atan2(y-v,x-u), len=Math.hypot(x-u,y-v);
+      if(len<2) return dot(x,y,col,2);
+      const r=Math.min(8,len*.45), wing=t=>[x-r*Math.cos(ang+t),y-r*Math.sin(ang+t)];
+      return seg(a,b,col,2.4)+path([wing(-.44),[x,y],wing(.44)],col,2.4);
+    }
+    function area(pts,col) {return '<polygon points="'+pts.map(p=>xy(p).join(',')).join(' ')+'" fill="'+col+'" fill-opacity=".14" stroke="'+col+'" stroke-width="1.4"/>';}
+    function handle(p,col){return '<g class="la-handle" data-lab-handle="1">'+circle(...xy(p),10,col,CARD)+point(p,col,4.5)+'</g>';}
+    let grid='';
+    for(let x=LAB_O[0]%scale;x<=360;x+=scale)grid+=line(x,4,x,200,BD,.8);
+    for(let y=LAB_O[1]%scale;y<=200;y+=scale)grid+=line(4,y,356,y,BD,.8);
+    grid+=line(4,LAB_O[1],354,LAB_O[1],T3,1)+line(LAB_O[0],4,LAB_O[0],200,T3,1);
+    grid+=text(348,LAB_O[1]-6,'x',T2,'middle',11)+text(LAB_O[0]+8,13,'y',T2,null,11)+text(LAB_O[0]-6,LAB_O[1]+13,'0',T2,'end',10)+text(LAB_O[0]+scale,LAB_O[1]+13,'1',T2,'middle',10);
+    return {xy,seg,point,trace,arrow,area,handle,grid};
+  }
+  const deg=(a,r=1)=>[r*Math.cos(a*TAB),r*Math.sin(a*TAB)];
+  const coord=p=>'('+p.map(x=>fmt(x,2)).join(', ')+')';
+  const labCtrl=(k,label,min,max,step,val,unit='')=>({k,label,min,max,step,val,unit});
+  const choice=(label,patch)=>({label,patch});
+
   var DEFS = {
+    'la-combine': {
+      title:'两个方向怎样拼成一个向量？', lab:'线性组合', scale:22, match:/先动手|线性组合|矩阵乘法/,
+      hint:'蓝色是 u=(1,1)，橙色是 v=(1,−1)。拖动合向量的圆点，或分别调整两个系数。',
+      legend:[['u 的分量',P],['v 的分量',A],['合向量',V]], formula:'au + bv = (a+b, a−b)',
+      quiz:['若 a 和 b 同时加 1，终点往哪里走？','横坐标增加 2，纵坐标不变，因为 u+v=(2,0)。'],
+      controls:[labCtrl('a','系数 a',-2,2,.1,2),labCtrl('b','系数 b',-2,2,.1,1)],
+      buttons:[choice('只取 u',{a:1,b:0}),choice('纵向抵消',{a:1,b:1}),choice('反向叠加',{a:1,b:-1})],
+      drag:(x,y)=>({a:(x+y)/2,b:(x-y)/2}),
+      draw(v){const p=plane(this.scale), o=[0,0],u=[v.a,v.a],w=[v.b,-v.b],t=[v.a+v.b,v.a-v.b];
+        return {svg:p.grid+p.area([o,u,t,w],V)+p.seg(w,t,P,1.4,'4 4')+p.arrow(o,u,P)+p.arrow(u,t,A)+p.arrow(o,t,V)+p.handle(t,V),vals:[readout('第一段',coord(u)),readout('第二段',coord(w)),readout('终点',coord(t))],note:fmt(v.a)+'u + ('+fmt(v.b)+')v = '+coord(t)+'。橙色箭头从蓝色箭头的末端出发。'};}
+    },
+    'la-project': {
+      title:'哪一个点离目标最近？', lab:'正交投影', scale:38, match:/正交投影|三、投影|从方程组到最小二乘|子空间的正交/,
+      hint:'目标 b=(2,1) 不动。旋转蓝色直线，看垂足怎样移动，以及虚线残差何时消失。',
+      legend:[['允许方向',P],['目标 b',A],['垂足',V]], formula:'p = (b·u)u，‖u‖ = 1',
+      quiz:['把蓝线调到水平，最短距离是多少？','垂足是 (2,0)，残差是 (0,1)。最短距离为 1，不是目标到原点的距离。'],
+      controls:[labCtrl('angle','直线倾角',-90,90,1,0,'°')],buttons:[choice('水平',{angle:0}),choice('倾斜',{angle:45}),choice('竖直',{angle:90})],
+      drag:(x,y)=>({angle:((Math.atan2(y,x)/TAB+270)%180)-90}),
+      draw(v){const p=plane(this.scale),u=deg(v.angle),b=[2,1],k=2*u[0]+u[1],a=u.map(x=>x*k),r=[2-a[0],1-a[1]],len=Math.hypot(...r),seg=p.seg;
+        let g=p.grid+seg(u.map(x=>-x*6),u.map(x=>x*6),P,1.6)+p.arrow([0,0],b,A)+seg(a,b,V,1.8,'4 3')+p.point(a,V,5);
+        if(len>.3){const h=.19,e=u.map(x=>x*h),f=r.map(x=>x*h/len);g+=p.trace([[a[0]+e[0],a[1]+e[1]],[a[0]+e[0]+f[0],a[1]+e[1]+f[1]],[a[0]+f[0],a[1]+f[1]]],T2,1.2);}
+        return {svg:g+p.handle(u.map(x=>x*2.15),P),vals:[readout('垂足 p',coord(a)),readout('最短距离',fmt(len,3)),readout('残差 · u',fmt(r[0]*u[0]+r[1]*u[1],4))],note:'投影坐标为 '+coord(a)+'，残差与允许方向垂直。这也是一列矩阵的最小二乘解在几何上的含义。'};}
+    },
+    'la-area': {
+      title:'行列式变号时，方格发生了什么？', lab:'有向面积',scale:37, match:/行列式的几何|行列式.*公理|维数定理/,
+      hint:'第一列固定为 (1,0)。改变第二列 (s,h) 的高度和横向偏移，看面积与方向分别由谁决定。',
+      legend:[['第一列',P],['第二列',A],['单位方格的像',V]],formula:'A = [1, s; 0, h]，det A = h',
+      quiz:['只改变 s，不改变 h，面积会改变吗？','不会。底边长度维持 1，高度绝对值不变；改变 s 只会剪切方格。'],
+      controls:[labCtrl('h','有向高度 h',-2,2,.1,1.2),labCtrl('s','剪切偏移 s',-1.5,1.5,.1,.5)],buttons:[choice('翻转',{h:-1,s:.5}),choice('压成线',{h:0,s:.5}),choice('剪切',{h:1,s:1.3})],
+      draw(v){const p=plane(this.scale),a=[1,0],b=[v.s,v.h],o=[0,0];return {svg:p.grid+p.trace([o,a,[1,1],[0,1],o],T3,1.5,' stroke-dasharray="4 4"')+p.area([o,a,[1+v.s,v.h],b],V)+p.arrow(o,a,P)+p.arrow(o,b,A),vals:[readout('det A',fmt(v.h)),readout('面积',fmt(Math.abs(v.h))),readout('秩',v.h===0?1:2)],note:v.h===0?'面积为零，两列落在同一直线上，二维空间被压成一条线。':v.h<0?'面积仍是正数；负号表示原来逆时针的两条基向量变成了顺时针。':'两列保持正向；把高度改成负数，对比几何面积与有向面积。'};}
+    },
+    'la-system': {
+      title:'两条直线能有几个公共点？',lab:'方程组',scale:28,match:/三种解|相容性|方程组到最小二乘/,formula:'y = x；y = kx + b',
+      hint:'蓝线固定。改变橙线的斜率和截距，区分相交、平行和重合三种情形。',legend:[['y = x',P],['y = kx+b',A],['公共点',V]],
+      quiz:['行列式为零时一定无解吗？','不一定。两条平行但不同的直线无解，重合的两条线有无穷多个解。'],
+      controls:[labCtrl('k','斜率 k',-1,2,.5,-.5),labCtrl('b','截距 b',-1,1,.5,1)],buttons:[choice('相交',{k:-1,b:1}),choice('平行',{k:1,b:1}),choice('重合',{k:1,b:0})],
+      draw(v){const p=plane(this.scale),one=v.k!==1,x=one?v.b/(1-v.k):0,sol=one?coord([x,x]):v.b?'无解':'无穷多解';return {svg:p.grid+p.seg([-7,-7],[7,7],P,3.2)+p.seg([-7,-7*v.k+v.b],[7,7*v.k+v.b],A,2,'6 4')+(one?p.point([x,x],V,5):''),vals:[readout('斜率差 1−k',fmt(1-v.k)),readout('公共点',sol)],note:one?'两式相减得 (1−k)x=b，因此公共点唯一。':v.b?'斜率相同、截距不同，两式相减得到矛盾。':'两个方程描述同一条线，线上任一点都满足。'};}
+    },
+    'la-ellipse': {
+      title:'单位圆怎样被矩阵拉成椭圆？',lab:'奇异值',scale:40,match:/SVD 的几何|条件数：|最优低秩|矩阵范数/,
+      hint:'虚线是原来的单位圆。长半轴固定为 2，拖动短半轴，再旋转输出，比较方向和长度。',legend:[['原单位圆',T2],['长半轴',P],['短半轴',A]],formula:'A = R(θ) diag(2, σ₂)',
+      quiz:['只旋转输出，条件数会改变吗？','不会。旋转保持长度；条件数只看两条半轴之比。短半轴为零时矩阵奇异。'],
+      controls:[labCtrl('s','短半轴 σ₂',0,2,.1,.7),labCtrl('r','输出转角 θ',-90,90,1,25,'°')],buttons:[choice('等比放大',{s:2,r:0}),choice('压成线',{s:0,r:25}),choice('细长椭圆',{s:.3,r:55})],
+      draw(v){const p=plane(this.scale),o=[0,0],u=deg(v.r,2),w=deg(v.r+90,v.s),pts=[];for(let i=0;i<=96;i++){const a=2*Math.PI*i/96;pts.push([u[0]*Math.cos(a)+w[0]*Math.sin(a),u[1]*Math.cos(a)+w[1]*Math.sin(a)]);}return {svg:p.grid+'<g stroke-dasharray="4 4">'+circle(...p.xy(o),this.scale,T2)+'</g>'+p.area(pts,V)+p.arrow(o,u,P)+p.arrow(o,w,A),vals:[readout('长半轴 σ₁','2'),readout('短半轴 σ₂',fmt(v.s)),readout('条件数 κ₂',v.s?fmt(2/v.s,2):'∞')],note:v.s?'最强方向拉伸 2 倍，最弱方向拉伸 '+fmt(v.s)+' 倍；短半轴越短，沿它做逆变换时越容易放大误差。':'短半轴消失，单位圆的像是线段。矩阵的秩为 1，不存在普通逆矩阵。'};}
+    },
+    'la-quadratic': {
+      title:'沿不同方向，同一个二次型能否变号？',lab:'二次型',scale:59,match:/二次型的几何|二次型的五种分类|Rayleigh 商/,
+      hint:'沿单位圆选择方向。右侧的值是该方向上的二次型，不是向量长度。',legend:[['单位圆',T2],['选定方向',P]],formula:'q(x,y) = x² + λy²；x²+y² = 1',
+      quiz:['只测到一个方向的 q 大于零，能断定正定吗？','不能。令 λ=−1，水平方向取值为 1，竖直方向取值为 −1。正定要求每个非零向量上都为正。'],
+      controls:[labCtrl('l','纵向系数 λ',-2,2,.1,-1),labCtrl('r','方向角',0,180,1,60,'°')],buttons:[choice('正定',{l:2,r:90}),choice('半正定',{l:0,r:90}),choice('不定',{l:-1,r:90})],
+      draw(v){const p=plane(this.scale),u=deg(v.r),q=u[0]**2+v.l*u[1]**2,type=v.l>0?'正定':v.l<0?'不定':'半正定（非正定）';let g=p.grid;for(let i=0;i<120;i++){const a=deg(i*3),b=deg((i+1)*3),mid=deg(i*3+1.5);g+=p.seg(a,b,mid[0]**2+v.l*mid[1]**2<0?A:V,3);}return {svg:g+p.arrow([0,0],u,P)+p.point(u,P,4),vals:[readout('q(u)',fmt(q,3)),readout('单位圆最小值',fmt(Math.min(1,v.l))),readout('分类',type)],note:'紫色弧段取非负值，橙色弧段取负值。单位圆上的取值介于 '+fmt(Math.min(1,v.l))+' 与 '+fmt(Math.max(1,v.l))+' 之间。'};}
+    },
 
     /* 1 ─ 采样与混叠：ai-infra 采样率分层 */
     'aliasing': {
@@ -606,46 +685,45 @@
 
     /* 16 ─ 线性变换：行列式与条件数（按钮） */
     'matrix-transform': {
-      title: '2D 线性变换与行列式',
-      hint: '切换旋转、缩放、剪切，看单位方格怎么变形、面积为什么只由 det 决定。',
+      title: '一张方格纸，怎样被拉宽、推斜和旋转？', lab:'方格变换', paired:true, match:/矩阵 = 线性映射|几何变换的完整分类|行列式的几何|线性映射：|齐次变换矩阵|定义与几何意义/,
+      hint: '盯住右上角的圆点 P。先点「只剪切」：底边不动，顶边向右滑一格。再点「只旋转」，看整张纸怎样绕原点转动。',
+      legend:[['变换前轮廓（虚线）',T2],['原来的底边',P],['原来的左边',A],['角点 P',V]],
+      formula:'同一把尺 · 每个大格边长为 1', quiz:['只把顶边推斜，纸的面积会变吗？','不会。底边长度和上下两边间的垂直距离都没变；倾斜的边变长，不等于高度变大。'],
       controls: [
-        { k: 'r', label: '旋转', min: 0, max: 180, step: 1, val: 20, unit: '°' },
-        { k: 's', label: '横向缩放 ×10', min: 2, max: 20, step: 1, val: 12, unit: '' },
-        { k: 'h', label: '剪切 ×10', min: -10, max: 10, step: 1, val: 0, unit: '' }
+        labCtrl('s','① 横向拉宽',.2,2,.1,1,'倍'), labCtrl('h','② 顶边推移',-1,1,.1,1,'格'), labCtrl('r','③ 绕原点旋转',-90,180,1,0,'°')
       ],
-      buttons: [{ label: '单位阵', patch: { r: 0, s: 10, h: 0 } },
-                { label: '纯旋转', patch: { r: 45, s: 10, h: 0 } },
-                { label: '强剪切', patch: { r: 0, s: 10, h: 8 } }],
-      draw: function (v) {
-        var a = v.r * Math.PI / 180, sx = v.s / 10, sh = v.h / 10;
-        var c = Math.cos(a), sn = Math.sin(a), cx = 300, cy = 100, R = 52;
-        var M = [sx * c + sh * sn, -sx * sn + sh * c, sn, c];
-        var T = function (x, y) { return [cx + R * (M[0] * x + M[1] * y), cy - R * (M[2] * x + M[3] * y)]; };
-        var g = frame(null, '变换后的基与单位方格');
-        g += line(cx - 120, cy, cx + 160, cy, BD) + line(cx, cy - 90, cx, cy + 90, BD);
-        var o = [[0, 0], [1, 0], [1, 1], [0, 1]].map(function (p) { return T(p[0], p[1]); });
-        g += path([[cx, cy], [cx + R, cy], [cx + R, cy - R], [cx, cy - R], [cx, cy]], T3, 1.2, ' stroke-dasharray="4 4"');
-        g += '<polygon points="' + o.map(function (p) { return fmt(p[0], 1) + ',' + fmt(p[1], 1); }).join(' ') +
-             '" fill="' + P + '" fill-opacity=".25" stroke="' + P + '" stroke-width="2"/>';
-        var e1 = T(1, 0), e2 = T(0, 1);
-        g += line(cx, cy, e1[0], e1[1], A, 2.4) + dot(e1[0], e1[1], A, 4);
-        g += line(cx, cy, e2[0], e2[1], S, 2.4) + dot(e2[0], e2[1], S, 4);
-        g += text(X0 + 8, Y0 + 12, '橙：变换后 e₁', A) + text(X0 + 8, Y0 + 26, '绿：变换后 e₂', S);
-        var det = sx;
-        return { svg: g,
-          vals: [readout('det A', fmt(det, 2)), readout('面积倍率', fmt(Math.abs(det), 2)),
-                 readout('近奇异', det < 0.35 ? '是' : '否')],
-          note: det < 0.35
-            ? '行列式接近 0：某个方向被压扁，逆变换会把该方向的误差放大约 ' + fmt(1 / Math.max(0.05, det), 1) + ' 倍，标定与求逆都会不稳。'
-            : '剪切改变基向量夹角但不改变面积（det 只由缩放项给出）；旋转保持长度和角度，是刚体变换的原型。'
+      buttons:[choice('原样',{s:1,h:0,r:0}),choice('只拉宽',{s:2,h:0,r:0}),choice('只剪切',{s:1,h:1,r:0}),choice('只旋转',{s:1,h:0,r:45}),choice('拉宽再推斜',{s:1.9,h:.4,r:0})],
+      draw(v){
+        const a=v.r*TAB,c=Math.cos(a),s=Math.sin(a),square=[[0,0],[1,0],[1,1],[0,1]], phase=v._phase||0;
+        const atStep=(step,[x,y])=>{if(step===0)return [x,y];const u=v.s*x+(step>=2?v.h*y:0);return step===3?[c*u-s*y,s*u+c*y]:[u,y];};
+        const left=phase?phase-1:0,right=phase||3,before=square.map(p=>atStep(left,p)),after=square.map(p=>atStep(right,p)),final=atStep(3,[1,1]);
+        const all=before.concat(after), xs=all.map(p=>p[0]),ys=all.map(p=>p[1]), lo=[Math.min(...xs),Math.min(...ys)], hi=[Math.max(...xs),Math.max(...ys)];
+        const z=Math.min(68,137/Math.max(1,hi[0]-lo[0]),110/Math.max(1,hi[1]-lo[1]));
+        const panel=(offset,pts,title,ghost)=>{
+          const x0=offset+103-z*(lo[0]+hi[0])/2,y0=96+z*(lo[1]+hi[1])/2, at=([x,y])=>[x0+x*z,y0-y*z];
+          const [xmin,xmax,top,bottom]=[offset+6,offset+200,27,165];let g=text(offset+11,18,title,T2,null,13);
+          for(let i=-8;i<=8;i++){const x=x0+i*z,y=y0-i*z;if(x>=xmin&&x<=xmax)g+=line(x,top,x,bottom,i?BD:T3,i ? .8 : 1.2);if(y>=top&&y<=bottom)g+=line(xmin,y,xmax,y,i?BD:T3,i ? .8 : 1.2);}
+          const poly=pts.map(at);g+='<polygon points="'+poly.map(p=>p.join(',')).join(' ')+'" fill="'+P+'" fill-opacity=".16" stroke="'+P+'" stroke-width="1.7"/>';
+          for(const f of [.25,.5,.75]){const vert=[[f,0],[f,1]],horiz=[[0,f],[1,f]];for(const l of [vert,horiz]){let [u,w]=l.map(p=>atStep(ghost?right:left,p));g+=line(...at(u),...at(w),P,.8);}}
+          if(ghost){g+=path(before.concat([before[0]]).map(at),T2,1.3,' stroke-dasharray="4 3"');const from=at(before[2]),to=poly[2],dx=to[0]-from[0],dy=to[1]-from[1],len=Math.hypot(dx,dy);
+            if(len>15){const ux=dx/len,uy=dy/len,tip=[to[0]-7*ux,to[1]-7*uy];g+=circle(...from,3,T2,CARD)+line(...from,...tip,V,1.8,'3 3')+path([[tip[0]-5*ux-3*uy,tip[1]-5*uy+3*ux],tip,[tip[0]-5*ux+3*uy,tip[1]-5*uy-3*ux]],V,1.6);}}
+
+          g+=line(...poly[0],...poly[1],P,3)+line(...poly[0],...poly[3],A,3)+circle(...poly[2],5,V,CARD)+dot(...poly[2],V,2.4)+dot(...poly[0],T2,2.5);
+          return g+text(offset+103,187,(ghost?'P′ = ':'P = ')+coord(pts[2]),V,'middle',14);
         };
+        const p=after[2],k=v.h===0?'不推移':(v.h>0?'向右推 ':'向左推 ')+fmt(Math.abs(v.h))+' 格';
+        const areas=[1,v.s,v.s,v.s],names=['单位方格','拉宽后','剪切后','旋转后'];
+        return {svg:panel(0,before,phase?'上一步 · '+names[left]:'原来 · 单位方格',false)+line(208,16,208,184,BD,1)+panel(212,after,phase?'这一步 · '+names[right]:'现在 · 变换结果',true),
+          steps:[['横向拉宽 '+fmt(v.s)+' 倍',coord([v.s,1])],[k,coord([v.s+v.h,1])],['绕原点转 '+fmt(v.r)+'°',coord(final)]],
+          vals:[readout('左图面积',fmt(areas[left])+' 平方格'),readout('右图面积',fmt(areas[right])+' 平方格'),readout(phase?'这一步的面积倍率':'总面积倍率 |det A|',fmt(areas[right]/areas[left])+' 倍')],
+          note: phase===1?'这一步只改横坐标：横向距离乘 '+fmt(v.s)+'，纵向不动。':phase===2?'这一步底边不动，高度为 1 的顶边'+k+'。对照左右两张图：形状可以变，面积不变。':phase===3?(v.r===0?'转角是 0°，所以左右完全相同：这一次没有旋转。':'所有角点绕原点以同一角度旋转；边长、夹角和面积保持不变。'):v.s===1&&v.r===0&&v.h!==0?'底边仍在原处；顶边'+(v.h>0?'右':'左')+'移 '+fmt(Math.abs(v.h))+' 格。底和高都没变，所以面积仍是 1。':v.h===0&&v.s===1&&v.r!==0?'旋转时四个角一起绕原点转，边长、直角和面积都不变。虚线是旋转前的位置。':'先拉宽，再沿水平方向推斜，最后整体旋转。只有第一步改变面积：1 × '+fmt(v.s)+' = '+fmt(v.s)+' 平方格。'};
       }
     },
 
     /* 17 ─ 特征值：幂迭代收敛（动画） */
     'eigen': {
-      title: '谱间隙决定收敛速度',
-      hint: '播放动画看幂迭代怎样把任意初始向量转向主特征方向。',
+      title: '谱间隙怎样影响幂迭代？',
+      hint: '从向量 (1,1) 出发，反复乘 diag(1,q)。主方向水平，观察橙色向量逐步靠近它。',
       controls: [
         { k: 'q', label: 'λ₂/λ₁ ×100', min: 10, max: 95, step: 1, val: 60, unit: '' },
         { k: 'n', label: '迭代步数', min: 1, max: 40, step: 1, val: 1, unit: ' 步' }
@@ -654,8 +732,8 @@
       buttons: [{ label: '谱间隙大', patch: { q: 20 } }, { label: '谱间隙小', patch: { q: 95 } }],
       draw: function (v) {
         var q = v.q / 100, n = Math.max(1, v.n), cx = 190, cy = 100, R = 62;
-        var ang = (Math.PI / 2) * (1 - Math.pow(q, n)) + 0.02;
-        var g = frame('迭代步数 k', '方向误差 (λ₂/λ₁)ᵏ');
+        var ang = Math.atan(Math.pow(q,n));
+        var g = frame('迭代步数 k', '夹角正切 (λ₂/λ₁)ᵏ');
         g += curve(function (k) { return Math.pow(q, k); }, 0, 40, 0, 1, T3, 1.6);
         g += line(mx(n, 0, 40), Y0, mx(n, 0, 40), Y1, A, 1, '4 3');
         var bx = cx + R * Math.cos(ang), by = cy - R * Math.sin(ang);
@@ -663,9 +741,9 @@
         g += line(cx, cy, cx + R, cy, P, 2.4) + text(cx + R + 4, cy - 6, '主方向', P);
         g += line(cx, cy, bx, by, A, 2.4) + dot(bx, by, A, 4) + text(X0 + 8, Y0 + 12, '橙：当前迭代向量', A);
         return { svg: g,
-          vals: [readout('方向误差', fmt(Math.pow(q, n), 4)), readout('谱间隙', fmt(1 - q, 2)),
+          vals: [readout('夹角正切', fmt(Math.pow(q, n), 4)), readout('谱间隙', fmt(1 - q, 2)),
                  readout('迭代步数', n)],
-          note: '收敛率只由 λ₂/λ₁ 决定：比值越接近 1，谱间隙越小，需要的迭代步数按 1/(1−λ₂/λ₁) 增长。这也是预训练表征里各向同性约束的意义。'
+          note: '本例当前方向与水平主方向的夹角是 '+fmt(ang/TAB,2)+'°。两分量之比（夹角正切）是 q 的 k 次方；q 越接近 1，靠近得越慢。'
         };
       }
     },
@@ -673,7 +751,7 @@
     /* 18 ─ SVD 低秩近似（按钮） */
     'svd': {
       title: '低秩近似保住了多少能量',
-      hint: '切到不同秩，看奇异值能量和参数量之间的取舍。',
+      hint: '切到不同秩，对比保留的方向数与保留的平方奇异值总量。',
       controls: [{ k: 'r', label: '保留秩 r', min: 1, max: 8, step: 1, val: 3, unit: '' }],
       buttons: [{ label: '秩 1', patch: { r: 1 } }, { label: '秩 3', patch: { r: 3 } },
                 { label: '全秩', patch: { r: 8 } }],
@@ -691,8 +769,8 @@
         g += text(X0 + 8, Y0 + 12, '蓝：保留', P) + text(X0 + 8, Y0 + 26, '灰：丢弃', T3);
         return { svg: g,
           vals: [readout('保留能量', fmt(kept / tot * 100, 1) + '%'),
-                 readout('参数量比', fmt(r / 8 * 100, 1) + '%'), readout('秩', r)],
-          note: '奇异值衰减快时，前几个秩就吃掉大部分 Frobenius 能量；这就是 LoRA / 低秩适配能省参数的原因。衰减慢（各向同性）时低秩近似会直接损失信息。'
+                 readout('保留方向占比', fmt(r / 8 * 100, 1) + '%'), readout('秩', r)],
+          note: '只保留前 r 个奇异方向时，保留能量是前 r 个奇异值平方和占总平方和的比例。这里的 r/8 是方向数占比，不是存储参数量或实测加速比。'
         };
       }
     },
@@ -2725,6 +2803,26 @@
   var SNAP = {};   // uid -> 「设为对照」时记下的读数快照
   var UID = 0;
 
+  function stepHTML(items){return items.map(([name,pos],i)=>'<li><button type="button" data-phase="'+(i+1)+'" aria-pressed="false" onclick="learnLabPhase(this)"><small>0'+(i+1)+'</small><span>'+esc(name)+'</span><b>'+esc(pos)+'</b></button></li>').join('');}
+  window.learnLabPhase=function(el){const box=el.closest('.la-lab');box.dataset.phase=el.dataset.phase;redraw(box);};
+  const featured=[['matrix-transform','方格变换',1],['la-combine','向量拼合',1],['la-project','正交投影',7],['la-ellipse','奇异值',12]];
+  function studio(){
+    const panel=([id,name,n])=>card(id)+'<a class="la-open" data-spa="1" href="/learn/linear-algebra/'+n+'">读第 '+n+' 章：'+name+'相关推导 →</a>';
+    return '<section class="la-studio" aria-label="线性代数图解实验室"><div class="la-studio-head"><div><span class="la-kicker">线性代数 / 动手看</span><h2>图解实验室</h2></div><div class="la-tabs" role="group" aria-label="选择实验">'+featured.map((f,i)=>'<button type="button" data-experiment="'+i+'" aria-pressed="'+(!i)+'" onclick="learnLabSelect(this)">'+f[1]+'</button>').join('')+'</div></div>'+featured.map((f,i)=>'<div class="la-panel" data-panel="'+i+'"'+(i?' hidden':'')+'>'+(i?'':panel(f))+'</div>').join('')+'</section>';
+  }
+  window.learnLabSelect=function(button){
+    const root=button.closest('.la-studio'),i=Number(button.dataset.experiment); if(!root||!featured[i])return;
+    root.querySelectorAll('[data-experiment]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    root.querySelectorAll('.la-panel').forEach(el=>{el.hidden=Number(el.dataset.panel)!==i; if(!el.hidden&&!el.firstChild){const [id,name,n]=featured[i];el.innerHTML=card(id)+'<a class="la-open" data-spa="1" href="/learn/linear-algebra/'+n+'">读第 '+n+' 章：'+name+'相关推导 →</a>';}});
+  };
+  if(typeof document!=='undefined') document.addEventListener('pointerdown',function(e){
+    const h=e.target.closest&&e.target.closest('[data-lab-handle]');if(!h||!e.isPrimary||e.button!==0)return;
+    const svg=h.closest('svg'),box=h.closest('.la-lab'),d=DEFS[box.dataset.viz],id=e.pointerId;if(!d.drag)return;
+    function move(ev){if(ev.pointerId!==id)return;const ctm=svg.getScreenCTM();if(!ctm)return;const p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(ctm.inverse());const vals=d.drag((p.x-LAB_O[0])/d.scale,(LAB_O[1]-p.y)/d.scale);
+      for(const [k,v] of Object.entries(vals)){const inp=box.querySelector('input[type="range"][data-k="'+k+'"]');inp.value=clamp(v,+inp.min,+inp.max);}redraw(box);}
+    function end(ev){if(ev.pointerId!==id)return;svg.removeEventListener('pointermove',move);svg.removeEventListener('lostpointercapture',end);}
+    e.preventDefault();svg.setPointerCapture(id);svg.addEventListener('pointermove',move);svg.addEventListener('lostpointercapture',end);
+  });
   function card(id, opts) {
     var d = DEFS[id];
     if (!d) return '<div class="learn-viz lv-missing">交互图解「' + esc(id) + '」尚未注册</div>';
@@ -2767,6 +2865,11 @@
     var r;
     try { r = d.draw(init, opts || {}); r.svg = stripUnusedLegendBg(r.svg); }
     catch (e) { r = { svg: '', vals: [], note: '组件初始化失败：' + e.message }; }
+    if (d.lab) {
+      const legends=d.legend.map(([name,color])=>'<span><i style="--ink:'+color+'"></i>'+esc(name)+'</span>').join('');
+      const presets=d.buttons.map((b,j)=>{const on=Object.keys(b.patch).every(k=>init[k]===b.patch[k]);return '<button type="button" class="lv-btn'+(on?' on':'')+'" aria-pressed="'+on+'" data-i="'+j+'" onclick="learnVizPreset(this)">'+esc(b.label)+'</button>';}).join('');
+      return '<article class="learn-viz la-lab" data-viz="'+id+'" data-uid="'+uid+'"><header class="la-head"><span class="la-kicker">几何实验 / '+esc(d.lab)+'</span><div class="lv-title">'+esc(d.title)+'</div><p class="lv-hint">'+esc(d.hint)+'</p></header><div class="la-work"><div class="la-board"><div class="la-formula">'+esc(d.formula)+'</div><svg class="lv-svg" viewBox="0 0 '+(d.paired?'418 198':'360 204')+'" role="img" aria-label="'+esc(d.title)+'">'+r.svg+'</svg><div class="la-legend">'+legends+'</div></div><div class="la-desk"><div class="la-subhead">调整参数</div><div class="lv-controls">'+ctrl+'</div><div class="la-subhead">试一组条件</div><div class="lv-actions">'+presets+'</div><div class="la-tools"><button type="button" class="lv-btn" data-act="snapshot" onclick="learnVizAction(this)">记下对照值</button><button type="button" class="lv-btn" data-act="defaults" onclick="learnVizAction(this)">复位</button></div></div></div>'+(r.steps?'<div class="la-stepbar"><span>点一步，单独看 P 怎样移动</span><button class="lv-btn" type="button" aria-pressed="true" data-phase="0" onclick="learnLabPhase(this)">看全过程</button></div><ol class="la-steps" aria-label="跟踪右上角 P">'+stepHTML(r.steps)+'</ol>':'')+'<div class="lv-readouts">'+r.vals.join('')+'</div><div class="lv-diff" hidden></div><p class="lv-note">'+esc(r.note)+'</p><details class="la-quiz"><summary>先猜一猜：'+esc(d.quiz[0])+'</summary><p>'+esc(d.quiz[1])+'</p></details></article>';
+    }
     return '<div class="learn-viz" data-viz="' + id + '" data-uid="' + uid + '"' +
       (anim ? ' data-anim="1"' : '') + '>' +
       '<div class="lv-head"><span class="lv-badge">交互图解</span><span class="lv-title">' + esc(d.title) +
@@ -2844,9 +2947,12 @@
     if (tl) v._t = (+tl.value) / Math.max(1, +tl.max);
     var opts = OPTS[uid] || {};
     if (opts.topics) v._topic = opts.activeTopic || 0;
+    if(d.paired) v._phase=Number(box.dataset.phase)||0;
     var r;
     try { r = d.draw(v, opts); r.svg = stripUnusedLegendBg(r.svg); }
     catch (e) { r = { svg: '', vals: [], note: '计算失败：' + e.message }; }
+    const steps=box.querySelector('.la-steps'); if(steps && r.steps){steps.querySelectorAll('button').forEach((b,i)=>{b.querySelector('span').textContent=r.steps[i][0];b.querySelector('b').textContent=r.steps[i][1];});box.querySelectorAll('[data-phase]:is(button)').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.phase===(+box.dataset.phase||0))));}
+    if(d.lab) box.querySelectorAll('.lv-btn[data-i]').forEach(b=>{const patch=d.buttons[+b.dataset.i].patch, on=Object.keys(patch).every(k=>v[k]===patch[k]);b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
     box.querySelector('.lv-svg').innerHTML = r.svg;
     box.querySelector('.lv-readouts').innerHTML = r.vals.join('');
     box.querySelector('.lv-note').textContent = r.note;
@@ -2884,6 +2990,7 @@
     });
     var b = list[+el.getAttribute('data-i')];
     if (!b) return;
+    if(d.paired)box.dataset.phase='0';
     box.querySelectorAll('.lv-btn[data-i]').forEach(function (x) { x.classList.remove('on'); });
     el.classList.add('on');
     if (b.patch && b.patch._topic !== undefined) opts.activeTopic = b.patch._topic;
@@ -2935,6 +3042,7 @@
       showDiff(box); return;
     }
     if (act === 'defaults') {
+      if(d.paired)box.dataset.phase='0';
       (d.controls || []).forEach(function (c) {
         var inp = box.querySelector('.lv-controls input[type="range"][data-k="' + c.k + '"]');
         if (inp) inp.value = c.val;
@@ -2999,7 +3107,8 @@
     var md = root.querySelector('#secMdBody');
     if (!md) return;
     var heads = [].slice.call(md.querySelectorAll('h2,h3,h4,h5,h6'));
-    var place = function (html, frac) {
+    var place = function (html, frac, target) {
+      if(target){target.insertAdjacentHTML('afterend',html);return;}
       if (heads.length) {
         var i = Math.min(heads.length - 1, Math.max(0, Math.round((heads.length - 1) * frac)));
         heads[i].insertAdjacentHTML('afterend', html);
@@ -3025,8 +3134,9 @@
       var hi = Math.min(heads.length - 1, Math.max(0, Math.round((heads.length - 1) * frac)));
       var opts = {};
       if (topics) opts.topics = topics;
-      if (heads.length) opts.section = (heads[hi].textContent || '').trim().slice(0, 34);
-      place(card(id, opts), frac);
+      const matched=modId==='linear-algebra' && DEFS[id].match && heads.find(h=>DEFS[id].match.test(h.textContent));
+      if (heads.length) opts.section = ((matched||heads[hi]).textContent || '').trim().slice(0, 34);
+      place(card(id, opts), frac, matched);
     });
     // 本章图解导航：把实际挂上的卡（含正文内联标记）按 DOM 顺序列成一条可跳转的目录
     var cards = [].slice.call(root.querySelectorAll('.learn-viz[data-viz]'));
@@ -3076,7 +3186,7 @@
     md.insertAdjacentElement('beforebegin', bar);
   }
 
-  window.LEARN_VIZ = { defs: DEFS, ids: IDS, card: card, update: update, action: action,
+  window.LEARN_VIZ = { defs: DEFS, ids: IDS, studio: studio, card: card, update: update, action: action,
                        preset: preset, number: number, jump: jump, decorate: decorate, redraw: redraw };
   window.learnVizUpdate = update;
   window.learnVizAction = action;
