@@ -1,6 +1,136 @@
 {
- "lastUpdated": "2026-12-28T08:40",
+ "lastUpdated": "2026-12-29T08:40",
  "papers": [
+ {
+  "id": "p592",
+  "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
+  "authors": "Yiran Guan, Cheng Wang, Yuhan Liu, Pei Fu, Zhenbo Luo, Jian Luan, et al.",
+  "venue": "arXiv 2026（cs.CV）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.41456",
+  "github": "https://github.com/H-EmbodVis/Uspace",
+  "tags": [
+   "流式空间推理",
+   "在线三维重建",
+   "原生 MLLM",
+   "StreamLink",
+   "应答时机"
+  ],
+  "category": "世界模型 / 空间感知",
+  "difficulty": "高级",
+  "tldr": "一个 4B 原生多模态大模型在一次因果前向里同时解码逐帧稠密深度与相机位姿、回答空间问题并决定何时开口；几何监督反过来提升空间推理，单 GPU 每帧约 33 ms。",
+  "keyInsights": [
+   "把 3D 重建与空间推理收进同一个 MLLM：预测头直接从隐藏状态解码每帧稠密深度与相机位姿，模型用同一批状态回答问题、并随帧到达决定应答时机，无需外挂几何模块",
+   "StreamLink 在视觉编码器的早期引入时间建模，让每帧 token 进入 LLM 前先与历史帧建立对应，补齐标准 ViT 逐帧独立处理与在线几何依赖跨帧匹配之间的缺口",
+   "Uspace-4B 在 Co3Dv2 位姿上追平流式重建模型 CUT3R、在 KITTI 视频深度上超过它；同一份权重 VSI-Bench 达 74.2，Stream3D-Bench 应答时机准确率 96.1%，单 GPU 每帧约 33 ms"
+  ],
+  "impact": "给「几何量该从哪里进模型」提供了可核对的答案：深度与位姿不再是独立模块的输出，而是与语言推理共享隐藏状态的监督信号。这与本轮 p594 的 SE(3) 关键位姿引导、p595 的抓取位姿规范化构成从感知几何到动作几何的连续谱，也把本站「手眼标定与坐标变换」「视觉伺服与 6D 位姿估计」两章的坐标系链直接接到模型内部。",
+  "addedDate": "2026-12-29"
+ },
+ {
+  "id": "p593",
+  "title": "SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model for Generalizable Robot Manipulation",
+  "authors": "Wenzhi He, Yang Li",
+  "venue": "AAAI 2027 / arXiv 2026（cs.RO, cs.CV）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40948",
+  "github": null,
+  "tags": [
+   "3D 高斯泼溅",
+   "数据引擎",
+   "环境多样性",
+   "离线重组合",
+   "跨环境泛化"
+  ],
+  "category": "数据生成 / 世界模型",
+  "difficulty": "高级",
+  "tldr": "把静态视觉环境与动态机器人-物体交互解耦：3DGS 场景一次生成、物理交互种子只采集一次，随后离线重组合复用到多个环境，单张 H20 每样本 3.2 秒。",
+  "keyInsights": [
+   "核心洞察是解耦：视觉环境多样性由 3DGS 生成式世界模型负责，物理上成立的机器人-物体交互种子只采集一次，再以低成本离线环境重组合复用到多个场景，避免每换一个背景就重跑交互",
+   "单张 H20 GPU 上离线重组合每样本 3.2 秒，相对 2D 世界模型 Cosmos 3 给出 2076.8 倍边际加速；构建 SplatWorlds-1K 共 1116 个 3DGS 操作环境，并给出覆盖四类未见环境来源的 SplatWorlds-Benchmark",
+   "用 SplatWorlds 数据训练的 π0.5 在跨环境评测平均成功率 82.7%（RoboSplat 最优设置 72.4%）；叠加有限真实数据后，真机成功率从 72.2% 提升到 91.1%"
+  ],
+  "impact": "把「数据不够」拆成「环境不够」与「交互不够」两笔账，且给出可复用的边际成本口径：环境可以批量合成，交互种子必须物理自洽。它与 n1170 DM1-Flash 的 1564 项仿真任务 + 专家接管纠错、p595 的数字孪生重渲染是同一条思路的三个切面。",
+  "addedDate": "2026-12-29"
+ },
+ {
+  "id": "p594",
+  "title": "EquiKey: Object-Centric SE(3)-Equivariant Keypose Guidance for One-Shot VLA Adaptation",
+  "authors": "Zhian Su, Wei Yu, Yicheng Ma, Xidan Zhang, Weijie Kong, Huixu Dong",
+  "venue": "ICLR 2027 / arXiv 2026（cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40587",
+  "github": null,
+  "tags": [
+   "SE(3) 等变",
+   "单次示教适配",
+   "关键位姿",
+   "层次化 VLA",
+   "几何归纳偏置"
+  ],
+  "category": "VLA / 少样本适配",
+  "difficulty": "高级",
+  "tldr": "通用 VLA 认得物体、会复用动作，却推不出精确的三维构型；EQUIKEY 从单条示教预测稀疏 SE(3) 等变关键位姿序列，作为冻结 EQUIKEY-VLA 的高层几何目标。",
+  "keyInsights": [
+   "把一次示教适配拆成两层：物体中心的 SE(3)-等变关键位姿预测器给出稀疏、几何上正确的关键位姿序列，冻结的 keypose-conditioned VLA 策略再基于最新观测生成稠密连续动作",
+   "执行时关键位姿序列按时间调度为高层几何目标，形成「几何归纳偏置 + 预训练语义与视觉运动能力」的接口，不改动 VLA 权重即可适配新任务",
+   "RoboTwin 2.0 的 10 个单次示教 OOD 任务上，Easy / Hard 平均成功率 77.1% / 76.9%，比最强 VLA 基线高 42.5 / 44.6 个百分点、比最强任务专用适配基线高 26.5 / 33.6 个百分点；真机单次 Task-OOD 达 73.3%（最强基线 18.3%）"
+  ],
+  "impact": "给出了「几何量以什么粒度传给策略」的一个明确答案：不是每帧位姿，而是稀疏关键位姿。与 p592 从隐藏状态解码位姿、p595 把抓取位姿规范化成名义抓取，一起构成位姿接口的三种粒度；本站「手眼标定与坐标变换实战」的 AX=XB 与 SE(3) 指数映射正是这套接口的数学底座。",
+  "addedDate": "2026-12-29"
+ },
+ {
+  "id": "p595",
+  "title": "Virtual Hand: Test-Time Grasp Canonicalization for Sim-Trained VLAs in Precision Insertion",
+  "authors": "Kai Pei, Jiaqi Shan, Boyu Yang, Chencheng Wu, Siqi Zhang, Jiakang Wang, et al.",
+  "venue": "RA-L 投稿 / arXiv 2026（cs.RO）",
+  "date": "2026-12-23",
+  "arxiv": "https://arxiv.org/abs/2612.40013",
+  "github": null,
+  "tags": [
+   "精密插入",
+   "测试时规范化",
+   "数字孪生",
+   "手部偏移",
+   "Sim-to-Real"
+  ],
+  "category": "Sim-to-Real / 精密操作",
+  "difficulty": "高级",
+  "tldr": "与其重训策略，不如把真实抓取重渲染成示教中的名义抓取：数字孪生替代相机图像绕过外观差异，真实夹爪旋转对齐零件，孪生把动作映射回真机。",
+  "keyInsights": [
+   "明确指出仿真微调 VLA 用于精密插入时的两个 gap：外观 gap，以及长零件被放大的 in-hand offset；直接旋转夹爪让零件对齐插座会失败，因为旋转后的夹爪对策略是分布外输入",
+   "Virtual Hand 用估计位姿重建的数字孪生替代相机图像，真实夹爪旋转到对齐姿态，孪生却按示教的名义抓取重渲染机械臂，并把孪生动作映射回真机，使任意抓取在策略看来都是分布内",
+   "在仿真中 45 度手部倾斜下成功率 99%（抓取随机化策略在同角度降到 34%）；两项 2.5 mm 径向间隙的真机任务共 120 次试验成功率 90.8%，无扰动抓取时把 π0.5 从相机图像的 17.5% 提升到 95%"
+  ],
+  "impact": "把 sim-to-real 从「再采数据再训练」改写成测试时的坐标规范化问题，本质是一套可逆的位姿映射与重渲染契约。与 p594 的 SE(3) 关键位姿、n1170 的统一末端执行器坐标系互相印证：跨本体与跨抓取的泛化，越来越多地靠坐标系约定而非更多参数来解决。",
+  "addedDate": "2026-12-29"
+ },
+ {
+  "id": "p596",
+  "title": "Obs2Act: Co-Evolving Reusable Tools and Task Experience from Structured Execution Feedback",
+  "authors": "Weiyao Zhang, Guojin Zhong, Yue Han, Qirong Wen, Yunbo Tao, Shikun Yang, et al.",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-24",
+  "arxiv": "https://arxiv.org/abs/2612.40783",
+  "github": null,
+  "tags": [
+   "工具共进化",
+   "结构化执行反馈",
+   "Blackboard",
+   "失败归因",
+   "上下文预算"
+  ],
+  "category": "具身 Agent / 经验复用",
+  "difficulty": "高级",
+  "tldr": "把执行经验按职能拆成文本策略记忆与可自检的可执行感知工具：共享 Blackboard 只传紧凑状态线索，回合后回溯把规划短板写成教训、把感知缺陷修成工具。",
+  "keyInsights": [
+   "指出既有 agentic 方法把轨迹压成文本、感知与控制原语却固定不变，因而无法真正计算 3D 几何或跨视觉、触觉与力的接触判据；长程任务里多轮视觉日志还会撑爆上下文并混淆上游规划错误与局部感知缺陷",
+   "共享 Blackboard 逐子任务记录目标、关键观测、决策、动作与验证结果，只转发紧凑状态线索；回合结束的回溯复盘把这些记录蒸馏成文本策略教训，并驱动 tool maker 合并或修复带自检的感知工具",
+   "三项真机任务、三轮共进化使总体成功率相对文本记忆基线提升 40 个百分点、摊到每次成功试验的 token 降 44.3%；冻结后的工具与记忆在相机与物体扰动下保持鲁棒，零样本迁移到未见视触觉任务，并使 Qwen3.8 Flash Next 在接触密集插入上成功率提高 60 个百分点；结构化交接让上下文输入 token 降超 80%"
+  ],
+  "impact": "把「经验复用」从文本摘要推进到可执行工具的固化与修复，且给出失败归因与上下文预算两条可核对指标。它与 n1174 的技能分享平台、n1178 的原子技能库正好形成论文—产品—现场三方对照，也是本站具身 Agent 模块工具粒度与状态归属章节的直接延伸。",
+  "addedDate": "2026-12-29"
+ },
  {
   "id": "p587",
   "title": "ORIGIN-0: Embracing Action-Centric Physical AI Pretraining",
@@ -15996,5 +16126,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 565
+ "totalItems": 570
 }

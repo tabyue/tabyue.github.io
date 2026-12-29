@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-28T08:40",
+ "lastUpdated": "2026-12-29T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,110 @@
   }
  ],
  "projects": [
+ {
+  "id": "os464",
+  "name": "H-EmbodVis/Uspace：把流式空间推理与在线三维重建收进一个原生 MLLM 的官方实现",
+  "github": "https://github.com/H-EmbodVis/Uspace",
+  "organization": "H-EmbodVis",
+  "org": "H-EmbodVis",
+  "category": "perception",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 77,
+  "description": "2026-12-17 创建、12-25 推送，Python，星标 77，Apache-2.0 许可，是 p592《One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction》的官方代码仓，项目主页 h-embodvis.github.io/Uspace/。Uspace 在一次因果前向中让预测头从 MLLM 隐藏状态直接解码逐帧稠密深度与相机位姿，并用同一批状态回答空间问题、决定随帧到达的应答时机，不需要外挂几何模块；StreamLink 在视觉编码器早期加入时间建模，令每帧 token 进入 LLM 前先与历史帧建立对应。Uspace-4B 在 Co3Dv2 位姿上追平 CUT3R、在 KITTI 视频深度上超过它，同一权重 VSI-Bench 74.2、Stream3D-Bench 应答时机 96.1%，单 GPU 每帧约 33 ms。对本站读者，这是把「手眼标定与坐标变换」里的相机位姿与深度反投影从离线标定过程变成模型内部可监督量的一个可复现落点。",
+  "features": [
+   "从隐藏状态并行解码稠密深度、相机位姿与空间问答的原生 MLLM",
+   "StreamLink 早期跨帧时间建模与在线因果推理",
+   "几何监督与空间指令数据混合训练，几何监督反哺推理",
+   "Co3Dv2 / KITTI / VSI-Bench / Stream3D-Bench 评测口径与 33 ms 单帧预算"
+  ],
+  "tags": [
+   "流式空间推理",
+   "在线三维重建",
+   "原生 MLLM",
+   "官方实现",
+   "位姿与深度"
+  ],
+  "addedDate": "2026-12-29"
+ },
+ {
+  "id": "os465",
+  "name": "DAVIAN-Robotics/PointmapVLA：以机器人基坐标系点图看度量三维的 VLA，开放权重与三个基准微调评测",
+  "github": "https://github.com/DAVIAN-Robotics/PointmapVLA",
+  "organization": "DAVIAN-Robotics",
+  "org": "DAVIAN-Robotics",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "未声明",
+  "stars": 6,
+  "description": "2026-10-14 创建、12-28 推送，Python，星标 6，GitHub 许可字段为 NOASSERTION（本站记「未声明」，不臆测具体协议）。仓库自述为 PointmapVLA：以机器人基坐标系下的 pointmap 让 VLA 看见度量三维，公开代码、checkpoints，以及 LIBERO、LIBERO-Plus 与 RoboCasa 的微调与评测流程；topics 覆盖 3d-perception、flow-matching、pointmap、qwen、robocasa、vision-language-action。价值在于把「度量三维」显式绑定到机器人基坐标系而非相机坐标系：这与本站手眼标定章节的坐标系链、以及 p594 的物体中心 SE(3) 关键位姿恰好构成两种坐标约定——一个把观测放进基坐标系，一个把目标位姿放进物体中心系。",
+  "features": [
+   "robot-base-frame pointmap 作为度量三维观测接口",
+   "公开 checkpoints 与 LIBERO / LIBERO-Plus / RoboCasa 微调评测脚本",
+   "flow matching 动作生成与 Qwen 系列骨干",
+   "3D 感知与 VLA 端到端训练的对照入口"
+  ],
+  "tags": [
+   "度量三维",
+   "pointmap",
+   "基坐标系",
+   "LIBERO",
+   "官方权重"
+  ],
+  "addedDate": "2026-12-29"
+ },
+ {
+  "id": "os466",
+  "name": "slotworld/slotworld：面向机器人学习的快速物体中心世界模型",
+  "github": "https://github.com/slotworld/slotworld",
+  "organization": "slotworld",
+  "org": "slotworld",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 11,
+  "description": "2026-12-22 创建并推送，Python，星标 11，MIT 许可，仓库自述为 SlotWorld: A Fast Object-Centric World Model for Robot Learning。命名与设计都指向「以物体为中心的槽位表征 + 快速潜空间预测」这条路线：把场景拆成可复用的物体槽，再在潜空间里预测交互后果，避免逐像素重建的算力开销。与本轮 p593 SplatWorlds 的 3DGS 环境重组合形成有趣对照——后者解耦静态视觉环境与动态交互种子，前者解耦物体表征与时间演化；os467 TwinTrial 则专门质疑「世界模型预测得准」是否等于「能给策略打分」。三者合起来是训练数据生成、潜空间建模与评测契约三段。",
+  "features": [
+   "物体中心槽位表征与快速潜动力学预测",
+   "面向机器人学习的轻量世界模型实现",
+   "MIT 许可，代码与模型结构可自由复用",
+   "与 3DGS 数据引擎、世界模型评测协议构成对照实验三件套"
+  ],
+  "tags": [
+   "物体中心",
+   "世界模型",
+   "潜空间预测",
+   "快速推理",
+   "MIT"
+  ],
+  "addedDate": "2026-12-29"
+ },
+ {
+  "id": "os467",
+  "name": "robbyant-research/TwinTrial：相关性不等于一致性，把世界模型重审为机器人策略评测器",
+  "github": "https://github.com/robbyant-research/TwinTrial",
+  "organization": "robbyant-research",
+  "org": "robbyant-research",
+  "category": "data-tools",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 8,
+  "description": "2026-12-24 创建、12-27 推送，Python，星标 8，Apache-2.0 许可，是《Correlation Is Not Agreement: Rethinking World Models as Robot Policy Evaluators》的官方代码：包含世界模型推理与 TwinTrial 评测协议。标题本身就是一条可核对的统计口径：预测与真值的相关系数高，不代表对两个策略谁更强的排序判断一致；用于策略选择时该看的是逐样本一致率、排序翻转率与置信区间，而不是全局相关。这条口径对本站评测类内容尤为关键，也与 p596 Obs2Act 的「验证结果写进 Blackboard」、n1172 的按节拍量化考核构成从单次试验到统计判据的完整链条。",
+  "features": [
+   "世界模型推理与 TwinTrial 评测协议的官方实现",
+   "区分相关性与逐样本一致性两类判据",
+   "可直接接入策略排序、翻转率与置信区间统计",
+   "为世界模型作为评测器提供可复核实验入口"
+  ],
+  "tags": [
+   "世界模型评测",
+   "相关性陷阱",
+   "逐样本一致性",
+   "官方实现",
+   "统计口径"
+  ],
+  "addedDate": "2026-12-29"
+ },
  {
   "id": "os460",
   "name": "choiszt/context-for-vla：453 个策略的跨层上下文受控实验，规划器权重、标注与训练曲线全公开",
@@ -12038,5 +12142,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 450
+ "totalItems": 454
 }

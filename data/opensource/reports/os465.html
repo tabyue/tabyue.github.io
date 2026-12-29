@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAVIAN-Robotics/PointmapVLA：以机器人基坐标系点图看度量三维的 VLA，开放权重与三个基准微调评测 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">DAVIAN-Robotics/PointmapVLA：以机器人基坐标系点图看度量三维的 VLA，开放权重与三个基准微调评测 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="davian-roboticspointmapvla-vla">DAVIAN-Robotics/PointmapVLA：以机器人基坐标系点图看度量三维的 VLA，开放权重与三个基准微调评测</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/DAVIAN-Robotics/PointmapVLA">https://github.com/DAVIAN-Robotics/PointmapVLA</a>  </p>
+<p><strong>Stars</strong>: 6 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-29  </p>
+<p><strong>组织</strong>: DAVIAN-Robotics  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-29</p>
+</blockquote>
+<hr />
+<h2 id="_2">把度量三维绑定到基坐标系</h2>
+<p>DAVIAN-Robotics/PointmapVLA 于 2026-10-14 创建、12-28 推送，Python，星标 6，GitHub 许可字段为 NOASSERTION（本站记「未声明」，不臆测具体协议）。仓库自述为 PointmapVLA：让 VLA 通过机器人基坐标系下的 pointmap 看见度量三维，公开代码、checkpoints，以及 LIBERO、LIBERO-Plus 与 RoboCasa 的微调与评测流程。topics 覆盖 3d-perception、flow-matching、pointmap、qwen、robocasa、vision-language-action。</p>
+<p>对本站读者，它最值得注意的不是又多了一种三维输入，而是坐标约定的显式选择：pointmap 建在 robot-base frame 下，观测与动作因此共用同一个度量参照。这与「手眼标定与坐标变换实战」章的坐标系链直接对应——如果内参反投影、手眼矩阵与工具系没对齐，度量三维反而会把标定误差直接送进策略。</p>
+<h2 id="_3">与论文侧的呼应</h2>
+<p>n1170 的 DM1-Flash 用统一末端执行器坐标系、以相对位姿变化描述动作来支持跨机型迁移；p594 的 EQUIKEY 把关键位姿放在物体中心系。三者分别选择了基坐标系、末端坐标系与物体中心系，恰好构成一张坐标约定对照表。</p>
+<hr />
+<h2 id="_4">从图像到动作的条件链</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>内容</th>
+<th>可核对量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>观测</td>
+<td>RGB 与由深度/几何得到的基坐标系 pointmap</td>
+<td>点云尺度、坐标原点、外参标定</td>
+</tr>
+<tr>
+<td>骨干</td>
+<td>Qwen 系列多模态模型</td>
+<td>输入 token、视觉 token 预算</td>
+</tr>
+<tr>
+<td>动作头</td>
+<td>flow matching 生成连续动作块</td>
+<td>采样步数、动作块长度</td>
+</tr>
+<tr>
+<td>评测</td>
+<td>LIBERO / LIBERO-Plus / RoboCasa</td>
+<td>成功率、跨任务与跨场景划分</td>
+</tr>
+<tr>
+<td>开放物</td>
+<td>代码与 checkpoints</td>
+<td>权重版本、微调脚本、评测复现</td>
+</tr>
+</tbody>
+</table>
+<h2 id="pointmap">为什么是 pointmap 而不是体素</h2>
+<p>pointmap 给每个像素一个三维坐标，保持了图像结构与传感器视锥的一致性，便于与视觉 token 对齐；体素则要额外决定分辨率与占用编码。代价是它对深度与外参误差敏感，需要把本站视觉伺服章的位姿误差传播口径引入评测：注入可控外参扰动，看成功率衰减斜率，才知道度量三维带来的收益有多少是真几何、多少只是数据增强。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.40587">EquiKey: Object-Centric SE(3)-Equivariant Keypose Guidance for One-Shot VLA Adaptation</a></strong> — 物体中心系的关键位姿接口，与基坐标系 pointmap 构成坐标约定对照。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40013">Virtual Hand: Test-Time Grasp Canonicalization for Sim-Trained VLAs in Precision Insertion</a></strong> — 讨论名义抓取与真实抓取之间的可逆映射及位姿误差传播。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.41456">One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction</a></strong> — 从隐藏状态解码度量深度与相机位姿，提供另一类几何来源。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40948">SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model</a></strong> — 以 3DGS 场景批量生成视觉环境多样性，与度量三维输入互补。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/DAVIAN-Robotics/PointmapVLA
+cd PointmapVLA
+# 许可字段为 NOASSERTION：商用与再分发前先核对仓库 LICENSE 原文
+# 克隆后先读 README，确认 checkpoint 下载、pointmap 生成所需深度与外参、
+# 以及 LIBERO / LIBERO-Plus / RoboCasa 三个评测入口的数据准备步骤
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>固定一个基准与一个 checkpoint，复现最小一组成功率，记录随机种子与动作块长度；</li>
+<li>打印 pointmap 的坐标原点与尺度单位，确认与机器人基坐标系约定一致；</li>
+<li>注入小幅外参平移与旋转扰动，比较扰动前后成功率，得到几何输入的灵敏度；</li>
+<li>再扫 flow matching 的采样步数，分离动作头精度与观测质量的影响。</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>6</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-10-14 / 2026-12-28</td>
+</tr>
+<tr>
+<td>主语言</td>
+<td>Python</td>
+</tr>
+<tr>
+<td>许可</td>
+<td>未声明（GitHub: NOASSERTION）</td>
+</tr>
+<tr>
+<td>开放物</td>
+<td>代码、checkpoints、三套微调与评测流程</td>
+</tr>
+</tbody>
+</table>
+<p>仓库未在描述中给出具体成功率数值，本站不替它填写；评测口径以 README 中 LIBERO、LIBERO-Plus 与 RoboCasa 的脚本说明为准。星标数取自 GitHub API 核验时点，会随时间变化。</p>
+<hr />
+<h2 id="_8">与邻近条目的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>PointmapVLA（os465）</th>
+<th>Uspace（os464）</th>
+<th>SlotWorld（os466）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入形态</td>
+<td>基坐标系 pointmap</td>
+<td>视频帧流</td>
+<td>物体中心槽位</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>flow matching 动作块</td>
+<td>深度、位姿、空间问答</td>
+<td>潜空间预测</td>
+</tr>
+<tr>
+<td>坐标约定</td>
+<td>robot-base frame</td>
+<td>相机系相对位姿</td>
+<td>无显式世界坐标</td>
+</tr>
+<tr>
+<td>主用途</td>
+<td>端到端 VLA 训练评测</td>
+<td>在线重建与推理</td>
+<td>快速世界模型</td>
+</tr>
+</tbody>
+</table>
+<p>把三者放在一张表里，容易看出「坐标约定」是接口设计而非实现细节：p595 的抓取规范化之所以有效，正是因为它把真实抓取可逆地映回名义坐标系。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

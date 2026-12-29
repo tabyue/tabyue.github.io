@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>robbyant-research/TwinTrial：相关性不等于一致性，把世界模型重审为机器人策略评测器 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">robbyant-research/TwinTrial：相关性不等于一致性，把世界模型重审为机器人策略评测器 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="robbyant-researchtwintrial">robbyant-research/TwinTrial：相关性不等于一致性，把世界模型重审为机器人策略评测器</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/robbyant-research/TwinTrial">https://github.com/robbyant-research/TwinTrial</a>  </p>
+<p><strong>Stars</strong>: 8 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-29  </p>
+<p><strong>组织</strong>: robbyant-research  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-29</p>
+</blockquote>
+<hr />
+<h2 id="_2">相关性不等于一致性</h2>
+<p>robbyant-research/TwinTrial 于 2026-12-24 创建、12-27 推送，Python，星标 8，Apache-2.0 许可，是《Correlation Is Not Agreement: Rethinking World Models as Robot Policy Evaluators》的官方代码，包含世界模型推理与 TwinTrial 评测协议。</p>
+<p>标题本身就是一条可核对的统计口径：世界模型预测与真值的相关系数高，不代表它对两个策略谁更强的排序判断一致。把世界模型当评测器时，关心的是逐样本一致率、排序翻转率与置信区间，而不是全局相关。这条口径对本站评测类内容尤其关键——n1172 的车间试点按节拍量化考核、p596 的 Blackboard 记录验证结果，最终都要落到「判对了吗」而不是「像不像」。</p>
+<hr />
+<h2 id="_3">从预测误差到评测判据</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>世界模型推理</td>
+<td>给定轨迹与动作预测未来观测</td>
+<td>预测误差、逐样本残差</td>
+</tr>
+<tr>
+<td>策略打分</td>
+<td>用预测结果给候选策略排序</td>
+<td>预测分与真值分</td>
+</tr>
+<tr>
+<td>一致性判据</td>
+<td>检查排序与判定是否吻合</td>
+<td>一致率、翻转率、置信区间</td>
+</tr>
+<tr>
+<td>协议</td>
+<td>TwinTrial 成对试验</td>
+<td>配对设计、显著性</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_4">为什么要用配对设计</h2>
+<p>策略评测的方差主要来自初始状态、物体位姿与环境扰动。若两组策略在不同初始状态上比较，差异会被状态噪声淹没；成对试验让两个策略共享同一初始条件，把比较变成配对差值的统计问题。这与本站概率统计章的配对 t 检验、McNemar 检验以及 Wilson 区间是同一套工具：先固定配对，再谈显著。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.40783">Obs2Act: Co-Evolving Reusable Tools and Task Experience from Structured Execution Feedback</a></strong> — 用 Blackboard 的验证结果做失败归因，是逐样本判据在 Agent 侧的对应物。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40948">SplatWorlds: Scaling Visual Environment Diversity with 3D Gaussian Splatting World Model</a></strong> — 提供跨四类未见环境来源的 SplatWorlds-Benchmark，可作为配对试验的场景来源。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40013">Virtual Hand: Test-Time Grasp Canonicalization for Sim-Trained VLAs in Precision Insertion</a></strong> — 120 次真机试验报成功率，适合讨论二项比例区间与样本量。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40587">EquiKey: Object-Centric SE(3)-Equivariant Keypose Guidance for One-Shot VLA Adaptation</a></strong> — 报 Easy/Hard 两组成功率与百分点差，可与配对判据对照。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/robbyant-research/TwinTrial
+cd TwinTrial
+# Apache-2.0；克隆后先读 README，确认世界模型推理入口、
+# TwinTrial 配对试验的配置格式与一致率/翻转率统计脚本
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>用同一批初始状态跑两个已知强弱的策略，先验证协议能恢复已知排序；</li>
+<li>同时计算全局相关系数与逐样本一致率，找一组「相关高但翻转多」的案例，把差别可视化；</li>
+<li>用配对差值给一致率与翻转率做区间估计，报置信区间而非单点；</li>
+<li>再换一轮初始状态重复，检查结论是否稳定；若不稳定，先扩样本而不是调模型。</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>8</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-24 / 2026-12-27</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / Apache-2.0</td>
+</tr>
+<tr>
+<td>开放物</td>
+<td>世界模型推理 + TwinTrial 评测协议</td>
+</tr>
+</tbody>
+</table>
+<p>仓库描述未给具体一致率或翻转率数值，本站不替它补；星标与推送时间取 GitHub API 核验时点。</p>
+<hr />
+<h2 id="_8">与邻近条目的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>TwinTrial（os467）</th>
+<th>SplatWorlds（p593）</th>
+<th>Obs2Act（p596）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对象</td>
+<td>世界模型作为评测器</td>
+<td>世界模型作为数据引擎</td>
+<td>工具与经验作为记忆</td>
+</tr>
+<tr>
+<td>判据</td>
+<td>逐样本一致率、排序翻转率</td>
+<td>每样本重组成本、跨环境成功率</td>
+<td>成功率、摊薄 token、归因</td>
+</tr>
+<tr>
+<td>统计工具</td>
+<td>配对设计与区间估计</td>
+<td>边际成本之比</td>
+<td>Blackboard 验证结果</td>
+</tr>
+</tbody>
+</table>
+<p>三者共同指向一件事：本轮五项工作都在把「看起来更好」改写成可复核的判据。本站「视觉伺服与 6D 位姿估计」章的误差传播与 Wilson 区间，正好是这些判据的数学底座。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

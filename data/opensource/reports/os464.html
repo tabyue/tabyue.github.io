@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H-EmbodVis/Uspace：把流式空间推理与在线三维重建收进一个原生 MLLM 的官方实现 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">H-EmbodVis/Uspace：把流式空间推理与在线三维重建收进一个原生 MLLM 的官方实现 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="h-embodvisuspace-mllm">H-EmbodVis/Uspace：把流式空间推理与在线三维重建收进一个原生 MLLM 的官方实现</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/H-EmbodVis/Uspace">https://github.com/H-EmbodVis/Uspace</a>  </p>
+<p><strong>Stars</strong>: 77 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-29  </p>
+<p><strong>组织</strong>: H-EmbodVis  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-29</p>
+</blockquote>
+<hr />
+<h2 id="_2">一个模型、两类输出</h2>
+<p>H-EmbodVis/Uspace 是 p592《One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction》的官方实现，2026-12-17 创建、12-25 推送，Python，星标 77，Apache-2.0，项目主页 h-embodvis.github.io/Uspace/。仓库对应 Uspace-4B：预测头从 MLLM 隐藏状态直接解码逐帧稠密深度与相机位姿，模型用同一批状态回答空间问题并决定帧到达时的应答时机，不依赖外挂几何模块。</p>
+<p>它值得进开源板块的原因不是又一个 MLLM，而是把几何量放回了模型内部：本站「手眼标定与坐标变换实战」章把像素到关节角拆成内参反投影、手眼矩阵与逆运动学三段，Uspace 则让深度与位姿成为隐藏状态的可监督输出。两者坐标约定一旦对齐，就能把离线标定链与在线几何推理放在同一张图里讨论。</p>
+<h2 id="_3">先看什么</h2>
+<p>摘要报告 Uspace-4B 在 Co3Dv2 位姿上追平 CUT3R、在 KITTI 视频深度上超过它，同一权重 VSI-Bench 达 74.2、Stream3D-Bench 应答时机 96.1%，单 GPU 每帧约 33 ms。复现时先确认评测脚本的输入帧率与应答时机标注口径，再看是否提供去掉深度头、去掉位姿头、去掉 StreamLink 的消融配置。</p>
+<hr />
+<h2 id="_4">从因果流到共享状态</h2>
+<table>
+<thead>
+<tr>
+<th>环节</th>
+<th>作用</th>
+<th>对应可核对量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视频帧流</td>
+<td>逐帧到达的 RGB 输入</td>
+<td>帧率、单帧时延</td>
+</tr>
+<tr>
+<td>StreamLink</td>
+<td>视觉编码器早期跨帧对应</td>
+<td>消融后的位姿误差</td>
+</tr>
+<tr>
+<td>MLLM 隐藏状态</td>
+<td>推理与几何共享的表征</td>
+<td>探针、遮挡下的问答</td>
+</tr>
+<tr>
+<td>深度头 / 位姿头</td>
+<td>解码稠密深度与相机位姿</td>
+<td>KITTI 深度、Co3Dv2 位姿</td>
+</tr>
+<tr>
+<td>问答与应答时机</td>
+<td>用同一状态回答、决定何时开口</td>
+<td>VSI-Bench、Stream3D-Bench</td>
+</tr>
+</tbody>
+</table>
+<p>标准 ViT 逐帧独立编码，在线重建却依赖跨帧匹配，StreamLink 把对应关系的建立提前到 token 进入 LLM 之前。几何监督与空间指令数据混合训练，作者发现几何监督反过来提升空间推理；这是架构上最需要消融验证的因果主张。</p>
+<h2 id="_5">与相邻仓库的分工</h2>
+<p>os465 PointmapVLA 把度量三维绑定到机器人基坐标系，是「观测放在哪个系」的选择；Uspace 输出的是相机位姿与深度，是「几何量从哪一层解码」的选择。p594 的 EQUIKEY 进一步把关键位姿放进物体中心系。三者不冲突，但混用坐标系会直接产生末端位姿错误。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.41456">One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction</a></strong> — 本仓库配套论文，原生 MLLM 统一流式空间推理与在线三维重建。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40587">EquiKey: Object-Centric SE(3)-Equivariant Keypose Guidance for One-Shot VLA Adaptation</a></strong> — 把几何量写成物体中心关键位姿的接口，与本仓库的相机位姿输出互补。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.40013">Virtual Hand: Test-Time Grasp Canonicalization for Sim-Trained VLAs in Precision Insertion</a></strong> — 测试时把观测与动作一起规范化到名义抓取，讨论位姿估计误差如何传到末端。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.41448">Motion World Models for Robot Control</a></strong> — 联合预测 RGB、像素运动与相对深度，给「几何量该不该显式进控制」提供另一条路线。</li>
+</ul>
+<hr />
+<h2 id="_6">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/H-EmbodVis/Uspace
+cd Uspace
+# Apache-2.0；克隆后先读 README 与项目主页，确认 Uspace-4B 权重下载方式、
+# 几何指令数据与空间指令数据的混合比例、以及四个评测集的入口脚本
+</code></pre>
+<h2 id="_7">建议的验收顺序</h2>
+<ol>
+<li>先跑最小一组的流式重建：固定帧率，核对单帧时延是否落在约 33 ms 量级，并记录显存峰值；</li>
+<li>再跑空间问答，确认 VSI-Bench 的评测脚本与论文使用同一划分，避免把闭卷知识题混进几何推理；</li>
+<li>做三组消融：去深度头、去位姿头、去 StreamLink，同时报重建指标与 VSI-Bench，检验「几何监督反哺推理」；</li>
+<li>若要把输出接到机器人，先明确相机系、机器人基坐标系与工具系的约定，再套用本站手眼标定章的链式变换。</li>
+</ol>
+<hr />
+<h2 id="_8">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>77</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-17 / 2026-12-25</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / Apache-2.0</td>
+</tr>
+<tr>
+<td>模型规模</td>
+<td>Uspace-4B</td>
+</tr>
+<tr>
+<td>单帧时延</td>
+<td>单 GPU 约 33 ms</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">论文侧的关键数字</h2>
+<p>Co3Dv2 位姿追平 CUT3R、KITTI 视频深度超过 CUT3R；VSI-Bench 74.2 为对比空间 MLLM 中最好；Stream3D-Bench 应答时机准确率 96.1%。这些是论文口径，本站不替仓库补未发布的复现结果。33 ms 约合 30 帧每秒，已接近常见相机帧率，意味着几何头不能依赖离线批处理。</p>
+<hr />
+<h2 id="_10">与邻近条目的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>Uspace（os464）</th>
+<th>PointmapVLA（os465）</th>
+<th>SplatWorlds（p593）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>几何量来源</td>
+<td>MLLM 隐藏状态解码</td>
+<td>机器人基坐标系点图</td>
+<td>3DGS 生成式世界模型</td>
+</tr>
+<tr>
+<td>主要用途</td>
+<td>在线问答与重建</td>
+<td>度量三维条件下的 VLA</td>
+<td>批量合成训练环境</td>
+</tr>
+<tr>
+<td>时间尺度</td>
+<td>逐帧因果流</td>
+<td>单次观测</td>
+<td>离线数据生产</td>
+</tr>
+<tr>
+<td>典型读数</td>
+<td>位姿/深度误差、应答时机</td>
+<td>基准成功率</td>
+<td>每样本重组成本、跨环境成功率</td>
+</tr>
+</tbody>
+</table>
+<p>三者合起来覆盖「在线几何—动作条件—离线资产」三段；os467 TwinTrial 则专门检验把世界模型当评测器时的统计口径是否成立。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
