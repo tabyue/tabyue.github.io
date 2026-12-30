@@ -66,7 +66,8 @@ function edgePath() {
           cases.push([id, `${c.k}=${val}`, v]);
         }
       });
-      if (d.anim) cases.push([id, 'anim-end', Object.assign({}, base)]);
+      if(id.startsWith('bench-'))(d.buttons||[]).forEach(b=>cases.push([id,b.label,{...base,...b.patch}]));
+      if (d.anim) cases.push([id, 'anim-end', Object.assign({}, base,d.anim.k?{[d.anim.k]:d.anim.to}:{})]);
     }
     // 预设按钮 / 动画必须真的改变读数，否则「可切换」「动画」只是装饰
     for (const id of V.ids) {
@@ -116,6 +117,11 @@ function edgePath() {
     check(V.defs['la-ellipse'].draw({s:0,r:25}).vals[2].includes('∞'),'奇异矩阵条件数');
     check(V.defs['la-combine'].draw({a:2,b:1}).vals[2].includes('(3, 1)'),'首章线性组合例题');
     check(V.defs['la-quadratic'].draw({r:90,l:-1}).vals[0].includes('<b>-1</b>'),'竖直方向二次型变号');
+    // 对照可独立验算的结果，不将“图能画”误当成教学数值正确。
+    const value=(id,v,i)=>{const e=document.createElement('div');e.innerHTML=V.defs['bench-'+id].draw(v).vals[i];return e.querySelector('b').textContent;};
+    for(const [id,v,i,expected] of [
+      ['limit',{d:4,n:4},2,'第 5 项'],['secant',{h:.05},1,'2.05'],['secant',{h:0},1,'未定义'],['base-rate',{p:1},2,'7.5%'],['sharing',{n:2,copy:0},0,'9'],['sharing',{n:2,copy:1},0,'2'],['loop',{n:3},1,'7'],['evidence',{n:15},1,'15 个百分点'],['datum',{b:2,d:0},2,'0 mm'],['arm',{a:0,b:90},1,'(10, 8)'],['step',{tau:200,t:200},1,'63.2 rad/s'],['inertia',{I:.2,t:.5},2,'0.125 rad'],['divider',{r:20},2,'2.2 V'],['depth',{u:60,z:2},1,'0.2 m'],['kernel',{n:9,m:0},1,'6'],['kernel',{n:2,m:1},1,'63'],['return',{g:.5},2,'相同'],['rollout',{n:7,k:3,e:.1},2,'7.1'],['window',{n:3,w:2},1,'跨回合'],['sync',{drop:1,time:0},2,'-35 ms'],['sync',{drop:1,time:1},2,'5 ms'],['budget',{q:19},2,'未超时'],['budget',{q:20},2,'超时'],['integrate',{n:4},1,'0 m'],['tasklog',{n:2,ok:1},1,'待验证'],['drive',{l:0,r:.1},1,'0.25 rad'],['sgd',{eta:.125},2,'0'],['history',{n:5,k:2},0,'4、5'],['domain',{w:.25,u:.75},2,'区间内'],['chunk',{k:4,n:4},1,'2 步']])check(value(id,v,i)===expected,id+' 期望 '+expected);
+    const attached=new Set(Object.values(map).flat());for(const id of V.ids.filter(k=>k.startsWith('bench-')))check(attached.has(id),id+' 没有实际章节');
     const host = document.getElementById('host');
     for (const [id, tag, v] of cases) {
       const d = V.defs[id];
@@ -126,7 +132,12 @@ function edgePath() {
         problems.push(`${id} ${tag}: draw 返回结构异常`); continue;
       }
       if (/NaN|Infinity|undefined/.test(r.svg + r.vals.join('') + r.note)) problems.push(`${id} ${tag}: 数值异常`);
-      host.innerHTML = '<svg class="lv-svg" viewBox="0 0 640 200">' + r.svg + '</svg>';
+      const view=d.lab?(d.paired?'418 198':'360 204'):'640 200';
+      host.innerHTML = '<svg class="lv-svg" viewBox="0 0 '+view+'">' + r.svg + '</svg>';
+      if(id.startsWith('bench-')){
+        const xml=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+r.svg+'</svg>','image/svg+xml');if(xml.querySelector('parsererror'))problems.push(`${id} ${tag}: SVG XML 无效`);
+        for(const t of host.querySelectorAll('text')){const b=t.getBBox();if(b.x<-.5||b.x+b.width>360.5||b.y<-.5||b.y+b.height>204.5)problems.push(`${id} ${tag}: 文字出界「${t.textContent}」`);}
+      }
       const ts = [...host.querySelectorAll('text')].map(t => ({ s: t.textContent, b: t.getBBox() }));
       for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) {
         const a = ts[i].b, b = ts[j].b;

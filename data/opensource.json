@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-29T08:40",
+ "lastUpdated": "2026-12-30T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,110 @@
   }
  ],
  "projects": [
+ {
+  "id": "os468",
+  "name": "Chujie-Wang/S2Ctrl：让 VLA 不停车地听 VLM 建议的推测式引导官方实现",
+  "github": "https://github.com/Chujie-Wang/S2Ctrl",
+  "organization": "Chujie-Wang",
+  "org": "Chujie-Wang",
+  "category": "framework",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 3,
+  "description": "2026-12-27 创建，Python，星标 3，MIT 许可，是 p598《S²Ctrl: Speculative Steering for Non-Blocking VLA Control》的官方代码，项目主页 chujie-wang.github.io/S2Ctrl/。核心主张是把「VLM 慢推理」与「VLA 高频控制」拆成互不阻塞的两个进程：VLA 连续执行动作，独立 VLM 做异步前瞻推理，仅训练 1.71M 参数的跨时间语义对齐（CTSA）模块，按当前执行状态选择性采纳外部引导，两个基座模型都冻结。论文在 LIBERO 与 LIBERO-Pro 的 10000 对配对回合上报告四类泛化扰动平均成功率 +3.31 个百分点、位置与任务扰动 +7.15 个百分点，CTSA 消融把有害干预降低 90.4%，并称可跨 VLM 与 VLA 实现迁移而无需重训。对本站读者，这个仓库把「上层规划器如何不打断控制环」写成了一个可复现的最小实现，正好衔接训练推理优化章的异步推理与具身 Agent 的时间尺度分工。",
+  "features": [
+   "VLA 执行与 VLM 异步前瞻推理双进程、控制环不阻塞",
+   "仅 1.71M 参数可训练的跨时间语义对齐模块",
+   "按当前执行状态选择性采纳引导，消融降 90.4% 有害干预",
+   "LIBERO / LIBERO-Pro 四类泛化扰动配对评测与项目主页"
+  ],
+  "tags": [
+   "推测式引导",
+   "非阻塞控制",
+   "跨时间语义对齐",
+   "官方实现",
+   "异步推理"
+  ],
+  "addedDate": "2026-12-30"
+ },
+ {
+  "id": "os469",
+  "name": "coco401/RoboNCAP：把「机器人会不会为人手刹车」做成可复现评测工具箱",
+  "github": "https://github.com/coco401/RoboNCAP",
+  "organization": "coco401",
+  "org": "coco401",
+  "category": "data-tools",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 0,
+  "description": "2026-12-28 创建，Python，MIT 许可，是 p601《RoboNCAP: Would Your Robot Brake for a Hand?》的官方工具箱，用于验证 Core 350 结果、准备手部资产与接入机器人策略，配套还有中英双语项目站 coco401/RoboNCAP-Project。协议把汽车安全评估的三件工具搬进操作任务：标准化遭遇、配对对照、评分受最弱项限制；RoboNCAP Mini 用 594 次合格路径遭遇测八个无屏蔽 VLA 策略，Core 350 是覆盖 28 个 LIBERO 任务的冻结开发集，用来检查任务完成率如何掩盖直接载荷与由物体、电器介导的机制事件。仓库描述未给具体分数或星标数据，本站不替它补；星标与推送时间取 GitHub API 核验时点。对本站读者，这是少见的「安全不是加一层急停、而是先定义遭遇与评分」的开源实现，可直接作为具身 Agent 安全约束章的实验素材。",
+  "features": [
+   "Core 350 结果验证脚本与 28 个 LIBERO 任务开发集",
+   "手部资产准备与机器人策略接入接口",
+   "标准化遭遇、配对对照、最弱项受限评分三件套",
+   "配套中英双语项目站与任务视频说明"
+  ],
+  "tags": [
+   "安全评测",
+   "标准化遭遇",
+   "配对对照",
+   "间接风险",
+   "官方工具箱"
+  ],
+  "addedDate": "2026-12-30"
+ },
+ {
+  "id": "os470",
+  "name": "RoboFlywheel-com/RoboFlywheel-Articulation：40 万铰接资产、500 类的程序化生成底座",
+  "github": "https://github.com/RoboFlywheel-com/RoboFlywheel-Articulation",
+  "organization": "RoboFlywheel-com",
+  "org": "RoboFlywheel-com",
+  "category": "simulation",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 19,
+  "description": "2026-11-18 创建，Python，星标 19，Apache-2.0 许可，是 RoboFlywheel 数据底座的铰接资产生成组件 RFW-A（arXiv:2610.40333）：以 Agentic 程序化生成方式产出覆盖 500 个类别的 40 万铰接资产。RoboFlywheel 组织下还有 RoboFlywheel-World、RoboFlywheel-Sim、RoboFlywheel-Soft、RoboFlywheel-Recipe 等仓库，分别对应世界生成、跨引擎仿真、可变形物体与配比配方；本轮 p600 的论文把这一套设施统一进「治理一次、混合多次」的模块化管线，聚合超 156500 小时多源数据并以 4B VLA 代理模型量化每条数据决策的效果。对本站读者，选择性复用别人已经生成的铰接资产，比自己从零搭一套场景生成脚本更接近真实的数据工程；与 n1183 政策列出的动作捕捉、仿真合成、UMI、真机遥操四类采集方式可对照阅读。",
+  "features": [
+   "40 万铰接资产、500 个类别的 Agentic 程序化生成",
+   "与 RoboFlywheel-World / Sim / Soft / Recipe 组成可组合设施",
+   "支撑 p600 治理一次、混合多次的数据管线与仿真资产层",
+   "Apache-2.0 开放权重与生成代码"
+  ],
+  "tags": [
+   "铰接资产",
+   "程序化生成",
+   "仿真资产",
+   "数据飞轮",
+   "跨引擎设施"
+  ],
+  "addedDate": "2026-12-30"
+ },
+ {
+  "id": "os471",
+  "name": "wangyenjen/MimicNow：用世界模型课程把大规模运动跟踪压到分钟级",
+  "github": "https://github.com/wangyenjen/MimicNow",
+  "organization": "wangyenjen",
+  "org": "wangyenjen",
+  "category": "locomotion",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 363,
+  "description": "2026-12-23 创建，Python，星标 363，Apache-2.0 许可，是《MimicNow: Full-Coverage, Large-Scale Motion Tracking in Minutes via World-Model Curricula》（arXiv:2612.39768）的官方实现。核心是用世界模型课程组织大规模运动跟踪，把以往按天计的动作模仿训练压到分钟级，并保持对大规模动作库的覆盖率社区已围绕它产出多个适配仓库：DYHAI/Uni-MimicNow-Community 用一个机器人条件化策略覆盖 13 种异构人形机器人，DYHAI/Q1-MimicNow-Community 与 t1-mimicnow-community 分别适配 QyroTech Q1、T1 Pro 并公开权重与评测。这与本轮 n1187 周报里天工 3.0 部件装配、Figure 部署 400 台机器人做强化学习构成同一条工程线索：本体数量上去了，训练与评测必须能按新本体快速重跑。本站机器人动力学、人形全身栈两章的运动跟踪与仿真验证流程，可用这个仓库作为可运行入口。",
+  "features": [
+   "世界模型课程驱动的全覆盖大规模运动跟踪",
+   "分钟级训练与官方权重、评测脚本",
+   "社区已适配 13 种异构人形本体与 Q1 / T1 Pro",
+   "Apache-2.0 开源，配套论文 arXiv:2612.39768"
+  ],
+  "tags": [
+   "运动跟踪",
+   "世界模型课程",
+   "人形本体",
+   "分钟级训练",
+   "社区适配"
+  ],
+  "addedDate": "2026-12-30"
+ },
  {
   "id": "os464",
   "name": "H-EmbodVis/Uspace：把流式空间推理与在线三维重建收进一个原生 MLLM 的官方实现",
@@ -12142,5 +12246,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 454
+ "totalItems": 458
 }

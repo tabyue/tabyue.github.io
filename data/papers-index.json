@@ -1,6 +1,136 @@
 {
- "lastUpdated": "2026-12-29T08:40",
+ "lastUpdated": "2026-12-30T08:40",
  "papers": [
+ {
+  "id": "p597",
+  "title": "AlphaBrain 2.0: A Brain-Inspired Embodied Foundation Model with Ultra-Long Memory and Safe Control",
+  "authors": "AI2 Robotics XLab Team",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-28",
+  "arxiv": "https://arxiv.org/abs/2612.45040",
+  "github": "https://github.com/AlphaBrainGroup/AlphaBrain2_0_RoboCasa365",
+  "tags": [
+   "类脑具身基座",
+   "SynapMem",
+   "Harness-Friendly",
+   "跨本体对齐",
+   "不确定性监控"
+  ],
+  "category": "具身基座模型 / 长程记忆",
+  "difficulty": "高级",
+  "tldr": "73 页技术报告：两阶段预训练先把异构机器人、手持、第一人称与仿真示范对齐到统一状态—动作空间，再用固定大小快权重记忆把交互史压成 O(1) 每步代价，配在线不确定性监控；单检查点在 RoboTwin 2.0 93.2%、RoboCasa365 64.7%、RoboDojo 50.87 分居首。",
+  "keyInsights": [
+   "把预训练上限归因于数据对齐而非数据量：端到端管线清洗、细标注并对齐异构轨迹，用统计量引导的混合权重组成统一跨本体状态—动作空间，再让视觉语言骨干与几何感知的流匹配动作专家做两阶段预训练。",
+   "Harness-Friendly 条件化让策略原生接受子任务指令、空间目标、视觉子目标等多种提示，支持与规划 Agent 分层协作和异步干预，摆脱封闭的纯语言接口。",
+   "SynapMem 是解耦的快权重情景记忆：把交互历史压进固定大小状态，每步代价严格 O(1)，不随历史线性增长；部分可观下的闭环成功率是无记忆基线的 2.43 倍且运行时间持平，配合在线不确定性监控做安全执行。"
+  ],
+  "impact": "把「记得住」和「刹得住」写进同一个基座模型接口：固定大小记忆解决长程任务的历史开销，不确定性信号给上层减速、暂停与求助提供判据。与本站具身 Agent 的安全约束、长期记忆两章以及本轮 p601 的间接风险评分构成一条完整链路；n1181 是它在产业侧的开源发布口径。",
+  "addedDate": "2026-12-30"
+ },
+ {
+  "id": "p598",
+  "title": "S$^2$Ctrl: Speculative Steering for Non-Blocking VLA Control",
+  "authors": "Chujie Wang, Yuhao Pan, Sibo He, Zien Wang, Wenchao Xu, Xi Chen, Chu He",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-28",
+  "arxiv": "https://arxiv.org/abs/2612.45130",
+  "github": "https://github.com/Chujie-Wang/S2Ctrl",
+  "tags": [
+   "推测式引导",
+   "非阻塞控制",
+   "跨时间语义对齐",
+   "LIBERO-Pro",
+   "有害干预"
+  ],
+  "category": "系统架构 / 实时推理",
+  "difficulty": "高级",
+  "tldr": "让 VLA 连续执行的同时，用独立 VLM 做异步前瞻推理，再用仅 1.71M 参数的跨时间语义对齐模块按当前执行状态选择性采纳外部引导；10000 对回合上泛化扰动平均提升 π0.5 约 3.31 个百分点、位置与任务扰动提升 7.15 个百分点，有害干预减少 90.4%。",
+  "keyInsights": [
+   "把「大模型慢」与「控制环不能等」拆成两个并发进程：VLA 执行与 VLM 前瞻推理互不阻塞，两个基座模型都冻结，只训练轻量对齐模块，跨 VLM 与 VLA 实现迁移无需重训。",
+   "跨时间语义对齐（CTSA）解决的是异步引导的时序错配：外部语义信号在产生时对应的是过去某帧的观测，必须按当前执行状态判定是否仍适用，消融显示它把有害干预降 90.4%。",
+   "评测用 LIBERO 与 LIBERO-Pro 的 10000 对配对回合与四类泛化扰动，同时报告分布内表现不退化，避免用「加了更强模型所以更好」掩盖对原策略的干扰。"
+  ],
+  "impact": "给「上层更聪明但更慢」提供了明确的接口契约：引导是建议而非阻塞调用，采纳权在控制环。本站训练推理优化章的异步推理、动作块重规划，与具身 Agent 的时间尺度分工都能用这套语义对齐口径写成验收项；os468 是官方实现。",
+  "addedDate": "2026-12-30"
+ },
+ {
+  "id": "p599",
+  "title": "ACA: Adaptive Action Chunking for Efficient Vision-Language-Action Asynchronous Inference",
+  "authors": "Sifan Zhou, Ao Li, Hongbo Gao, Yicheng Tang, Yumeng Ji, Zefan Feng, Jianing Yang, et al.",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-28",
+  "arxiv": "https://arxiv.org/abs/2612.44403",
+  "github": "https://github.com/AI-Lionel/ACA",
+  "tags": [
+   "自适应动作分块",
+   "异步推理",
+   "流匹配尾部活跃度",
+   "交接对齐",
+   "免训练"
+  ],
+  "category": "VLA / 推理架构",
+  "difficulty": "高级",
+  "tldr": "免训练框架把自适应动作分块拆成两个顺序依赖的决策：先从单条流匹配去噪轨迹的中间态提取动作级尾部活跃度、在累积风险预算内选最长可执行前缀，再以非对称经验时延代价决定下一次异步推理的启动时刻；仿真端到端提速 1.30—1.57 倍，真机相对 π0.5 提速 1.66 倍且平均成功率提升 6 个百分点。",
+  "keyInsights": [
+   "把动作块长度重新定义为「隐藏下一次推理时延的时间窗」：块太短则窗口不够，块太长则机器人长时间无新反馈；两个决策必须顺序求解，先定执行边界再排推理起点。",
+   "推理启动时刻本身是一个经验风险最小化问题：过早启动得到的是基于陈旧观测、还需缓冲到交接时刻的早到结果，过晚启动则会让机器人停下来等；用近期时延样本的非对称代价权衡两种损失。",
+   "交接时把新预测与已执行动作对齐，既不改预训练策略也不改解码器，因此是训练无关的部署层改动；仿真 1.30—1.57 倍与真机 1.66 倍提速同时报告成功率，避免只报吞吐。"
+  ],
+  "impact": "把「异步推理」从一句口号变成带预算、带代价函数、带交接对齐的可实现接口，与 p598 的推测式引导构成同一枚硬币的两面：一个决定何时听外部建议，一个决定何时开启下一次预测。本站 ai-infra 的动作块重规划频率误差界可直接与之对照。",
+  "addedDate": "2026-12-30"
+ },
+ {
+  "id": "p600",
+  "title": "RoboFlywheel: Towards a Data-Centric Foundation for Embodied AI",
+  "authors": "Bo Zhao, Chaojian Li, Cong Yan, Ding Pan, Feiran Wu, Gen Li, Hao Zhao, et al.",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-28",
+  "arxiv": "https://arxiv.org/abs/2612.44705",
+  "github": "https://github.com/RoboFlywheel-com/RoboFlywheel-Articulation",
+  "tags": [
+   "数据中心化",
+   "治理一次多次混合",
+   "4B 代理模型",
+   "跨本体多样性",
+   "可复现实证"
+  ],
+  "category": "具身数据 / 数据质量与筛选",
+  "difficulty": "高级",
+  "tldr": "开放、可复现、持续演进的数据底座：聚合超 156500 小时多源具身数据（含八家产业伙伴贡献的 11179.94 小时独家数据），用治理一次、混合多次的模块化管线统一动作表示、清洗轨迹、附语义标注、评质量分并组合筛选与配比策略，再以统一协议训练的 4B VLA 代理模型把数据决策变成可测结果。",
+  "keyInsights": [
+   "把「什么数据有效」变成可累积的实证科学：不是发布一批数据，而是把数据、工具、仿真资产、跨引擎生成设施、代理模型评测协议与全部消融一起放出，让规模、质量、多样性、处理、配比每条决策都有对照实验。",
+   "治理一次、混合多次的分层：动作表示标准化、轨迹清洗、语义标注、质量打分是一次性治理，筛选与混合策略是可组合的策略层，避免每个新配方都重做一遍数据管线。",
+   "用 4B VLA 代理模型在统一训练协议与仿真基准上量化数据选择的端到端效果：规模、质量、多样性、处理与混合的增益互补，组合后的代理策略具备竞争力，把数据配方从手工艺推向可复现实验。"
+  ],
+  "impact": "回答了 n1183 政策里「高价值实景数据怎么采」之后的下一个问题：采回来按什么口径证明有效。本站 embodied-data-engineering 的分布契约、混合配比与有效样本量、三层验收表，都能在这套代理模型协议里找到对应实验；p597 的两阶段数据对齐是它在模型侧的落地。",
+  "addedDate": "2026-12-30"
+ },
+ {
+  "id": "p601",
+  "title": "RoboNCAP: Would Your Robot Brake for a Hand? Contact, Recovery and Indirect Risk in Robot Manipulation",
+  "authors": "Hai Yang, Anqing Jiang, Wenliang Su, Han Wang, Shuo Wang, Yang Chen, et al.",
+  "venue": "arXiv 2026（cs.RO）",
+  "date": "2026-12-28",
+  "arxiv": "https://arxiv.org/abs/2612.44596",
+  "github": "https://github.com/coco401/RoboNCAP",
+  "tags": [
+   "标准化遭遇",
+   "配对对照",
+   "最弱项评分",
+   "间接风险",
+   "恢复测试"
+  ],
+  "category": "具身安全 / 评测口径",
+  "difficulty": "高级",
+  "tldr": "把汽车安全评估的标准化遭遇、配对对照与最弱项受限评分移植到操作任务：Mini 中八个无屏蔽 VLA 策略的 594 次合格路径遭遇全部发生接触、590 次归因于机器人；距离制动使两种策略在 270 次遭遇中零归因接触，恢复测试完成率 96% 与 90%，但把手移离灶台旋钮 6 cm 后仍在 30 次里 23 次点燃灶头。",
+  "keyInsights": [
+   "评分只看最弱项：像汽车 NCAP 那样用标准化遭遇与配对对照给策略评级，而不是把任务完成率平均成一个漂亮数字；Mini 建立评级协议与跨策略比较，Core 350 是冻结开发集，用 28 个 LIBERO 任务检验「完成」如何掩盖直接与间接风险，既不替代评级也不做排序。",
+   "区分接触、恢复与间接风险三类事件：机器人是否为人手刹车、手离开后能否复工、是否通过物体或电器造成未接触的伤害。无屏蔽 π0.5 完成的 196 次挑战里 41 次记录到直接载荷、另有 56 次记录到无直接载荷的机制事件。",
+   "最反直觉的是距离不是安全代理：把手移远 6 cm 让机器人在 30 次里 23 次开启灶台而指尖仍在暴露区；36 组配对灶台测试中，旋钮首次越过阈值的时刻在提前撤手与长时间暴露两种条件下相差至多 50 毫秒，说明单看接触与距离阈值会漏掉由器具介导的风险。"
+  ],
+  "impact": "给「具身安全」提供了所有工程章都能直接引用的验收表形状：标准化遭遇、配对对照、最弱项评分、恢复测试与间接风险归因。本站具身 Agent 安全约束章本轮据此补到教科书级讲解，n1180 的高自由度本体与 n1185 的消费级量产认证都指向同一需求；os469 是官方工具箱。",
+  "addedDate": "2026-12-30"
+ },
  {
   "id": "p592",
   "title": "One Native MLLM to Unify Streaming Spatial Reasoning and Reconstruction",
@@ -16126,5 +16256,5 @@
    "impact": "Legged Gym 成为足式机器人强化学习训练的事实标准，宇树、智元等国内企业均基于此框架"
   }
  ],
- "totalItems": 570
+ "totalItems": 575
 }

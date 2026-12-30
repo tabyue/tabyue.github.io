@@ -243,6 +243,23 @@ async function runCase(id, name, fn, options = {}) {
 
 async function tests() {
   for(const [name,theme,mobile] of [['desktop-light','light',false],['mobile-dark','dark',true]]) {
+    await runCase('course-lab-'+name,'从割线和卷积实验室进入正文，手调、单步和播放一致',async page=>{
+      await goto(page,'/learn/calculus-optimization','calculus-optimization');
+      const studio=page.locator('.la-studio'), live=studio.locator('.la-panel:not([hidden])');
+      await studio.getByRole('button',{name:'割线与导数',exact:true}).click();
+      const h=live.locator('.lv-num[data-k="h"]'), tl=live.locator('.lv-timeline');
+      await live.getByRole('button',{name:'靠得很近',exact:true}).click();assert.equal(await h.inputValue(),'0.05');assert.equal(await tl.inputValue(),'19');
+      await live.locator('[data-act="step"]').click();assert.equal(await h.inputValue(),'0');assert.match(await live.locator('.lv-readouts').innerText(),/未定义/);
+      await h.fill('0.35');await h.press('Enter');assert.equal(await tl.inputValue(),'13');
+      await live.locator('[data-act="play"]').click();await page.waitForFunction(()=>+document.querySelector('.la-panel:not([hidden]) .lv-timeline').value>13);
+      await live.locator('[data-act="pause"]').click();const pos=await tl.inputValue();await page.waitForTimeout(250);assert.equal(await tl.inputValue(),pos);
+      await live.locator('[data-act="defaults"]').click();assert.equal(await h.inputValue(),'0.8');assert.equal(await tl.inputValue(),'4');
+      await live.locator('.la-open').click();await reader(page,'calculus-optimization',0);assert.equal(await page.locator('#secMdBody [data-viz="bench-secant"]').count(),1);assert.equal(await page.locator('#secMdBody [data-viz="beam-deflection"]').count(),0);
+      await goto(page,'/learn/deep-learning','deep-learning');await live.getByRole('button',{name:'换求和核',exact:true}).click();await live.locator('[data-act="step"]').click();
+      assert.deepEqual(await live.locator('.lv-metric b').allTextContents(),['(0, 1)','63','2/9']);await overflow(page);
+      await studio.evaluate(e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-60,behavior:'instant'}));await screenshot(page,'course-kernel-'+name);
+      await live.locator('.la-open').click();await reader(page,'deep-learning',0);assert.equal(await page.locator('#secMdBody [data-viz="bench-kernel"]').count(),1);assert.equal(await page.locator('#secMdBody [data-viz="moe-routing"]').count(),0);
+    },{theme,mobile});
     await runCase('geometry-lab-'+name,'线代大纲现场实验、结果追踪和章节衔接',async page=>{
       await goto(page,'/learn/linear-algebra','linear-algebra');
       const studio=page.locator('.la-studio'), live=studio.locator('.la-panel:not([hidden])');
@@ -294,6 +311,9 @@ async function tests() {
     for (const {id} of modules) {
       await goto(page, `/learn/${id}`, id);
       const ix = indexes[id];
+      const labLinks=await page.locator('.la-studio .la-panel').evaluateAll(els=>els.map(el=>[el.dataset.labId,el.querySelector('.la-open').getAttribute('href')]));
+      assert.ok(labLinks.length, id+' 大纲没有可操作实验');
+      for(const [lab,url] of labLinks){const n=Number(url.split('/').pop());assert.equal(url,`/learn/${id}/${n}`);assert.ok(ix.sectionsMeta[n-1]);assert.ok(await page.evaluate(([key,lab])=>window.LEARN_VIZ_MAP[key].includes(lab),[id+'/'+(n-1),lab]),url+' 正文缺对应实验');}
       const units = page.locator('.lt-unit');
       assert.equal(await units.count(), ix.learningTrack.length);
       const links = await units.locator('.lt-sec').evaluateAll(as => as.map(a => [a.getAttribute('href'), a.lastElementChild.textContent]));

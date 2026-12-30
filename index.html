@@ -642,6 +642,8 @@ body:has(#pg-learn.active) #inboxFab{display:none!important}
 
 /* === BTT === */
 .btt{position:fixed;bottom:24px;right:24px;width:42px;height:42px;background:linear-gradient(135deg,var(--p) 0%,var(--pd) 100%);border:none;border-radius:50%;color:#fff;font-size:.95rem;cursor:pointer;opacity:0;transition:all .3s;z-index:50;box-shadow:0 4px 16px rgba(58,163,255,.35)}
+/* 小屏课程大纲把返回顶部放到页尾，不让浮钮遮住实验的时间轴。 */
+@media(max-width:600px){body:has(#pg-learn.active .la-studio) .btt{position:static;display:block;margin:12px 16px 24px auto}}
 .btt.show{opacity:1}.btt:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(58,163,255,.5)}
 
 /* Reduced motion 友好 */
@@ -784,6 +786,7 @@ body:has(#pg-learn.active) #inboxFab{display:none!important}
 .lv-tag{margin-left:auto;font-size:.66rem;font-weight:600;padding:2px 7px;border-radius:5px;color:var(--s);background:color-mix(in srgb,var(--s) 13%,transparent)}
 .lv-tag-alt{margin-left:0;color:var(--v);background:color-mix(in srgb,var(--v) 13%,transparent)}
 .lv-actions,.lv-anim{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.la-desk .lv-anim{margin:12px 0 0}.la-desk .lv-timeline{flex:1 0 100%;min-width:0}.la-desk .lv-play{min-width:60px}
 .lv-anim{margin-top:2px;padding-top:10px;border-top:1px solid var(--bd)}
 .lv-btn{font:inherit;font-size:.76rem;line-height:1.4;padding:5px 11px;border-radius:7px;border:1px solid var(--bd);background:var(--bg3);color:var(--t2);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
 .lv-btn:hover{background:color-mix(in srgb,var(--p) 12%,var(--bg3));color:var(--t1)}
@@ -2146,7 +2149,7 @@ function _renderModuleOverview(modId, d, opts){
     h+='<div class="lm-actions">';
     if(secs.length)h+=`<a class="lm-btn" data-spa="1" href="${learnPath(modId,resumeIdx)}">${Number.isInteger(prog?.lastSection)?'继续学习 · 第 '+(resumeIdx+1)+' 章':'开始学习'}</a>`;
     h+=`<span class="learn-note">已完成 ${status.completed}/${status.total||secs.length} 章 · ${status.pct}%</span></div>`;
-    if(modId==='linear-algebra' && window.LEARN_VIZ?.studio) h+=window.LEARN_VIZ.studio();
+    if(window.LEARN_VIZ?.studio) h+=window.LEARN_VIZ.studio(modId,d.name||meta.name||modId,secs);
     const objectives=learnStrings(d.learningObjectives||meta.learningObjectives);
     const guide=learnStrings(d.studyGuide||meta.studyGuide);
     if(objectives.length)h+=`<section class="lm-block"><h2 class="lm-block-h">学习目标</h2><ul class="md-list">${objectives.map(t=>'<li>'+learnEsc(t)+'</li>').join('')}</ul></section>`;

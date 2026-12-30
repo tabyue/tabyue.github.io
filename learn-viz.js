@@ -98,7 +98,102 @@
   const labCtrl=(k,label,min,max,step,val,unit='')=>({k,label,min,max,step,val,unit});
   const choice=(label,patch)=>({label,patch});
 
+  // Teaching diagrams use data coordinates; label/legend strings are static author copy.
+  const slab=(x,y,w,h,ink,opacity=.14,rx=4)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${rx}" fill="${ink}" fill-opacity="${opacity}" stroke="${ink}" stroke-width="1"/>`;
+  const topLabel=(s)=>text(15,21,s,T2,null,13);
+  const dial=(k,min,max,frames=max-min)=>({k,from:min,to:max,frames,fps:5});
+  function plotAxes(xmax,ymin,ymax,xlab,ylab,yStart=0){
+    const X=x=>39+285*x/xmax,Y=y=>165-119*(y-ymin)/(ymax-ymin);let g='';
+    for(let j=0;j<=4;j++){const y=ymin+(ymax-ymin)*j/4;g+=line(39,Y(y),324,Y(y),BD,.9);}
+    g+=line(39,44,39,167,T3,1.2)+line(39,Y(yStart),326,Y(yStart),T3,1.2);
+    g+=text(35,183,'0',T2,'end',10)+text(324,183,fmt(xmax),T2,'middle',10)+text(178,197,xlab,T2,'middle',11)+text(14,20,ylab,T2,null,12)+text(33,50,fmt(ymax),T2,'end',10)+text(33,169,fmt(ymin),T2,'end',10);
+    return {X,Y,g,trace:(pts,col,w=2.2,dash='')=>path(pts.map(([x,y])=>[X(x),Y(y)]),col,w,dash?' stroke-dasharray="4 3"':'')};
+  }
+  const measure=(k,v)=>readout(k,String(v));
+  const input=labCtrl, presetOf=choice;
+  const tags=(...items)=>items.map((s,i)=>[s,[P,A,V,S][i]]);
+  const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+  function twoBars(title,rows,max,unit){let g=topLabel(title);rows.forEach(([name,num,col],i)=>{const y=50+65*i;g+=text(16,y,name,T2,null,13)+text(340,y,fmt(num,3)+' '+unit,col,'end',14)+slab(16,y+10,324,16,BD,.2,5)+slab(16,y+10,324*num/max,16,col,.7,5);});return g;}
+  function tissue(x,y,label,val,col,w=96){return slab(x,y,w,53,col,.09,7)+text(x+w/2,y+19,label,T2,'middle',12)+text(x+w/2,y+40,String(val),col,'middle',15);}
   var DEFS = {
+    'bench-secant': {
+      lab:'割线与导数',match:/导数|数列极限|极限|微分/,title:'两点越靠越近，斜率会到哪里？',hint:'固定 P=(1,1)，在 y=x² 上向 P 移动第二个点。橙色是割线，蓝色虚线是 P 处的切线。',formula:'割线斜率 = [(1+h)²−1]/h = 2+h（h≠0）',legend:tags('抛物线 / 切线','割线'),quiz:['把 h 设为 0，可以直接算差商吗？','不能。差商在 h=0 时是 0/0；导数 2 是 h 趋向 0 的极限。'],controls:[input('h','水平间距 h',0,1,.05,.8)],buttons:[choice('隔一格',{h:1}),choice('靠得很近',{h:.05}),choice('重合',{h:0})],anim:dial('h',1,0,20),
+      draw(v){const a=plotAxes(2,0,4,'横坐标 x','纵坐标 y'),h=v.h,t=1+h;let g=a.g+a.trace(seq(51,i=>[i/25,(i/25)**2]),P)+a.trace([[.5,0],[2,3]],P,1.4,'dash');if(h){const m=2+h,x0=1-1/m,x1=Math.min(2,1+3/m);g+=a.trace([[x0,0],[x1,1+m*(x1-1)]],A,1.6)+a.trace([[1,1],[t,t*t]],A,3)+dot(a.X(t),a.Y(t*t),A,5);}g+=dot(a.X(1),a.Y(1),V,4);return {svg:g,vals:[measure('横向差',fmt(h)),measure('割线斜率',h?fmt(2+h):'未定义'),measure('切线斜率','2')],note:h?'水平差缩小到 '+fmt(h)+' 时，割线斜率比切线大 '+fmt(h)+'。':'两点已重合；割线消失，但切线仍在。'};}
+    },
+    'bench-base-rate': {
+      lab:'条件概率',match:/贝叶斯|条件概率|样本空间|先验/,title:'检测报出阳性，有多少是真的？',hint:'共 1000 件，灵敏度固定 80%，正常件误报率固定 10%。只改变缺陷件的占比，比较真阳性与误报的数量。',formula:'P(缺陷 | 阳性) = 真阳性 /（真阳性 + 假阳性）',legend:tags('真阳性','假阳性'),quiz:['缺陷占 1% 时，80% 的灵敏度等于阳性可信度吗？','不等于。10 件缺陷中报出 8 件，990 件正常件中误报 99 件，所以阳性中约 7.5% 是真缺陷。'],controls:[input('p','缺陷件占比',1,50,1,1,'%')],buttons:[choice('稀少缺陷',{p:1}),choice('一半有缺陷',{p:50})],draw(v){const a=v.p*8,b=100-v.p;return {svg:twoBars('从 1000 件中数出阳性件',[['缺陷件中检出',a,P],['正常件中误报',b,A]],400,'件'),vals:[measure('阳性数',a+b),measure('其中真阳性',a),measure('阳性可信度',fmt(100*a/(a+b),1)+'%')],note:'同一检测器，灵敏度始终是 80%；变化的是报出阳性之后，这一件真的有缺陷的条件概率。'};}
+    },
+    'bench-sharing': {
+      lab:'引用与副本',match:/拷贝|复制|引用|可变|对象/,title:'改了 b 的第一项，a 为什么也会变？',hint:'先看 a=[2,4]，再逐步执行建立 b、改写 b[0]。切换「共享」和「复制」，比较两个名字指向的数据。',formula:'Python：b=a 或 b=a.copy()；C++ std::array：auto& b=a 或 auto b=a',legend:tags('原数组','写入目标'),quiz:['如果元素还是列表，浅拷贝会复制内层列表吗？','不会。本图只用整数元素；浅拷贝新建外层容器，内层可变对象仍可能共享。'],controls:[input('copy','复制（0 共享，1 复制）',0,1,1,0),input('n','执行到第几步',0,2,1,2)],buttons:[choice('共享后写入',{copy:0,n:2}),choice('复制后写入',{copy:1,n:2}),choice('从头看',{copy:0,n:0})],anim:dial('n',0,2),
+      draw(v){const a=v.n===2&&!v.copy?9:2,b=v.n===2?9:2;let g=topLabel(['初始：只有 a','建立变量 b','写入 b[0] = 9'][v.n])+tissue(12,44,'名字 a','a',P,65)+tissue(215,44,'容器 ①','['+a+', 4]',P,123)+line(78,70,215,70,P,2);if(v.n){g+=tissue(12,125,'名字 b','b',A,65);if(v.copy)g+=tissue(215,125,'容器 ②','['+b+', 4]',A,123);g+=line(78,151,215,v.copy?151:70,A,2,'5 3');}return {svg:g,vals:[measure('a[0]',a),measure('b[0]',v.n?b:'尚未建立'),measure('容器数',1+(v.n&&v.copy?1:0))],note:v.n===2?(v.copy?'a 保持为 2：写入发生在第二个容器。':'a 也读到 9：写入的是同一个容器，不是给 a 重新赋值。'):'先猜写入后 a 的值，再进入下一步。'};}
+    },
+    'bench-evidence': {
+      lab:'实验表述',match:/实验|评估|结果|写作|论文|证据/,title:'20 次试验，哪句话是数据支持的？',hint:'基线成功 12/20 次。增减新方法的成功次数，比较百分点、相对变化和论文里可以写的英文结论。',formula:'百分点差 = 新成功率 − 基线成功率；相对变化以基线为分母',legend:tags('基线','新方法'),quiz:['60% 到 75% 能写成显著提升 25 个百分点吗？','不能。绝对提升 15 个百分点，相对提升 25%。仅给总数还不能得出统计显著或跨任务泛化的结论。'],controls:[input('n','新方法成功次数',0,20,1,15)],buttons:[choice('持平',{n:12}),choice('多成功 3 次',{n:15}),choice('少成功 2 次',{n:10})],draw(v){const rate=5*v.n;return {svg:twoBars('相同测试设置，每组 20 次',[['Baseline',60,P],['New method',rate,A]],100,'%'),vals:[measure('新成功率',rate+'%'),measure('绝对差',(rate-60)+' 个百分点'),measure('相对变化',fmt((rate-60)/.6,1)+'%')],note:'可写：Under this test setting, the new method succeeded in '+v.n+' of 20 trials, compared with 12 of 20 for the baseline.'};}
+    },
+    'bench-datum': {
+      lab:'尺寸与基准',match:/基准|安装板|公差|CAD|装配/,title:'孔距合格，两孔就一定钻对了吗？',hint:'虚线圆是设计孔位，实线圆是实际孔位。一起平移两个孔，再单独移动右孔。',formula:'设计孔心 x₁=10 mm，x₂=30 mm；孔距 = x₂−x₁',legend:tags('实测孔','设计孔'),quiz:['只检查两孔间距，会漏掉哪一种误差？','会漏掉两孔一起平移的共同偏差。再从同一基准边测到第一个孔心，就能把它和孔距误差区分开。'],controls:[input('b','两孔共同偏移',-3,3,.5,2,'mm'),input('d','右孔额外偏移',-3,3,.5,0,'mm')],buttons:[choice('图纸位置',{b:0,d:0}),choice('两孔一起偏',{b:2,d:0}),choice('只有右孔偏',{b:0,d:2})],draw(v){const a=10+v.b,b=30+v.b+v.d,X=x=>32+7*x;let g=topLabel('俯视 · 单位 mm')+slab(32,39,280,97,T2,.05)+line(32,39,32,150,V,3);for(const x of [10,30])g+='<g stroke-dasharray="3 3">'+circle(X(x),86,13,A)+'</g>';for(const x of [a,b])g+=circle(X(x),86,13,P)+dot(X(x),86,P,2);g+=line(X(a),151,X(b),151,P,2)+text((X(a)+X(b))/2,177,'孔距 '+fmt(b-a)+' mm',P,'middle',14);return {svg:g,vals:[measure('左孔距基准',fmt(a)+' mm'),measure('右孔距基准',fmt(b)+' mm'),measure('孔距偏差',fmt(v.d)+' mm')],note:v.b&&!v.d?'孔距仍是 20 mm；相对于基准边，两个孔都偏了 '+fmt(v.b)+' mm。':'共同偏移影响孔的位置，右孔的额外偏移才改变这里的孔距。'};}
+    },
+    'bench-arm': {
+      lab:'两节连杆',match:/正运动学|连杆|臂展|逆运动学|机械臂数学|DH 参数/,title:'第二个关节转动，为什么手尖画出圆弧？',hint:'两根连杆长 10 和 8 cm。橙色关节角是相对第一根杆，而不是相对水平线；虚线圆只表示第二根杆能绕肘扫过的位置。',formula:'末端 = 10(cos q₁,sin q₁) + 8(cos(q₁+q₂),sin(q₁+q₂))',legend:tags('第一杆','第二杆','末端'),quiz:['第一关节固定，改变第二关节时，哪段距离不变？','肘到末端的距离总是 8 cm；基座到末端的距离一般会改变。'],controls:[input('a','基座角 q₁',-30,90,1,20,'°'),input('b','肘部相对角 q₂',-90,90,1,45,'°')],buttons:[choice('完全伸直',{a:0,b:0}),choice('肘弯 90°',{a:0,b:90}),choice('转动基座',{a:60,b:0})],anim:dial('b',-90,90,45),draw(v){const o=[136,108],z=5.1,u=deg(v.a,10),w=deg(v.a+v.b,8),at=([x,y])=>[o[0]+z*x,o[1]-z*y],e=at(u),p=[u[0]+w[0],u[1]+w[1]],t=at(p);const g=topLabel('平面模型 · 不考虑碰撞和关节限位')+line(20,108,325,108,BD)+'<g stroke-dasharray="4 3">'+circle(...e,8*z,T3)+'</g>'+line(...o,...e,P,6)+line(...e,...t,A,5)+circle(...o,6,P,CARD)+circle(...e,5,A,CARD)+dot(...t,V,5);return {svg:g,vals:[measure('肘部 (cm)',coord(u)),measure('末端 (cm)',coord(p)),measure('基座到末端',fmt(Math.hypot(...p))+' cm')],note:v.b===0?'两杆同向，末端距基座 18 cm。':'橙杆相对水平的方向是 '+fmt(v.a+v.b)+'°，不是单独的 '+fmt(v.b)+'°。'};}
+    },
+    'bench-step': {
+      lab:'阶跃响应',match:/阶跃|时间常数|电机|一阶|控制论基础/,title:'发出 100 rad/s 的命令，电机立刻就到吗？',hint:'蓝线是从静止起步的一阶电机，虚线是最终转速。固定观察时刻，比较快慢两种时间常数。',formula:'ω(t)=100[1−exp(−t/τ)]，假设输入为单位阶跃，初值为零',legend:tags('转速','观测时刻'),quiz:['一个时间常数后达到了目标的百分之几？','约 63.2%，而不是 100%。再经过一个时间常数后约为 86.5%。'],controls:[input('tau','时间常数 τ',100,500,50,200,'ms'),input('t','观察时刻',0,1000,20,200,'ms')],buttons:[choice('一个时间常数',{tau:200,t:200}),choice('两个时间常数',{tau:200,t:400}),choice('慢电机',{tau:500,t:200})],anim:dial('t',0,1000,50),draw(v){const q=plotAxes(1000,0,100,'时间 (ms)','转速 (rad/s)'),f=t=>100*(-Math.expm1(-t/v.tau)),y=f(v.t);return {svg:q.g+line(39,q.Y(100),324,q.Y(100),T3,1.4,'4 3')+q.trace(seq(61,i=>[i*1000/60,f(i*1000/60)]),P)+line(q.X(v.t),q.Y(0),q.X(v.t),q.Y(y),A,1.6,'3 2')+dot(q.X(v.t),q.Y(y),A,5),vals:[measure('已过时间常数',fmt(v.t/v.tau)),measure('当前转速',fmt(y,1)+' rad/s'),measure('距目标',fmt(100-y,1)+' rad/s')],note:'改 τ 会改变接近目标的速度，不改变稳态转速。当前已达到目标的 '+fmt(y,1)+'%。'};}
+    },
+    'bench-inertia': {
+      lab:'转动惯量',match:/转动惯量|单轴|惯量|动能|动力学建模/,title:'相同力矩作用半秒，哪个转子更快？',hint:'左侧转子惯量固定为 0.10 kg·m²。两者均从静止开始，承受同一恒定力矩 0.20 N·m；刻线标出各自转过的角度。',formula:'α=τ/I；ω=αt；θ=αt²/2（无摩擦）',legend:tags('参照转子','可调转子'),quiz:['惯量加倍但力矩和时间不变，角速度怎样变？','角加速度减半，从静止出发的角速度和转角也各减半。'],controls:[input('I','右转子惯量',.05,.30,.01,.2,'kg·m²'),input('t','时间',0,1,.05,.5,'s')],buttons:[choice('相同惯量',{I:.1,t:.5}),choice('惯量加倍',{I:.2,t:.5}),choice('从静止看',{I:.2,t:0})],anim:dial('t',0,1,20),draw(v){let g=topLabel('俯视转轴 · 灰色虚线是共同起点');for(const [x,I,col] of [[95,.1,P],[265,v.I,A]]){const a=.1*v.t*v.t/I;g+=circle(x,106,51,col)+line(x,106,x+50,106,T3,1.3,'4 3')+line(x,106,x+50*Math.cos(a),106-50*Math.sin(a),col,3.5)+dot(x,106,col,4)+text(x,180,'I = '+fmt(I),col,'middle',14);}return {svg:g,vals:[measure('参照角速度',fmt(2*v.t)+' rad/s'),measure('右侧角速度',fmt(.2*v.t/v.I)+' rad/s'),measure('右侧转角',fmt(.1*v.t*v.t/v.I,3)+' rad')],note:'当前右转子的角加速度是 '+fmt(.2/v.I)+' rad/s²。惯量是模型输入，不是由图中圆盘半径测出的。'};}
+    },
+    'bench-divider': {
+      lab:'分压测量',match:/电压|分压|电子学|欧姆/,title:'中点为什么不是总有一半电压？',hint:'在纸上的串联电路中，上端固定 3.3 V，下端接地。只改变下面那个电阻，再用电流乘电阻核对中点电压。',formula:'I=3.3/(R上+R下)，V中=I·R下；假设电压表不加载',legend:tags('上方电阻','下方电阻','测量点'),quiz:['下方电阻从 10 kΩ 改成 20 kΩ，中点是多少？','上方仍为 10 kΩ 时，电流为 0.11 mA，中点为 2.20 V。'],controls:[input('r','下方电阻',5,30,1,20,'kΩ')],buttons:[choice('两个相等',{r:10}),choice('下方加倍',{r:20}),choice('下方减半',{r:5})],draw(v){const i=3.3/(10+v.r),u=i*v.r;let g=topLabel('理想电路 · 电压相对地测量')+line(80,36,80,175,T2,2)+slab(62,50,36,29,P,.5)+slab(62,115,36,29,A,.5)+dot(80,98,V,5)+line(80,98,190,98,V,2)+text(112,64,'10 kΩ',P,null,14)+text(112,134,v.r+' kΩ',A,null,14)+text(80,34,'3.3 V',T2,'middle',11)+text(80,192,'地 · 0 V',T2,'middle',12)+tissue(198,72,'中点读数',fmt(u,2)+' V',V,130);return {svg:g,vals:[measure('串联电流',fmt(i,3)+' mA'),measure('上方压降',fmt(3.3-u,2)+' V'),measure('下方压降',fmt(u,2)+' V')],note:'两段压降始终加回 3.3 V。中点电压等于下方压降，不是上方压降。'};}
+    },
+    'bench-depth': {
+      lab:'像素与深度',match:/反投影|针孔|深度像素|同一个像素|RGBD|深度相机|RGB-D|相机选型/,title:'同一个像素，为什么能对应不同的空间点？',hint:'左边是相机光心，虚线是成像平面。移动深度 Z，保持像素不动；再换一个像素，看视线才真正转向。',formula:'X = (u−cₓ)Z/fₓ，fₓ=100 px，cₓ=50 px',legend:tags('同一视线','成像平面','空间点'),quiz:['像素 u=60 不变，光轴深度从 1 m 变为 2 m，横向坐标呢？','从 0.10 m 变为 0.20 m。像素只确定一条射线，Z 是沿光轴的深度，不是斜向距离。'],controls:[input('u','像素 u',20,80,1,60,'px'),input('z','光轴深度 Z',.5,3,.1,1,'m')],buttons:[choice('近点',{u:60,z:1}),choice('同像素远点',{u:60,z:2}),choice('主点',{u:50,z:2})],anim:dial('z',.5,3,25),draw(v){const k=(v.u-50)/100,X=k*v.z,pt=[33+96*v.z,109-96*X],g=topLabel('相机截面 · 水平向右是 +Z，竖直向上是 +X')+line(22,109,338,109,T3,1.2)+line(81,42,81,176,A,1.5,'4 3')+line(33,109,321,109-288*k,P,2)+dot(33,109,T2,4)+dot(81,109-48*k,A,4)+dot(...pt,V,6)+text(38,192,'光心',T2,'middle',12)+text(283,192,'空间点沿射线移动',V,'middle',12);return {svg:g,vals:[measure('像素偏移',v.u-50+' px'),measure('横向坐标 X',fmt(X,3)+' m'),measure('深度 Z',fmt(v.z)+' m')],note:v.u===50?'主点对应光轴，任何深度下横向坐标都是 0。':'当前 X/Z = '+fmt(k)+'。改变 Z，成像平面上的交点不动。'};}
+    },
+    'bench-kernel': {
+      lab:'卷积窗口',match:/先算一个像素|卷积|CNN|图像滤波/,title:'一个 3×3 小窗怎样填出一张新图？',hint:'左图按行填入 0 到 24。橙框里的九个数分别乘中间的九个权重，再相加，填入右图的橙格。蓝格保留之前的结果。',formula:'5×5 输入，3×3 核，步长 1，不填充 → 3×3 输出（互相关）',legend:tags('已计算','当前窗口'),quiz:['为什么水平差分核每个位置都得到 6？','每行做右格减左格，差为 2。三行合计 6。这由输入的线性递增决定，不是所有图像都有相同输出。'],controls:[input('n','已到输出位置',1,9,1,1),input('m','核：0 差分，1 求和',0,1,1,0)],buttons:[choice('左上窗口',{n:1,m:0}),choice('换求和核',{n:1,m:1}),choice('扫到末格',{n:9,m:0})],anim:dial('n',1,9),draw(v){const y=Math.floor((v.n-1)/3),x=(v.n-1)%3,out=(i,j)=>v.m?9*(5*(i+1)+j+1):6;let g=text(25,22,'输入 5×5',T2,null,14)+text(248,22,'输出 3×3',T2,null,14);for(let i=0;i<5;i++)for(let j=0;j<5;j++){const on=i>=y&&i<y+3&&j>=x&&j<x+3;g+=slab(16+28*j,34+28*i,26,26,on?A:BD,on?.22:.15,2)+text(29+28*j,52+28*i,String(5*i+j),T2,'middle',12);}for(let i=0;i<3;i++)for(let j=0;j<3;j++){const n=i*3+j+1,col=n===v.n?A:n<v.n?P:T3;g+=slab(232+32*j,62+32*i,30,30,col,.13,3)+text(247+32*j,83+32*i,n<=v.n?String(out(i,j)):'·',col,'middle',13);}g+=text(192,44,'核权重',T2,'middle',13);for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=165+18*j,y=65+20*i;g+=slab(x,y,17,19,A,.07,2)+text(x+8.5,y+13,v.m?'1':['−1','0','1'][j],T2,'middle',11);}g+=text(192,145,'→',T2,'middle',16);return {svg:g,vals:[measure('窗口左上（行,列）',coord([y,x])),measure('输出值',out(y,x)),measure('已扫位置',v.n+'/9')],note:(v.m?'求和核，每行三个数相加：':'水平差分核，每行用右格减左格：')+seq(3,i=>{const a=5*(y+i)+x;return v.m?'('+[a,a+1,a+2].join(' + ')+')':'('+(a+2)+' − '+a+')';}).join(' + ')+' = '+out(y,x)+'。'};}
+    },
+    'bench-return': {
+      lab:'折扣回报',match:/回合算账|折扣|Bellman|MDP|奖励函数/,title:'现在拿 1 分，还是下一步拿 2 分？',hint:'两个选项都确定，不涉及学习算法。A 现在得 1 分并结束；B 现在得 0 分，下一步得 2 分。只改折扣因子。',formula:'Gₜ = rₜ₊₁ + γrₜ₊₂；A=1，B=2γ',legend:tags('A 的回报','B 的回报'),quiz:['两个选择在什么折扣因子下打平？','γ=0.5 时两个回报都是 1。若两条路径的终止时间或奖励改变，阈值也会改变。'],controls:[input('g','折扣因子 γ',0,1,.05,.8)],buttons:[choice('重眼前',{g:.2}),choice('刚好打平',{g:.5}),choice('看得更远',{g:.8})],draw(v){const b=2*v.g;return {svg:twoBars('在起点比较两种选择的折扣回报',[['A：现在拿 1',1,P],['B：下一步拿 2',b,A]],2,'分'),vals:[measure('立即收益 A','1'),measure('折算收益 B',fmt(b)),measure('首选',b===1?'相同':b>1?'B':'A')],note:'原始奖励未变。按照当前 γ，推迟一步的 2 分在起点值 '+fmt(b)+' 分。'};}
+    },
+    'bench-rollout': {
+      lab:'滚动预测',match:/开环|回放|想象|世界模型|行为克隆|闭环|动作块|误差累积/,title:'每步只偏一点，十步之后会偏多远？',hint:'玩具环境中每步真实位移为 1，模型每步多预测 ε。比较一直沿预测滚动，与每隔 K 步用真实位置校准后的估计。',formula:'开环误差 = nε；每 K 步校准后，当下误差 = (n mod K)ε',legend:tags('从不校准','周期校准'),quiz:['校准当步误差为零，代表模型学准了吗？','不代表。这一步使用了真实位置，下一步仍会产生 ε 的偏差。这里比较状态估计，不是任务成功率。'],controls:[input('n','预测步',0,12,1,6),input('k','校准间隔 K',1,6,1,3),input('e','每步固定偏差 ε',.05,.25,.05,.1)],buttons:[choice('第一步',{n:1,k:3}),choice('校准瞬间',{n:6,k:3}),choice('校准后一步',{n:7,k:3})],anim:dial('n',0,12),draw(v){const q=plotAxes(12,0,3,'步数','当前位置误差');const a=i=>i*v.e,b=i=>(i%v.k)*v.e;let g=q.g+q.trace(seq(v.n+1,i=>[i,a(i)]),P)+q.trace(seq(v.n+1,i=>[i,b(i)]),A,2,'dash')+dot(q.X(v.n),q.Y(a(v.n)),P,4)+dot(q.X(v.n),q.Y(b(v.n)),A,4);return {svg:g,vals:[measure('真实位置',v.n),measure('开环预测',fmt(v.n+a(v.n))),measure('校准后估计',fmt(v.n+b(v.n)))],note:'第 '+v.n+' 步结束后，两种误差分别为 '+fmt(a(v.n))+' 和 '+fmt(b(v.n))+' 个位置单位。图中连线只为辨认离散读数。'};}
+    },
+    'bench-window': {
+      lab:'回合切窗',match:/切窗|窗口|轨迹|回合|数据集格式|示教数据|数据格式/,title:'打包轨迹时，哪一个窗口是假的？',hint:'A 回合有三帧，B 有两帧。左右扫过候选窗口，检查一条训练样本是否错误跨过回合边界。',formula:'步长 1，不填充：每回合窗口数 = max(0,帧数−窗口长+1)',legend:tags('回合 A','回合 B','当前候选'),quiz:['窗口长为 2，五帧拼在一起能得到四个合法样本吗？','只能得到三个。A₃→B₁ 并不是同一次任务里的连续动作。'],controls:[input('n','窗口起点（从 1 起）',1,4,1,3),input('w','窗口帧数',2,3,1,2)],buttons:[choice('合法窗口',{n:1,w:2}),choice('错误跨回合',{n:3,w:2}),choice('末端不足帧',{n:4,w:3})],anim:dial('n',1,4),draw(v){const k=v.n-1,n=v.w,over=k+n>5,cross=k<3&&k+n>3,state=over?'帧数不足':cross?'跨回合':'合法';let g=topLabel('先保留回合号，再滑动窗口');['A₁','A₂','A₃','B₁','B₂'].forEach((s,i)=>{const x=14+66*i,col=i<3?P:A;g+=slab(x,72,54,55,col,.16,6)+text(x+27,106,s,col,'middle',18);if(i>=k&&i<k+n)g+=line(x,136,x+54,136,V,4);});g+=line(206,51,206,153,T3,1.5,'4 3')+text(180,184,'当前窗口：'+state,T2,'middle',14);return {svg:g,vals:[measure('合法窗口总数',Math.max(0,4-n)+Math.max(0,3-n)),measure('当前候选',state)],note:over?'回合结束前已没有足够的帧；不填充的规则下必须丢弃。':cross?'A 的结束不是 B 的前一时刻。不要将这条样本交给策略训练。':'窗口内帧号连续，且都属于同一回合。'};}
+    },
+    'bench-sync': {
+      lab:'时间配对',match:/时间戳|同步|对齐|两串有相同长度|误差|数据采集系统/,title:'同样是第二帧，就一定属于同一时刻吗？',hint:'相机在 0、40、80 ms 采样，命令晚 5 ms 发出。丢掉中间图像，比较按下标配对和按时间配对。',formula:'本任务标签＝采样之后的第一条命令；尚未发生的命令不能算观测输入',legend:tags('相机帧','命令','选中配对'),quiz:['第二张保留下来的图像在 80 ms，按下标会配到哪条命令？','会配到 45 ms；按题设应配到 85 ms。负间隔提示这不是图像之后发出的命令。'],controls:[input('drop','丢弃中间图像',0,1,1,1),input('time','规则：0 下标，1 时间',0,1,1,0)],buttons:[choice('完整记录',{drop:0,time:0}),choice('丢帧按下标',{drop:1,time:0}),choice('丢帧按时间',{drop:1,time:1})],draw(v){const t=v.drop?80:40,c=v.time?t+5:45,X=t=>65+t*2.85;let g=topLabel('读取第二张仍存在的图像')+text(8,74,'相机',P,null,12)+text(8,141,'命令',A,null,12)+line(62,70,322,70,BD)+line(62,137,322,137,BD);for(const i of v.drop?[0,80]:[0,40,80])g+=dot(X(i),70,P,5)+text(X(i),54,String(i),T2,'middle',12);for(const i of [5,45,85])g+=dot(X(i),137,A,5)+text(X(i),158,String(i),T2,'middle',12);g+=line(X(t),74,X(c),133,V,2.2,'4 3');return {svg:g,vals:[measure('图像时刻',t+' ms'),measure('命令时刻',c+' ms'),measure('命令−图像',(c-t)+' ms')],note:c<t?'选中了更早的命令：数组位置相同，但违背了题设的配对方向。':'按当前数据，这次配对满足采样之后且最近的规则。'};}
+    },
+    'bench-budget': {
+      lab:'时延预算',match:/时延|延迟|截止|端到端|关键路径|管线|云边|Infra 全景/,title:'计算没有变慢，为什么请求还是超时？',hint:'一条串行请求依次经历上传、排队、计算、回传。只延长排队时间，观察总时长何时越过 50 ms 截止线。',formula:'串行请求：T = 7 + 排队 + 18 + 6 ms；截止时间 50 ms',legend:tags('上传','排队','计算','回传'),quiz:['排队可以占多少毫秒，才不超过 50 ms？','最多 19 ms。其他三段共 31 ms。若流水线存在重叠，则应另算关键路径，不能直接相加。'],controls:[input('q','排队等待',0,35,1,9,'ms')],buttons:[choice('正常排队',{q:9}),choice('刚好压线',{q:19}),choice('长队列',{q:24})],draw(v){const X=t=>16+t*4.6,d=[7,v.q,18,6],T=31+v.q;let g=topLabel('同一条请求的时间线 · 从左到右')+line(X(50),48,X(50),137,T2,1.6,'4 3')+text(X(50),157,'截止 50 ms',T2,'middle',12),t=0;for(let i=0;i<4;i++){if(d[i])g+=slab(X(t),82,4.6*d[i],29,[P,A,V,S][i],.58,2);t+=d[i];}return {svg:g,vals:[measure('总时延',T+' ms'),measure('预算余量',(50-T)+' ms'),measure('是否超时',T>50?'超时':'未超时')],note:'上传、计算、回传始终花 31 ms。'+(T>50?'排队让它超出预算 '+(T-50)+' ms。':'还剩 '+(50-T)+' ms 余量。')+'这些数是设定的教学预算，不是硬件测量。'};}
+    },
+    'bench-integrate': {
+      lab:'积分顺序',match:/手算一步|积分器|积分方法|数值积分|物理仿真基础/,title:'同一个重力模型，为什么两个仿真高度不同？',hint:'一个质点从 1 m 静止释放，观察到 0.4 s 为止。把同一时长切成更多小步，对照显式 Euler、半隐式 Euler 与解析解。',formula:'g=−10 m/s²；显式先用旧速度更新位置，半隐式先更新速度',legend:tags('显式 Euler','半隐式 Euler','解析解'),quiz:['只算 0.1 s 的第一步，两种算法各给出多高？','显式给出 1.00 m，半隐式给出 0.90 m，解析解是 0.95 m。改步序即可改变结果，不是引力变了。'],controls:[input('n','0.4 秒分成几步',1,16,1,4)],buttons:[choice('只走一步',{n:1}),choice('步长 0.1 s',{n:4}),choice('缩小步长',{n:16})],draw(v){const q=plotAxes(.4,-.8,1.2,'时间 (s)','高度 (m)'),dt=.4/v.n;let a=1,b=1,w=0,pa=[[0,1]],pb=[[0,1]];for(let i=1;i<=v.n;i++){a+=dt*w;w-=10*dt;b+=dt*w;pa.push([i*dt,a]);pb.push([i*dt,b]);}const g=q.g+q.trace(pa,P)+q.trace(pb,A)+q.trace(seq(41,i=>[i/100,1-5*(i/100)**2]),V,1.8,'dash')+dot(q.X(.4),q.Y(a),P,4)+dot(q.X(.4),q.Y(b),A,4);return {svg:g,vals:[measure('显式终点',fmt(a,3)+' m'),measure('半隐式终点',fmt(b,3)+' m'),measure('解析终点','0.2 m')],note:'步长 '+fmt(dt,3)+' s 时，两条数值轨迹分别比解析终点高、低 '+fmt(a-.2,3)+' m。模型不包含地面碰撞。'};}
+    },
+    'bench-tasklog': {
+      lab:'任务回放',match:/申请、执行和完成|状态|验收|任务规划|Agent架构|执行/,title:'工具回复「已接收」，就能判任务成功吗？',hint:'回放桌面模拟器的三条记录：提出移块请求、模拟器接收、独立观测盒内状态。切换最后一条观测，再判断结果。',formula:'本例验收条件：任务结束时，盒内观测到指定方块',legend:tags('已出现的记录','尚未出现'),quiz:['只有前两条日志，应该记成功、失败还是待验证？','待验证。已接收说明接口收到了请求，却不能推出方块的位置发生了变化。'],controls:[input('n','读到第几条记录',1,3,1,2),input('ok','结束时方块在盒内',0,1,1,0)],buttons:[choice('仅有回执',{n:2,ok:0}),choice('结束仍在桌上',{n:3,ok:0}),choice('结束已在盒内',{n:3,ok:1})],anim:dial('n',1,3),draw(v){const state=v.n<3?'待验证':v.ok?'成功':'未达成';let g=topLabel('离线回放 · 证据按发生顺序出现');['提出请求','接收回执','独立观测'].forEach((s,i)=>{if(i<2)g+=line(108+i*113,101,130+i*113,101,T3,1.5);g+=tissue(8+i*113,74,s,i+1>v.n?'未读':['移块','已接收',v.ok?'盒内':'桌上'][i],i<v.n?P:A,98);});return {svg:g,vals:[measure('记录数',v.n+'/3'),measure('任务结果',state)],note:v.n<3?'请求和回执都不是完成的证据；需要独立的终态观测。':'终态记录显示方块在'+(v.ok?'盒内，满足':'桌上，不满足')+'本例的验收条件。'};}
+    },
+    'bench-drive': {
+      lab:'左右轮行程',match:/两只轮子|差速|底盘搭建|里程计/,title:'哪只轮子走得远，车头就朝哪边转吗？',hint:'轮距 0.4 m；两轮在同一小段内各自匀速、无打滑。蓝色是起始车身，橙色是结束姿态，上方为初始前方。',formula:'中心弧长 = (s右+s左)/2；左转为正，Δθ=(s右−s左)/轮距',legend:tags('起始姿态','结束姿态'),quiz:['左轮不动、右轮走 0.1 m，会向哪边转？','向左转 0.25 rad；车身中心走过 0.05 m 弧长，不是横向平移 0.05 m。'],controls:[input('l','左轮行程',-.2,.2,.01,0,'m'),input('r','右轮行程',-.2,.2,.01,.1,'m')],buttons:[choice('直行',{l:.1,r:.1}),choice('左轮不动',{l:0,r:.1}),choice('原地转',{l:-.1,r:.1})],draw(v){const s=(v.r+v.l)/2,t=(v.r-v.l)/.4,z=255,o=[181,125];function pose(u){const w=t*u,F=Math.abs(t)<1e-8?s*u:s*Math.sin(w)/t,L=Math.abs(t)<1e-8?0:s*(1-Math.cos(w))/t;return [o[0]-L*z,o[1]-F*z,w];}function car(u,col){const [x,y,w]=pose(u),c=Math.cos(w),s=Math.sin(w);return line(x-51*c,y+51*s,x+51*c,y-51*s,col,4)+line(x,y,x-26*s,y-26*c,col,3)+dot(x-51*c,y+51*s,col,6)+dot(x+51*c,y-51*s,col,6)+dot(x-26*s,y-26*c,col,3);}let g=topLabel('俯视 · 横杆两端是车轮，短杆指向车头')+car(0,P)+path(seq(21,i=>pose(i/20).slice(0,2)),V,1.6)+car(1,A);return {svg:g,vals:[measure('中心有向弧长',fmt(s,3)+' m'),measure('航向变化',fmt(t,3)+' rad'),measure('方向',t===0?'不转向':t>0?'左转':'右转')],note:'中心位移由弧线决定；轮距和左右轮的符号约定都必须明确。'};}
+    },
+    'bench-sgd': {
+      lab:'一次梯度更新',match:/一个参数|梯度下降|反向传播|训练基础|梯度与|梯度裁剪/,title:'算出了梯度，权重就已经更新了吗？',hint:'输入 x=2，目标 y=4。先从 w=1 计算损失，再改变学习率看一次更新后的损失。',formula:'L=(2w−4)²；起点梯度为 −8；w新 = 1 + 8η',legend:tags('原损失','更新后'),quiz:['学习率为 0.25，参数动了，损失一定降低了吗？','没有。w 从 1 跳到 3，跨过最优点 2，同起点的损失都是 4。'],controls:[input('eta','学习率 η',0,.375,.005,.1)],buttons:[choice('无更新',{eta:0}),choice('落在最优点',{eta:.125}),choice('跨过头',{eta:.375})],draw(v){const w=1+8*v.eta,L=(2*w-4)**2;return {svg:twoBars('同一个样本，只做一次梯度更新',[['更新前',4,P],['更新后',L,A]],16,''),vals:[measure('旧权重','1'),measure('新权重',fmt(w,3)),measure('新损失',fmt(L,4))],note:v.eta===0?'只算前向和梯度，没有更新语句或学习率为零时，参数不动。':L<4?'这一步让预测更接近 4。对这个二次函数，一步降损并不等于任意学习率都稳定。':'这里虽已更新参数，却没有降低损失；比较读数，而不是只看有没有训练循环。'};}
+    },
+    'bench-limit': {
+      lab:'极限的误差带',match:/数列极限|极限|收敛|ε/,title:'从哪一项起，后面的点都进了误差带？',hint:'数列 aₙ=1/n 向 0 递减。先选误差带的上边界，再移动项号，检查严格小于和等于的区别。',formula:'ε=1/d；要使 1/n < ε，最小整数 n 是 d+1',legend:tags('数列','当前项','严格误差带'),quiz:['若 ε=1/4，第 4 项已经满足要求了吗？','没有。第 4 项等于边界；从第 5 项起，每项都严格小于 1/4。有限示意图之外的项由单调性保证。'],controls:[input('d','误差分母 d',2,10,1,4),input('n','观察第 n 项',1,12,1,4)],buttons:[choice('恰在边界',{d:4,n:4}),choice('进入误差带',{d:4,n:5}),choice('收窄误差带',{d:8,n:5})],anim:dial('n',1,12),draw(v){const q=plotAxes(12,0,1,'项号 n','aₙ = 1/n'),eps=1/v.d;let g=q.g+slab(q.X(0),q.Y(eps),285,q.Y(0)-q.Y(eps),V,.12,0)+line(39,q.Y(eps),324,q.Y(eps),V,1.2,'4 3');for(let n=1;n<=12;n++)g+=dot(q.X(n),q.Y(1/n),n===v.n?A:P,n===v.n?5.5:3);return {svg:g,vals:[measure('误差上界','1/'+v.d),measure('当前误差','1/'+v.n),measure('最早满足','第 '+(v.d+1)+' 项')],note:v.n===v.d?'当前项恰好在边界上，不满足严格小于。':v.n>v.d?'已进入误差带。由于数列递减且始终为正，之后所有项也在带内。':'当前项还在误差带外。'};}
+    },
+    'bench-loop': {
+      lab:'循环与累计值',match:/循环|控制流|迭代|列表|数组/,title:'循环跑到这一行，累计值包含哪几项？',hint:'逐步执行对 [2,4,1,3] 的求和。格子变蓝表示该项已加进 total；未处理的项不计入。',formula:'total 初值为 0；每轮只执行一次 total += x',legend:tags('已处理','尚未处理'),quiz:['处理了 3 项，total 是 3，还是 7？','是 7。3 是已处理的项数，7 是 2+4+1 的和；两者不是同一个状态。'],controls:[input('n','已执行循环体',0,4,1,0,'次')],buttons:[choice('进入循环前',{n:0}),choice('刚处理第三项',{n:3}),choice('循环结束',{n:4})],anim:dial('n',0,4),draw(v){const a=[2,4,1,3],s=a.slice(0,v.n).reduce((t,x)=>t+x,0);let g=topLabel('按从左到右的顺序处理');a.forEach((x,i)=>{const col=i<v.n?P:A;g+=tissue(12+86*i,72,'第 '+(i+1)+' 项',x,col,76);});return {svg:g,vals:[measure('已处理',v.n+'/4'),measure('total',s),measure('下一项',v.n===4?'无':a[v.n])],note:v.n===0?'此时还没有执行循环体。':a.slice(0,v.n).join(' + ')+' = '+s+'。再执行一次只会加入下一项，不会重算前缀。'};}
+    },
+    'bench-history': {
+      lab:'订阅队列',match:/QoS|History|话题|发布.*订阅|队列/i,title:'订阅者晚来取一次，最早的消息还在吗？',hint:'发布端依次写入 1 到 5 号消息。订阅者暂未取走任何一条；改变队列深度，再逐条写入。',formula:'本例 Keep Last：队列满后，新样本替换最老的未读样本',legend:tags('仍可读取','已被替换'),quiz:['保持深度 2，写入 5 条以后能取到哪两条？','4 号和 5 号。这里考察单个实例的本地历史队列，不把队列覆盖解释为网络丢包。'],controls:[input('n','已经写入',0,5,1,3,'条'),input('k','历史深度',1,5,1,2,'条')],buttons:[choice('队列刚满',{n:2,k:2}),choice('覆盖最老消息',{n:3,k:2}),choice('全部保留',{n:5,k:5})],anim:dial('n',0,5),
+      draw(v){const lost=Math.max(0,v.n-v.k),ids=seq(v.n-lost,i=>i+1+lost);let g=topLabel('按发布顺序，从左到右读取');for(let j=1;j<=5;j++){const col=j>v.n?BD:j<=lost?A:P,x=12+(j-1)*68;g+=slab(x,64,60,56,col,.18)+text(x+30,99,'#'+j,j>v.n?T3:col,'middle',18)+text(x+30,144,j>v.n?'未发':j<=lost?'已替换':'可读取',T2,'middle',12);}return {svg:g,vals:[measure('队列中',ids.join('、')||'空'),measure('已替换',lost+' 条')],note:'历史深度限制未读样本的保留数。本例不讨论传输可靠性或多个发布者。'};}
+    },
+    'bench-domain': {
+      lab:'训练参数覆盖',match:/随机化|随机化范围|物理参数|Domain Randomization/i,title:'仿真里见过的摩擦范围，覆盖了测试点吗？',hint:'保持训练中心 μ=0.5 不动。拖动区间半宽和测试摩擦系数，对比训练分布与单个测试点。',formula:'均匀采样区间 [0.5−w, 0.5+w]；端点计入覆盖',legend:tags('训练区间','测试点'),quiz:['测试点落在区间内，能推断策略一定成功吗？','不能。覆盖只说明该系数位于训练分布的支持集，不保证有限采样充分，也不保证观测、动力学和任务都匹配。'],controls:[input('w','训练半宽 w',.05,.45,.05,.15),input('u','测试摩擦系数 μ',.05,.95,.05,.75)],buttons:[choice('区间之外',{w:.15,u:.75}),choice('刚好在边界',{w:.25,u:.75}),choice('扩大区间',{w:.35,u:.75})],draw(v){const x=n=>25+310*n,lo=.5-v.w,hi=.5+v.w,inside=v.u>=lo-1e-9&&v.u<=hi+1e-9;let g=topLabel('同一轴上比较训练区间与测试点')+line(x(0),111,x(1),111,T3,1.3)+slab(x(lo),96,x(hi)-x(lo),30,P,.35)+dot(x(v.u),111,A,7)+text(x(v.u),70,'测试 '+fmt(v.u),A,'middle',13)+text(180,179,'摩擦系数 μ（无量纲）',T2,'middle',13);return {svg:g,vals:[measure('训练区间','['+fmt(lo)+', '+fmt(hi)+']'),measure('测试点',fmt(v.u)),measure('覆盖判断',inside?'区间内':'区间外')],note:inside?'这一维参数已覆盖。下一步仍要测策略在此测试条件下的表现。':'测试点超出训练区间。扩大区间能改变覆盖判断，但不会自动提高成功率。'};}
+    },
+    'bench-chunk': {
+      lab:'动作块与重规划',match:/动作块|动作分块|动作序列|闭环|chunk|推理延迟/i,title:'目标在第 3 步改变，旧动作还会执行几步？',hint:'动作按块生成，只在块首重新观察。第 3 步开始前，目标从向右改成向左。改变块长，数一数仍按旧目标执行的动作。',formula:'重规划在 1, 1+K, 1+2K, … 步开始前发生；本例忽略推理时延',legend:tags('指令与目标一致','仍沿旧方向'),quiz:['块长从 4 改成 2，会消除所有场景的滞后吗？','不会。本例变化恰好落在第 3 步的块首；如果目标在其他步改变，仍可能要等到下一个块首。'],controls:[input('k','每块动作数',1,6,1,4),input('n','执行到第几步',1,8,1,4)],buttons:[choice('第 3 步仍沿旧方向',{k:4,n:3}),choice('两步一块',{k:2,n:3}),choice('终于重新观察',{k:4,n:5})],anim:dial('n',1,8),draw(v){const first=i=>1+Math.floor((i-1)/v.k)*v.k,dir=i=>i<3?'→':'←';let g=topLabel('上排：目标方向　下排：实际执行的指令'),miss=0;for(let i=1;i<=8;i++){const x=10+(i-1)*43,bad=dir(i)!==dir(first(i)),done=i<=v.n,col=bad?A:P;if(done&&bad)miss++;g+=text(x+18,65,dir(i),T2,'middle',18)+slab(x,88,36,35,done?col:BD,.18)+text(x+18,111,done?dir(first(i)):'·',done?col:T3,'middle',18)+text(x+18,149,String(i),T2,'middle',12);}return {svg:g,vals:[measure('当前块起点','第 '+first(v.n)+' 步'),measure('累计旧方向动作',miss+' 步')],note:dir(v.n)===dir(first(v.n))?'当前动作与目标同向。图里比较重新观察的时机，不表示已经到达目标。':'已经换了目标，但当前动作仍来自上次观察生成的动作块。'};}
+    },
     'la-combine': {
       title:'两个方向怎样拼成一个向量？', lab:'线性组合', scale:22, match:/先动手|线性组合|矩阵乘法/,
       hint:'蓝色是 u=(1,1)，橙色是 v=(1,−1)。拖动合向量的圆点，或分别调整两个系数。',
@@ -2805,15 +2900,24 @@
 
   function stepHTML(items){return items.map(([name,pos],i)=>'<li><button type="button" data-phase="'+(i+1)+'" aria-pressed="false" onclick="learnLabPhase(this)"><small>0'+(i+1)+'</small><span>'+esc(name)+'</span><b>'+esc(pos)+'</b></button></li>').join('');}
   window.learnLabPhase=function(el){const box=el.closest('.la-lab');box.dataset.phase=el.dataset.phase;redraw(box);};
-  const featured=[['matrix-transform','方格变换',1],['la-combine','向量拼合',1],['la-project','正交投影',7],['la-ellipse','奇异值',12]];
-  function studio(){
-    const panel=([id,name,n])=>card(id)+'<a class="la-open" data-spa="1" href="/learn/linear-algebra/'+n+'">读第 '+n+' 章：'+name+'相关推导 →</a>';
-    return '<section class="la-studio" aria-label="线性代数图解实验室"><div class="la-studio-head"><div><span class="la-kicker">线性代数 / 动手看</span><h2>图解实验室</h2></div><div class="la-tabs" role="group" aria-label="选择实验">'+featured.map((f,i)=>'<button type="button" data-experiment="'+i+'" aria-pressed="'+(!i)+'" onclick="learnLabSelect(this)">'+f[1]+'</button>').join('')+'</div></div>'+featured.map((f,i)=>'<div class="la-panel" data-panel="'+i+'"'+(i?' hidden':'')+'>'+(i?'':panel(f))+'</div>').join('')+'</section>';
+  const geometry=[['matrix-transform','方格变换',1],['la-combine','向量拼合',1],['la-project','正交投影',7],['la-ellipse','奇异值',12]];
+  function studio(modId='linear-algebra',course='线性代数',sections=[]){
+    // 从章节的同一份映射派生大纲入口；按真实章序排列，同一个实验只推荐一次。
+    const featured=modId==='linear-algebra'?geometry:[], seen=new Set();
+    if(modId!=='linear-algebra')sections.forEach((_,i)=>{
+      for(const id of (window.LEARN_VIZ_MAP||{})[modId+'/'+i]||[])if(id.startsWith('bench-')&&DEFS[id]&&!seen.has(id)&&featured.length<4){seen.add(id);featured.push([id,DEFS[id].lab,i+1]);}
+    });
+    if(!featured.length)return '';
+    const tabs=featured.map(([id,label],i)=>'<button type="button" data-experiment="'+i+'" aria-pressed="'+(!i)+'" onclick="learnLabSelect(this)">'+esc(label)+'</button>').join('');
+    const panels=featured.map(([id,label,n],i)=>'<div class="la-panel" data-panel="'+i+'" data-lab-id="'+id+'"'+(i?' hidden':'')+'>'+(i?'':card(id))+'<a class="la-open" data-spa="1" href="/learn/'+encodeURIComponent(modId)+'/'+n+'">读第 '+n+' 章：'+esc(sections[n-1]?.shortTitle||sections[n-1]?.title||label)+' →</a></div>').join('');
+    return '<section class="la-studio" aria-label="'+esc(course)+'图解实验室"><div class="la-studio-head"><div><span class="la-kicker">'+esc(course)+' / 动手看</span><h2>图解实验室</h2></div><div class="la-tabs" role="group" aria-label="选择实验">'+tabs+'</div></div>'+panels+'</section>';
   }
   window.learnLabSelect=function(button){
-    const root=button.closest('.la-studio'),i=Number(button.dataset.experiment); if(!root||!featured[i])return;
+    const root=button.closest('.la-studio'),i=Number(button.dataset.experiment);if(!root)return;
     root.querySelectorAll('[data-experiment]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    root.querySelectorAll('.la-panel').forEach(el=>{el.hidden=Number(el.dataset.panel)!==i; if(!el.hidden&&!el.firstChild){const [id,name,n]=featured[i];el.innerHTML=card(id)+'<a class="la-open" data-spa="1" href="/learn/linear-algebra/'+n+'">读第 '+n+' 章：'+name+'相关推导 →</a>';}});
+    root.querySelectorAll('.la-panel').forEach(el=>{el.hidden=Number(el.dataset.panel)!==i;
+      const live=el.querySelector('.learn-viz');if(el.hidden&&live)pauseBox(live);
+      else if(!el.hidden&&!live)el.insertAdjacentHTML('afterbegin',card(el.dataset.labId));});
   };
   if(typeof document!=='undefined') document.addEventListener('pointerdown',function(e){
     const h=e.target.closest&&e.target.closest('[data-lab-handle]');if(!h||!e.isPrimary||e.button!==0)return;
@@ -2854,13 +2958,14 @@
             '<button type="button" class="lv-btn" data-act="defaults" onclick="learnVizAction(this)">↺ 参数复位</button>';
     var anim = d.anim, animHtml = '';
     if (anim) {
+      const initial=anim.k?frameFor(anim,init[anim.k]):0;
       animHtml = '<div class="lv-anim"><button type="button" class="lv-btn lv-play" data-act="play" ' +
         'onclick="learnVizAction(this)">▶ 播放</button>' +
         '<button type="button" class="lv-btn" data-act="pause" onclick="learnVizAction(this)">⏸ 暂停</button>' +
         '<button type="button" class="lv-btn" data-act="step" onclick="learnVizAction(this)">单步</button>' +
         '<button type="button" class="lv-btn" data-act="reset" onclick="learnVizAction(this)">↺ 重置</button>' +
         '<input type="range" class="lv-timeline" min="0" max="' + (anim.frames || 60) +
-        '" step="1" value="0" oninput="learnVizAction(this)" data-act="seek" aria-label="动画时间轴"></div>';
+        '" step="1" value="'+initial+'" oninput="learnVizAction(this)" data-act="seek" aria-label="动画时间轴"></div>';
     }
     var r;
     try { r = d.draw(init, opts || {}); r.svg = stripUnusedLegendBg(r.svg); }
@@ -2868,7 +2973,7 @@
     if (d.lab) {
       const legends=d.legend.map(([name,color])=>'<span><i style="--ink:'+color+'"></i>'+esc(name)+'</span>').join('');
       const presets=d.buttons.map((b,j)=>{const on=Object.keys(b.patch).every(k=>init[k]===b.patch[k]);return '<button type="button" class="lv-btn'+(on?' on':'')+'" aria-pressed="'+on+'" data-i="'+j+'" onclick="learnVizPreset(this)">'+esc(b.label)+'</button>';}).join('');
-      return '<article class="learn-viz la-lab" data-viz="'+id+'" data-uid="'+uid+'"><header class="la-head"><span class="la-kicker">几何实验 / '+esc(d.lab)+'</span><div class="lv-title">'+esc(d.title)+'</div><p class="lv-hint">'+esc(d.hint)+'</p></header><div class="la-work"><div class="la-board"><div class="la-formula">'+esc(d.formula)+'</div><svg class="lv-svg" viewBox="0 0 '+(d.paired?'418 198':'360 204')+'" role="img" aria-label="'+esc(d.title)+'">'+r.svg+'</svg><div class="la-legend">'+legends+'</div></div><div class="la-desk"><div class="la-subhead">调整参数</div><div class="lv-controls">'+ctrl+'</div><div class="la-subhead">试一组条件</div><div class="lv-actions">'+presets+'</div><div class="la-tools"><button type="button" class="lv-btn" data-act="snapshot" onclick="learnVizAction(this)">记下对照值</button><button type="button" class="lv-btn" data-act="defaults" onclick="learnVizAction(this)">复位</button></div></div></div>'+(r.steps?'<div class="la-stepbar"><span>点一步，单独看 P 怎样移动</span><button class="lv-btn" type="button" aria-pressed="true" data-phase="0" onclick="learnLabPhase(this)">看全过程</button></div><ol class="la-steps" aria-label="跟踪右上角 P">'+stepHTML(r.steps)+'</ol>':'')+'<div class="lv-readouts">'+r.vals.join('')+'</div><div class="lv-diff" hidden></div><p class="lv-note">'+esc(r.note)+'</p><details class="la-quiz"><summary>先猜一猜：'+esc(d.quiz[0])+'</summary><p>'+esc(d.quiz[1])+'</p></details></article>';
+      return '<article class="learn-viz la-lab" data-viz="'+id+'" data-uid="'+uid+'"><header class="la-head"><span class="la-kicker">'+(id.startsWith('bench-')?'交互实验':'几何实验')+' / '+esc(d.lab)+'</span><div class="lv-title">'+esc(d.title)+'</div><p class="lv-hint">'+esc(d.hint)+'</p></header><div class="la-work"><div class="la-board"><div class="la-formula">'+esc(d.formula)+'</div><svg class="lv-svg" viewBox="0 0 '+(d.paired?'418 198':'360 204')+'" role="img" aria-label="'+esc(d.title)+'">'+r.svg+'</svg><div class="la-legend">'+legends+'</div></div><div class="la-desk"><div class="la-subhead">调整参数</div><div class="lv-controls">'+ctrl+'</div><div class="la-subhead">试一组条件</div><div class="lv-actions">'+presets+'</div>'+animHtml+'<div class="la-tools"><button type="button" class="lv-btn" data-act="snapshot" onclick="learnVizAction(this)">记下对照值</button><button type="button" class="lv-btn" data-act="defaults" onclick="learnVizAction(this)">复位</button></div></div></div>'+(r.steps?'<div class="la-stepbar"><span>点一步，单独看 P 怎样移动</span><button class="lv-btn" type="button" aria-pressed="true" data-phase="0" onclick="learnLabPhase(this)">看全过程</button></div><ol class="la-steps" aria-label="跟踪右上角 P">'+stepHTML(r.steps)+'</ol>':'')+'<div class="lv-readouts">'+r.vals.join('')+'</div><div class="lv-diff" hidden></div><p class="lv-note">'+esc(r.note)+'</p><details class="la-quiz"><summary>先猜一猜：'+esc(d.quiz[0])+'</summary><p>'+esc(d.quiz[1])+'</p></details></article>';
     }
     return '<div class="learn-viz" data-viz="' + id + '" data-uid="' + uid + '"' +
       (anim ? ' data-anim="1"' : '') + '>' +
@@ -2941,7 +3046,7 @@
       var inp = inputs[i], k = inp.getAttribute('data-k');
       v[k] = +inp.value;
       var num = box.querySelector('.lv-num[data-k="' + k + '"]');
-      if (num) num.value = fmt(v[k]);
+      if (num) num.value = inp.value;
     }
     var tl = box.querySelector('.lv-timeline');
     if (tl) v._t = (+tl.value) / Math.max(1, +tl.max);
@@ -2977,7 +3082,16 @@
     setTimeout(function () { t.classList.remove('lv-sec-flash'); }, 1400);
   }
 
-  function update(el) { redraw(findBox(el)); }
+  function frameFor(anim,value){return Math.round((anim.frames||60)*clamp((value-anim.from)/(anim.to-anim.from)||0,0,1));}
+  function pauseBox(box){
+    stopLoop(box.dataset.uid);box.dataset.playing='0';const b=box.querySelector('.lv-play');if(b)b.textContent='▶ 播放';
+  }
+  function manualRedraw(box){
+    if(!box)return;const anim=DEFS[box.dataset.viz]?.anim,tl=box.querySelector('.lv-timeline');
+    if(tl&&anim){pauseBox(box);if(anim.k){const inp=box.querySelector('input[type="range"][data-k="'+anim.k+'"]');if(inp)tl.value=frameFor(anim,+inp.value);}}
+    redraw(box);
+  }
+  function update(el) { manualRedraw(findBox(el)); }
 
   function preset(el) {
     var box = findBox(el);
@@ -2999,7 +3113,7 @@
       var k = inp.getAttribute('data-k');
       if (patch[k] !== undefined) inp.value = patch[k];
     });
-    redraw(box);
+    manualRedraw(box);
   }
 
   function stopLoop(uid) {
@@ -3013,7 +3127,8 @@
     if (!tl) return;
     var u = (+tl.value) / Math.max(1, +tl.max);
     var inp = box.querySelector('.lv-controls input[type="range"][data-k="' + anim.k + '"]');
-    if (inp) inp.value = Math.round(anim.from + (anim.to - anim.from) * u);
+    // range 根据自己的 min/step 对齐：小数帧不能被统一取整。
+    if (inp) inp.value = Number((anim.from + (anim.to - anim.from) * u).toFixed(10));
   }
 
   // 数值框里直接键入精确值：夹到滑杆范围内，再走同一个 redraw
@@ -3027,7 +3142,7 @@
     if (!isFinite(n)) { el.value = inp.value; return; }
     inp.value = clamp(n, +inp.min, +inp.max);
     el.value = inp.value;
-    redraw(box);
+    manualRedraw(box);
   }
 
   function action(el) {
@@ -3048,20 +3163,20 @@
         if (inp) inp.value = c.val;
       });
       if (tl) tl.value = 0;
-      redraw(box); return;
+      manualRedraw(box); return;
     }
     if (!anim) return;
     if (!tl) return;
     var frames = +tl.max;
-    if (act === 'seek') { applyAnim(box, anim); redraw(box); return; }
+    if (act === 'seek') { pauseBox(box); applyAnim(box, anim); redraw(box); return; }
     if (act === 'reset') {
       stopLoop(uid); box.dataset.playing = '0'; tl.value = 0; applyAnim(box, anim);
       var pb = box.querySelector('.lv-play'); if (pb) pb.textContent = '▶ 播放';
       redraw(box); return;
     }
     if (act === 'step') {
-      stopLoop(uid); box.dataset.playing = '0';
-      tl.value = Math.min(frames, (+tl.value) + Math.max(1, Math.round(frames / 20)));
+      pauseBox(box);
+      tl.value = Math.min(frames, (+tl.value) + 1);
       applyAnim(box, anim); redraw(box); return;
     }
     if (act === 'pause') {
@@ -3134,7 +3249,7 @@
       var hi = Math.min(heads.length - 1, Math.max(0, Math.round((heads.length - 1) * frac)));
       var opts = {};
       if (topics) opts.topics = topics;
-      const matched=modId==='linear-algebra' && DEFS[id].match && heads.find(h=>DEFS[id].match.test(h.textContent));
+      const matched=DEFS[id].match && heads.find(h=>DEFS[id].match.test(h.textContent)&&!h.closest('.learn-viz, .md-answer'));
       if (heads.length) opts.section = ((matched||heads[hi]).textContent || '').trim().slice(0, 34);
       place(card(id, opts), frac, matched);
     });

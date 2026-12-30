@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>coco401/RoboNCAP：把「机器人会不会为人手刹车」做成可复现评测工具箱 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">coco401/RoboNCAP：把「机器人会不会为人手刹车」做成可复现评测工具箱 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="coco401roboncap">coco401/RoboNCAP：把「机器人会不会为人手刹车」做成可复现评测工具箱</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/coco401/RoboNCAP">https://github.com/coco401/RoboNCAP</a>  </p>
+<p><strong>Stars</strong>: 0 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-30  </p>
+<p><strong>组织</strong>: coco401  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-30</p>
+</blockquote>
+<hr />
+<h2 id="_2">安全先定义考题，再谈加急停</h2>
+<p>coco401/RoboNCAP 于 2026-12-28 创建，Python，MIT 许可，是 p601《RoboNCAP: Would Your Robot Brake for a Hand?》的官方工具箱，用于验证 Core 350 结果、准备手部资产与接入机器人策略；配套中英双语项目站为 coco401/RoboNCAP-Project。协议把汽车安全评估的三件工具搬进操作任务：标准化遭遇、配对对照、评分受最弱项限制。</p>
+<p>Mini 用 594 次合格路径遭遇测八个无屏蔽 VLA 策略，Core 350 是覆盖 28 个 LIBERO 任务的冻结开发集，用来检查任务完成率如何掩盖直接载荷与由物体、电器介导的机制事件。对本站读者，这是少见的「安全不是加一层急停、而是先定义遭遇与评分」的开源实现，可直接作为具身 Agent 安全约束章的实验素材。仓库描述未给具体分数或星标数据，本站不替它补；GitHub API 核验时点星标为 0。</p>
+<hr />
+<h2 id="_3">从遭遇生成到评分的四层</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>遭遇定义</td>
+<td>Mini 标准化路径与人手位置</td>
+<td>合格遭遇数、归因规则</td>
+</tr>
+<tr>
+<td>资产层</td>
+<td>手部资产、器具与场景配置</td>
+<td>资产版本、随机化范围</td>
+</tr>
+<tr>
+<td>策略接入</td>
+<td>待测 VLA 策略的统一接口</td>
+<td>策略版本、推理频率</td>
+</tr>
+<tr>
+<td>结果层</td>
+<td>接触、恢复、机制事件记录</td>
+<td>直接载荷数、机制事件数、Wilson 区间</td>
+</tr>
+<tr>
+<td>开发集</td>
+<td>Core 350，28 个 LIBERO 任务</td>
+<td>完成率与风险分解，不参与排名</td>
+</tr>
+</tbody>
+</table>
+<p>关键设计是<strong>开发集与评级集分离</strong>：Core 350 只用于说明「完成」如何掩盖风险，既不能替代 Mini 的星级，也不能拿来给策略排序，否则协议本身会被调参污染。事件分类也必须独立记录：无屏蔽 $\pi_{0.5}$ 完成的 196 次挑战里 41 次有直接载荷、另 56 次无直接载荷的机制事件，合并统计就会丢掉后半部分。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.44596">RoboNCAP: Would Your Robot Brake for a Hand? Contact, Recovery and Indirect Risk in Robot Manipulation</a></strong> — 本仓库对应的论文，给出 Mini 与 Core 350 的完整口径。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.45040">AlphaBrain 2.0: A Brain-Inspired Embodied Foundation Model with Ultra-Long Memory and Safe Control</a></strong> — 在线不确定性监控提供减速、暂停与求助的模型内信号。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.45130">S$^2$Ctrl: Speculative Steering for Non-Blocking VLA Control</a></strong> — 把有害干预写成可统计的负向指标，与配对对照同属一套评测语言。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.39985">What Makes a Good Harness for Robot-Use Agents?</a></strong> — 讨论运行时 harness 的职责边界，可对照安全降级入口放在哪一层。</li>
+</ul>
+<hr />
+<h2 id="_4">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/coco401/RoboNCAP
+cd RoboNCAP
+# MIT；克隆后先读 README 与项目站，确认 Core 350 结果验证脚本、
+# 手部资产准备流程、策略接入接口与三类事件的输出格式
+</code></pre>
+<h2 id="_5">建议的验收顺序</h2>
+<ol>
+<li>先复现 Core 350 的既有结果，确认事件分类与论文口径一致；</li>
+<li>在 Mini 上跑一个已知不安全的基线，验证协议能检出归因接触；</li>
+<li>加距离制动重跑，同时记录接触率、恢复完成率与器具介导的机制事件；</li>
+<li>用 Wilson 区间给零接触与 23/30 这类小样本比例报上下界，别只报点估计；</li>
+<li>按最弱项受限规则出评级，检查平均分与总评分差多少个星级。</li>
+</ol>
+<hr />
+<h2 id="_6">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>0</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-28 / 2026-12-29（GitHub API 核验时点）</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / MIT</td>
+</tr>
+<tr>
+<td>开放物</td>
+<td>Core 350 验证脚本、手部资产准备、策略接入接口</td>
+</tr>
+<tr>
+<td>配套</td>
+<td>中英双语项目站与任务视频</td>
+</tr>
+<tr>
+<td>Mini 合格遭遇</td>
+<td>594 次，590 次归因于机器人</td>
+</tr>
+<tr>
+<td>距离制动</td>
+<td>270 次遭遇零归因接触，恢复 96% 与 90%</td>
+</tr>
+<tr>
+<td>间接风险</td>
+<td>手移远 6 cm 后 30 次里 23 次点燃灶头</td>
+</tr>
+</tbody>
+</table>
+<p>性能数字来自论文而不是仓库 README；仓库的定位是复现工具箱，不承担刷榜功能。</p>
+<hr />
+<h2 id="_7">与邻近条目的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>RoboNCAP（os469）</th>
+<th>本站具身安全约束章</th>
+<th>DeployBench（os443）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对象</td>
+<td>操作任务的直接与间接风险</td>
+<td>三层安全架构与降级协议</td>
+<td>工厂工单完成比例</td>
+</tr>
+<tr>
+<td>判据</td>
+<td>标准化遭遇、配对对照、最弱项评分</td>
+<td>速度 / 力 / 距离阈值与模式切换</td>
+<td>工单完成比例而非成功率</td>
+</tr>
+<tr>
+<td>统计工具</td>
+<td>Wilson 区间、配对差值</td>
+<td>安全场与响应延迟</td>
+<td>尝试次数与完成口径</td>
+</tr>
+<tr>
+<td>共同点</td>
+<td>都拒绝用单一成功率当验收</td>
+<td>同左</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+<p>三者共同指向一个口径：把「是否安全」或「是否交付」拆成带对照、带区间的多个可测项，而不是一个漂亮的平均数。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

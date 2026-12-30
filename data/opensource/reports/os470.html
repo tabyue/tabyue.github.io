@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoboFlywheel-com/RoboFlywheel-Articulation：40 万铰接资产、500 类的程序化生成底座 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">RoboFlywheel-com/RoboFlywheel-Articulation：40 万铰接资产、500 类的程序化生成底座 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="roboflywheel-comroboflywheel-articulation40-500">RoboFlywheel-com/RoboFlywheel-Articulation：40 万铰接资产、500 类的程序化生成底座</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/RoboFlywheel-com/RoboFlywheel-Articulation">https://github.com/RoboFlywheel-com/RoboFlywheel-Articulation</a>  </p>
+<p><strong>Stars</strong>: 19 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-30  </p>
+<p><strong>组织</strong>: RoboFlywheel-com  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-30</p>
+</blockquote>
+<hr />
+<h2 id="_2">数据底座的资产层</h2>
+<p>RoboFlywheel-com/RoboFlywheel-Articulation 于 2026-11-18 创建，Python，星标 19，Apache-2.0 许可，是 RoboFlywheel 数据底座的铰接资产生成组件 RFW-A（arXiv:2610.40333）：以 Agentic 程序化生成方式产出覆盖 500 个类别的 40 万铰接资产。组织下另有 RoboFlywheel-World、RoboFlywheel-Sim、RoboFlywheel-Soft 与 RoboFlywheel-Recipe，分别对应世界生成、跨引擎仿真、可变形物体与配比配方。</p>
+<p>本轮 p600 的论文把这一套设施统一进「治理一次、混合多次」的模块化管线：聚合超 156500 小时多源具身数据，用统一动作表示、轨迹清洗、语义标注、质量打分与可组合筛选混合策略，再以 4B VLA 代理模型量化每条数据决策的效果。对本站读者，选择性复用别人已生成并验证过的铰接资产，比从零搭一套场景生成脚本更接近真实的数据工程。</p>
+<hr />
+<h2 id="_3">治理一次、混合多次的分层</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>生成设施</td>
+<td>RFW-A 铰接资产、World / Sim / Soft 跨引擎组件</td>
+<td>类别覆盖、资产数、引擎兼容</td>
+</tr>
+<tr>
+<td>治理层</td>
+<td>动作表示标准化、清洗、语义标注、质量打分</td>
+<td>算子版本、质检通过率</td>
+</tr>
+<tr>
+<td>策略层</td>
+<td>筛选与混合权重可组合</td>
+<td>混合权重、有效样本量</td>
+</tr>
+<tr>
+<td>计分板</td>
+<td>4B VLA 代理模型、统一训练协议、仿真基准</td>
+<td>评测误差或成功率、消融维度</td>
+</tr>
+<tr>
+<td>语料层</td>
+<td>156500 小时多源数据，含 11179.94 小时独家</td>
+<td>五维多样性、许可与来源</td>
+</tr>
+</tbody>
+</table>
+<p>分层的价值在归因：换配方时治理层与计分板不动，评测变化才能归因于配比本身。这与本站 embodied-data-engineering 章的分布契约、混合配比与 ESS、三层验收表一一对应；n1183 政策列出的动作捕捉、仿真合成、UMI、真机遥操采集方式，则是语料层的现实来源。</p>
+<hr />
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.44705">RoboFlywheel: Towards a Data-Centric Foundation for Embodied AI</a></strong> — 把本仓库的资产设施纳入统一数据底座与代理模型计分板。</li>
+<li><strong><a href="https://arxiv.org/abs/2610.40333">RFW-A: Agentic Procedural Generation of 400K Articulated Assets over 500 Categories</a></strong> — 本仓库对应论文，讲 40 万资产的生成方法。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.39999">What Should We Collect Next? Budget-Aware Data Mixture Allocation for Policy Hill Climbing</a></strong> — 带预算的下一批数据该采什么，是配比策略的另一条思路。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.45040">AlphaBrain 2.0: A Brain-Inspired Embodied Foundation Model with Ultra-Long Memory and Safe Control</a></strong> — 两阶段预训练展示治理对齐后的数据如何被模型用起来。</li>
+</ul>
+<hr />
+<h2 id="_4">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/RoboFlywheel-com/RoboFlywheel-Articulation
+cd RoboFlywheel-Articulation
+# Apache-2.0；克隆后先读 README 与 arXiv:2610.40333，确认
+# 资产生成入口、500 类别的元数据格式与跨引擎资产导出流程
+</code></pre>
+<h2 id="_5">建议的验收顺序</h2>
+<ol>
+<li>先小规模生成一批资产，核对类别标签、铰接轴与碰撞体是否与元数据一致；</li>
+<li>用同一批资产在两种仿真引擎上跑同一任务，检查结论是否依赖引擎；</li>
+<li>固定治理算子与代理模型训练协议，只换混合权重，记录评测变化；</li>
+<li>同时报有效样本量，避免把「评测提升」误读成「覆盖也更广」；</li>
+<li>把资产版本、算子版本与配比写进可重放清单，保证别人能复跑配方。</li>
+</ol>
+<hr />
+<h2 id="_6">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>19</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-11-18 / 2026-12-28（GitHub API 核验时点）</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / Apache-2.0</td>
+</tr>
+<tr>
+<td>生成规模</td>
+<td>40 万铰接资产、500 个类别</td>
+</tr>
+<tr>
+<td>论文</td>
+<td>arXiv:2610.40333（RFW-A）</td>
+</tr>
+<tr>
+<td>所属底座</td>
+<td>RoboFlywheel，超 156500 小时语料</td>
+</tr>
+</tbody>
+</table>
+<p>星标与推送时间取 GitHub API 核验时点；语料规模与协议来自 p600 论文，不是本仓库 README 的数据。</p>
+<hr />
+<h2 id="_7">与邻近条目的差别</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>RFW-A（os470）</th>
+<th>SplatWorlds（p593）</th>
+<th>本站数据工程章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>对象</td>
+<td>铰接资产与仿真设施</td>
+<td>3DGS 视觉环境多样性</td>
+<td>分布契约、配比与验收</td>
+</tr>
+<tr>
+<td>产出</td>
+<td>可导出的资产生成管线</td>
+<td>跨环境重组与基准</td>
+<td>原则、公式与验收表</td>
+</tr>
+<tr>
+<td>主指标</td>
+<td>类别覆盖、跨引擎一致性</td>
+<td>每样本重组成本、成功率</td>
+<td>ESS、覆盖度、可重放性</td>
+</tr>
+<tr>
+<td>共同点</td>
+<td>都把数据决策写成可复现实验</td>
+<td>同左</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+<p>RFW-A 提供的是「环境从哪来」，p600 提供的是「怎么证明这批环境有效」，本站章节给出判断有效性的数学工具，三者恰好互补而不重复。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
