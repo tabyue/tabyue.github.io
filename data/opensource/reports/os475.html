@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>zhenzhanghe/moonlab-rover-learndrive：把经典反馈、PPO 与域随机化放在同一套留出评测里的可复现对照 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">zhenzhanghe/moonlab-rover-learndrive：把经典反馈、PPO 与域随机化放在同一套留出评测里的可复现对照 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="zhenzhanghemoonlab-rover-learndriveppo">zhenzhanghe/moonlab-rover-learndrive：把经典反馈、PPO 与域随机化放在同一套留出评测里的可复现对照</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/zhenzhanghe/moonlab-rover-learndrive">https://github.com/zhenzhanghe/moonlab-rover-learndrive</a>  </p>
+<p><strong>Stars</strong>: 24 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2026-12-31  </p>
+<p><strong>组织</strong>: zhenzhanghe  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-31</p>
+</blockquote>
+<hr />
+<h2 id="_2">一份把「受控比较」写成代码的协议</h2>
+<p>zhenzhanghe/moonlab-rover-learndrive 于 2026-12-23 创建并推送，Python，MIT，星标 24（GitHub API 核验于 2026-12-31）。目标写得克制且明确：做可复现的巡视器移动控制研究，把经典反馈控制、PPO 与域随机化三条路线放进<strong>同一套</strong>留出评测（held-out evaluation）、失效诊断（failure diagnosis）与速度干预（speed intervention）流程里比较，而不是各报各的最好成绩。</p>
+<p>星标虽小，它补上的恰是本轮最缺的那类证据：p602 用双向受控实验验证接口、p605 主张能力→任务→指标显式映射、p606 指出成功率单独做质量门会漏掉物理代价、os474 需要受控对照防刷安全分，全都依赖一套可重放的对照协议。对学习 <a href="/learn/sim-to-real/6">自适应 Domain Randomization</a> 的读者，这个仓库是把「留出集、失效分类、干预变量」从概念变成脚本的最短路径。</p>
+<hr />
+<h2 id="_3">对照协议的最小完备集</h2>
+<table>
+<thead>
+<tr>
+<th>组成</th>
+<th>作用</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>留出评测</td>
+<td>防止在训练分布上调参</td>
+<td>留出集分数与训练—留出差</td>
+</tr>
+<tr>
+<td>失效诊断</td>
+<td>把失败分到可归因的类别</td>
+<td>各类别占比与典型轨迹</td>
+</tr>
+<tr>
+<td>速度干预</td>
+<td>提供可控的外生变量</td>
+<td>干预强度—性能曲线</td>
+</tr>
+<tr>
+<td>统一基线</td>
+<td>经典反馈 / PPO / 域随机化</td>
+<td>同预算、同种子、同指标</td>
+</tr>
+</tbody>
+</table>
+<p>架构上最容易被忽略的是「同预算」：PPO 与经典反馈的算力、调参时间不对等时，比较结论没有意义；留出集则必须对所有方法一致且只在最终评测中使用一次。</p>
+<hr />
+<h2 id="_4">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.46278">Data Poisoning That Accelerates Hardware Fatigue in Data-Centric Robot Learning</a></strong> — 说明为什么留出评测必须同时报执行级代价而不只看成功率。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.46224">BAAI REAL: A Unified Evaluation Framework for Physical AI in Real-World Applications</a></strong> — 能力→任务→指标的显式映射，可用来扩充本仓库的失效类别定义。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.45982">One Action Protocol for All Robots</a></strong> — 双向受控实验（固定上游换本体、固定指令升级下游）是设计配对对照的范本。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/zhenzhanghe/moonlab-rover-learndrive
+cd moonlab-rover-learndrive
+# MIT；先读 README 确认评测脚本、留出集划分与随机种子
+# 按官方脚本复现三条基线的留出评测分数
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>不改任何参数，先复现 README 给出的留出评测分数；</li>
+<li>单独扫域随机化范围，观察留出集分数、轨迹偏差与能耗是否同步变化；</li>
+<li>扫速度干预阈值，画干预强度—性能曲线并标注失效类别迁移；</li>
+<li>固定算力与种子预算，重跑经典反馈与 PPO 的配对对照；</li>
+<li>用同一套脚本接自己的策略，确认失效诊断类别仍可归因。</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>24</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-23 / 2026-12-23</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / MIT</td>
+</tr>
+<tr>
+<td>对照方法</td>
+<td>经典反馈、PPO、域随机化</td>
+</tr>
+<tr>
+<td>附带流程</td>
+<td>留出评测、失效诊断、速度干预</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2026-12-31 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库描述未给出统一榜单分数；这类仓库的价值本来就不在冲榜，而在让所有方法的分数出自同一套协议。引用其结论时应同时说明留出集划分、种子数与预算。</p>
+<hr />
+<h2 id="_8">与相邻仓库的分工</h2>
+<table>
+<thead>
+<tr>
+<th>仓库</th>
+<th>提供</th>
+<th>本仓库缺什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本仓库 MoonLab</td>
+<td>对照协议与失效诊断</td>
+<td>大规模资产与基座模型</td>
+</tr>
+<tr>
+<td>os474 QSafe</td>
+<td>训练期安全约束</td>
+<td>统一留出评测口径</td>
+</tr>
+<tr>
+<td>os473 Gamma-Zero</td>
+<td>由粗到细 WAM</td>
+<td>受控基线与干预变量</td>
+</tr>
+<tr>
+<td>ABot-Sim 0（n1190）</td>
+<td>仿真资产与样本量曲线</td>
+<td>经典控制 / RL 的配对对照</td>
+</tr>
+</tbody>
+</table>
+<p>把本仓库的协议套到 os474 或 os473 的产出上，就能把「约束有效」「由粗到细有效」从声明变成留出集上的配对结论。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

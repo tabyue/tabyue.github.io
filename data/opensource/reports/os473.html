@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>gamma-robot/gamma-zero：从粗到细的人形移动操作世界动作模型官方实现 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">gamma-robot/gamma-zero：从粗到细的人形移动操作世界动作模型官方实现 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="gamma-robotgamma-zero">gamma-robot/gamma-zero：从粗到细的人形移动操作世界动作模型官方实现</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/gamma-robot/gamma-zero">https://github.com/gamma-robot/gamma-zero</a>  </p>
+<p><strong>Stars</strong>: 17 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2026-12-31  </p>
+<p><strong>组织</strong>: gamma-robot  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-31</p>
+</blockquote>
+<hr />
+<h2 id="_2">由粗到细地协调「走过去」与「动手做」</h2>
+<p>gamma-robot/gamma-zero 于 2026-12-29 同日创建并推送，Python，星标 17，许可未声明（GitHub API 核验于 2026-12-31），是 Gamma Robotics 与 TeleAI 的 Gamma-Zero（γ₀）官方实现，对应 arXiv 2612.44265，含推理代码与基准结果。</p>
+<p>人形移动操作（loco-manipulation）的难点不是走路与抓取各自做不好，而是两者必须连续协调：靠近物体的走位决定了手能到达的位形，手的接触力又会反过来影响全身平衡。Gamma-Zero 用 coarse-to-fine 的世界动作模型处理这件事：粗层给出移动与接触的全局意图，细层再把它落实成可执行的全身动作序列。仓库刚发布、星标少属正常，官方实现身份由组织名与论文署名对应。</p>
+<hr />
+<h2 id="_3">两层结构与各自该报的量</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>输入与产出</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>粗层</td>
+<td>场景观测 + 语言指令 → 移动/接触意图</td>
+<td>目标可达性、意图与最终轨迹的一致率</td>
+</tr>
+<tr>
+<td>细层</td>
+<td>粗层意图 + 本体状态 → 全身动作序列</td>
+<td>轨迹跟踪误差、接触稳定性、失衡率</td>
+</tr>
+<tr>
+<td>接口</td>
+<td>两层之间的意图表示</td>
+<td>语义维度、坐标系、更新频率</td>
+</tr>
+</tbody>
+</table>
+<p>判断这类架构是否成立，关键不是看最终成功率，而是看「粗层意图错了」与「细层执行没跟上」两类失败能不能分开归因；若只有端到端一个分数，就无法知道该改预测模型还是改全身控制器。</p>
+<hr />
+<h2 id="_4">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.44265">Gamma-Zero: A Coarse-to-Fine World-Action Model for Humanoid Loco-Manipulation</a></strong> — 对应本仓库的世界动作模型论文，处理移动与操作的连续协调。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.45982">One Action Protocol for All Robots</a></strong> — 统一动作接口与 System0 分层，说明粗层意图怎样落到不同本体。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.46000">Accelerating World Action Models at Test Time via Parallel Sampling</a></strong> — 若要把 WAM 放进闭环，采样时延必须先有可接受的上界。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/gamma-robot/gamma-zero
+cd gamma-zero
+# 许可未声明：商用前需向作者确认授权范围
+# 先读 README 的推理代码与基准结果说明，按官方指引准备权重
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>跑通官方推理示例，记录粗层意图的维度与坐标约定；</li>
+<li>在固定任务集上分别报粗层意图正确率与细层执行成功率；</li>
+<li>做一次粗层正确但细层失败的对照，定位是否为接触稳定性问题；</li>
+<li>换本体或改相机视角重跑，观察意图表示是否仍可迁移；</li>
+<li>把推理时延一并记录，判断能否进闭环控制周期。</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>17</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-29 / 2026-12-29</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / 未声明</td>
+</tr>
+<tr>
+<td>对应论文</td>
+<td>arXiv 2612.44265</td>
+</tr>
+<tr>
+<td>附带内容</td>
+<td>推理代码、基准结果</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2026-12-31 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库描述里没有可直接引用的统一分数，基准结果应以其附带的说明为准；这里只报 GitHub API 可核验的元数据，避免把论文数字当作仓库复现结果。</p>
+<hr />
+<h2 id="_8">与本轮相邻方案的层次差异</h2>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>作用层</th>
+<th>关注量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本仓库 Gamma-Zero</td>
+<td>模型层</td>
+<td>走位与操作的由粗到细协调</td>
+</tr>
+<tr>
+<td>p602 Unified-System0</td>
+<td>协议层</td>
+<td>111D 动作语义与本体解耦</td>
+</tr>
+<tr>
+<td>p604 DASH</td>
+<td>采样层</td>
+<td>顺序依赖与墙钟加速</td>
+</tr>
+<tr>
+<td>os475 MoonLab 对照</td>
+<td>评测层</td>
+<td>留出评测与失效诊断</td>
+</tr>
+</tbody>
+</table>
+<p>三者不互相替代：协议层定义「说什么」，模型层决定「怎么想」，采样层决定「多久想完」，评测层决定「凭什么说有效」。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>inclusionai/qsafe：把 SafeRobo 安全约束直接写进策略训练的开源工具箱 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">inclusionai/qsafe：把 SafeRobo 安全约束直接写进策略训练的开源工具箱 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="inclusionaiqsafe-saferobo">inclusionai/qsafe：把 SafeRobo 安全约束直接写进策略训练的开源工具箱</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/inclusionai/qsafe">https://github.com/inclusionai/qsafe</a>  </p>
+<p><strong>Stars</strong>: 82 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-31  </p>
+<p><strong>组织</strong>: inclusionai  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-31</p>
+</blockquote>
+<hr />
+<h2 id="_2">把约束放进训练而不是只放在推理末端</h2>
+<p>inclusionai/qsafe 于 2026-12-17 创建、2026-12-30 仍在推送，Python，Apache-2.0，星标 82（GitHub API 核验于 2026-12-31），仓库自述为「Policy Training with SafeRobo」。它把安全约束放在训练期：策略在优化过程中就接触约束信号，而不是训练完再靠推理时的动作过滤兜底。</p>
+<p>这一位置选择直接回应本轮两条证据：p605 的 REAL 横评指出多数模型在测试风险条件下难以稳定满足安全约束，p606 的 Fatigue Injection 则证明任务成功可以完全掩盖物理代价。若安全只在推理末端拦一次，训练期已经学到的高风险执行模式仍会以别的形式漏出来。对本站点读者，这个仓库适合接在 <a href="/learn/embodied-agent/4">具身安全约束与人机交互</a> 之后做可运行补充。</p>
+<hr />
+<h2 id="_3">训练期约束的三件必查项</h2>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>约束信号</td>
+<td>SafeRobo 给出的风险/约束读出</td>
+<td>违反率、风险条件覆盖率</td>
+</tr>
+<tr>
+<td>优化耦合</td>
+<td>约束项如何进策略更新</td>
+<td>成功率—违反率联合曲线</td>
+</tr>
+<tr>
+<td>评测口径</td>
+<td>训练期与测试期条件是否同分布</td>
+<td>分布内/分布外分别的违反率</td>
+</tr>
+</tbody>
+</table>
+<p>架构核查的重点是「约束项是不是真的进了梯度」：若实现里只做轨迹后处理或事后打标，那么它更接近推理时过滤，与仓库声明的训练期定位不一致。另一个必查项是测试风险条件与训练条件的重合度，否则低违反率可能只是没测到难条件。</p>
+<hr />
+<h2 id="_4">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.46224">BAAI REAL: A Unified Evaluation Framework for Physical AI in Real-World Applications</a></strong> — 给出安全约束在测试风险条件下的横评结论与能力—指标映射方式。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.46278">Data Poisoning That Accelerates Hardware Fatigue in Data-Centric Robot Learning</a></strong> — 说明成功率不足以当质量门，治理需要前移到示教阶段。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.44596">RoboNCAP: Would Your Robot Brake for a Hand?</a></strong> — 标准化遭遇、配对对照与间接风险评分，可作为本仓库评测协议的外挂。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/inclusionai/qsafe
+cd qsafe
+# Apache-2.0；先读 README 确认 SafeRobo 依赖、数据格式与训练入口
+# 按官方脚本准备基线训练，再打开约束项做受控对照
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>先复现无约束基线，记录成功率与约束违反率两个独立读数；</li>
+<li>打开约束项，在同一任务集与同一随机种子下重跑；</li>
+<li>画成功率—违反率的联合曲线，检查是否靠「什么都不做」刷安全分；</li>
+<li>换一组测试风险条件，看违反率是否显著回升；</li>
+<li>推理时叠加简单过滤做第三组对照，区分训练期与末端治理的贡献。</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>82</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-12-17 / 2026-12-30</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / Apache-2.0</td>
+</tr>
+<tr>
+<td>组织</td>
+<td>inclusionai</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2026-12-31 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库描述未给出可直接引用的榜单分数，性能结论应来自本地受控对照；这里只报 GitHub API 可核验的工程元数据。评测时务必同时报成功率与违反率，单看任何一个都无法说明约束是否有效。</p>
+<hr />
+<h2 id="_8">安全治理放在哪一层</h2>
+<table>
+<thead>
+<tr>
+<th>位置</th>
+<th>能解决</th>
+<th>不能解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>推理时动作过滤</td>
+<td>显式的瞬时越界</td>
+<td>已学到的高风险执行偏好</td>
+</tr>
+<tr>
+<td>本仓库训练期约束</td>
+<td>策略更新方向上的风险偏好</td>
+<td>分布外新风险的自动识别</td>
+</tr>
+<tr>
+<td>数据入库审计（p606）</td>
+<td>示教里的隐藏物理负担</td>
+<td>控制回路里的突发扰动</td>
+</tr>
+<tr>
+<td>多维评测（p605）</td>
+<td>判断上述三项是否达标</td>
+<td>替代任何一项的实现</td>
+</tr>
+</tbody>
+</table>
+<p>结论是四层互补：审计管数据、约束管训练、过滤管执行、评测管验收，把其中任何一层当成唯一防线都会留下可测的缺口。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

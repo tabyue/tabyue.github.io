@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>flagopen/robobrain2.5：把深度估计与时序推理并进具身大脑的 RoboBrain 2.5 官方仓库 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">flagopen/robobrain2.5：把深度估计与时序推理并进具身大脑的 RoboBrain 2.5 官方仓库 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="flagopenrobobrain25-robobrain-25">flagopen/robobrain2.5：把深度估计与时序推理并进具身大脑的 RoboBrain 2.5 官方仓库</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/flagopen/robobrain2.5">https://github.com/flagopen/robobrain2.5</a>  </p>
+<p><strong>Stars</strong>: 1161 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2026-12-31  </p>
+<p><strong>组织</strong>: flagopen  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2026-12-31</p>
+</blockquote>
+<hr />
+<h2 id="_2">让深度与时间成为一等输入</h2>
+<p>flagopen/robobrain2.5 于 2025-06-05 创建、2026-12-25 仍在推送，Python，Apache-2.0 许可，星标 1161（GitHub API 核验于 2026-12-31）。仓库标语「Depth in Sight, Time in Mind」把两件事写进具身大脑的定位：度量深度不再由 VLM 从单帧 RGB 里猜，跨时刻的状态变化也不再靠语言描述补全。</p>
+<p>这正好对上本轮 p605 BAAI REAL 横评给出的结构性缺口——物理理解与预测、时序推理、动作执行与新任务泛化仍是普遍短板，多数模型难以在测试风险条件下稳定满足安全约束。RoboBrain 2.5 是能力供给侧的实现，BAAI REAL 是同机构在能力验收侧给出的框架，两者可以配成一条「基座—评测」链路。对本站点读者，先用 README 跑通推理与示例，再对照 <a href="/learn/world-models-llm/1">世界模型与 LLM+机器人</a> 分清预测头与动作接口的边界。</p>
+<hr />
+<h2 id="_3">三层职责</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>感知层</td>
+<td>RGB、深度与多视角输入的编码与对齐</td>
+<td>深度估计误差、跨视角一致性</td>
+</tr>
+<tr>
+<td>推理层</td>
+<td>空间关系、时序状态变化与任务意图</td>
+<td>时序推理准确率、长程预测偏差</td>
+</tr>
+<tr>
+<td>接口层</td>
+<td>面向下游策略/规划的能力暴露方式</td>
+<td>输出语义、坐标系与调用契约</td>
+</tr>
+</tbody>
+</table>
+<p>架构上最值得核的是「深度与时序是不是真的作为监督/输入，而不只是宣传语」：查数据加载与损失/评测脚本里有没有度量深度与多帧对齐的对应项，再看推理输出是否带坐标与时间戳等可核对字段。若只有单帧图像进、文本出，那么后续任何空间与时序结论都需要额外证据。</p>
+<hr />
+<h2 id="_4">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.46224">BAAI REAL: A Unified Evaluation Framework for Physical AI in Real-World Applications</a></strong> — 55 项能力、14 个维度、四类环境与四个基准，横评 59 个模型（含 18 个世界模型），给出物理理解与时序推理的缺口图谱。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.45982">One Action Protocol for All Robots</a></strong> — 111D 动作接口与 System0 分层，说明上游能力该以什么语义暴露给下游执行层。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.46000">Accelerating World Action Models at Test Time via Parallel Sampling</a></strong> — 采样侧的顺序依赖拆解，与推理侧能力供给互补。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/flagopen/robobrain2.5
+cd robobrain2.5
+# Apache-2.0；克隆后先读 README 与环境/权重获取说明
+# 按官方脚本准备依赖与模型权重，先跑最小推理示例
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>跑通官方最小推理示例，记录输入模态、输出字段与坐标系口径；</li>
+<li>固定一组多帧样例，分别关掉/打开深度分支做配对对照，报空间推理变化；</li>
+<li>用留出时序片段测长程一致性，别只看单帧问答分数；</li>
+<li>把输出接到下游策略前先写清接口契约，避免把文本描述当成可执行目标；</li>
+<li>换成自己的本体与相机内参重跑，确认度量深度不随设备漂移。</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>1161</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2025-06-05 / 2026-12-25</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / Apache-2.0</td>
+</tr>
+<tr>
+<td>组织</td>
+<td>flagopen（智源开源组织）</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2026-12-31 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库本身未在 README 摘要里给出统一榜单分数，因此这里只报可核验的工程元数据，不代填性能数字。要看能力水平，应配合 p605 的 REAL-WM / REAL-ER 这类外部基准自行复现，并把算力与后训练周期一并记录。</p>
+<hr />
+<h2 id="_8">与相邻路线的差别</h2>
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>关注点</th>
+<th>本仓库位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通用 VLM 基座</td>
+<td>单帧语义、文本输出</td>
+<td>补度量深度与时序状态</td>
+</tr>
+<tr>
+<td>VLA 策略</td>
+<td>直接产出动作</td>
+<td>提供上游感知与推理能力</td>
+</tr>
+<tr>
+<td>世界模型</td>
+<td>预测未来观测</td>
+<td>关注「理解」而非生成未来帧</td>
+</tr>
+<tr>
+<td>评测框架（REAL）</td>
+<td>能力→任务→指标映射</td>
+<td>被评测的能力供给方</td>
+</tr>
+</tbody>
+</table>
+<p>选择建议：若目标是让策略拿到可靠的三维与时间信息，从本仓库入手；若目标是判定某能力是否达标，先去评测框架；两者不要互相替代。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
