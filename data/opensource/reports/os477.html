@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rsasaki0109/vla_ros2：把 VLA 模型接进 ROS 2 的运行时、基准与适配器枢纽 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">rsasaki0109/vla_ros2：把 VLA 模型接进 ROS 2 的运行时、基准与适配器枢纽 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="rsasaki0109vla_ros2-vla-ros-2">rsasaki0109/vla_ros2：把 VLA 模型接进 ROS 2 的运行时、基准与适配器枢纽</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/rsasaki0109/vla_ros2">https://github.com/rsasaki0109/vla_ros2</a>  </p>
+<p><strong>Stars</strong>: 14 · <strong>License</strong>: 未声明 · <strong>收录日期</strong>: 2027-01-01  </p>
+<p><strong>组织</strong>: rsasaki0109  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2027-01-01</p>
+</blockquote>
+<hr />
+<h2 id="_2">把模型换成话题契约</h2>
+<p>rsasaki0109/vla_ros2 于 2026-06-01 创建、2026-12-31 仍在推送，Python，星标 14（GitHub API 核验于 2027-01-01），GitHub API 未返回明确许可，按站点惯例记为未声明。自述是 ROS2-native 的 VLA 运行时、基准与 adapter hub，topics 覆盖 benchmark、inference-server、lerobot、openpi、openvla、pybullet。</p>
+<p>它要解决的不是「哪个 VLA 更强」，而是每换一个模型就要重写话题、QoS、推理服务与评测脚本的工程重复。本轮 p609 让同一套权重跨压缩档位工作、p611 让思考时间进入计分，两者都需要一个把观测档位与耗时口径暴露出来的运行时层——这个仓库提供位置。</p>
+<hr />
+<h2 id="_3">三层职责</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>适配层</td>
+<td>不同 VLA 生态（LeRobot、OpenPI、OpenVLA）接入</td>
+<td>输入输出字段、坐标系、动作语义</td>
+</tr>
+<tr>
+<td>运行时层</td>
+<td>ROS 2 话题、推理服务与 QoS</td>
+<td>P50/P99 时延、deadline 违约、深度</td>
+</tr>
+<tr>
+<td>基准层</td>
+<td>统一评测脚本与仿真后端</td>
+<td>任务集、压缩档位、思考计费口径</td>
+</tr>
+</tbody>
+</table>
+<p>核对重点是「基准层有没有把时间与压缩档位记进结果」：只报成功率的基准，无法区分链路问题与策略问题。</p>
+<hr />
+<h2 id="_4">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.48262">CR-VLA: Compression-Robust VLA for Remote Deployment</a></strong> — 观测压缩档位需要显式进入运行时契约。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.48092">ThinkTime-Bench</a></strong> — 模型调用按 GPU 时间计费，运行时基准应记录该口径。</li>
+<li><strong><a href="/learn/ros2/5">DDS 通信调优与 QoS 策略选择</a></strong> — 站内教材级深化章节，含 deadline/liveliness 与四层验收表。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/rsasaki0109/vla_ros2
+cd vla_ros2
+# 许可未声明：商用前先向维护方确认
+# 按 README 与项目主页准备 ROS 2 环境与推理依赖
+# 先跑通一个最小适配器与基准任务，再换模型
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>记录每个话题的 QoS 与压缩档位字段；</li>
+<li>固定一组任务，分别在两个压缩档位跑同一权重；</li>
+<li>用 <code>ros2 topic info -v</code> 核对端点兼容与深度；</li>
+<li>报告 P50/P99 与 deadline 违约次数，别只报均值；</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>14</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-06-01 / 2026-12-31</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / 未声明</td>
+</tr>
+<tr>
+<td>主页</td>
+<td>rsasaki0109.github.io/vla_ros2</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2027-01-01 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库摘要没有给出统一的时延或成功率榜单，此处不代填性能数字。要评估运行时开销，应自行固定硬件、任务集与压缩档位做配对对照。</p>
+<hr />
+<h2 id="_8">与相邻路线的差别</h2>
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>关注点</th>
+<th>本仓库位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单模型官方仓库</td>
+<td>训练与权重</td>
+<td>提供跨模型统一运行时</td>
+</tr>
+<tr>
+<td>通用 ROS 2 驱动</td>
+<td>话题与设备</td>
+<td>补 VLA 推理服务与基准层</td>
+</tr>
+<tr>
+<td>云端推理框架</td>
+<td>吞吐与批处理</td>
+<td>面对高频小 batch 与时延硬约束</td>
+</tr>
+<tr>
+<td>评测基准（ThinkTime-Bench）</td>
+<td>思考计费口径</td>
+<td>被集成的计分契约</td>
+</tr>
+</tbody>
+</table>
+<p>选择建议：要在真实 ROS 2 栈里比较多个 VLA，用本仓库；要在仿真里比较决策策略，用 ThinkTime-Bench 一类基准；两者不要互相替代。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

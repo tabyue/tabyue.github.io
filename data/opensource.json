@@ -1,5 +1,5 @@
 {
- "lastUpdated": "2026-12-31T08:40",
+ "lastUpdated": "2027-01-01T08:40",
  "categories": [
   {
    "id": "all",
@@ -48,6 +48,110 @@
   }
  ],
  "projects": [
+ {
+  "id": "os476",
+  "name": "KalanosAI/kalanos：在训练前给 LeRobot、HDF5 与 ROS 2/MCAP 数据集做体检的开源 CLI",
+  "github": "https://github.com/KalanosAI/kalanos",
+  "organization": "KalanosAI",
+  "org": "KalanosAI",
+  "category": "data-tools",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 50,
+  "description": "2026-09-24 创建、2026-12-31 仍在推送，Python，Apache-2.0，星标 50（GitHub API 核验于 2027-01-01）。仓库标语是把 LeRobot、HDF5 与 ROS 2 / MCAP 机器人数据集里的冻结相机、平坦关节与时序问题在训练之前查出来。这与本轮 p607 的视觉捷径诊断构成一条前后相接的链：p607 在模型侧诊断「注意力被任务无关物体锚住」，kalanos 在数据侧诊断「这一路相机根本没在变、这一维关节根本没在动」。对本站点读者，它的价值是给 [数据集格式标准](/learn/embodied-data-engineering/3) 一章配一个可直接运行的验收入口：先跑体检拿到逐 episode 的统计量与版本号，再决定要不要改格式或重采，而不是在策略训不出来时才回头猜数据。",
+  "features": [
+   "覆盖 LeRobot、HDF5 与 ROS 2 / MCAP 三类常见机器人数据格式",
+   "检查冻结相机、平坦关节与时序问题三类高频缺陷",
+   "Apache-2.0 可商用开源许可",
+   "命令行工具，适合接进训练前的持续集成"
+  ],
+  "tags": [
+   "kalanos",
+   "数据体检",
+   "冻结相机",
+   "平坦关节",
+   "LeRobot"
+  ],
+  "addedDate": "2027-01-01"
+ },
+ {
+  "id": "os477",
+  "name": "rsasaki0109/vla_ros2：把 VLA 模型接进 ROS 2 的运行时、基准与适配器枢纽",
+  "github": "https://github.com/rsasaki0109/vla_ros2",
+  "organization": "rsasaki0109",
+  "org": "rsasaki0109",
+  "category": "framework",
+  "language": "Python",
+  "license": "未声明",
+  "stars": 14,
+  "description": "2026-06-01 创建、2026-12-31 仍在推送，Python，星标 14（GitHub API 核验于 2027-01-01），仓库未在 API 返回中给出明确许可，按站点惯例记为未声明。自述是 ROS2-native 的 VLA 运行时、基准与 adapter hub，topics 里包含 benchmark、inference-server、lerobot、openpi、openvla、pybullet 等，说明它要解决的正是「模型换了、话题与运行时契约要重写」这一层。它与本轮 p609 的压缩鲁棒远程部署、p611 的思考时间计费形成工程闭环：前者定义观测档位，后者定义时间预算，本仓库提供把两者接进 ROS 2 话题与基准的位置。建议配合 [DDS 通信调优与 QoS 策略选择](/learn/ros2/5) 一起读，把 QoS、压缩档位与思考耗时写进同一张验收表。",
+  "features": [
+   "ROS 2 原生的 VLA 运行时与推理服务入口",
+   "自带基准层，可测运行时时延与到达口径",
+   "适配器枢纽，兼容 LeRobot、OpenPI、OpenVLA 等生态",
+   "提供项目主页与持续推送的维护记录"
+  ],
+  "tags": [
+   "vla_ros2",
+   "ROS 2",
+   "VLA 运行时",
+   "adapter hub",
+   "推理时延基准"
+  ],
+  "addedDate": "2027-01-01"
+ },
+ {
+  "id": "os478",
+  "name": "Grinffin/PhaseLoRA：按控制区段条件化的低秩适配，面向连续动作 VLA 策略",
+  "github": "https://github.com/Grinffin/PhaseLoRA",
+  "organization": "Grinffin",
+  "org": "Grinffin",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "Apache-2.0",
+  "stars": 39,
+  "description": "2026-08-15 创建、2026-12-27 仍在推送，Python，Apache-2.0，星标 39（GitHub API 核验于 2027-01-01）。仓库是 PhaseLoRA 的官方实现：在 OpenPI 之上，为连续动作的 VLA 策略做 control-regime-conditioned 低秩适配，按控制区段选择或组合 LoRA 更新。与本轮 p610 BasisMerge 放在一起看最清楚：BasisMerge 按「源更新」划执行分支并保护累计更新的主导奇异子空间，PhaseLoRA 按「控制区段」划适配，两者都在回答同一个问题——一份共享权重如何支持多种行为而不互相污染。对读者而言，这是把站内 LoRA/PEFT 与持续合并话题落到可运行代码的入口，适合先跑通 LIBERO 上的最小示例再对照 [训练与推理优化](/learn/training-inference-optimization/1) 的缩放与秩预算讨论。",
+  "features": [
+   "控制区段条件化的低秩适配实现",
+   "基于 OpenPI 构建，面向连续动作 VLA 策略",
+   "Apache-2.0 可商用开源许可",
+   "含 LIBERO 相关实验配置与 PyTorch 依赖"
+  ],
+  "tags": [
+   "PhaseLoRA",
+   "控制区段",
+   "LoRA",
+   "OpenPI",
+   "持续适配"
+  ],
+  "addedDate": "2027-01-01"
+ },
+ {
+  "id": "os479",
+  "name": "dwipddalal/ContrastFlow：测试时对比流精修通用策略的官方代码",
+  "github": "https://github.com/dwipddalal/ContrastFlow",
+  "organization": "dwipddalal",
+  "org": "dwipddalal",
+  "category": "ai-model",
+  "language": "Python",
+  "license": "MIT",
+  "stars": 14,
+  "description": "2026-11-22 创建、2026-12-29 仍在推送，Python，MIT，星标 14（GitHub API 核验于 2027-01-01）。仓库是 Improving Generalist Policies via Contrastive Flow at Test-Time 的官方代码，topics 覆盖 flow-matching、guidance、distribution-shift、ood-generalization 与 imitation-learning，做的是在测试时用对比流对通用策略做分布外精修。它正好落在本轮 p608 Interject 划出的边界上：任何运行时干预都必须相对「不中断、让策略自己继续」的对照算净增益，而不是相对失败结局算功劳；把 ContrastFlow 接进评测时，应先建立这条基线再报告精修收益。与 os478 的适配、os477 的运行时一起，四个仓库分别给出部署后可改动面的数据体检、运行时契约、权重适配与测试时精修四种入口。",
+  "features": [
+   "测试时对比流精修的官方实现",
+   "聚焦分布偏移与分布外泛化",
+   "基于 flow matching 与 guidance 路线",
+   "MIT 许可，含项目主页"
+  ],
+  "tags": [
+   "ContrastFlow",
+   "测试时精修",
+   "对比流",
+   "分布外泛化",
+   "flow matching"
+  ],
+  "addedDate": "2027-01-01"
+ },
  {
   "id": "os472",
   "name": "flagopen/robobrain2.5：把深度估计与时序推理并进具身大脑的 RoboBrain 2.5 官方仓库",
@@ -12350,5 +12454,5 @@
    "category": "framework"
   }
  ],
- "totalItems": 462
+ "totalItems": 466
 }

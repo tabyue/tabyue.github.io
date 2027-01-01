@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>dwipddalal/ContrastFlow：测试时对比流精修通用策略的官方代码 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">dwipddalal/ContrastFlow：测试时对比流精修通用策略的官方代码 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="dwipddalalcontrastflow">dwipddalal/ContrastFlow：测试时对比流精修通用策略的官方代码</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/dwipddalal/ContrastFlow">https://github.com/dwipddalal/ContrastFlow</a>  </p>
+<p><strong>Stars</strong>: 14 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2027-01-01  </p>
+<p><strong>组织</strong>: dwipddalal  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2027-01-01</p>
+</blockquote>
+<hr />
+<h2 id="_2">测试时精修的收益要付账</h2>
+<p>dwipddalal/ContrastFlow 于 2026-11-22 创建、2026-12-29 仍在推送，Python，MIT，星标 14（GitHub API 核验于 2027-01-01），是 Improving Generalist Policies via Contrastive Flow at Test-Time 的官方代码，topics 覆盖 flow matching、guidance、distribution-shift、ood-generalization 与 imitation-learning。</p>
+<p>它做的是在测试时用对比流对通用策略做分布外精修，属于「不动权重、改执行时动作分布」的一类。本轮 p608 Interject 给出的边界在这里最要紧：任何运行时干预都必须相对「不中断、让策略自己继续」的对照算净增益；否则对比流精修拿到的收益可能只是同一状态下随机续跑的方差。</p>
+<hr />
+<h2 id="_3">三段式</h2>
+<table>
+<thead>
+<tr>
+<th>段</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>流策略</td>
+<td>基于 flow matching 的动作生成</td>
+<td>步数、采样开销</td>
+</tr>
+<tr>
+<td>对比引导</td>
+<td>正/负样本构造与 guidance 强度</td>
+<td>引导强度扫描、敏感性</td>
+</tr>
+<tr>
+<td>评测</td>
+<td>分布偏移与 OOD 泛化</td>
+<td>与不精修基线的净增益与区间</td>
+</tr>
+</tbody>
+</table>
+<p>引导强度是最容易过拟合测试集的超参：应该用留出任务选，而不是在报告任务上挑最优值。</p>
+<hr />
+<h2 id="_4">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.48327">Interject</a></strong> — 运行时干预的配对对照与任务查找基线，本仓库验收的必读口径。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.48092">ThinkTime-Bench</a></strong> — 精修的采样耗时同样要按时间计费。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.48454">When the Robot's Eye is Captured</a></strong> — 另一种免训练的推理时校准（COPC）作为路线对照。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/dwipddalal/ContrastFlow
+cd ContrastFlow
+# MIT；按 README 与项目主页准备依赖与预训练权重
+# 先复现不精修基线，再打开对比引导
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>固定起点池，跑两条独立的不精修继续轨迹；</li>
+<li>在同一状态池上跑精修，净增益相对第二条基线算；</li>
+<li>给配对 bootstrap 区间，不只报点估计；</li>
+<li>在留出任务上重复一次，确认引导强度没被调到过拟合；</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>14</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-11-22 / 2026-12-29</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / MIT</td>
+</tr>
+<tr>
+<td>主页</td>
+<td>contrastflow.github.io</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2027-01-01 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库摘要未给出统一榜单分数，此处只报工程元数据。测试时精修还要把额外采样耗时计入预算，否则与 p611 的实时计分口径不可比。</p>
+<hr />
+<h2 id="_8">与相邻路线的差别</h2>
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>改动位置</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本仓库 ContrastFlow</td>
+<td>测试时动作分布</td>
+<td>采样开销、引导强度敏感性</td>
+</tr>
+<tr>
+<td>PhaseLoRA</td>
+<td>低秩权重适配</td>
+<td>区段判别与切换</td>
+</tr>
+<tr>
+<td>BasisMerge</td>
+<td>共享权重合并</td>
+<td>秩预算与响应兼容</td>
+</tr>
+<tr>
+<td>COPC</td>
+<td>推理时注意力校准</td>
+<td>诊断判据是否成立</td>
+</tr>
+</tbody>
+</table>
+<p>选择建议：权重冻结且无法重训时先试测试时精修；能改权重时优先评估持续合并或条件化适配；所有路线都要在统一对照口径下比净增益。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

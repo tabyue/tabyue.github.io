@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KalanosAI/kalanos：在训练前给 LeRobot、HDF5 与 ROS 2/MCAP 数据集做体检的开源 CLI — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">KalanosAI/kalanos：在训练前给 LeRobot、HDF5 与 ROS 2/MCAP 数据集做体检的开源 CLI — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="kalanosaikalanos-lerobothdf5-ros-2mcap-cli">KalanosAI/kalanos：在训练前给 LeRobot、HDF5 与 ROS 2/MCAP 数据集做体检的开源 CLI</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/KalanosAI/kalanos">https://github.com/KalanosAI/kalanos</a>  </p>
+<p><strong>Stars</strong>: 50 · <strong>License</strong>: Apache-2.0 · <strong>收录日期</strong>: 2027-01-01  </p>
+<p><strong>组织</strong>: KalanosAI  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2027-01-01</p>
+</blockquote>
+<hr />
+<h2 id="_2">训练前的一道门禁</h2>
+<p>KalanosAI/kalanos 于 2026-09-24 创建、2026-12-31 仍在推送，Python，Apache-2.0，星标 50（GitHub API 核验于 2027-01-01），项目主页指向 kalanos.ai/grader。仓库自述是审计 LeRobot、HDF5 与 ROS 2 / MCAP 机器人数据集的开源 CLI，专查冻结相机、平坦关节与时序问题，位置在训练之前。</p>
+<p>这三类缺陷的共同点是格式校验完全通过、模型却学不到东西：一路相机从第 60 帧起不再变化，文件依然是合法视频；一维关节恒定，数组依然是合法 shape；时间戳局部拉长三倍，step 依然有序。本轮 p607 在模型侧诊断物体锚定的视觉快捷路径，kalanos 在数据侧查的正是这类最省事的统计相关的来源。</p>
+<hr />
+<h2 id="_3">三类检查与对应统计量</h2>
+<table>
+<thead>
+<tr>
+<th>缺陷</th>
+<th>便宜的判别量</th>
+<th>为什么全局平均会漏掉</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>冻结相机</td>
+<td>相邻帧平均绝对差 $d_i$</td>
+<td>少数坏 episode 被几百个好 episode 稀释</td>
+</tr>
+<tr>
+<td>平坦关节</td>
+<td>逐维标准差 $\sigma_j$ 与一阶差分范数</td>
+<td>常数维在差分范数里不显眼</td>
+</tr>
+<tr>
+<td>时序问题</td>
+<td>$\Delta t_i$ 的变异系数与 P99</td>
+<td>最大抖动易被单个离群点主导</td>
+</tr>
+</tbody>
+</table>
+<p>因此体检必须按 episode 出报告、并与数据集版本号绑定。判定阈值应取自同一采集设备的健康批次，跨设备统一阈值会把正常低方差维度误判成缺陷。</p>
+<hr />
+<h2 id="_4">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.48454">When the Robot's Eye is Captured</a></strong> — 用语义不一致提示诊断物体锚定的视觉捷径，模型侧 counterpart。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.48327">Interject: Measuring the Value of Interrupting a Robot Policy</a></strong> — 任何改动都要相对对照算净增益，同样适用于数据清洗的收益评估。</li>
+<li><strong><a href="/learn/embodied-data-engineering/3">数据集格式标准</a></strong> — 站内教材级深化章节，给出逐 episode 统计量与四层验收表。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/KalanosAI/kalanos
+cd kalanos
+# Apache-2.0；克隆后先读 README 与 CLI 帮助
+# 先对单个 episode 跑一次体检，确认输出字段与阈值口径
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>选一个已知健康 episode 建立基线统计量；</li>
+<li>人为注入 25 帧冻结、一维常数关节、局部时间抖动，确认三项检查都能报出；</li>
+<li>按 episode 批量跑，把冻结帧数与最长连续段写进数据卡；</li>
+<li>把体检命令接进训练前的持续集成，失败即阻断；</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>50</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-09-24 / 2026-12-31</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / Apache-2.0</td>
+</tr>
+<tr>
+<td>覆盖格式</td>
+<td>LeRobot、HDF5、ROS 2 / MCAP</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2027-01-01 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库摘要未给出统一检测准确率或榜单分数，此处只报可核验的工程元数据。体检效果应自行用注入缺陷的合成数据验收，别把「跑通 CLI」当成「查得准」。</p>
+<hr />
+<h2 id="_8">与相邻工具的差别</h2>
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>关注点</th>
+<th>本仓库位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>格式转换脚本</td>
+<td>字段与 shape 合法</td>
+<td>补内容层的统计缺陷</td>
+</tr>
+<tr>
+<td>训练后诊断（COPC）</td>
+<td>模型注意力是否被偏置锚住</td>
+<td>把同类问题前移到训练前</td>
+</tr>
+<tr>
+<td>可视化回放工具</td>
+<td>人工看一遍</td>
+<td>可批量、可接 CI</td>
+</tr>
+<tr>
+<td>版本管理（DVC）</td>
+<td>字节可追溯</td>
+<td>补质量卡与阈值口径</td>
+</tr>
+</tbody>
+</table>
+<p>选择建议：先用本仓库做门禁，再谈格式转换与增强；若已经训出策略才怀疑数据有问题，改用 p607 这类模型侧诊断补查。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
