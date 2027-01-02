@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MiaoDX/roboharness：给机器人仿真里的 AI 编码 Agent 做视觉回归测试的 harness — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">MiaoDX/roboharness：给机器人仿真里的 AI 编码 Agent 做视觉回归测试的 harness — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="miaodxroboharness-ai-agent-harness">MiaoDX/roboharness：给机器人仿真里的 AI 编码 Agent 做视觉回归测试的 harness</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/MiaoDX/roboharness">https://github.com/MiaoDX/roboharness</a>  </p>
+<p><strong>Stars</strong>: 26 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2027-01-02  </p>
+<p><strong>组织</strong>: MiaoDX  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2027-01-02</p>
+</blockquote>
+<hr />
+<h2 id="agent">给 Agent 改过的机器人代码留一份可审阅的证据</h2>
+<p>MiaoDX/roboharness 于 2026-04-02 创建、2027-01-01 仍在推送，Python，MIT，星标 26（GitHub API 核验于 2027-01-02）。标语是 Visual Testing Harness for AI Coding Agents in Robot Simulation，topics 含 approval-testing、regression-testing、proof-pack、mujoco、gymnasium、meshcat、unitree-g1 与 ci-cd。</p>
+<p>它回答的是一个很具体的工程问题：当 AI 编码 Agent 改了机器人控制或仿真代码，如何证明行为没被改坏？答案是视觉批准测试（把渲染结果与基线比对并人工批准）加上可存档的 proof-pack，让每次改动都产出可复核的证据包。</p>
+<hr />
+<h2 id="_2">四层</h2>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仿真场景</td>
+<td>MuJoCo / Gymnasium / Meshcat，Unitree G1 场景</td>
+<td>场景版本、初始状态、随机种子</td>
+</tr>
+<tr>
+<td>批准基线</td>
+<td>视觉或轨迹快照</td>
+<td>基线批准时间、差异阈值</td>
+</tr>
+<tr>
+<td>回归运行</td>
+<td>改动前后各跑一遍</td>
+<td>逐场景差异、失败清单</td>
+</tr>
+<tr>
+<td>证明包</td>
+<td>proof-pack 与 ci-cd 接入</td>
+<td>可重放的命令、环境哈希</td>
+</tr>
+</tbody>
+</table>
+<p>本轮 p614 的 ARMS 强调「从同一恢复后状态分叉 retain 与 switch」才能干净地比较增益；harness 把这条准则推广到代码改动：同一场景、同一种子、同一恢复实现，只改一个变量。</p>
+<hr />
+<h2 id="_3">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2612.50263">ARMS</a></strong> — 配对反事实监督与增益路由，说明为什么比较必须在同一状态起点。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.49708">RoGE</a></strong> — 目标与环境同时变化的系统级基准，可用来设计回归场景的变化维度。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.51021">CFG-DAgger</a></strong> — 引导强度要在留出任务上选，与「基线不能临时重设」是同一条纪律。</li>
+</ul>
+<hr />
+<h2 id="_4">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/MiaoDX/roboharness
+cd roboharness
+# MIT；按 README 准备 MuJoCo / Gymnasium 环境
+# 先生成并批准基线快照，再让 Agent 改代码跑回归
+</code></pre>
+<h2 id="_5">建议的验收顺序</h2>
+<ol>
+<li>固定场景版本、初始状态与随机种子，生成基线快照并显式批准；</li>
+<li>让 Agent 做单次改动，跑回归并保存 proof-pack；</li>
+<li>差异按「预期改进」与「意外变化」两类归档，后者必须能定位到具体场景；</li>
+<li>把回归接进 ci-cd，禁止在没有基线的情况下重跑批准。</li>
+</ol>
+<hr />
+<h2 id="_6">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>26</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-04-02 / 2027-01-01</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / MIT</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2027-01-02 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库摘要未给出统一基准分数，此处只报工程元数据。批准测试最常见的误用是「一失败就重设基线」——那样回归测试只剩装饰作用，与 p613 强调的留出任务选超参是同一类口径问题。</p>
+<hr />
+<h2 id="_7">与相邻路线的差别</h2>
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>评测对象</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本仓库 roboharness</td>
+<td>代码改动前后的仿真行为</td>
+<td>基线快照维护</td>
+</tr>
+<tr>
+<td>modo-sim</td>
+<td>世界模型能否给策略排名</td>
+<td>保真度标注与对照</td>
+</tr>
+<tr>
+<td>RoboNaldo</td>
+<td>具体射门任务表现</td>
+<td>场景覆盖面窄</td>
+</tr>
+<tr>
+<td>modoc 类通用基准</td>
+<td>跨任务聚合分数</td>
+<td>难以定位单次改动</td>
+</tr>
+</tbody>
+</table>
+<p>选择建议：改代码频繁时先上 harness，再谈跨任务榜单；基线不稳定时任何聚合分数都不可信。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>

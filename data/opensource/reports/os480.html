@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenDriveLab/RoboNaldo：CoRL 2026 Oral 人形机器人足球射门官方代码库 — 深度分析报告 | 具身智能知识门户</title>
+<style>
+:root {
+    --bg: #0a0a0c; --bg2: #16161a; --bg3: #1f1f24; --bg4: #2c2c33;
+    --t1: #f0f0f5; --t2: #b8b8c8; --t3: #7a7a8c;
+    --p: #3aa3ff; --gn: #32d974; --pk: #ff6b9d;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: 'Inter', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg); color: var(--t1);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 900px; margin: 0 auto;
+}
+h1 { font-size: 1.8rem; color: var(--p); margin: 32px 0 12px; }
+h2 { font-size: 1.4rem; color: var(--t1); margin: 28px 0 12px; border-bottom: 1px solid var(--bg4); padding-bottom: 6px; }
+h3 { font-size: 1.15rem; color: var(--t2); margin: 20px 0 8px; }
+h4 { font-size: 1rem; color: var(--t2); margin: 16px 0 6px; }
+p { margin: 8px 0; }
+a { color: var(--p); text-decoration: none; }
+a:hover { text-decoration: underline; }
+strong { color: var(--p); font-weight: 600; }
+code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85em; background: var(--bg3);
+    padding: 2px 6px; border-radius: 3px; color: #e0e0e0;
+}
+pre {
+    background: #1e1e2e; color: #cdd6f4;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 0.82rem; line-height: 1.5;
+    margin: 12px 0; border: 1px solid var(--bg4);
+}
+pre code { background: none; padding: 0; color: inherit; }
+table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 0.88rem; }
+th { background: var(--bg3); color: var(--p); padding: 10px 12px; text-align: left; font-weight: 600; }
+td { border: 1px solid var(--bg4); padding: 8px 12px; }
+tr:nth-child(even) { background: var(--bg2); }
+blockquote {
+    border-left: 3px solid var(--p); padding: 8px 16px;
+    color: var(--t2); margin: 12px 0; background: var(--bg2); border-radius: 0 6px 6px 0;
+}
+hr { border: none; border-top: 1px solid var(--bg4); margin: 24px 0; }
+ul, ol { padding-left: 24px; margin: 8px 0; }
+li { margin: 4px 0; }
+
+/* 顶部工具栏 */
+.toolbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--bg2); border-bottom: 1px solid var(--bg4);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px;
+}
+.toolbar a, .toolbar button {
+    padding: 6px 14px; border-radius: 6px; font-size: 0.85rem;
+    cursor: pointer; text-decoration: none; border: none;
+}
+.toolbar .btn-back { background: var(--bg3); color: var(--t2); }
+.toolbar .btn-back:hover { background: var(--bg4); }
+.toolbar .btn-print { background: var(--p); color: #fff; }
+.toolbar .btn-print:hover { opacity: 0.9; }
+.toolbar .title { flex: 1; font-size: 0.9rem; color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+body { padding-top: 60px; }
+
+/* 打印样式 */
+@media print {
+    :root { --bg: #fff; --bg2: #f8f9fa; --bg3: #eee; --bg4: #ddd; --t1: #1a1a1a; --t2: #333; --t3: #666; --p: #0056b3; }
+    body { background: #fff; color: #1a1a1a; padding: 0; max-width: 100%; font-size: 10pt; }
+    .toolbar { display: none; }
+    pre { background: #f4f4f4; color: #333; border: 1px solid #ddd; font-size: 8pt; }
+    code { background: #f0f0f0; color: #333; }
+    table { font-size: 9pt; }
+    th { background: #0056b3; color: #fff; }
+    td { border-color: #ccc; }
+    tr:nth-child(even) { background: #f8f9fa; }
+    h1 { color: #0056b3; }
+    strong { color: #0056b3; }
+    a { color: #0056b3; }
+    blockquote { background: #f8f9fa; border-left-color: #0056b3; }
+    @page { size: A4; margin: 1.5cm; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+    <a href="/" class="btn-back">← 返回门户</a>
+    <span class="title">OpenDriveLab/RoboNaldo：CoRL 2026 Oral 人形机器人足球射门官方代码库 — 深度分析报告</span>
+    <button class="btn-print" onclick="window.print()">🖨️ 打印 / 保存 PDF</button>
+</div>
+<h1 id="opendrivelabrobonaldocorl-2026-oral">OpenDriveLab/RoboNaldo：CoRL 2026 Oral 人形机器人足球射门官方代码库</h1>
+<h2 id="_1">深度分析报告</h2>
+<blockquote>
+<p><strong>GitHub</strong>: <a href="https://github.com/OpenDriveLab/RoboNaldo">https://github.com/OpenDriveLab/RoboNaldo</a>  </p>
+<p><strong>Stars</strong>: 76 · <strong>License</strong>: MIT · <strong>收录日期</strong>: 2027-01-02  </p>
+<p><strong>组织</strong>: OpenDriveLab  </p>
+<p><strong>报告生成</strong>: 具身智能知识门户 www.tabyue.com · 2027-01-02</p>
+</blockquote>
+<hr />
+<h2 id="_2">把足球演示变成可复现的全身控制实验</h2>
+<p>OpenDriveLab/RoboNaldo 于 2026-06-07 创建、2026-12-21 仍在推送，Python，MIT，星标 76（GitHub API 核验于 2027-01-02），是 CoRL 2026 Oral 论文 RoboNaldo: Accurate, Stable and Powerful Humanoid Soccer Shooting 的官方代码库，主页指向 arXiv 2606.11092。topics 覆盖 humanoid-control、whole-body-control、robot-simulation、soccer-playing-robot 与 robot-learning。</p>
+<p>本轮 n1213 里马斯克与杨立昆围绕 Optimus Gen3 的足球演示讨论「每约 50 毫秒完成一轮视频语义压缩」的架构约束；这个仓库给出的不是另一段视频，而是把射门精度、稳定站立与高动态出脚同时放进一个可复现实验的工程入口。</p>
+<hr />
+<h2 id="_3">三段式</h2>
+<table>
+<thead>
+<tr>
+<th>段</th>
+<th>内容</th>
+<th>该报什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>人形仿真</td>
+<td>机器人模型与接触设置</td>
+<td>仿真器版本、接触参数、随机化范围</td>
+</tr>
+<tr>
+<td>全身控制</td>
+<td>稳定站立与射门动作的协调</td>
+<td>站立裕度、射门力矩、姿态约束满足率</td>
+</tr>
+<tr>
+<td>射门评测</td>
+<td>准确度、稳定性、力量</td>
+<td>命中率、速度/距离分布与失败案例</td>
+</tr>
+</tbody>
+</table>
+<p>足球任务的价值在于它把两个互相打架的目标显式化：出脚需要高动态全身发力，而发力瞬间必须维持支撑与平衡。这是 <a href="/learn/humanoid-fullstack/5">全身运动控制</a> 一章里接触零空间与分层 QP 的直接应用场景。</p>
+<hr />
+<h2 id="_4">相关阅读</h2>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/2606.11092">RoboNaldo 论文</a></strong> — 官方实现对应的方法、实验与评测口径。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.51119">It Takes Two</a></strong> — 把失败片段按分支点归档并回放的后训练方法，可作为射门失败分析的对照。</li>
+<li><strong><a href="https://arxiv.org/abs/2612.49114">QMimic</a></strong> — 人形运动跟踪的另一条简化路线，用来比对全身控制复杂度。</li>
+</ul>
+<hr />
+<h2 id="_5">上手骨架</h2>
+<pre><code class="language-bash">git clone https://github.com/OpenDriveLab/RoboNaldo
+cd RoboNaldo
+# MIT；按 README 与 arXiv 2606.11092 准备仿真依赖与预训练权重
+# 先复现论文射门评测，再改动全身控制约束
+</code></pre>
+<h2 id="_6">建议的验收顺序</h2>
+<ol>
+<li>固定仿真器版本与接触参数，跑通官方射门评测；</li>
+<li>同时记录命中率与站立稳定性，不要只报力量或速度；</li>
+<li>把失败片段按「失衡」与「射偏」两类归档，对照本轮 p612 的双接管点写法；</li>
+<li>改动控制器后在留出球位/起始姿态上重复一次，检查是否过拟合报告场景。</li>
+</ol>
+<hr />
+<h2 id="_7">可核对的元数据</h2>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>星标</td>
+<td>76</td>
+</tr>
+<tr>
+<td>创建 / 最后推送</td>
+<td>2026-06-07 / 2026-12-21</td>
+</tr>
+<tr>
+<td>主语言 / 许可</td>
+<td>Python / MIT</td>
+</tr>
+<tr>
+<td>论文</td>
+<td>arXiv 2606.11092（CoRL 2026 Oral）</td>
+</tr>
+<tr>
+<td>核验时点</td>
+<td>2027-01-02 GitHub API</td>
+</tr>
+</tbody>
+</table>
+<p>仓库摘要未给出统一榜单分数，此处只报工程元数据。射门类实验务必同时报命中与稳定的联合指标：只报最远射程或最大球速，与 n1213 里 50 毫秒、电池供电、毫秒级延迟三条约束并不在同一个评价维度上。</p>
+<hr />
+<h2 id="_8">与相邻路线的差别</h2>
+<table>
+<thead>
+<tr>
+<th>对照</th>
+<th>改动位置</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本仓库 RoboNaldo</td>
+<td>全身控制器与射门任务</td>
+<td>仿真到真机的接触差异</td>
+</tr>
+<tr>
+<td>modo-sim</td>
+<td>世界模型当策略评测器</td>
+<td>保真度是否可信</td>
+</tr>
+<tr>
+<td>roboharness</td>
+<td>仿真行为的批准测试</td>
+<td>证明包维护成本</td>
+</tr>
+<tr>
+<td>WIRobotics 岗位口径</td>
+<td>系统辨识 + 领域随机化</td>
+<td>真实数据成本</td>
+</tr>
+</tbody>
+</table>
+<p>选择建议：要复现高动态动作与平衡冲突，从官方代码库入手；要评估「评测器可不可信」，先看保真度基准；要把改动接进持续集成，再补 harness。</p>
+<hr />
+<footer style="margin-top:40px;padding:20px 0;border-top:1px solid var(--bg4);text-align:center;font-size:0.8rem;color:var(--t3)">
+    具身智能知识门户 · www.tabyue.com · 本报告由 AI 自动生成，仅供学习研究参考
+</footer>
+</body>
+</html>
